@@ -1,0 +1,174 @@
+{% set _search_mod = props.pageurl|default('') == 'vod/search' ? module|default('') : '' %}
+{% if _search_mod == 'art' %}
+  {% set _art_num = (props.num|default(20) ~ '') + 0 %}
+  {% if _art_num < 6 %}{% set _art_num = 20 %}{% endif %}
+  {% set _art_by = (param.by|default('') is iterable) ? '' : param.by|default('')|trim %}
+  {% if _art_by == '' %}{% set _art_by = props.by|default('time') %}{% endif %}
+  {% set _art_order = (param.order|default('') is iterable) ? 'desc' : param.order|default('')|trim|lower %}
+  {% if _art_order != 'asc' and _art_order != 'desc' %}{% set _art_order = 'desc' %}{% endif %}
+  {% set _art_res = mac_art({
+    num: _art_num,
+    order: _art_order,
+    by: _art_by,
+    type: 0,
+    paging: true,
+    pageurl: 'art/search',
+    wd: param.wd|default('')
+  }) %}
+  {% set _art_list = _art_res.list|default([]) %}
+  {% set _art_total = _art_res.total|default(_art_list|length) %}
+  {% set _art_pg = mac_paging(_art_res) %}
+  <div class="nv-cat nv-cat--search">
+    {% if _art_list is not empty %}
+      <div class="nv-cat__count"><span data-lang="pb_novel_total" data-lang-arg="{{ _art_total }}">共 {{ _art_total }} 本</span>{% if param.wd|default('') %} · 「{{ param.wd }}」{% endif %}</div>
+      <div class="nv-cat__list">
+        {% for a in _art_list %}
+          {% include "page-builder-components/_shared/novel_book_row_card.twig" %}
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% include "page-builder-components/_shared/list_footer.twig" with {
+      list: _art_list,
+      use_paging: true,
+      pg: _art_pg|default(null),
+      empty_preset: 'filter',
+      empty_title: '暂无符合条件的小说',
+      empty_title_lang: 'pb_novel_empty_filter'
+    } %}
+  </div>
+{% elseif _search_mod in ['manga', 'actor', 'website'] %}
+  {% set _sub_props = props|merge({
+    render: 'grid',
+    pageurl: _search_mod ~ '/search',
+    paging: true,
+    type: 0,
+    card: 'poster-v',
+    ratio: '3-4',
+    uniform_cover: _search_mod == 'manga'
+  }) %}
+  {% include "page-builder-components/" ~ _search_mod ~ "_list/template.twig" with {props: _sub_props} %}
+{% else %}
+{% import "page-builder-components/_shared/macros.twig" as pb %}
+{% set render = props.render|default('grid') %}
+{% set use_paging = props.paging|default(false) %}
+{% set num = props.num|default(12) %}
+{% if use_paging and render == 'grid' %}
+  {% set num = (pb.pb_grid_paging_num(num) ~ '') + 0 %}
+{% elseif render == 'grid' %}
+  {% set num = (pb.pb_grid_section_num(num) ~ '') + 0 %}
+{% endif %}
+{% set by_raw = param.by|default('') %}
+{% set by = (by_raw is iterable) ? '' : by_raw|trim %}
+{% if by == '' %}{% set by = props.by|default('time') %}{% endif %}
+{% set order_raw = param.order|default('') %}
+{% set order = (order_raw is iterable) ? '' : order_raw|trim|lower %}
+{% if order != 'asc' and order != 'desc' %}{% set order = props.order|default('desc') %}{% endif %}
+{% set type_raw = props.type|default(0) %}
+{% set _cur_tid = type.id|default(obj.type_id|default(0)) %}
+{% set type_id = (pb.pb_list_type_id(type_raw, _cur_tid) ~ '') + 0 %}
+{% set use_relation = props.relation|default(false) %}
+{% set _uniform_cover = props.uniform_cover|default(false) %}
+{% set _pageurl = props.pageurl|default('') %}
+{# type=0 跨分类（首页「最新更新」、/vod 全部、筛选「全部」等）：整块 16:9 横槽 + uniform；单分类仍用 mac_type_cover。搜索页另走 props.uniform_cover。 #}
+{% set _all_types = not use_relation and type_id == 0 and not _uniform_cover %}
+{% set _filter_list = use_paging and not use_relation and (_pageurl == 'vod/show' or _pageurl == 'vod/type' or (_pageurl == 'vod/index' and type_id == 0)) %}
+{# 分类单独设置了封面比例（后台分类 extend.cover，如竖屏短剧）时，整块按该比例排版 #}
+{% set _type_cover = (not use_relation and not _uniform_cover and not _all_types and type_id > 0) ? mac_type_cover(type_id) : [] %}
+{# 跨分类或筛选「全部」/没设比例：锁横版 16:9，勿逐条分类比例把同一行撑成一高一低。 #}
+{% set _filter_h169 = (_filter_list or _all_types) and not _uniform_cover and not _type_cover %}
+{% if _type_cover %}
+  {% set _cover_props = props|merge({card: _type_cover.orient == 'h' ? 'poster-h' : 'poster-v', ratio: _type_cover.ratio, ratio_w: 0, ratio_h: 0}) %}
+  {% set _cover_cls = pb.pb_cover_classes(_cover_props) %}
+  {% set _cover_style = pb.pb_cover_style(_cover_props) %}
+{% elseif _uniform_cover %}
+  {% set _cover_cls = pb.pb_cover_classes(props) %}
+  {% set _cover_style = pb.pb_cover_style(props) %}
+{% elseif _filter_h169 %}
+  {% set _cover_props = props|merge({card: 'poster-h', ratio: '16-9', ratio_w: 0, ratio_h: 0}) %}
+  {% set _cover_cls = pb.pb_cover_classes(_cover_props) %}
+  {% set _cover_style = pb.pb_cover_style(_cover_props) %}
+{% else %}
+  {% set _cover_cls = 'pb-cover pb-cover--per-item' %}
+  {% set _cover_style = '' %}
+{% endif %}
+{# 整块已定槽（搜索 uniform_cover，或跨分类 / 筛选页）：卡片不再写自己的 aspect-ratio。非筛选的单分类 TypeCover 列表卡片仍逐条（同一比例）。 #}
+{% set _vod_card_uniform_cover = _uniform_cover or _filter_list or _all_types %}
+{% set vod_args = {num: num, order: order, by: by} %}
+{% if use_relation and obj.vod_rel_vod|default('') %}
+  {% set vod_args = vod_args|merge({rel: obj.vod_rel_vod, not: obj.vod_id|default(0)}) %}
+{% else %}
+  {% set vod_args = vod_args|merge({type: type_id}) %}
+{% endif %}
+{% set time_prop = props.time|default('') %}
+{% if time_prop == 'today' %}
+  {% set vod_args = vod_args|merge({time: 'now'|date('Y-m-d')}) %}
+{% elseif time_prop != '' and time_prop != 'today' %}
+  {% set vod_args = vod_args|merge({time: time_prop}) %}
+{% endif %}
+{% set vod_args = vod_args|merge({
+  class: param.class|default(''),
+  area: param.area|default(''),
+  lang: param.lang|default(''),
+  year: param.year|default(''),
+  letter: param.letter|default(''),
+  state: param.state|default(''),
+  version: param.version|default(''),
+  wd: param.wd|default(''),
+  actor: param.actor|default(''),
+  director: param.director|default('')
+}) %}
+{% if use_paging %}
+  {% set vod_args = vod_args|merge({
+    paging: true,
+    pageurl: props.pageurl|default('vod/show')
+  }) %}
+{% endif %}
+{% set res = mac_vod(vod_args) %}
+{% set list = res.list|default([]) %}
+{% if use_paging %}
+  {% set pg = mac_paging(res) %}
+{% endif %}
+{% if list is not empty %}
+  {% if render == 'slider' %}
+    <div class="{{ _cover_cls }}"{% if _cover_style %} style="{{ _cover_style }}"{% endif %}>
+      {% set row_content %}{% for vo in list %}{% include "page-builder-components/_shared/vod_card.twig" %}{% endfor %}{% endset %}
+      {# 未定槽的混排，或 props.scroll_rows>=2：双行横滑，避免竖横混排单行一高一低 #}
+      {% set _scroll_rows = (props.scroll_rows|default(0) ~ '') + 0 %}
+      {% set _track_class = (_scroll_rows >= 2 or (not _type_cover and not _filter_h169)) ? 'pb-scroll-row__track--rows-2' : '' %}
+      {% include "page-builder-components/_shared/scroll_row.twig" with {
+        content: row_content,
+        track_class: _track_class,
+        show_arrows: props.scroll_arrows is defined ? props.scroll_arrows : true
+      } %}
+    </div>
+  {% elseif render == 'list' %}
+    <div class="rows">
+      {% for vo in list %}
+      <div class="row-line"><a href="{{ mac_url_vod_click(vo) }}">{{ vo.vod_name }}</a></div>
+      {% endfor %}
+    </div>
+  {% elseif render == 'filmstrip' %}
+    <div class="{{ _cover_cls }}"{% if _cover_style %} style="{{ _cover_style }}"{% endif %}>
+      {% for vo in list %}{% include "page-builder-components/_shared/vod_card.twig" %}{% endfor %}
+    </div>
+  {% else %}
+    <div class="bili-grid pb-vod-list {{ _cover_cls }}"{% if _cover_style %} style="{{ _cover_style }}"{% endif %}>
+      {% for vo in list %}{% include "page-builder-components/_shared/vod_card.twig" %}{% endfor %}
+    </div>
+  {% endif %}
+  {% if use_paging and pg is defined %}
+    {% include 'page-builder-components/paging/template.twig' with {props: {pg: pg}} %}
+  {% endif %}
+{% else %}
+  {% include 'page-builder-components/empty_state/template.twig' with {props: {
+    preset: use_paging ? 'filter' : '',
+    title: use_paging ? '暂无符合条件的影片' : '暂无内容',
+    title_lang: use_paging ? 'vod_list_empty_filter_title' : 'string_empty_default',
+    hint: use_paging ? '试试调整筛选条件，或换个分类看看' : '这里还没有影片，去别的分类逛逛吧',
+    hint_lang: use_paging ? 'vod_list_empty_filter_hint' : 'vod_list_empty_default_hint',
+    cta_text: '去首页看看',
+    cta_text_lang: 'string_goto_home',
+    cta_url: maccms.path|default('/')
+  }} %}
+{% endif %}
+{% endif %}

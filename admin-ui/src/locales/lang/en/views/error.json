@@ -1,0 +1,12 @@
+{
+  "404": {
+    "k509d3d": "Page Not Found",
+    "k93fa42": "This address may have changed, been deleted, or the path was entered incorrectly.",
+    "ke40772": "Requested Path",
+    "k5a1367": "Back to Home",
+    "k27e0ca": "Go to Previous Page"
+  },
+  "compNotFound": {
+    "k152093": "The current route has no matching front-end route component, so it cannot be displayed. Please contact a developer or administrator!"
+  }
+}

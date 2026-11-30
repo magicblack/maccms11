@@ -1,0 +1,52 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block body_attrs %} class="page-user-downs"{% endblock %}
+
+{% block user_title %}{{ theme_lang('title_user_downs', '下载记录') }}{% endblock %}
+
+{% block user_nav_title %}<span data-lang="user_down_record">下载记录</span>{% endblock %}
+
+{% block user_css %}
+<link rel="stylesheet" href="{{ asset('css/user-downs.css') }}">
+{% endblock %}
+
+{% block user_content %}
+<div class="m-nav">
+  <a href="/user/index" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+  <span data-lang="user_down_record" class="mb-title">下载记录</span>
+  <a href="javascript:;" id="btnClear" class="btn-right mac-plog-clear" title="">
+    <img class="mac-plog-clear-ico" src="/theme/default/images/plog/plog-empty.png" width="18" height="18" alt="" decoding="async" />
+    <span data-lang="string_qk">清空</span>
+  </a>
+</div>
+<div class="co-right co-right-bg co-right-downs"
+  data-mac-user-ulog
+  data-api-base="/api"
+  data-ulog-del-ico="/theme/default/images/plog/plog-del-ico.png"
+  data-ulog-type="5"
+  data-page="downs"
+  data-is-guest="0"
+  data-url-login="/user/login">
+  <h2 data-lang="user_down_record">下载记录</h2>
+  <div class="gong gong-bulk">
+    <div class="gong-bulk__inner">
+      <a data-lang="string_qx" href="javascript:;" class="mac-ulog-cb-all">全选</a>
+      <a data-lang="string_fx" href="javascript:;" class="mac-ulog-cb-other">反选</a>
+      <a data-lang="string_sc" href="javascript:;" id="btnDel">删除</a>
+      <a data-lang="string_qk" href="javascript:;" id="btnClear2">清空</a>
+    </div>
+  </div>
+  <ul class="data__list clearfix"></ul>
+  <script type="application/json" data-records-json>{{ records|default({items: []})|json_encode|raw }}</script>
+  <p data-lang="string_loading" class="mac-ulog-loading muted">加载中~</p>
+  {# ：照 v10 服务端分页（每页至少 20 条），翻页带 mid。 #}
+  <div class="member-page">
+    {% set _rec = records|default({}) %}
+    {% include "default/html/user/_pager.twig" with {pg_page: _rec.page|default(1), pg_count: (_rec.total|default(0) / (_rec.per_page|default(20) ?: 20))|round(0, 'ceil'), pg_url: '/user/downs?'} only %}
+  </div>
+</div>
+{% endblock %}
+
+{% block user_scripts %}
+<script src="/theme/default/js/user-records-api.js"></script>
+{% endblock %}

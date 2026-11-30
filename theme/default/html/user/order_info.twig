@@ -1,0 +1,66 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block user_title %}{{ theme_lang('title_user_order_info', '订单详情') }}{% endblock %}
+
+{% block user_nav_title %}<span data-lang="ui_8054f719f7">订单详情</span>{% endblock %}
+
+{% block user_css %}
+<link rel="stylesheet" href="{{ asset('css/user-orders.css') }}">
+{% endblock %}
+
+{% block user_content %}
+<div class="m-nav">
+  <a href="/user/orders" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+  <span data-lang="ui_8054f719f7" class="mb-title">订单详情</span>
+</div>
+<div class="co-right co-right-bg">
+  <h2 data-lang="ui_8054f719f7" class="mac-plog-page-title">订单详情</h2>
+  <div id="order_detail" class="c-deflist">
+    <div class="c-deflist__row">
+      <span data-lang="string_pay_ddbh" class="c-deflist__lbl">订单编号</span>
+      <span class="c-deflist__val">{{ order.code|default('-') }}</span>
+    </div>
+    <div class="c-deflist__row">
+      <span data-lang="string_pay_ddje" class="c-deflist__lbl">订单金额</span>
+      <span class="c-deflist__val">{{ order.price|default(0) }} <span data-lang="ui_c16655df81">元</span></span>
+    </div>
+    <div class="c-deflist__row">
+      <span data-lang="string_jf" class="c-deflist__lbl">金币</span>
+      <span class="c-deflist__val">{{ order.points|default(0) }}</span>
+    </div>
+    <div class="c-deflist__row">
+      <span data-lang="ui_3fea7ca76c" class="c-deflist__lbl">状态</span>
+      <span class="c-deflist__val">
+        {% if order.status is defined and order.status == 1 %}
+        <span data-lang="ui_8d02a56220">已支付</span>
+        {% else %}
+        <span data-lang="ui_608afd772b">未支付</span>
+        {% endif %}
+      </span>
+    </div>
+    <div class="c-deflist__row">
+      <span data-lang="string_pay_zffs" class="c-deflist__lbl">支付方式</span>
+      <span class="c-deflist__val">{{ order.pay_type|default('-') }}</span>
+    </div>
+    <div class="c-deflist__row">
+      <span data-lang="ui_2240cc452c" class="c-deflist__lbl">下单时间</span>
+      <span class="c-deflist__val">{{ order.created_at|default(0)|friendly_date_i18n }}</span>
+    </div>
+    <div class="c-deflist__row">
+      <span data-lang="ui_05c5dc0485" class="c-deflist__lbl">支付时间</span>
+      <span class="c-deflist__val">
+        {% if order.pay_time is defined and order.pay_time > 0 %}
+        {{ order.pay_time|friendly_date_i18n }}
+        {% else %}
+        -
+        {% endif %}
+      </span>
+    </div>
+  </div>
+  {% if order.status is defined and order.status != 1 and order.code is defined %}
+  <div class="order-pay-action" style="margin-top:1rem;text-align:center;">
+    <a data-lang="ui_b0f9e82787" class="btn-brand btn-sub" href="/user/buy">去充值中心</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

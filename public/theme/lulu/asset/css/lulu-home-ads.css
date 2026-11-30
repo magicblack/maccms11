@@ -1,0 +1,357 @@
+/* ===========================================================================
+ * lulu 首页广告位：宫格横滑 / 轮播横幅 / VIP 宫格 / 分类横幅 / FloatingAdPair
+ * 对照 k5u-mirror pages-static/01-home + FloatingAdPair-*.css
+ * ========================================================================= */
+
+.lulu-ad-slot {
+    min-width: 0;
+    margin: 0;
+}
+.lulu-ad-slot + .lulu-sec,
+.lulu-sec + .lulu-ad-slot,
+.lulu-ad-slot + .lulu-ad-slot {
+    margin-top: 2px;
+}
+
+.lulu-ad-card {
+    min-width: 0;
+}
+.lulu-ad-card__action {
+    display: grid;
+    gap: 6px;
+    color: inherit;
+    text-decoration: none;
+}
+.lulu-ad-card__media {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--k-surface-1, #1a1e2b);
+    border: 1px solid rgba(255,255,255,.08);
+}
+.lulu-ad-card__media img,
+.lulu-ad-card__media .vv-image,
+.lulu-ad-card__media picture,
+.lulu-ad-card__media > span {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.lulu-ad-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.lulu-ad-card__badge {
+    position: absolute;
+    z-index: 1;
+    left: 6px;
+    top: 6px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 55%);
+    color: #fff;
+    font-size: 10px;
+    line-height: 1.4;
+    pointer-events: none;
+}
+.lulu-ad-card__title {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--k-text-muted);
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.lulu-ad-card--banner .lulu-ad-card__title {
+    text-align: left;
+    padding: 0 2px;
+    font-size: 12px;
+}
+
+/* demo gradient tiles (no external casino gifs) */
+.lulu-ad-card__media--demo {
+    background:
+      linear-gradient(135deg,
+        hsl(calc(340 + 28 * var(--demo-i, 1)), 78%, 58%),
+        hsl(calc(280 + 20 * var(--demo-i, 1)), 55%, 38%) 60%,
+        #151823);
+}
+.lulu-ad-card__media--demo::after {
+    content: "AD";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: rgb(255 255 255 / 78%);
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: .08em;
+}
+.lulu-ad-card__media--banner.lulu-ad-card__media--demo::after {
+    font-size: 22px;
+}
+.lulu-ad-card__media--demo[data-demo="1"] { --demo-i: 1; }
+.lulu-ad-card__media--demo[data-demo="2"] { --demo-i: 2; }
+.lulu-ad-card__media--demo[data-demo="3"] { --demo-i: 3; }
+.lulu-ad-card__media--demo[data-demo="4"] { --demo-i: 4; }
+.lulu-ad-card__media--demo[data-demo="5"] { --demo-i: 5; }
+.lulu-ad-card__media--demo[data-demo="6"] { --demo-i: 6; }
+.lulu-ad-card__media--demo[data-demo="7"] { --demo-i: 7; }
+.lulu-ad-card__media--demo[data-demo="8"] { --demo-i: 8; }
+.lulu-ad-card__media--demo[data-demo="9"] { --demo-i: 9; }
+.lulu-ad-card__media--demo[data-demo="10"] { --demo-i: 10; }
+.lulu-ad-card__media--demo[data-demo="11"] { --demo-i: 11; }
+.lulu-ad-card__media--demo[data-demo="12"] { --demo-i: 12; }
+
+/* 首页_宫格：横滑，约 6 列可视 */
+.lulu-ad-slot--grid-h {
+    padding: 4px 0 6px;
+}
+.lulu-ad-hscroll {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    padding: 0;
+}
+.lulu-ad-hscroll::-webkit-scrollbar { display: none; }
+.lulu-ad-hscroll .lulu-ad-card {
+    flex: 0 0 calc((100% - 30px) / 6);
+    min-width: 64px;
+    max-width: 120px;
+    scroll-snap-align: start;
+}
+@media (max-width: 420px) {
+    .lulu-ad-hscroll .lulu-ad-card {
+        flex-basis: calc((100% - 30px) / 6);
+        min-width: 52px;
+        max-width: none;
+    }
+}
+
+/* VIP 下宫格：6 列 */
+.lulu-ad-slot--vip-grid {
+    padding: 6px 0 8px;
+}
+.lulu-ad-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+}
+@media (max-width: 420px) {
+    .lulu-ad-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 5px;
+    }
+}
+
+/* 轮播横幅：外层高≈media(2.33333/1)；指示点叠 media 底（对照源站 absolute bottom:8px） */
+.lulu-ad-slot--carousel {
+    position: relative;
+    padding: 0;
+}
+.lulu-ad-carousel__viewport {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+}
+.lulu-ad-carousel__track {
+    display: flex;
+    width: 100%;
+    transition: transform .35s ease;
+}
+.lulu-ad-carousel__slide {
+    box-sizing: border-box;
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 100%;
+    max-width: 100%;
+}
+/* 源站 vv-ad-carousel media ≈ 2.33333/1（7:3）；分类横幅仍 4/1 */
+.lulu-ad-slot--carousel .lulu-ad-card__media {
+    aspect-ratio: 2.33333 / 1;
+}
+/* 源站 .vv-ad-carousel .vv-ad-card__title{display:none} — 勿把 title 撑出 media 外 */
+.lulu-ad-slot--carousel .lulu-ad-card__title {
+    display: none !important;
+}
+.lulu-ad-carousel__slide:not(.is-active) {
+    /* keep in track for transform carousel; visibility via track position */
+}
+.lulu-ad-carousel__indicators {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+    z-index: 3;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+    pointer-events: none;
+}
+.lulu-ad-carousel__dot {
+    width: 7px;
+    height: 7px;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 55%);
+    opacity: 1;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: width .2s ease, background .2s ease;
+}
+.lulu-ad-carousel__dot.is-active {
+    width: 20px;
+    height: 7px;
+    border-radius: 999px;
+    background: #ff5d79 !important;
+}
+html.light .lulu-ad-carousel__dot {
+    background: rgb(255 255 255 / 55%);
+}
+html.light .lulu-ad-carousel__dot.is-active {
+    background: #ff5d79 !important;
+}
+
+/* 分类横幅 — 源站外框 h≈90 / radius 9；勿动轮播 aspect 2.333 */
+.lulu-ad-slot--cat-banner {
+    padding: 0;
+    margin: 0;
+}
+.lulu-ad-slot--cat-banner .lulu-ad-banner {
+    margin: 0;
+}
+.lulu-ad-slot--cat-banner .lulu-ad-card__action {
+    gap: 0;
+}
+/* 源站横幅无标题行；标题会把外框从 ~90 撑到 ~127 */
+.lulu-ad-slot--cat-banner .lulu-ad-card__title {
+    display: none !important;
+}
+.lulu-ad-slot--cat-banner .lulu-ad-card__media,
+.lulu-ad-slot--cat-banner .lulu-ad-banner .lulu-ad-card__media {
+    border-radius: 9px;
+    aspect-ratio: 4 / 1;
+    width: 100%;
+    /* 防空 media / 子 span height:100% 把 aspect-ratio 塌成 ~0 */
+    min-height: 0;
+    height: auto;
+}
+.lulu-ad-slot--cat-banner .lulu-ad-card__media > span.lulu-ad-card__badge {
+    height: auto;
+    width: auto;
+}
+/* 宫格/VIP 圆角跟源 9px（仅首页广告槽） */
+.lulu-ad-slot--grid-h .lulu-ad-card__media,
+.lulu-ad-slot--vip-grid .lulu-ad-card__media,
+.lulu-ad-slot--vip .lulu-ad-card__media {
+    border-radius: 9px;
+}
+
+/* FloatingAdPair（源站 DnHz23EP.css 口径） */
+.floating-ad-pair {
+    z-index: 88;
+    inset: 0;
+    pointer-events: none;
+    --floating-ad-size: clamp(62px, 16vw, 86px);
+    --site-bottom-nav-space: calc(var(--k-bottom-nav-h, 3.75rem) + var(--k-safe-bottom, 0px));
+}
+.floating-ad-pair--fixed { position: fixed; }
+.floating-ad-pair--absolute { position: absolute; }
+.floating-ad-pair__item {
+    position: absolute;
+    bottom: calc(var(--site-bottom-nav-space) + 16px);
+    width: var(--floating-ad-size);
+    pointer-events: auto;
+}
+.floating-ad-pair__item.is-left { left: max(8px, env(safe-area-inset-left, 0px)); }
+.floating-ad-pair__item.is-right { right: max(8px, env(safe-area-inset-right, 0px)); }
+.floating-ad-pair__close {
+    position: absolute;
+    z-index: 2;
+    top: -7px;
+    right: -7px;
+    display: grid;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(255,255,255,.72);
+    border-radius: 50%;
+    background: #16141cc7;
+    box-shadow: 0 3px 10px #0000003d;
+    color: #fff;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
+}
+.floating-ad-pair__close svg { width: 13px; height: 13px; }
+.floating-ad-pair .vv-ad-card__media,
+.floating-ad-pair__media {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+    border: 1px solid rgba(255,255,255,.36);
+    border-radius: 12px;
+    box-shadow: 0 9px 24px #1e182642;
+    background: var(--k-surface-1, #1a1e2b);
+}
+.floating-ad-pair__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.floating-ad-pair .vv-ad-card__title { display: none; }
+.floating-ad-pair__item.is-dismissed { display: none !important; }
+@media not (max-width: 760px) {
+    .floating-ad-pair__item { bottom: 24px; }
+}
+
+
+html.light .floating-ad-pair__media {
+    border-color: rgba(0,0,0,.12);
+    box-shadow: 0 9px 24px rgb(30 24 38 / 18%);
+}
+
+html.light .lulu-ad-card__media {
+    border-color: rgb(0 0 0 / 8%);
+}
+
+/* 对照源站 HomePage .v3-home__category-banner-row：display:grid; gap:8px；
+   ≥900px 一行最多 2 列。单子行 :only-child 拉满整行，避免半宽靠左。 */
+.v3-home__category-banner-row {
+    display: grid;
+    min-width: 0;
+    gap: 8px;
+    margin: 0;
+}
+/* 行与行之间也用同一 8px，避免尾部成对行在移动端一列时「行内 8px、行间 0」疏密不一；
+   并清掉 .lulu-ad-slot + .lulu-ad-slot 的 2px，避免叠在 grid gap 上。 */
+.v3-home__category-banner-row + .v3-home__category-banner-row {
+    margin-top: 8px;
+}
+.v3-home__category-banner-row > .lulu-ad-slot,
+.v3-home__category-banner-row > .lulu-ad-slot--cat-banner,
+.v3-home__category-banner-row > .v3-home__category-banner {
+    overflow: hidden;
+    min-width: 0;
+    margin: 0;
+    border-radius: 9px;
+}
+@media (min-width: 900px) {
+    .v3-home__category-banner-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .v3-home__category-banner-row > :only-child {
+        grid-column: 1 / -1;
+    }
+}

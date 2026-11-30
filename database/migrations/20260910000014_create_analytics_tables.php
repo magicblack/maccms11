@@ -1,0 +1,161 @@
+<?php
+
+declare(strict_types=1);
+
+use think\migration\Migrator;
+
+/**
+ * 由 schema 快照生成（分区 13），等价性由 schema diff 验收。
+ * 以后调整结构请新增 migration，不要改本文件。
+ */
+final class CreateAnalyticsTables extends Migrator
+{
+    public function change(): void
+    {
+        $this->table('analytics_session', ['id' => false, 'primary_key' => 'id', 'engine' => 'InnoDB', 'collation' => 'utf8mb4_0900_ai_ci', 'comment' => '运营统计-会话'])
+            ->addColumn('id', 'biginteger', ['signed' => false, 'null' => false, 'identity' => true, 'comment' => '会话 ID'])
+            ->addColumn('session_key', 'string', ['limit' => 64, 'null' => false, 'comment' => '服务端生成或客户端上报的会话标识'])
+            ->addColumn('visitor_id', 'string', ['limit' => 64, 'null' => false, 'default' => '', 'comment' => '匿名访客标识（cookie/device）'])
+            ->addColumn('user_id', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '会员 ID，0=未登录'])
+            ->addColumn('device_type', 'string', ['limit' => 16, 'null' => false, 'default' => '', 'comment' => '设备类型 web/h5/android/ios'])
+            ->addColumn('os', 'string', ['limit' => 32, 'null' => false, 'default' => '', 'comment' => '操作系统'])
+            ->addColumn('browser', 'string', ['limit' => 32, 'null' => false, 'default' => '', 'comment' => '浏览器'])
+            ->addColumn('app_version', 'string', ['limit' => 32, 'null' => false, 'default' => '', 'comment' => '客户端版本号'])
+            ->addColumn('region_code', 'string', ['limit' => 16, 'null' => false, 'default' => '', 'comment' => '地区简码'])
+            ->addColumn('lang', 'string', ['limit' => 12, 'null' => false, 'default' => '', 'comment' => '会话语言（URL 前缀）'])
+            ->addColumn('channel', 'string', ['limit' => 64, 'null' => false, 'default' => '', 'comment' => '来源渠道 utm/应用市场等'])
+            ->addColumn('entry_path', 'string', ['limit' => 512, 'null' => false, 'default' => '', 'comment' => '落地路径'])
+            ->addColumn('exit_path', 'string', ['limit' => 512, 'null' => false, 'default' => '', 'comment' => '离开前最后路径'])
+            ->addColumn('page_count', 'smallinteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '会话内页面浏览数'])
+            ->addColumn('duration_sec', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '会话时长（秒）'])
+            ->addColumn('is_bounce', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '是否跳出会话 0=否 1=是（仅 1 次浏览）'])
+            ->addColumn('started_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '会话开始时间'])
+            ->addColumn('ended_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '会话结束时间'])
+            ->addIndex(['session_key'], ['name' => 'uk_session_key', 'unique' => true])
+            ->addIndex(['started_at'], ['name' => 'idx_started'])
+            ->addIndex(['user_id'], ['name' => 'idx_user'])
+            ->addIndex(['visitor_id'], ['name' => 'idx_visitor'])
+            ->addIndex(['device_type', 'started_at'], ['name' => 'idx_device_date'])
+            ->create();
+
+        $this->table('analytics_pageview', ['id' => false, 'primary_key' => 'id', 'engine' => 'InnoDB', 'collation' => 'utf8mb4_0900_ai_ci', 'comment' => '运营统计-页面浏览明细'])
+            ->addColumn('id', 'biginteger', ['signed' => false, 'null' => false, 'identity' => true, 'comment' => '浏览 ID'])
+            ->addColumn('session_id', 'biginteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '会话 ID -> analytics_session.id'])
+            ->addColumn('visitor_id', 'string', ['limit' => 64, 'null' => false, 'default' => '', 'comment' => '匿名访客标识（cookie/device）'])
+            ->addColumn('user_id', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '会员 ID，0=未登录'])
+            ->addColumn('path', 'string', ['limit' => 512, 'null' => false, 'default' => '', 'comment' => '路径或路由'])
+            ->addColumn('lang', 'string', ['limit' => 12, 'null' => false, 'default' => '', 'comment' => 'URL 语言前缀'])
+            ->addColumn('mid', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '内容模块，0=非内容页'])
+            ->addColumn('rid', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '内容 ID，0=非内容页'])
+            ->addColumn('type_id', 'smallinteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '内容分类 ID，便于按类聚合'])
+            ->addColumn('stay_ms', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '停留毫秒（离开页或心跳上报）'])
+            ->addColumn('prev_path', 'string', ['limit' => 512, 'null' => false, 'default' => '', 'comment' => '上一页路径，用于路径漏斗'])
+            ->addColumn('referer_host', 'string', ['limit' => 255, 'null' => false, 'default' => '', 'comment' => '来源域名'])
+            ->addColumn('stat_date', 'date', ['null' => false, 'comment' => '统计日（站点时区自然日）'])
+            ->addColumn('created_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '浏览时间'])
+            ->addIndex(['session_id', 'created_at'], ['name' => 'idx_session_time'])
+            ->addIndex(['stat_date'], ['name' => 'idx_stat_date'])
+            ->addIndex(['mid', 'rid', 'created_at'], ['name' => 'idx_content'])
+            ->addIndex(['type_id', 'created_at'], ['name' => 'idx_type_time'])
+            ->create();
+
+        $this->table('analytics_event', ['id' => false, 'primary_key' => 'id', 'engine' => 'InnoDB', 'collation' => 'utf8mb4_0900_ai_ci', 'comment' => '运营统计-通用事件'])
+            ->addColumn('id', 'biginteger', ['signed' => false, 'null' => false, 'identity' => true, 'comment' => '事件 ID'])
+            ->addColumn('code', 'string', ['limit' => 48, 'null' => false, 'comment' => '事件编码 ad_click / pay_intent / …'])
+            ->addColumn('session_id', 'biginteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '会话 ID -> analytics_session.id'])
+            ->addColumn('visitor_id', 'string', ['limit' => 64, 'null' => false, 'default' => '', 'comment' => '匿名访客标识（cookie/device）'])
+            ->addColumn('user_id', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '会员 ID，0=未登录'])
+            ->addColumn('device_type', 'string', ['limit' => 16, 'null' => false, 'default' => '', 'comment' => '设备类型 web/h5/android/ios'])
+            ->addColumn('region_code', 'string', ['limit' => 16, 'null' => false, 'default' => '', 'comment' => '地区简码'])
+            ->addColumn('mid', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '关联内容模块，0=无'])
+            ->addColumn('rid', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '关联内容 ID，0=无'])
+            ->addColumn('props', 'json', ['null' => true, 'default' => null, 'comment' => '事件扩展属性'])
+            ->addColumn('stat_date', 'date', ['null' => false, 'comment' => '统计日（站点时区自然日）'])
+            ->addColumn('created_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '事件时间'])
+            ->addIndex(['code', 'created_at'], ['name' => 'idx_event_time'])
+            ->addIndex(['stat_date'], ['name' => 'idx_stat_date'])
+            ->addIndex(['session_id'], ['name' => 'idx_session'])
+            ->addIndex(['user_id', 'created_at'], ['name' => 'idx_user_time'])
+            ->create();
+
+        $this->table('analytics_day_overview', ['id' => false, 'primary_key' => 'stat_date', 'engine' => 'InnoDB', 'collation' => 'utf8mb4_0900_ai_ci', 'comment' => '运营统计-全站按日汇总'])
+            ->addColumn('stat_date', 'date', ['null' => false, 'comment' => '统计日（站点时区自然日）'])
+            ->addColumn('pv', 'biginteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '页面浏览量'])
+            ->addColumn('uv', 'biginteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '独立访客数'])
+            ->addColumn('session_cnt', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '会话数'])
+            ->addColumn('new_reg', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '新注册用户数'])
+            ->addColumn('user_login_dau', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '登录日活（当日有登录行为的用户数）'])
+            ->addColumn('user_active_mau', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '月活（自然月内去重活跃）'])
+            ->addColumn('order_paid_cnt', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '已支付订单笔数'])
+            ->addColumn('order_paid_amount', 'decimal', ['precision' => 14, 'scale' => 2, 'signed' => false, 'null' => false, 'default' => '0.00', 'comment' => '已支付订单金额'])
+            ->addColumn('recharge_amount', 'decimal', ['precision' => 14, 'scale' => 2, 'signed' => false, 'null' => false, 'default' => '0.00', 'comment' => '充值类金额'])
+            ->addColumn('ad_impression', 'biginteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '广告曝光数'])
+            ->addColumn('ad_click', 'biginteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '广告点击数'])
+            ->addColumn('avg_session_duration_sec', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '平均会话时长（秒）'])
+            ->addColumn('bounce_rate', 'decimal', ['precision' => 6, 'scale' => 2, 'null' => false, 'default' => '0.00', 'comment' => '跳出率 0-100'])
+            ->addColumn('retention_d1', 'decimal', ['precision' => 6, 'scale' => 2, 'null' => false, 'default' => '0.00', 'comment' => '次日留存率 0-100'])
+            ->addColumn('retention_d7', 'decimal', ['precision' => 6, 'scale' => 2, 'null' => false, 'default' => '0.00', 'comment' => '7 日留存率 0-100'])
+            ->addColumn('retention_d30', 'decimal', ['precision' => 6, 'scale' => 2, 'null' => false, 'default' => '0.00', 'comment' => '30 日留存率 0-100'])
+            ->addColumn('pv_web', 'biginteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => 'Web 端 PV'])
+            ->addColumn('pv_h5', 'biginteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => 'H5 端 PV'])
+            ->addColumn('pv_android', 'biginteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => 'Android 端 PV'])
+            ->addColumn('pv_ios', 'biginteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => 'iOS 端 PV'])
+            ->addColumn('pv_other', 'biginteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '其它/未知端 PV'])
+            ->addColumn('updated_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '本行汇总更新时间'])
+            ->create();
+
+        $this->table('analytics_day_dim', ['id' => false, 'primary_key' => ['stat_date', 'dim_type', 'dim_key'], 'engine' => 'InnoDB', 'collation' => 'utf8mb4_0900_ai_ci', 'comment' => '运营统计-按日多维切片（v10 代理键去掉）'])
+            ->addColumn('stat_date', 'date', ['null' => false, 'comment' => '统计日（站点时区自然日）'])
+            ->addColumn('dim_type', 'string', ['limit' => 32, 'null' => false, 'comment' => '维度类型，如 channel/device/region'])
+            ->addColumn('dim_key', 'string', ['limit' => 128, 'null' => false, 'comment' => '维度取值'])
+            ->addColumn('pv', 'biginteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '页面浏览量'])
+            ->addColumn('uv', 'biginteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '独立访客数'])
+            ->addColumn('session_cnt', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '会话数'])
+            ->addColumn('new_reg', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '新注册用户数'])
+            ->addColumn('dau', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '该切片下日活'])
+            ->addColumn('order_paid_cnt', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '已支付订单笔数'])
+            ->addColumn('order_paid_amount', 'decimal', ['precision' => 14, 'scale' => 2, 'signed' => false, 'null' => false, 'default' => '0.00', 'comment' => '已支付订单金额'])
+            ->addColumn('ad_click', 'biginteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '广告点击数'])
+            ->addColumn('updated_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '本行汇总更新时间'])
+            ->addIndex(['dim_type', 'stat_date'], ['name' => 'idx_dim_type_date'])
+            ->create();
+
+        $this->table('analytics_hour_dim', ['id' => false, 'primary_key' => ['stat_hour', 'dim_type', 'dim_key'], 'engine' => 'InnoDB', 'collation' => 'utf8mb4_0900_ai_ci', 'comment' => '运营统计-按小时多维'])
+            ->addColumn('stat_hour', 'datetime', ['null' => false, 'comment' => '整点时间，如 2026-04-15 08:00:00'])
+            ->addColumn('dim_type', 'string', ['limit' => 32, 'null' => false, 'default' => 'all', 'comment' => '维度类型，all=全站'])
+            ->addColumn('dim_key', 'string', ['limit' => 128, 'null' => false, 'default' => '', 'comment' => '维度取值'])
+            ->addColumn('pv', 'biginteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '页面浏览量'])
+            ->addColumn('uv', 'biginteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '独立访客数'])
+            ->addColumn('session_cnt', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '会话数'])
+            ->addColumn('updated_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '本行汇总更新时间'])
+            ->addIndex(['stat_hour'], ['name' => 'idx_hour'])
+            ->create();
+
+        $this->table('analytics_content_day', ['id' => false, 'primary_key' => ['stat_date', 'mid', 'rid'], 'engine' => 'InnoDB', 'collation' => 'utf8mb4_0900_ai_ci', 'comment' => '运营统计-内容按日效果'])
+            ->addColumn('stat_date', 'date', ['null' => false, 'comment' => '统计日（站点时区自然日）'])
+            ->addColumn('mid', 'tinyinteger', ['signed' => false, 'null' => false, 'comment' => '内容模块 1=vod 2=art 12=manga'])
+            ->addColumn('rid', 'integer', ['signed' => false, 'null' => false, 'comment' => '内容 ID'])
+            ->addColumn('type_id', 'smallinteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '内容分类 ID，冗余便于按类分析'])
+            ->addColumn('view_pv', 'biginteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '内容页浏览量'])
+            ->addColumn('view_uv', 'biginteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '内容页独立访客数'])
+            ->addColumn('play_or_read_cnt', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '播放/阅读次数'])
+            ->addColumn('avg_stay_ms', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '平均停留毫秒'])
+            ->addColumn('bounce_cnt', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '仅访问该内容即离开的会话数'])
+            ->addColumn('collect_add', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '当日新增收藏数'])
+            ->addColumn('want_add', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '当日新增想看数'])
+            ->addColumn('order_cnt', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '关联订单笔数（付费转化）'])
+            ->addColumn('order_amount', 'decimal', ['precision' => 14, 'scale' => 2, 'signed' => false, 'null' => false, 'default' => '0.00', 'comment' => '关联订单金额'])
+            ->addColumn('updated_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '本行汇总更新时间'])
+            ->addIndex(['stat_date', 'type_id'], ['name' => 'idx_date_type'])
+            ->addIndex(['stat_date', 'view_pv'], ['name' => 'idx_hot'])
+            ->create();
+
+        $this->table('analytics_retention_cohort', ['id' => false, 'primary_key' => ['cohort_date', 'cohort_type', 'return_day'], 'engine' => 'InnoDB', 'collation' => 'utf8mb4_0900_ai_ci', 'comment' => '运营统计-留存 cohort'])
+            ->addColumn('cohort_date', 'date', ['null' => false, 'comment' => 'cohort 基准日（常用注册日）'])
+            ->addColumn('cohort_type', 'string', ['limit' => 16, 'null' => false, 'default' => 'register', 'comment' => 'cohort 类型 register/first_play 等'])
+            ->addColumn('return_day', 'smallinteger', ['signed' => false, 'null' => false, 'comment' => '回访间隔天数 0=当日 1=次日'])
+            ->addColumn('user_cnt', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '该间隔日仍活跃的用户数'])
+            ->addColumn('updated_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '本行汇总更新时间'])
+            ->create();
+    }
+}

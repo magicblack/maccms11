@@ -1,0 +1,9 @@
+<a class="k-lcard" href="/vod">
+    <span class="k-lcard__poster">
+        <img class="k-lcard__img" src="{{ asset('images/placeholder/' ~ card.poster) }}" alt="{{ card.title }}" loading="lazy" decoding="async">
+        {% if card.badge %}<span class="k-lcard__badge">{{ card.badge }}</span>{% endif %}
+    </span>
+    <span class="k-lcard__title">{{ card.title }}</span>
+    <span class="k-lcard__meta">{{ card.meta }}</span>
+    {% if card.tag %}<span class="k-lcard__tag">{{ card.tag }}</span>{% endif %}
+</a>

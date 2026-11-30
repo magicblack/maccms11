@@ -1,0 +1,73 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+
+{% set nav_active = '' %}
+{% set tab_active = '' %}
+{% set show_topnav = false %}
+{% set _type = type|default({}) %}
+{% set _title = _type.name|default(page_title|default(T.t('pt_type', lang))) %}
+{% set _en = _type.en|default('') %}
+{% set _mid = _type.mid|default(0) %}
+{% set _base = _en != '' ? url_type({en: _en}) : '/type' %}
+{% set _years = _mid == 1 ? range("now"|date("Y"), "now"|date("Y") - 9) : [] %}
+{% set _pg = pagination|default({}) %}
+{% set _inf_on = _mid == 1 and _pg.total_pages|default(1) > 1 %}
+{% set _items = items|default([]) %}
+{% set _kids = children|default([]) %}
+
+{% block title %}{{ _title }} - {{ site.name }}{% endblock %}
+
+{% block fragment %}
+<div class="k-page k-browse" data-k-browse="type">
+    <header class="k-page__bar">
+        <a class="k-page__back" href="/vod" aria-label="{{ T.t('page_back', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'chevronL', size: 18} only %}</a>
+        <span class="k-page__bar-title">{{ _title }}</span>
+    </header>
+
+    <h1 class="k-page__title">{{ _title }}</h1>
+
+    {% if _kids|length %}
+    <nav class="k-browse-chans" aria-label="{{ T.t('ais_filters', lang)|default('子类') }}">
+        <a class="k-browse-chans__item is-active" href="{{ _base }}">{{ T.t('list_all', lang) }}</a>
+        {% for c in _kids|slice(0, 16) %}
+        {% set _cen = c.en|default('') %}
+        <a class="k-browse-chans__item" href="{% if _cen != '' %}{{ url_type({en: _cen}) }}{% else %}{{ _base }}?tid={{ c.id|default(0) }}{% endif %}">{{ c.name|default('') }}</a>
+        {% endfor %}
+    </nav>
+    {% endif %}
+
+    {% if _years|length %}
+    <nav class="k-chips k-chips--filters" aria-label="{{ T.t('list_year', lang) }}" data-k-filter>
+        <span class="k-chips__label">{{ T.t('list_year', lang) }}</span>
+        <a href="{{ _base }}">{{ T.t('list_all', lang) }}</a>
+        {% for y in _years %}
+        <a href="{{ _base }}?year={{ y }}">{{ y }}</a>
+        {% endfor %}
+    </nav>
+    {% endif %}
+
+    {% if _items|length %}
+    <div class="k-grid k-browse__grid" data-k-inf-target
+         {% if _inf_on %}data-k-infinite data-k-endpoint="/api/vods" data-k-page="{{ _pg.page|default(1) }}" data-k-total="{{ _pg.total_pages }}" data-k-perpage="{{ _pg.per_page|default(20) }}" data-k-kind="card"{% endif %}>
+        {% for it in _items %}
+        {% include 'kanju/html/widget/content_card.twig' with {it: it} %}
+        {% endfor %}
+    </div>
+    {% if _inf_on %}
+    <div class="k-loadmore"><span class="k-page__hint" data-k-inf-hint>{{ T.t('load_more', lang) }}</span></div>
+    {% elseif _pg.total_pages|default(1) > 1 %}
+    <nav class="k-pager" aria-label="{{ T.t('pager_next', lang) }}">
+        {% if _pg.page|default(1) > 1 %}
+        <a class="k-pager__btn" href="?page={{ _pg.page - 1 }}">{{ T.t('pager_prev', lang) }}</a>
+        {% endif %}
+        <span class="k-pager__now">{{ _pg.page|default(1) }} / {{ _pg.total_pages }}</span>
+        {% if _pg.page|default(1) < _pg.total_pages %}
+        <a class="k-pager__btn" href="?page={{ _pg.page + 1 }}">{{ T.t('pager_next', lang) }}</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="k-rail-empty">{{ empty_text|default('暂无内容') }}</div>
+    {% endif %}
+</div>
+{% endblock %}

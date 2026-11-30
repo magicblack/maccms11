@@ -1,0 +1,109 @@
+{% import "@shared/components.twig" as c %}
+<!DOCTYPE html>
+<html lang="{{ lang|default(site.default_lang|default('zh-Hans')) }}"{% if lang is defined and lang %} data-lang-routed="1"{% endif %}>
+<head>
+<meta charset="utf-8">
+<script src="{{ maccms.path_tpl }}page-builder-components/_shared/js/browser-ie-detect.js"></script>
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta name="renderer" content="webkit">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ maccms.site_name }}{% endblock %}</title>
+{% block meta %}
+<meta name="keywords" content="{{ maccms.site_keywords }}">
+<meta name="description" content="{{ maccms.meta_description|default(maccms.site_description) }}">
+{% endblock %}
+{% if page is defined and page.canonical is defined %}
+<link rel="canonical" href="{{ page.canonical }}">
+{% endif %}
+{% if page is defined and page.alternates is defined %}
+{% for alt in page.alternates %}
+<link rel="alternate" hreflang="{{ alt.lang }}" href="{{ alt.href }}">
+{% endfor %}
+{% endif %}
+{% set _pb_logo = theme('logo') %}
+{% set _pb_img = maccms.path_tpl ~ 'page-builder-components/_shared/img/' %}
+{% if _pb_logo.icon|default('') != '' %}
+<link rel="icon" href="{{ _pb_logo.icon|img_url }}">
+{% else %}
+<link rel="icon" type="image/png" sizes="32x32" href="{{ _pb_img }}favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="{{ _pb_img }}icon-192.png">
+{% endif %}
+<link rel="apple-touch-icon" sizes="180x180" href="{{ _pb_logo.webapp|default('') != '' ? _pb_logo.webapp|img_url : _pb_img ~ 'icon-180.png' }}">
+{% block theme_styles %}
+<link rel="stylesheet" href="{{ maccms.path_tpl }}asset/css/tokens.css">
+{% set _pb_td_override = mac_theme_override_css_href() %}
+{% if _pb_td_override %}<link rel="stylesheet" href="{{ _pb_td_override }}">
+{% endif %}
+<link rel="stylesheet" href="{{ maccms.path_tpl }}asset/css/pb-shell.css">
+{% endblock %}
+{% block page_css %}{% endblock %}
+<link rel="stylesheet" href="{{ maccms.path_tpl }}asset/css/pb-responsive.css">
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/site_nav/style.css">
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/site_footer/style.css">
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/notify_bell/style.css">
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/auth_modals/style.css">
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/auth_form/style.css">
+<script src="{{ maccms.path_tpl }}page-builder-components/auth_form/script.js" defer></script>
+{{ c.jsvar(maccms, csrf_token|default(''), user.user_id|default(0)) }}
+{% if maccms.path_tpl|default('') != '' %}
+{# share-sheet.css 改由 pb.chrome __PB_LAZY_MANIFEST.share 交互加载 #}
+<script src="{{ maccms.path_tpl }}page-builder-components/_shared/js/list-utils.js" defer></script>
+{% endif %}
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/theme_ads/style.css">
+<script src="{{ maccms.path_tpl }}page-builder-components/theme_ads/script.js" defer></script>
+{% if theme('head').text|default('') != '' %}
+{{ theme('head').text|raw }}
+{% endif %}
+{% block head %}{% endblock %}
+</head>
+<body class="pbs-body{% block page_class %}{% endblock %}" data-mid="{{ maccms.mid|default(0) }}" data-aid="{{ maccms.aid|default(0) }}"{% if maccms.user_auth_external_url|default('') != '' %} data-auth-external-url="{{ maccms.user_auth_external_url|e('html_attr') }}"{% endif %}>
+<div class="pbs-shell{% block shell_class %}{% endblock %}">
+  <aside class="pbs-shell__nav" aria-label="站点导航" data-lang-aria-label="string_sec_channels">
+    {% block shell_nav %}{% endblock %}
+  </aside>
+  <div class="pbs-shell__main">
+    {% block site_header %}{% endblock %}
+
+    {% block hero %}{% endblock %}
+
+    {% block above_wrap %}{% endblock %}
+
+    <div class="pbs-wrap">
+      {% block channel %}{% endblock %}
+      <div class="layout{% block layout_mod %} solo{% endblock %}">
+        <main id="main" class="pbs-main">{% block content %}{% endblock %}</main>
+        {% block sidebar %}{% endblock %}
+      </div>
+    </div>
+
+    {% set _pb_ads_page = block('page_class') %}
+    {% if 'page-member' not in _pb_ads_page and 'page-novel-read' not in _pb_ads_page and 'page-manga-play' not in _pb_ads_page %}
+    <div class="pb-ads-above-footer">
+      {% include "page-builder-components/theme_ads/template.twig" with {props: {slot: 'all'}} %}
+    </div>
+    {% endif %}
+
+    {% block footer %}{% endblock %}
+  </div>
+</div>
+
+{% if not user.user_id or mac_td_preview_mode() %}
+{% include "page-builder-components/auth_modals/template.twig" %}
+{% endif %}
+{% include "page-builder-components/_shared/share_sheet.twig" %}
+{% include "page-builder-components/_shared/confirm_dialog.twig" %}
+{% include "page-builder-components/_shared/recharge_sheet.twig" %}
+
+{{ c.runtime(maccms.path, '', '', maccms.path_tpl|default('')) }}
+{{ c.chrome(maccms.path, maccms.path_tpl|default('')) }}
+{% block foot %}{% endblock %}
+{% include "page-builder-components/_shared/site_analytics_code.twig" %}
+
+{% include "page-builder-components/theme_ads/template.twig" with {props: {slot: 'bottom'}} %}
+{% set _pb_ads_page = block('page_class') %}
+{% if block('layout_mod')|trim != 'play' and 'page-novel-read' not in _pb_ads_page and 'page-manga-play' not in _pb_ads_page %}
+{% include "page-builder-components/theme_ads/template.twig" with {props: {slot: 'double'}} %}
+{% endif %}
+{% include "page-builder-components/theme_ads/template.twig" with {props: {slot: 'sitejs'}} %}
+</body>
+</html>

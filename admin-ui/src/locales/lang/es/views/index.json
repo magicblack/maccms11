@@ -1,0 +1,10 @@
+{
+  "quickmenu": {
+    "kb1a369": "Formato requerido: 1. Nombre del menú,URL del menú; 2. Cada menú rápido ocupa una línea.",
+    "kc13365": "Admite rutas de módulos del sistema, rutas absolutas, direcciones remotas y separadores de línea (###).",
+    "k6685e3": "Menús rápidos personalizados",
+    "kf3971e": "Nombre del menú,URL del menú",
+    "k6ec5bc": "Configuración de menús rápidos",
+    "saveUnavailable": "Guardar el menú rápido aún no está disponible."
+  }
+}

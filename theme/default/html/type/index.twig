@@ -1,0 +1,149 @@
+{% extends htmx_request ? 'default/html/layout/fragment.twig' : 'default/html/layout/base.twig' %}
+
+{% set _seos = theme('seos') %}
+{% block title %}{% if type.mid == 2 and _seos.arti_name|default('') != '' %}{{ _seos.arti_name }}{% else %}{{ type.seo_title ?: type.name }} - {{ site.name }}{% endif %}{% endblock %}
+
+{% block meta %}
+{% if type.mid == 2 %}
+<meta name="keywords" content="{{ _seos.arti_key|default(type.seo_key|default('')) }}">
+<meta name="description" content="{{ _seos.arti_des|default(type.seo_des|default('')) }}">
+{% else %}
+{% if type.seo_des %}<meta name="description" content="{{ type.seo_des }}">{% endif %}
+{% if type.seo_key %}<meta name="keywords" content="{{ type.seo_key }}">{% endif %}
+{% endif %}
+{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/type-show.css') }}">
+{% if type.mid == 1 %}
+<link rel="stylesheet" href="{{ asset('css/vod-play-tagwall.css') }}">
+{% endif %}
+{% if type.mid == 2 %}
+<link rel="stylesheet" href="{{ asset('css/art-type.css') }}">
+{% elseif items is defined and items|length > 0 %}
+<link rel="stylesheet" href="{{ asset('css/vod-type.css') }}">
+{% endif %}
+{% endblock %}
+
+{% block friend_link %}
+{% if type.mid == 12 %}
+<div class="show-pc" style="max-width:30rem;margin:0 auto;">{% include 'default/html/widget/friend_link.twig' %}</div>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="mac-catalog-show mac-catalog-show--filter-collapsed" data-mid="{{ type.mid }}" data-type-id="{{ type.id }}">
+  <div class="member-wrap">
+    <div class="container">
+      {% include 'default/html/widget/ads.twig' with {slot: 'all'} %}
+      <div class="row">
+
+        {# 与原版 mac_catalog_filter_wrap 一致：shell > sticky > head（含 drawer）；漫画与电影/文章共用 #}
+        <div class="mac-catalog-show__filter-shell">
+          <div class="mac-catalog-show__filter-sticky">
+            {% include 'default/html/widget/type_filter_head.twig' %}
+            {% include 'default/html/widget/type_filter.twig' %}
+            {% include 'default/html/widget/type_filter_foot.twig' %}
+
+        {% if type.mid == 1 %}
+        {% include 'default/html/widget/tagwall.twig' with {tags: [], classes: [], type_name: type.name, hot: hot_words|default('')} %}
+        {% endif %}
+
+        <div class="pannel mac-catalog-show__panel clearfix">
+          <div class="mac-catalog-show__loading mac-hide"><span data-lang="string_topic_feed_loading">加载中…</span></div>
+          <div class="mac-catalog-show__error mac-hide"><span data-lang="string_load_err">加载失败，请稍后重试</span></div>
+          <div class="mac-catalog-show__empty{% if items is defined and items|length > 0 %} mac-hide{% endif %}">
+            <div class="no-data">
+              <div class="nodata-img"></div>
+              <p data-lang="ui_d627754e79" class="nodata-txt">暂无内容~~</p>
+            </div>
+          </div>
+          {{ block('fragment') }}
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block fragment %}
+{% import 'default/html/widget/poster_type_slot.twig' as poster_slot %}
+{% set _tid = type.id|default(0) %}
+{% set _poster = poster_slot.poster_class(_tid)|trim %}
+{% set _poster_style = poster_slot.poster_style(_tid)|trim %}
+{% if type.mid == 2 %}
+
+{% include 'default/html/widget/type_art.twig' %}
+{% include 'default/html/widget/type_paging.twig' with {pagination: pagination, type: type} %}
+{% else %}
+
+<ul class="vodlist mac-catalog-show__grid vod-show-grid {{ _poster }}{% if not (items is defined and items|length > 0) %} mac-hide{% endif %}"{% if _poster_style %} style="{{ _poster_style }}"{% endif %}>
+  {% for item in items|default([]) %}
+  {% include 'default/html/widget/vod_box.twig' with {item: item, num: loop.index, mid: type.mid, variant: 'show'} %}
+  {% endfor %}
+</ul>
+{% include 'default/html/widget/type_paging.twig' with {pagination: pagination, type: type} %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if type.mid == 1 %}
+<script defer src="/theme/default/js/vod-play-tagwall.js"></script>
+{% endif %}
+<script defer src="/theme/default/js/type-filter-extend.js"></script>
+<script>
+jQuery(function(){
+    // 折叠抽屉展开后 refresh navbarscroll（chip 由 type-filter-extend.js 异步灌入后再量宽）。
+    function refreshNavbarScrollStaged(){
+        if(window.MacTypeFilterExtend&&typeof window.MacTypeFilterExtend.refreshNavbarScrollStaged==='function'){
+            window.MacTypeFilterExtend.refreshNavbarScrollStaged();
+            return;
+        }
+        if(window.tplconfig&&typeof window.tplconfig.refreshNavbarScroll==='function'){
+            window.tplconfig.refreshNavbarScroll();
+        }
+    }
+
+    function setFilterCollapsed(root, collapsed){
+        if(!root)return;
+        root.classList.toggle('mac-catalog-show--filter-collapsed', collapsed);
+        root.querySelectorAll('[data-mac-filter-toggle]').forEach(function(btn){
+            btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            var lc=btn.querySelector('.mac-catalog-show__filter-toggle-label--collapse');
+            var le=btn.querySelector('.mac-catalog-show__filter-toggle-label--expand');
+            if(lc)lc.classList.toggle('mac-hide', collapsed);
+            if(le)le.classList.toggle('mac-hide', !collapsed);
+        });
+        var bd=root.querySelector('[data-mac-filter-backdrop]');
+        if(bd)bd.setAttribute('aria-hidden', collapsed ? 'true' : 'false');
+        if(!collapsed)refreshNavbarScrollStaged();
+    }
+
+    jQuery(document).on('click','[data-mac-filter-toggle]',function(e){
+        e.preventDefault();
+        var root=document.querySelector('.mac-catalog-show');
+        if(!root)return;
+        setFilterCollapsed(root, !root.classList.contains('mac-catalog-show--filter-collapsed'));
+    });
+    // 点遮罩收起筛选抽屉
+    jQuery(document).on('click','[data-mac-filter-backdrop]',function(e){
+        e.preventDefault();
+        var root=this.closest('.mac-catalog-show')||document.querySelector('.mac-catalog-show');
+        if(!root||root.classList.contains('mac-catalog-show--filter-collapsed'))return;
+        setFilterCollapsed(root, true);
+    });
+    // 分类页移动头自带 allMenu（id 可能不是 #allMenu），就近打开
+    jQuery(document).on('click','.mac-catalog-filter-head__mobile .head_menu_b .menu',function(e){
+        e.preventDefault();
+        var host=this.closest('.head_menu_b');
+        var m=host&&host.querySelector('.all_menu');
+        if(m)m.style.display=m.style.display==='none'||!m.style.display?'':'none';
+    });
+    jQuery(document).on('click','.mac-catalog-filter-head__mobile .close_menu,.mac-catalog-filter-head__mobile .all_menu_overlay',function(){
+        var m=this.closest('.all_menu');
+        if(m)m.style.display='none';
+    });
+});
+</script>
+{% endblock %}

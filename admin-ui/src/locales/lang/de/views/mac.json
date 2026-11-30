@@ -1,0 +1,10 @@
+{
+  "pending": {
+    "k9fd1a0": "Diese Funktion ist noch nicht verfügbar.",
+    "param": "Parameter",
+    "pageTitleFallback": "Funktion in Entwicklung"
+  },
+  "legacy": {
+    "pageTitleFallback": "Funktion"
+  }
+}

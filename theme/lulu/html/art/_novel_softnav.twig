@@ -1,0 +1,93 @@
+<script data-k-novel-softnav>
+(function () {
+  var DEFAULT_HREF = {{ (asset('css/lulu-novels.css') ~ '?v=1794764500')|json_encode|raw }};
+  function wantedHref() {
+    var host = document.querySelector('.novel-page[data-k-novel-css], .novel-detail-page[data-k-novel-css], .novel-inner-page[data-k-novel-css], .novel-reader-page[data-k-novel-css]');
+    if (host) {
+      var h = host.getAttribute('data-k-novel-css');
+      if (h) return h;
+    }
+    return DEFAULT_HREF;
+  }
+  function headNovels() {
+    return Array.prototype.slice.call(
+      document.head.querySelectorAll('link[rel="stylesheet"][href*="lulu-novels.css"]')
+    );
+  }
+  function needNovels() {
+    return !!document.querySelector('.novel-page, .novel-detail-page, .novel-inner-page, .novel-reader-page');
+  }
+  function sync() {
+    var need = needNovels();
+    var links = headNovels();
+    if (need) {
+      if (!links.length) {
+        var link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = wantedHref();
+        link.setAttribute('data-k-page-css-injected', '1');
+        link.setAttribute('data-k-novel-softnav', '1');
+        document.head.appendChild(link);
+      }
+      return;
+    }
+    for (var i = 0; i < links.length; i++) {
+      if (links[i].parentNode) links[i].parentNode.removeChild(links[i]);
+    }
+  }
+  window.__luluNovelSoftnavSync = sync;
+  if (!window.__luluNovelSoftnavBound) {
+    window.__luluNovelSoftnavBound = 1;
+    var evs = ['htmx:after:swap', 'htmx:afterSwap', 'htmx:after:settle', 'htmx:afterSettle'];
+    for (var i = 0; i < evs.length; i++) {
+      document.body.addEventListener(evs[i], function () { setTimeout(sync, 0); });
+    }
+  }
+  /* 软跳 history.back() 后，htmx 4 的 restore 请求会继承 body hx-push-url，
+     在已 pop 到的详情条目上再 push 一层同 URL，详情栏再 back 就仍停在详情。
+     恢复请求期间取消这次 push，不改壳层 initSafeBack。 */
+  if (!window.__luluHistoryRestoreNoPush) {
+    window.__luluHistoryRestoreNoPush = 1;
+    var restoreAt = 0;
+    function markRestore() { restoreAt = Date.now(); }
+    document.addEventListener('htmx:before:history:restore', markRestore);
+    document.addEventListener('htmx:beforeHistoryRestore', markRestore);
+    function blockRestorePush(e) {
+      var d = e && e.detail || {};
+      var hist = d.history || {};
+      if (hist.type !== 'push') return;
+      if (Date.now() - restoreAt > 4000) return;
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+    }
+    document.addEventListener('htmx:before:history:update', blockRestorePush);
+    document.addEventListener('htmx:beforeHistoryUpdate', blockRestorePush);
+    /* history restore 的 outerSync 可能让壳层 syncShellLayout 拿到已卸节点，
+       列表页的 data-k-hide-topnav 清不掉。按活 DOM 上的片段标记再同步一次。 */
+    function applyHideFlags(hideTop, hideTab) {
+      if (hideTop) document.documentElement.setAttribute('data-k-hide-topnav', '1');
+      else document.documentElement.removeAttribute('data-k-hide-topnav');
+      if (hideTab) document.documentElement.setAttribute('data-k-hide-tabbar', '1');
+      else document.documentElement.removeAttribute('data-k-hide-tabbar');
+    }
+    function resyncShellFromMarker() {
+      if (Date.now() - restoreAt > 4000) return;
+      var marker = document.querySelector('[data-k-shell-layout]');
+      if (marker) {
+        applyHideFlags(marker.getAttribute('data-k-hide-topnav') === '1', marker.getAttribute('data-k-hide-tabbar') === '1');
+        return;
+      }
+      /* 列表首屏是整页，htmx 快照里没有片段标记；返回列表时按页类型恢复顶栏。 */
+      var inner = document.querySelector('.novel-detail-page, .novel-inner-page, .novel-reader-page');
+      var list = document.querySelector('.novel-page');
+      if (inner) applyHideFlags(true, true);
+      else if (list) applyHideFlags(false, false);
+    }
+    ['htmx:after:swap', 'htmx:afterSwap', 'htmx:after:settle', 'htmx:afterSettle'].forEach(function (name) {
+      document.addEventListener(name, function () { setTimeout(resyncShellFromMarker, 0); });
+    });
+  }
+  // 当次 swap 内脚本执行时，壳层双次 ensurePageCss 已跑完 → 立即补挂
+  sync();
+  setTimeout(sync, 0);
+})();
+</script>

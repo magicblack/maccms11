@@ -1,0 +1,31 @@
+{
+  "k3ffbfd": "감사 상세",
+  "admin": "관리자",
+  "time": "시간",
+  "k0df848": "작업 감사",
+  "totalCount": "총 {n}건",
+  "opAction": "동작",
+  "target": "대상",
+  "result": "결과",
+  "success": "성공",
+  "failed": "실패",
+  "actionPlaceholder": "동작, 예: Vod/update",
+  "adminIdPlaceholder": "관리자 ID(0=시스템)",
+  "ipTruncated": "출처 IP",
+  "uaCategory": "기기 유형",
+  "requestSummary": "요청 요약",
+  "from": "시작일",
+  "to": "종료일",
+  "ua": {
+    "desktop": "데스크톱",
+    "mobile": "모바일",
+    "tablet": "태블릿",
+    "bot": "봇",
+    "unknown": "알 수 없음"
+  },
+  "keywordPlaceholder": "키워드(동작/계정/URI)",
+  "method": "메서드",
+  "uri": "요청 URL",
+  "httpCode": "상태 코드",
+  "request": "요청"
+}

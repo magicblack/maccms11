@@ -1,0 +1,179 @@
+{% extends htmx_request ? 'default/html/layout/fragment.twig' : 'default/html/layout/base.twig' %}
+
+{% block title %}{{ rank_title }} - {{ site.name }}{% endblock %}
+
+{% block meta %}
+<meta name="keywords" content="电影排行榜,电视剧排行榜,综艺排行榜,动漫排行榜,热播影视排行榜">
+<meta name="description" content="本站提供最新最全热播影视排行榜数据">
+{% endblock %}
+
+{% block page_css %}
+
+<link rel="stylesheet" href="{{ asset('css/index.css') }}">
+<link rel="stylesheet" href="{{ asset('css/label-rank.css') }}">
+<link rel="stylesheet" href="/theme/default/css/mac-cover-landscape-slot.css">
+{% endblock %}
+
+{% block body_attrs %} id="rankpage"{% endblock %}
+
+{% block content %}
+{% set _dims = [
+  {key: 'week',  label: '周榜', lang: 'string_zhoub', tab: 'tab1'},
+  {key: 'month', label: '月榜', lang: 'string_yueb', tab: 'tab2'},
+  {key: 'all',   label: '总榜', lang: 'string_zongb', tab: 'tab3'}
+] %}
+
+<div class="show-mobile">
+  <div id="ui-nav" class="m-nav">
+    <a href="javascript:MAC.GoBack()" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+    <span class="mb-title"{% if rank_title == '排行榜' %} data-lang="string_rank"{% endif %}>{{ rank_title }}</span>
+  </div>
+</div>
+
+<div class="member-wrap">
+  <div class="container home-unified white_pal">
+    {% include 'default/html/widget/ads.twig' with {slot: 'all'} %}
+    <div class="home-detail">
+      <div class="row">
+        <div class="pannel rankpage clearfix">
+          <div class="tabs">
+            {% for dim in _dims %}
+            <input type="radio" id="{{ dim.tab }}" name="tab-control"{% if loop.first %} checked{% endif %}>
+            {% endfor %}
+            <ul class="title_nav">
+              {% for dim in _dims %}
+              <li class="tab_rank" title="{{ dim.label }}" data-title="{{ dim.lang }}">
+                <label for="{{ dim.tab }}" role="button">
+                  <span data-lang="{{ dim.lang }}">{{ dim.label }}</span>
+                </label>
+              </li>
+              {% endfor %}
+            </ul>
+
+            <div class="content">
+              {% for dim in _dims %}
+              <section>
+                <h2 data-lang="{{ dim.lang }}">{{ dim.label }}</h2>
+                <div class="box rank_waterfall">
+                  <div class="latest-item js-label-rank-tab-root" id="js-label-rank-{{ dim.key }}-root" data-tab-key="{{ dim.key }}">
+                    
+                    <div class="img-list dis show-pc" id="js-label-rank-{{ dim.key }}-pc-list">
+                      {% for row in rank_rows[dim.key]|default([]) %}
+                      <div class="rank_info rank_info--v">
+                        <div class="list_info">
+                          <div class="pannel_head clearfix">
+                            <h3 class="title">{% if rank_title == '排行榜' %}<span data-lang="string_type_rank_named" data-lang-vars="{{ {name: row.type.name}|json_encode }}">{{ row.type.name }}排行榜</span>{% else %}{{ row.type.name }}{{ rank_title }}{% endif %}</h3>{#- i18n-ignore：rank_title 是站长配置的标题，出厂值「排行榜」才挂键 -#}
+                          </div>
+                          <ul class="part_rows">
+                            {% for item in row.items|default([]) %}
+                            {% include 'default/html/widget/label_rank_item.twig' with {
+                              item: item, num: loop.index,
+                              section_type_name: row.type.name
+                            } %}
+                            {% else %}
+                            <li class="home-csr-empty home-rank-empty">
+                              <div class="no-data">
+                                <div class="nodata-img"></div>
+                                <p data-lang="ui_d627754e79" class="nodata-txt">暂无内容~~</p>
+                              </div>
+                            </li>
+                            {% endfor %}
+                          </ul>
+                        </div>
+                      </div>
+                      {% endfor %}
+                    </div>
+
+                    
+                    <div class="hu-rank-mobile show-mobile">
+                      <div class="hu-rank-nav-swiper swiper-container">
+                        <div class="swiper-wrapper" id="js-label-rank-{{ dim.key }}-mobile-nav">
+                          {% for row in rank_rows[dim.key]|default([]) %}
+                          <div class="swiper-slide" data-rank-type-id="{{ row.type.id }}">
+                            <button type="button" class="hu-rank-nav-item{% if loop.first %} is-active{% endif %}">{{ row.type.name }}</button>
+                          </div>
+                          {% endfor %}
+                        </div>
+                      </div>
+                      <div class="hu-rank-content-swiper swiper-container">
+                        <div class="swiper-wrapper" id="js-label-rank-{{ dim.key }}-mobile-content">
+                          {% for row in rank_rows[dim.key]|default([]) %}
+                          <div class="swiper-slide hu-rank-slide" data-rank-type-id="{{ row.type.id }}">
+                            <div class="rank_info rank_info--v rank_mobile_list">
+                              <div class="list_info">
+                                <div class="pannel_head clearfix">
+                                  <h3 class="title rank_t_m">{{ row.type.name }}</h3>
+                                </div>
+                                <ul class="part_rows">
+                                  {% for item in row.items|default([]) %}
+                                  {% include 'default/html/widget/label_rank_item.twig' with {
+                                    item: item, num: loop.index,
+                                    section_type_name: row.type.name
+                                  } %}
+                                  {% else %}
+                                  <li class="home-csr-empty home-rank-empty">
+                                    <div class="no-data">
+                                      <div class="nodata-img"></div>
+                                      <p data-lang="ui_d627754e79" class="nodata-txt">暂无内容~~</p>
+                                    </div>
+                                  </li>
+                                  {% endfor %}
+                                </ul>
+                              </div>
+                            </div>
+                          </div>
+                          {% endfor %}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      
+      {% include 'default/html/widget/friend_link.twig' %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block friend_link %}{% endblock %}
+
+{% block fragment %}
+
+<div class="img-list dis show-pc" id="js-label-rank-week-pc-list">
+  {% for row in rank_rows.week|default([]) %}
+  <div class="rank_info rank_info--v">
+    <div class="list_info">
+      <div class="pannel_head clearfix">
+        <h3 class="title">{% if rank_title == '排行榜' %}<span data-lang="string_type_rank_named" data-lang-vars="{{ {name: row.type.name}|json_encode }}">{{ row.type.name }}排行榜</span>{% else %}{{ row.type.name }}{{ rank_title }}{% endif %}</h3>{#- i18n-ignore：rank_title 是站长配置的标题，出厂值「排行榜」才挂键 -#}
+      </div>
+      <ul class="part_rows">
+        {% for item in row.items|default([]) %}
+        {% include 'default/html/widget/label_rank_item.twig' with {
+          item: item, num: loop.index, section_type_name: row.type.name
+        } %}
+        {% else %}
+        <li class="home-csr-empty home-rank-empty">
+          <div class="no-data">
+            <div class="nodata-img"></div>
+            <p data-lang="ui_d627754e79" class="nodata-txt">暂无内容~~</p>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+
+<script src="/theme/default/js/mac-catalog-media.js"></script>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+
+{% set nav_active = 'history' %}
+{% set hide_site_ads = true %}
+{% set tab_active = 'history' %}
+{% set hide_topnav_mobile = true %}
+{% set _title = T.t('member_plays', lang) %}
+
+{% block title %}{{ _title }} - {{ site.name }}{% endblock %}
+
+{% block fragment %}
+{% if guest|default(false) %}
+<div class="k-page k-hist" data-k-hist-guest>
+    {% include 'kanju/html/widget/library_mob_chrome.twig' with {lib_title: _title, lib_active: 'plays'} %}
+    <h2 class="k-lib__head-title">{{ _title }}</h2>
+    <p class="k-lib__empty"><span role="status" data-k-hist-status></span>
+        <button type="button" class="k-btn k-btn--primary" data-k-login>{{ T.t('rail_login', lang) }}</button>
+    </p>
+</div>
+{% else %}
+{# ：会员正文不 SSR 列表，由 Bearer 拉 /api/user/play-history-preview 填充 #}
+<div class="k-page k-hist" data-k-hist-page data-k-hist-api="1"
+     data-k-hist-mid="{{ mid|default(0) }}"
+     data-k-hist-page-n="{{ records.page|default(1) }}"
+     data-k-hist-per-page="{{ records.per_page|default(20) }}">
+    {% include 'kanju/html/widget/library_mob_chrome.twig' with {lib_title: _title, lib_active: 'plays'} %}
+
+    <div class="k-lib__head k-hist__head">
+        <h2 class="k-lib__head-title">
+            {{ _title }}
+            <span class="k-lib__count" data-k-hist-count>—</span>
+        </h2>
+        <div class="k-hist__tools">
+            <button type="button" class="k-hist__manage" data-k-hist-manage aria-pressed="false"
+                    data-k-done-label="{{ T.t('hist_manage_done', lang) }}">{{ T.t('hist_manage', lang) }}</button>
+            <button type="button" class="k-hist__clear" data-k-hist-clear="4">
+                {% include 'kanju/html/widget/icon.twig' with {name: 'trash', size: 15} only %}
+                <span>{{ T.t('hist_clear', lang) }}</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="k-hist__search-row">
+        <div class="k-hist__search">
+            <span class="k-hist__search-icon" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'search', size:15} only %}</span>
+            <input class="k-hist__search-input" type="search" data-k-hist-filter
+                   placeholder="{{ T.t('hist_search_ph', lang) }}" aria-label="{{ T.t('hist_search_ph', lang) }}">
+        </div>
+
+        <button type="button" class="k-hist__bulk" data-k-hist-bulk disabled hidden
+                data-k-label="{{ T.t('hist_del_selected', lang) }}">
+            <span data-k-hist-bulk-label>{{ T.t('hist_del_selected', lang) }}</span><span data-k-hist-bulk-n>0</span>
+        </button>
+    </div>
+    {% include 'kanju/html/widget/theme_ads.twig' with {slot: 'banner1', limit: 1} only %}
+
+    <nav class="k-hist__filters" aria-label="{{ T.t('hist_filter_label', lang) }}" data-k-hist-filters hidden></nav>
+
+    <div class="k-hist__list" data-k-hist-panel>
+        <p class="k-lib__empty" data-k-hist-loading role="status">{{ T.t('cal_loading', lang) }}</p>
+    </div>
+    {% include 'kanju/html/widget/theme_ads.twig' with {slot: 'all'} only %}
+</div>
+{% endif %}
+{% endblock %}

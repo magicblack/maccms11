@@ -1,0 +1,69 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block body_attrs %} class="mac-cards-wrap"{% endblock %}
+
+{% block user_title %}{{ theme_lang('title_user_cards', '充值卡记录') }}{% endblock %}
+
+{% block user_nav_title %}<span data-lang="user_czkjz">充值卡记录</span>{% endblock %}
+
+{% block user_css %}
+<link rel="stylesheet" href="{{ asset('css/user-cards.css') }}">
+{% endblock %}
+
+{% block user_content %}
+{% set card_items = cards.items|default([]) %}
+<div class="m-nav">
+  <a href="/user/index" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+  <span data-lang="user_czkjz" class="mb-title">充值卡记录</span>
+</div>
+<div class="co-right co-right-bg"
+  data-mac-user-cards
+  data-api-base="/api"
+  data-url-login="/user/login">
+  <div id="tab">
+    <div class="user-info">
+      <ul class="fn-clear">
+        <li class=""><a data-lang="user_zxczjl" href="/user/orders">在线充值记录</a></li>
+        <li data-lang="user_czkjz" class="cur">充值卡记录</li>
+      </ul>
+    </div>
+  </div>
+  <form class="mac-cards-redeem" id="fm-card-redeem" onsubmit="return false;">
+    <p class="mac-cards-redeem__row">
+      <span data-lang="mall_card_no" class="xiang">卡号</span>
+      <input type="text" name="card_no" class="member-input" placeholder="请输入充值卡号" data-placeholder="mall_redeem_card_no_ph" autocomplete="off">
+    </p>
+    <p class="mac-cards-redeem__row">
+      <span data-lang="mall_card_pwd" class="xiang">密码</span>
+      <input type="text" name="card_pwd" class="member-input" placeholder="请输入充值卡密码" data-placeholder="mall_redeem_card_pwd_ph" autocomplete="off">
+    </p>
+    <p class="mac-cards-redeem__submit">
+      <input type="button" id="btn_card_redeem" class="search-button" data-value="mall_redeem_card" value="兑换卡密">
+    </p>
+  </form>
+  <ul class="order__list mac-cards-list clearfix">
+    {% for card in card_items %}
+    <li class="mac-cards-item">
+      <div class="mac-cards-item__head">
+        <span class="mac-cards-item__code">{{ card.no|default('') }}</span>
+        <span class="mac-cards-item__status">{% if card.use_status is defined and card.use_status == 1 %}<span data-lang="ui_b59b0061e4">已使用</span>{% else %}<span data-lang="ui_869ec83e33">未使用</span>{% endif %}</span>
+      </div>
+      <div class="mac-cards-item__body">
+        <span class="mac-cards-item__value">{{ card.money|default('0') }} <span data-lang="ui_c16655df81">元</span>{% if card.points is defined and card.points %} · {{ card.points }} <span data-lang="ui_9f68a80798">积分</span>{% endif %}</span>
+        <span class="mac-cards-item__time">{{ card.used_at|default(card.created_at|default('')) }}</span>
+      </div>
+    </li>
+    {% else %}
+    <li data-lang="ui_b9db8476ee" class="mac-cards-empty empty-state">暂无记录</li>
+    {% endfor %}
+  </ul>
+  <div class="member-page">
+    {#- ：超过一页时出分页条（同 #816 其它会员页，v10 由 user-cards-list.js 填 .member-page） -#}
+    {% include "default/html/user/_pager.twig" with {pg_page: cards.page|default(1), pg_count: (cards.total|default(0) / (cards.per_page|default(20) ?: 20))|round(0, 'ceil'), pg_url: '/user/cards?'} only %}
+  </div>
+</div>
+{% endblock %}
+
+{% block user_scripts %}
+<script src="/theme/default/js/user-cards-api.js"></script>
+{% endblock %}

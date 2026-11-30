@@ -1,0 +1,362 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+{% import 'lulu/html/widget/cover_ratio.twig' as cover %}
+
+{% set nav_active = '' %}
+{% set tab_active = '' %}
+{% set show_topnav = false %}
+{% set hide_tabbar = true %}
+{% set page_title = site.name %}
+
+{% set hide_bottom_ads = true %}
+{% set hide_site_ads = true %}
+{% set hide_site_footer = true %}
+{% set show_floating_ads = false %}
+
+{% set _wd = wd|default('') %}
+{% set _pg = pagination|default({}) %}
+{% set _items = items|default([]) %}
+{% set _rate = rate_limited|default(false) %}
+{% set _retry = retry_after|default(3) %}
+{% set _ph = '输入片名、演员或内容关键词' %}
+
+{% set _svg_back = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" data-slot="icon"><path fill-rule="evenodd" d="M11.03 3.97a.75.75 0 0 1 0 1.06l-6.22 6.22H21a.75.75 0 0 1 0 1.5H4.81l6.22 6.22a.75.75 0 1 1-1.06 1.06l-7.5-7.5a.75.75 0 0 1 0-1.06l7.5-7.5a.75.75 0 0 1 1.06 0Z" clip-rule="evenodd"></path></svg>' %}
+{% set _svg_search = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-slot="icon"><path fill-rule="evenodd" d="M10.5 3.75a6.75 6.75 0 1 0 0 13.5 6.75 6.75 0 0 0 0-13.5ZM2.25 10.5a8.25 8.25 0 1 1 14.59 5.28l4.69 4.69a.75.75 0 1 1-1.06 1.06l-4.69-4.69A8.25 8.25 0 0 1 2.25 10.5Z" clip-rule="evenodd"></path></svg>' %}
+{% set _svg_moon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-slot="icon"><path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 0 1 .162.819A8.97 8.97 0 0 0 9 6a9 9 0 0 0 9 9 8.97 8.97 0 0 0 3.463-.69.75.75 0 0 1 .981.98 10.503 10.503 0 0 1-9.694 6.46c-5.799 0-10.5-4.7-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 0 1 .818.162Z" clip-rule="evenodd"></path></svg>' %}
+{% set _svg_x = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.47 5.47a.75.75 0 0 1 1.06 0L12 10.94l5.47-5.47a.75.75 0 1 1 1.06 1.06L13.06 12l5.47 5.47a.75.75 0 1 1-1.06 1.06L12 13.06l-5.47 5.47a.75.75 0 0 1-1.06-1.06L10.94 12 5.47 6.53a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"></path></svg>' %}
+
+{% block title %}{% if _wd != '' %}{{ _wd }} - {% endif %}搜索 - {{ _doc_site }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-search.css') }}?v=1794763200">
+{% endblock %}
+
+{% block fragment %}
+<div class="lulu-search" data-lulu-search data-wd="{{ _wd|e('html_attr') }}">
+
+  <header class="lulu-search__header">
+    <div class="lulu-search__header-inner">
+      <div class="site-header__compact-bar has-mobile-search">
+        <a class="site-header__compact-button is-back is-previous" href="/" data-k-safe-back aria-label="返回上一层" title="返回上一层">{{ _svg_back|raw }}</a>
+        <strong class="site-header__compact-title">搜索</strong>
+        <form class="video-search-form video-search-form--header site-header__mobile-search" method="get" action="/search" role="search" data-lulu-search-form autocomplete="off">
+          {{ _svg_search|raw }}
+          <input type="hidden" name="module" value="{{ module|default('all') }}">
+          <input type="search" name="wd" enterkeyhint="search" autocomplete="off" aria-label="搜索视频" placeholder="{{ _ph }}" value="{{ _wd }}">
+          <button class="video-search-form__clear" type="button" hidden aria-label="清除" data-lulu-search-clear>{{ _svg_x|raw }}</button>
+          <button class="video-search-form__submit" type="submit"{% if _wd == '' %} disabled{% endif %}> 搜索 </button>
+        </form>
+        <div class="site-header__compact-actions">
+          <button class="site-header__compact-button" type="button" data-k-theme-toggle aria-label="切换暗色主题">{{ _svg_moon|raw }}</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="vv-page-layout search-page" data-size="wide" style="--vv-page-layout-gutter: clamp(12px, 3vw, 28px); --vv-page-layout-block-start: clamp(14px, 4vw, 34px); --vv-page-layout-block-end: 32px;">
+    {% if _rate %}
+    <div class="search-page__rate" role="alert" data-k-search-rate data-retry-after="{{ _retry }}">
+      <h2>搜索过于频繁</h2>
+      <p>请稍后再试，或换个关键词。</p>
+      <p class="search-page__rate-acts">
+        <button type="button" data-k-search-retry>重试</button>
+        {% if ai_search_enabled|default(false) %}<a href="/ai-chat{% if _wd != '' %}?wd={{ _wd|url_encode }}{% endif %}">试试 AI</a>{% endif %}
+        <a href="/search/hub">浏览片库</a>
+      </p>
+    </div>
+    <nav class="search-page__hot" aria-label="热搜">
+      {% for w in hot_titles|default(hot_words|default([]))|slice(0, 10) %}
+      {% set _kw = w.keyword is defined ? w.keyword : w %}
+      <a href="/search?wd={{ _kw|url_encode }}">{{ _kw }}</a>
+      {% endfor %}
+    </nav>
+
+    {% elseif _wd != '' %}
+
+    {% set _page = _pg.page|default(1) %}
+    {% set _pages = _pg.total_pages|default(1) %}
+    {% set _total = _pg.total|default(_items|length) %}
+    {% set _ph_card = asset('images/placeholder/poster-1.svg') %}
+    <div class="search-results-page">
+      <header class="search-results-page__header">
+        <div>
+          <span>SEARCH RESULTS</span>
+          <h1>「{{ _wd }}」</h1>
+        </div>
+        {% if _pages > 1 %}
+        <small>第 {{ _page }} / {{ _pages }} 页</small>
+        {% elseif _total > 0 %}
+        <small>{{ _total }} 条结果</small>
+        {% endif %}
+      </header>
+
+      <section class="vv-video-list vv-video-list--grid">
+        {% if _items|length > 0 %}
+        <div class="vv-collection-layout vv-collection-layout--grid vv-video-list__items"
+             data-layout="grid" role="list" aria-label="视频网格列表"
+             style="--vv-collection-layout-gap: 10px; --vv-collection-layout-padding: 0px;">
+          {% for it in _items %}
+          {% set _id = it.id|default(0) %}
+          {% set _name = it.name|default(it.title|default('')) %}
+          {% set _pic = it.pic|default(it.pic_thumb|default('')) %}
+          {% set _series_ids = lulu_series_type_ids|default([]) %}
+          {% set _item_tid = it.type_id|default(0) %}
+          {% if it.url|default('') != '' %}
+            {% set _href = it.url %}
+          {% elseif _id and _item_tid and _item_tid in _series_ids %}
+            {% set _href = '/series/' ~ _id %}
+          {% else %}
+            {% set _href = _id ? url_vod(_id) : '#' %}
+          {% endif %}
+
+          {% set _mod_block = ['vod','topic','plot','art','manga','novel','live','short','series','user','ai'] %}
+          {% set _raw_cat = it.type_name|default(it.category|default(''))|trim %}
+          {% set _cat_low = _raw_cat|lower %}
+          {% set _cat_ok = _raw_cat != '' and _cat_low not in _mod_block and not (_raw_cat matches '/^\\d{4}-\\d{2}-\\d{2}/') %}
+          {% set _tags_raw = it.tags|default(it.classes|default([])) %}
+          {% if _tags_raw|length == 0 and it.tag|default('') != '' %}{% set _tags_raw = it.tag|split(',') %}{% endif %}
+          {% set _tags_clean = [] %}
+          {% for tg in _tags_raw %}
+            {% set _tgn = (tg.name is defined ? tg.name : tg)|trim %}
+            {% set _low = _tgn|lower %}
+            {% if _tgn != '' and _low not in _mod_block and not (_tgn matches '/^\\d{4}-\\d{2}-\\d{2}/') %}
+              {% set _tags_clean = _tags_clean|merge([_tgn]) %}
+            {% endif %}
+          {% endfor %}
+          {% set _mod = module|default('all')|lower %}
+          {% set _card_ar = _mod in ['art', 'manga', 'novel'] ? '3 / 4' : '16 / 9' %}
+          <div class="vv-collection-layout__item vv-video-list__item" role="listitem">
+            <a class="vv-video-card" href="{{ _href }}" aria-label="{{ _name }}" style="--vv-video-card-aspect-ratio: {{ _card_ar }}; --vv-video-card-title-lines: 2;">
+              <span class="vv-video-card__cover">
+                <span class="vv-image vv-image--loaded" data-state="loaded">
+                  <img class="vv-image__element" src="{{ _pic != '' ? _pic : _ph_card }}" alt="{{ _name }}" loading="lazy" decoding="async" style="object-fit: cover;" onerror="this.onerror=null;this.src='{{ _ph_card }}';">
+                </span>
+                {% if _cat_ok %}<span class="vv-video-card__category">{{ _raw_cat }}</span>{% endif %}
+              </span>
+              <span class="vv-video-card__body">
+                <span class="vv-video-card__title">{{ _name }}</span>
+                {% if _tags_clean|length > 0 %}
+                <span class="vv-video-card__meta">
+                  <span class="vv-video-card__tags">
+                    {% for _tgn in _tags_clean|slice(0, 2) %}
+                    <span class="vv-video-card__tag">{{ _tgn }}</span>
+                    {% endfor %}
+                  </span>
+                </span>
+                {% endif %}
+              </span>
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+        {% if _pages > 1 %}
+        <nav class="search-results-page__pagination" aria-label="搜索结果分页">
+          {% if _page > 1 %}
+          <a class="search-results-page__page-link" href="/search?wd={{ _wd|url_encode }}&amp;module={{ module|default('all')|url_encode }}&amp;page={{ _page - 1 }}">上一页</a>
+          {% endif %}
+          <span class="search-results-page__page-status">第 {{ _page }} / {{ _pages }} 页</span>
+          {% if _page < _pages %}
+          <a class="search-results-page__page-link" href="/search?wd={{ _wd|url_encode }}&amp;module={{ module|default('all')|url_encode }}&amp;page={{ _page + 1 }}">下一页</a>
+          {% endif %}
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="search-results-page__empty" role="status">
+          <strong class="search-results-page__empty-title">没有找到相关视频</strong>
+          <p class="search-results-page__empty-desc">换个关键词试试，或检查输入是否正确。</p>
+        </div>
+        {% endif %}
+      </section>
+    </div>
+
+    {% else %}
+
+    <header class="search-page__intro">
+      <span>SEARCH</span>
+      <h1>搜索视频</h1>
+      <p>{{ _ph }}</p>
+    </header>
+    <form class="video-search-form video-search-form--prominent search-page__form" method="get" action="/search" role="search" data-lulu-search-form autocomplete="off">
+      {{ _svg_search|raw }}
+      <input type="hidden" name="module" value="{{ module|default('all') }}">
+      <input type="search" name="wd" enterkeyhint="search" autocomplete="off" aria-label="搜索视频" placeholder="{{ _ph }}" value="" autofocus>
+      <button class="video-search-form__clear" type="button" hidden aria-label="清除" data-lulu-search-clear>{{ _svg_x|raw }}</button>
+      <button class="video-search-form__submit" type="submit" disabled> 搜索 </button>
+    </form>
+    <div class="search-page__discovery">
+      <section class="search-page__section search-page__history" aria-labelledby="search-history-title" data-lulu-search-history>
+        <header class="search-page__section-header">
+          <div>
+            <span>HISTORY</span>
+            <h2 id="search-history-title">搜索历史</h2>
+          </div>
+          <button class="search-page__clear-history" type="button" hidden aria-label="清空全部搜索历史" data-lulu-history-clear> 清空 </button>
+        </header>
+        <ul class="search-page__history-list" hidden data-lulu-history-list></ul>
+        <p class="search-page__section-empty" data-lulu-history-empty>暂无搜索记录</p>
+        <p class="search-page__sr-only" aria-live="polite" data-lulu-history-live></p>
+      </section>
+    </div>
+    {% endif %}
+  </div>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="site-footer__inner">
+      <div class="site-footer__identity">
+        {% set _bn = lulu_brand.name|default('') %}
+        {% if _bn != '' %}<strong class="site-footer__title">{{ _bn }}</strong>{% endif %}
+        <div class="site-footer__meta">
+          <span>© 2026{% if _bn != '' %} {{ _bn }}{% endif %}</span>
+        </div>
+      </div>
+      <aside class="adult-content-warning site-footer__adult-warning" role="note" aria-label="成年內容警告" lang="zh-Hant">
+        <header class="adult-content-warning__header">
+          <span class="adult-content-warning__age" aria-hidden="true">18+</span>
+          <div>
+            <strong class="adult-content-warning__title">成人內容提示</strong>
+            <span class="adult-content-warning__subtitle"> 僅限已達當地法定年齡人士瀏覽 </span>
+          </div>
+        </header>
+        <div class="adult-content-warning__content">
+          <p> 警告：如果您未滿18歲或您當地法律許可之法定年齡、或是對情色反感或是衛道人士建議您離開本站！ 本站歸類為限制級、限定為成年者已具有完整行為能力且願接受本站內影音內容、及各項條款之網友才可瀏覽，未滿18歲謝絕進入。 </p>
+          <p> 本站已遵照「iWIN網路內容防護機構」進行分類，如有家長發現未成年兒童 / 少年瀏覽此站、請按照此方法過濾本站內容『網站分級制度』 </p>
+        </div>
+      </aside>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var root = document.querySelector('[data-lulu-search]');
+  if (!root || root.hasAttribute('data-lulu-search-bound')) return;
+  root.setAttribute('data-lulu-search-bound', '1');
+
+  var LS_KEY = 'video-view:v3:search-history:v1:default:video-long';
+  var MAX = 12;
+  var xSvg = {{ _svg_x|json_encode|raw }};
+
+  function norm(s) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, 120);
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      var seen = {}, out = [];
+      for (var i = 0; i < arr.length; i++) {
+        var v = norm(arr[i]);
+        var k = v.toLocaleLowerCase();
+        if (!v || seen[k]) continue;
+        seen[k] = 1;
+        out.push(v);
+        if (out.length >= MAX) break;
+      }
+      return out;
+    } catch (e) { return []; }
+  }
+  function save(items) {
+    try {
+      if (!items.length) localStorage.removeItem(LS_KEY);
+      else localStorage.setItem(LS_KEY, JSON.stringify(items));
+    } catch (e) {}
+  }
+  function add(kw) {
+    var v = norm(kw);
+    if (!v) return;
+    var k = v.toLocaleLowerCase();
+    var cur = load().filter(function (x) { return x.toLocaleLowerCase() !== k; });
+    cur.unshift(v);
+    save(cur.slice(0, MAX));
+  }
+
+  function wireForm(form) {
+    if (!form) return;
+    var input = form.querySelector('input[type="search"]');
+    var submit = form.querySelector('.video-search-form__submit');
+    var clearBtn = form.querySelector('[data-lulu-search-clear]');
+    function sync() {
+      var v = norm(input && input.value);
+      if (submit) submit.disabled = !v;
+      if (clearBtn) clearBtn.hidden = !v;
+    }
+    if (input) {
+      input.addEventListener('input', sync);
+      sync();
+    }
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function () {
+        if (input) { input.value = ''; input.focus(); }
+        sync();
+      });
+    }
+    form.addEventListener('submit', function () {
+      if (input) add(input.value);
+    });
+  }
+  root.querySelectorAll('[data-lulu-search-form]').forEach(wireForm);
+
+  var wd = norm(root.getAttribute('data-wd') || '');
+  if (wd) add(wd);
+
+  var histRoot = root.querySelector('[data-lulu-search-history]');
+  if (histRoot) {
+    var listEl = histRoot.querySelector('[data-lulu-history-list]');
+    var emptyEl = histRoot.querySelector('[data-lulu-history-empty]');
+    var clearEl = histRoot.querySelector('[data-lulu-history-clear]');
+    var liveEl = histRoot.querySelector('[data-lulu-history-live]');
+
+    function render() {
+      var items = load();
+      if (!listEl || !emptyEl) return;
+      listEl.innerHTML = '';
+      if (!items.length) {
+        listEl.hidden = true;
+        emptyEl.hidden = false;
+        if (clearEl) clearEl.hidden = true;
+        return;
+      }
+      emptyEl.hidden = true;
+      listEl.hidden = false;
+      if (clearEl) clearEl.hidden = false;
+      items.forEach(function (kw) {
+        var li = document.createElement('li');
+        var go = document.createElement('button');
+        go.type = 'button';
+        go.className = 'search-page__history-keyword';
+        go.textContent = kw;
+        go.addEventListener('click', function () {
+          add(kw);
+          location.href = '/search?wd=' + encodeURIComponent(kw) + '&module=' + encodeURIComponent({{ module|default('all')|json_encode|raw }});
+        });
+        var rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'search-page__history-remove';
+        rm.setAttribute('aria-label', '删除搜索记录：' + kw);
+        rm.innerHTML = xSvg;
+        rm.addEventListener('click', function () {
+          save(load().filter(function (x) { return x.toLocaleLowerCase() !== kw.toLocaleLowerCase(); }));
+          if (liveEl) liveEl.textContent = '已删除搜索记录：' + kw;
+          render();
+        });
+        li.appendChild(go);
+        li.appendChild(rm);
+        listEl.appendChild(li);
+      });
+    }
+    if (clearEl) {
+      clearEl.addEventListener('click', function () {
+        save([]);
+        if (liveEl) liveEl.textContent = '搜索历史已清空';
+        render();
+      });
+    }
+    render();
+  }
+
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,14 @@
+{
+  "title": "관리 도우미",
+  "open": "도우미 열기",
+  "placeholder": "관리자 사용법을 물어보세요…",
+  "send": "보내기",
+  "thinking": "생각 중…",
+  "close": "닫기",
+  "roleUser": "나",
+  "roleAssistant": "도우미",
+  "disabled": "도우미가 꺼져 있거나 API 키가 없습니다. 시스템 → 관리 도우미 설정에서 활성화하세요.",
+  "networkError": "네트워크 오류입니다. 나중에 다시 시도하세요.",
+  "subtitle": "관리자 사용 도움말",
+  "emptyHint": "무엇이든 물어보세요. 예: 관리자를 어떻게 추가하나요?"
+}

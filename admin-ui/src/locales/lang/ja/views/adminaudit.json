@@ -1,0 +1,31 @@
+{
+  "k3ffbfd": "監査詳細",
+  "admin": "管理者",
+  "time": "時間",
+  "k0df848": "操作監査",
+  "totalCount": "合計 {n} 件",
+  "opAction": "操作",
+  "target": "対象",
+  "result": "結果",
+  "success": "成功",
+  "failed": "失敗",
+  "actionPlaceholder": "操作（例：Vod/update）",
+  "adminIdPlaceholder": "管理者 ID（0=システム）",
+  "ipTruncated": "接続元 IP",
+  "uaCategory": "デバイス種別",
+  "requestSummary": "リクエスト概要",
+  "from": "開始日",
+  "to": "終了日",
+  "ua": {
+    "desktop": "デスクトップ",
+    "mobile": "モバイル",
+    "tablet": "タブレット",
+    "bot": "ボット",
+    "unknown": "不明"
+  },
+  "keywordPlaceholder": "キーワード（操作/アカウント/URI）",
+  "method": "メソッド",
+  "uri": "リクエスト URL",
+  "httpCode": "ステータスコード",
+  "request": "リクエスト"
+}

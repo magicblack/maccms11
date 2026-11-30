@@ -1,0 +1,42 @@
+{# ：第三方登录入口，照 v10 `template/default/html/user/ajax_login.html:39-54`。
+   `oauth_providers` 由 `UserAuthPage` 给出（只含已开启且凭据齐全的 weixin / qq，顺序同 v10），为空时整块不输出。
+   授权地址由 `GET /api/oauth/{provider}/authorize` 返回（带一次性 state），点击时取到再跳转。 #}
+{% if oauth_providers|default([]) is not empty %}
+<div class="reg-ts">
+  <div class="reg-dl">
+    <h5 data-lang="user_bdfsdl">您还可以用以下方式登录</h5>
+    <ul>
+      {% for provider in oauth_providers %}
+      {% if provider == 'weixin' %}
+      <li><a class="reg-wx" href="/api/oauth/weixin/authorize" data-oauth-provider="weixin" aria-label="微信登录" data-aria-label="ui_d1f56abd6f"><i class="iconfont lishi">&#xe639;</i></a></li>
+      {% elseif provider == 'qq' %}
+      <li><a class="reg-qq" href="/api/oauth/qq/authorize" data-oauth-provider="qq" aria-label="QQ 登录" data-aria-label="ui_9b31c71a80"><i class="iconfont yonghu">&#xe637;</i></a></li>
+      {% endif %}
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+<script>
+(function () {
+  var links = document.querySelectorAll('a[data-oauth-provider]');
+  function fail(msg) {
+    if (window.MAC && typeof MAC.alert === 'function') { MAC.alert(msg, 'error'); }
+  }
+  Array.prototype.forEach.call(links, function (a) {
+    if (a.getAttribute('data-oauth-bound') === '1') return;
+    a.setAttribute('data-oauth-bound', '1');
+    a.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      fetch(a.getAttribute('href'), { headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .then(function (body) {
+          var url = body && body.data && body.data.authorize_url;
+          if (body && body.status === 'ok' && url) { window.location.href = (window.macPath || String)(url); return; }
+          fail((body && body.message) || '第三方登录暂不可用');
+        })
+        .catch(function () { fail('网络异常'); });
+    });
+  });
+})();
+</script>
+{% endif %}

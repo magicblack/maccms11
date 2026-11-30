@@ -1,0 +1,51 @@
+{# Starter T0: site map — 内容由 kit site_map 组件渲染 #}
+{% extends "html/layout/base.twig" %}
+{% block layout_mod %} list{% endblock %}
+{% block page_class %} pb-components-only page-map{% endblock %}
+{% block theme_styles %}
+<link rel="stylesheet" href="{{ maccms.path_tpl }}asset/css/tokens.css">
+{% set _pb_td_override = mac_theme_override_css_href() %}
+{% if _pb_td_override %}<link rel="stylesheet" href="{{ _pb_td_override }}">{% endif %}
+<link rel="stylesheet" href="{{ maccms.path_tpl }}asset/css/pb-shell.css">
+{% endblock %}
+{% block title %}{{ maccms.page_title|default(theme_lang('title_map', '网站地图')) }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/_shared/css/peers.css">
+<link rel="stylesheet" href="{{ maccms.path_tpl }}asset/css/pb-t0.css?v=2">
+
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/site_nav/style.css">
+<script src="{{ maccms.path_tpl }}page-builder-components/site_nav/script.js" defer></script>
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/notify_bell/style.css">
+<script src="{{ maccms.path_tpl }}page-builder-components/notify_bell/script.js" defer></script>
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/header_decor/style.css">
+<script src="{{ maccms.path_tpl }}page-builder-components/header_decor/script.js" defer></script>
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/channel_strip/style.css">
+<script src="{{ maccms.path_tpl }}page-builder-components/channel_strip/script.js" defer></script>
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/site_map/style.css">
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/site_footer/style.css">
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/bottom_nav/style.css">
+{% endblock %}
+
+{% block site_header %}
+  {% include 'page-builder-components/site_nav/template.twig' with {props: { max: 8, show_search: true, type_ids: [] }} %}
+{% endblock %}
+{% block channel %}
+  {% include 'page-builder-components/channel_strip/template.twig' with {props: { compact: false, show_icons: true, show_more: true, type_ids: [] }} %}
+  {# 横幅1 在栏目导航下方：页脚上方已不再挂 banner1，未经 Page Builder 编译的固定页在这里补上 #}
+  {% include 'page-builder-components/theme_ads/template.twig' with {props: {slot: 'banner1'}} %}
+{% endblock %}
+{% block content %}
+<section class="pb-t0 pb-t0--map" aria-labelledby="pb-t0-map-title">
+  <header class="pb-t0__hero">
+    <p class="pb-t0__kicker" data-lang="string_wzdt">导航</p>
+    <h1 class="pb-t0__title" id="pb-t0-map-title" data-lang="string_foot_ditu">网站地图</h1>
+    <p class="pb-t0__desc" data-lang="map_page_desc">按栏目快速浏览全站内容。</p>
+  </header>
+  {% include 'page-builder-components/site_map/template.twig' with {props: { recent_num: 24 }} %}
+</section>
+{% endblock %}
+{% block sidebar %}{% endblock %}
+{% block footer %}
+  {% include 'page-builder-components/site_footer/template.twig' with {props: { variant: 'default', copyright: '', show_nav: true, show_friends: true, logo: '' }} %}
+  {% include 'page-builder-components/bottom_nav/template.twig' with {props: {  }} %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{
+  "import": "Importer",
+  "k3e2741": "Activer l'analyse",
+  "k32b112": "Désactiver l'analyse",
+  "export": "Exporter",
+  "code": "Code",
+  "k5e68f5": "Fenêtre",
+  "current": "Actuel",
+  "k3b50a2": "Nouvelle fenêtre",
+  "kdb5fb2": "Statut d'analyse",
+  "k2b3e9e": "API séparée",
+  "k61e640": "Importer des téléchargeurs",
+  "kf47098": "Cliquez ou déposez un fichier exporté",
+  "k0ebe4d": "ou collez le contenu exporté",
+  "k7613bc": "Téléchargeur",
+  "editDownloader": "Modifier le téléchargeur",
+  "addDownloader": "Ajouter un téléchargeur"
+}

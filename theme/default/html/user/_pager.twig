@@ -1,0 +1,19 @@
+{# 会员中心分页条。
+   入参：pg_page 当前页、pg_count 总页数、pg_url 不含 page 的地址（如 `/user/cash?` 或 `/user/reward?level=2&`）。
+   只有一页时不输出。 #}
+{% if pg_count > 1 %}
+{% set _cur  = pg_page < 1 ? 1 : (pg_page > pg_count ? pg_count : pg_page) %}
+{% set _from = _cur - 2 < 1 ? 1 : _cur - 2 %}
+{% set _to   = _from + 4 > pg_count ? pg_count : _from + 4 %}
+{% set _from = _to - 4 < 1 ? 1 : _to - 4 %}
+<ul class="page text-center cleafix" data-member-pager data-page="{{ _cur }}" data-pagecount="{{ pg_count }}">
+  <li><a href="{{ pg_url }}page=1"{% if _cur <= 1 %} class="btns-disad"{% endif %} data-lang="string_home">首页</a></li>
+  <li><a href="{{ pg_url }}page={{ _cur > 1 ? _cur - 1 : 1 }}"{% if _cur <= 1 %} class="btns-disad"{% endif %} data-lang="string_syy" data-pager-prev>上一页</a></li>
+  {% for n in _from.._to %}
+  <li class="hidden-xs{% if n == _cur %} active{% endif %}"><a href="{{ pg_url }}page={{ n }}">{{ n }}</a></li>
+  {% endfor %}
+  <li class="hidden-xs active"><span class="num btns-disad">{{ _cur }}/{{ pg_count }}</span></li>
+  <li><a href="{{ pg_url }}page={{ _cur < pg_count ? _cur + 1 : pg_count }}"{% if _cur >= pg_count %} class="btns-disad"{% endif %} data-lang="string_xyy" data-pager-next>下一页</a></li>
+  <li><a href="{{ pg_url }}page={{ pg_count }}"{% if _cur >= pg_count %} class="btns-disad"{% endif %} data-lang="string_last_page">尾页</a></li>
+</ul>
+{% endif %}

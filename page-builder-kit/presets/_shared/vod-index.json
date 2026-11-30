@@ -1,0 +1,81 @@
+{
+    "template": "vod/index",
+    "layout": "base",
+    "page_type": "list",
+    "layout_mod": "list",
+    "regions": {
+        "site_header": [
+            {
+                "component": "site_nav",
+                "props": {
+                    "max": 8,
+                    "show_search": true,
+                    "type_ids": []
+                }
+            }
+        ],
+        "hero": [],
+        "channel": [
+            {
+                "component": "channel_strip",
+                "props": {
+                    "compact": true,
+                    "chip_limit": 11,
+                    "show_icons": true,
+                    "show_more": true,
+                    "type_ids": [],
+                    "show_live": false,
+                    "show_gbook": true,
+                    "show_map": true
+                }
+            }
+        ],
+        "content": [
+            {
+                "component": "section",
+                "props": {
+                    "title": "最近更新",
+                    "variant": "plain",
+                    "icon": "fire",
+                    "head_sort": "vod_index",
+                    "sort_route": "index",
+                    "show_more": false,
+                    "title_key": "string_zuijingx"
+                },
+                "slots": {
+                    "body": [
+                        {
+                            "component": "vod_list",
+                            "props": {
+                                "num": 48,
+                                "by": "time",
+                                "order": "desc",
+                                "type": 0,
+                                "render": "grid",
+                                "card": "poster-h",
+                                "ratio": "16-9",
+                                "paging": true,
+                                "pageurl": "vod/index",
+                                "relation": false,
+                                "time": "today"
+                            }
+                        }
+                    ]
+                }
+            }
+        ],
+        "sidebar": [],
+        "footer": [
+            {
+                "component": "site_footer",
+                "props": {
+                    "variant": "default",
+                    "copyright": "",
+                    "show_nav": true,
+                    "show_friends": true,
+                    "logo": ""
+                }
+            }
+        ]
+    }
+}

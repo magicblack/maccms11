@@ -1,0 +1,18 @@
+{# grid2 卡片底栏：相对时间 + 播放量（对齐 splash 首页双列） #}
+{% set _hits = vo.vod_hits|default(0) %}
+<div class="np2-card__meta">
+  <span class="np2-card__when"{% if vo.vod_time %} data-ts="{{ vo.vod_time }}"{% endif %}>
+    {% if vo.vod_time %}
+      {{ mac_friend_date(vo.vod_time) }}
+    {% elseif type_label|default('') != '' %}
+      {{ type_label }}
+    {% else %}
+      <span data-lang="pb_new_title">新片</span>
+    {% endif %}
+  </span>
+  {% if _hits > 0 %}
+  <span class="np2-card__hits">
+    {% if _hits >= 10000 %}{% set _wan = (_hits / 10000)|number_format(1, '.', '') %}<span data-lang="pb_hits_wan_views" data-lang-vars='{"w": {{ _wan|json_encode }}, "k": {{ (_hits / 1000)|number_format(1, '.', '')|json_encode }}}'>{{ _wan }}万次观看</span>{% else %}<span data-lang="pb_hits_views" data-lang-vars='{"n": {{ _hits|json_encode }}}'>{{ _hits }}次观看</span>{% endif %}
+  </span>
+  {% endif %}
+</div>

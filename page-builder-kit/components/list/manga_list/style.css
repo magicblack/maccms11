@@ -1,0 +1,63 @@
+/* 漫画列表 · grid：首页等竖版 5/3/2；筛选页 list 布局统一两列（与 art/vod 筛选一致） */
+.pb-manga-list {
+  display: grid;
+  gap: 8px 6px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+@container pb-col (max-width: 899px) {
+  .pb-manga-list {
+    gap: 12px 10px !important;
+  }
+
+  .pb-manga-list.pb-cover--poster-v {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  .pb-manga-list:not(.pb-cover--poster-v) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .layout.list .bili-sec__body .pb-manga-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px 10px !important;
+  }
+}
+
+@container pb-sec-body (min-width: 900px) {
+  .pb-manga-list {
+    gap: 20px 16px !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .layout.list .bili-sec__body .pb-manga-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px 10px !important;
+  }
+}
+
+@media (max-width: 560px) {
+  .pb-manga-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px 10px !important;
+  }
+
+  .pb-manga-list .pb-manga-card__title {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .pb-manga-list .pb-manga-card__meta {
+    font-size: 13px;
+  }
+
+  .layout.list .pb-manga-card__title {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .layout.list .pb-manga-card__meta {
+    font-size: 12px;
+  }
+}

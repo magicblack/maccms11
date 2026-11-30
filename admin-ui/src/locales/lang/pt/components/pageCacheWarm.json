@@ -1,0 +1,46 @@
+{
+  "title": "Pré-carregamento de cache",
+  "types": "Tipos de página",
+  "types_": {
+    "home": "Início",
+    "type": "Categoria",
+    "vod": "Detalhe de vídeo",
+    "art": "Detalhe de artigo",
+    "manga": "Detalhe de manga",
+    "actor": "Detalhe de ator",
+    "role": "Detalhe de papel",
+    "topic": "Detalhe de tema",
+    "website": "Detalhe de site",
+    "live": "Detalhe de direto"
+  },
+  "forceRefresh": "Forçar atualização",
+  "forceRefreshTip": "Se substitui a cache existente; sem indicação usa a predefinição configurada (agora {def}).",
+  "start": "Pré-carregar agora",
+  "started": "Pré-carregamento iniciado",
+  "startFailed": "Falha ao iniciar o pré-carregamento",
+  "staticDisabled": "A geração estática está desligada — ative «Ativar geração estática» nesta página.",
+  "status": "Estado",
+  "statuses": {
+    "queued": "Em fila",
+    "running": "A pré-carregar",
+    "done": "Concluído",
+    "failed": "Falhou"
+  },
+  "planned": "Previstas",
+  "success": "Sucesso",
+  "failed": "Falhas",
+  "createdAt": "Pedido",
+  "startedAt": "Início",
+  "finishedAt": "Fim",
+  "siteScope": "Sites",
+  "siteScopePlaceholder": "Vazio = todos os sites",
+  "siteScopeTip": "Pré-aquece cada site em separado: o predefinido e cada site com domínio associado. Vazio = todos.",
+  "siteScopeAll": "Todos os sites",
+  "siteScopeDefault": "Site predefinido",
+  "wapSkipReason": "Motivo (móvel ignorado)",
+  "wapSkip_": {
+    "no_mobile_presentation": "O site não tem apresentação móvel (sem domínio WAP nem tema móvel)"
+  },
+  "typesRun": "Tipos de página desta execução",
+  "typesRunTip": "Vale apenas para esta execução; mude o valor predefinido em «Tipos de página» acima."
+}

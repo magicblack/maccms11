@@ -1,0 +1,121 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set tab_active = 'novels' %}
+{% set seo_module = 'manga' %}
+{% set card_module = 'manga' %}
+{% set page_title = T.t('pt_manga', lang) %}
+{% set _latest = latest_items|default([]) %}
+{% set _hot = hot_items|default([]) %}
+{% set _types = type_items|default([]) %}
+{% set _eyebrow = '漫画' %}
+
+{% block title %}{{ page_title }} - {{ _doc_site }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-novels.css') }}?v=1795200200">
+{% endblock %}
+
+{% block fragment %}
+<div class="vv-page-layout novel-page" data-size="wide" data-k-novel-channel="manga" data-k-novel-css="{{ asset('css/lulu-novels.css') }}?v=1795200200">
+  <div class="novel-page__groups">
+    <section class="novel-page__type-group">
+      <div class="novel-page__sections">
+
+        <section class="vv-section-layout novel-page__section" data-divided="false" aria-labelledby="manga-sec-latest" style="--vv-section-layout-gap: 10px; --vv-section-layout-header-gap: 3px;">
+          <header class="vv-section-layout__header">
+            <div class="vv-section-layout__heading">
+              <div class="vv-section-layout__eyebrow">{{ _eyebrow }}</div>
+              <h2 id="manga-sec-latest" class="vv-section-layout__title">最近更新</h2>
+            </div>
+          </header>
+          <div class="vv-section-layout__content">
+            {% if _latest|length > 0 %}
+            <div class="vv-collection-layout vv-collection-layout--grid novel-page__card-grid" data-layout="grid" role="list" aria-label="最近更新" style="--vv-collection-layout-gap: var(--novel-card-gap); --vv-collection-layout-padding: 0px;">
+              {% for item in _latest %}
+              <div class="vv-collection-layout__item" role="listitem" data-layout-index="{{ loop.index0 }}">
+                {% include 'lulu/html/art/_novel_card.twig' with {item: item, card_module: 'manga', loading: loop.index <= 8 ? 'eager' : 'lazy'} only %}
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="novel-page__empty" role="status">
+              <strong>暂无最近更新</strong>
+              <span>采集漫画后将显示在这里。</span>
+            </div>
+            {% endif %}
+          </div>
+        </section>
+
+        <section class="vv-section-layout novel-page__section" data-divided="false" aria-labelledby="manga-sec-hot" style="--vv-section-layout-gap: 10px; --vv-section-layout-header-gap: 3px;">
+          <header class="vv-section-layout__header">
+            <div class="vv-section-layout__heading">
+              <div class="vv-section-layout__eyebrow">{{ _eyebrow }}</div>
+              <h2 id="manga-sec-hot" class="vv-section-layout__title">热门漫画</h2>
+            </div>
+            <div class="vv-section-layout__actions">
+              <a class="novel-page__more" href="/manga/show?order=hits_week">更多</a>
+            </div>
+          </header>
+          <div class="vv-section-layout__content">
+            {% if _hot|length > 0 %}
+            <div class="vv-collection-layout vv-collection-layout--grid novel-page__card-grid" data-layout="grid" role="list" aria-label="热门漫画" style="--vv-collection-layout-gap: var(--novel-card-gap); --vv-collection-layout-padding: 0px;">
+              {% for item in _hot %}
+              <div class="vv-collection-layout__item" role="listitem" data-layout-index="{{ loop.index0 }}">
+                {% include 'lulu/html/art/_novel_card.twig' with {item: item, card_module: 'manga', show_meta: false, loading: 'lazy'} only %}
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="novel-page__empty" role="status">
+              <strong>暂无热门漫画</strong>
+              <span>稍后再来看看。</span>
+            </div>
+            {% endif %}
+          </div>
+        </section>
+
+        {% for t in _types %}
+        {% set _sec_items = t.items|default([]) %}
+        {% set _en = t.en|default('') %}
+        {% set _tid = t.id|default(0) %}
+        {% set _tname = t.name|default('') %}
+        {% set _more_href = _en != '' ? url_type({en: _en}) : ('/manga/show?tid=' ~ _tid) %}
+        <section class="vv-section-layout novel-page__section" data-divided="false" aria-labelledby="manga-sec-type-{{ _tid }}" style="--vv-section-layout-gap: 10px; --vv-section-layout-header-gap: 3px;">
+          <header class="vv-section-layout__header">
+            <div class="vv-section-layout__heading">
+              <div class="vv-section-layout__eyebrow">{{ _eyebrow }}</div>
+              <h2 id="manga-sec-type-{{ _tid }}" class="vv-section-layout__title">{{ _tname }}</h2>
+            </div>
+            <div class="vv-section-layout__actions">
+              <a class="novel-page__more" href="{{ _more_href }}">更多</a>
+            </div>
+          </header>
+          <div class="vv-section-layout__content">
+            {% if _sec_items|length > 0 %}
+            <div class="vv-collection-layout vv-collection-layout--grid novel-page__card-grid" data-layout="grid" role="list" aria-label="{{ _tname }}" style="--vv-collection-layout-gap: var(--novel-card-gap); --vv-collection-layout-padding: 0px;">
+              {% for item in _sec_items %}
+              <div class="vv-collection-layout__item" role="listitem" data-layout-index="{{ loop.index0 }}">
+                {% include 'lulu/html/art/_novel_card.twig' with {item: item, card_module: 'manga', show_meta: true, loading: 'lazy'} only %}
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="novel-page__empty" role="status">
+              <strong>暂无作品</strong>
+              <span>该分类下还没有漫画。</span>
+            </div>
+            {% endif %}
+          </div>
+        </section>
+        {% endfor %}
+
+      </div>
+    </section>
+  </div>
+</div>
+
+{% include 'lulu/html/art/_popup_ad.twig' %}
+{% include 'lulu/html/art/_novel_softnav.twig' %}
+
+{% endblock %}

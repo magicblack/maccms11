@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="{{ lang|default(site.default_lang) }}" data-lang-enabled="{{ front_langs()|map(l => l.code)|join(',') }}">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=EmulateIE10">
+<meta name="renderer" content="webkit|ie-comp|ie-stand">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% set ac_text = ac == 'phone' ? '手机' : '邮箱' %}{% set ac_lang = ac == 'phone' ? 'user_phone' : 'user_place_email1' %}
+<title>{{ ac == 'phone' ? theme_lang('title_user_findpass_phone', '手机找回密码') : theme_lang('title_user_findpass_email', '邮箱找回密码') }} - {{ site.name }}</title>
+{{ theme_lang_meta() }}
+<meta name="robots" content="noindex,nofollow">
+{% include 'default/html/user/_auth_head.twig' %}
+{% include 'default/html/widget/theme_override.twig' %}
+</head>
+{# ：v10 `user/findpass_msg`。`ac=phone` 用手机，其它一律邮箱（v10 同样只判 phone）。
+   第一步发码 `POST /api/auth/find-password/code`，第二步重置 `POST /api/auth/find-password/reset`。 #}
+<body id="reg" class="auth-ui auth-ui-page">
+{% include 'default/html/user/_auth_lang_switch.twig' %}
+{% include 'default/html/widget/global_iframe.twig' %}
+  <div class="show-mobile">
+    <div id="ui-nav" class="m-nav">
+      <a href="javascript:;" class="btn-left" id="auth_nav_back"><i class="iconfont ico-right">&#xe625;</i></a>
+      <span class="mb-title"><span data-lang="{{ ac_lang }}">{{ ac_text }}</span><span data-lang="user_zhaohuimima">找回密码</span></span>
+    </div>
+  </div>
+  <div class="auth-page-layout">
+    <div class="auth-page-hero"></div>
+    <div class="auth-page-form">
+      <div class="reg-w auth-shell">
+        <div class="reg-logo auth-logo">
+          {% include 'default/html/user/_auth_logo.twig' %}
+        </div>
+
+        <form method="post" id="fm" class="auth-panel" action="" data-findpass-channel="{{ ac }}">
+          {% if ac == 'phone' %}
+          <div class="auth-field-label"><span data-lang="user_phone">手机</span></div>
+          <div class="reg-group">
+            <input type="tel" id="to" name="phone" class="reg-control" data-placeholder="ui_06050ba393" placeholder="请输入您绑定的手机" autocomplete="tel">
+          </div>
+          {% else %}
+          <div class="auth-field-label"><span data-lang="user_place_email1">邮箱</span></div>
+          <div class="reg-group">
+            <input type="email" id="to" name="email" class="reg-control" data-placeholder="string_login_yx" placeholder="请输入您绑定的邮箱" autocomplete="email">
+          </div>
+          {% endif %}
+          <p class="error-tip" id="error_tip_send"></p>
+          <input type="button" id="btn_send" class="btn-brand btn-sub auth-page-btn" data-value="btn_fsyzm" value="发送验证码">
+        </form>
+
+        <form method="post" id="fm2" class="auth-panel" action="" style="display:none">
+          <div class="auth-field-label"><span data-lang="user_yanzhengma">验证码</span></div>
+          <div class="reg-group">
+            {% if ac == 'phone' %}
+            <input type="text" id="code" name="code" class="reg-control" data-placeholder="user_place_code_phone" placeholder="请输入手机收到的验证码" autocomplete="one-time-code">
+            {% else %}
+            <input type="text" id="code" name="code" class="reg-control" data-placeholder="user_place_code_email" placeholder="请输入邮箱收到的验证码" autocomplete="one-time-code">
+            {% endif %}
+          </div>
+          <div class="auth-field-label"><span data-lang="user_xmm">新密码</span></div>
+          <div class="reg-group auth-pwd-group">
+            <input type="password" id="user_pwd" name="password" class="reg-control" data-placeholder="user_place_xmm" placeholder="请输入新密码" autocomplete="new-password">
+          </div>
+          <div class="auth-field-label"><span data-lang="string_login_qrmm">确认密码</span></div>
+          <div class="reg-group auth-pwd-group">
+            <input type="password" id="user_pwd2" name="password2" class="reg-control" data-placeholder="user_place_querenmm" placeholder="请输入您的确认密码" autocomplete="new-password">
+          </div>
+          <p class="error-tip" id="error_tip_reset"></p>
+          <input type="button" id="btn_submit" class="btn-brand btn-sub auth-page-btn" data-value="btn_czmm" value="重置密码">
+        </form>
+
+        <div class="reg-ts">
+          <a href="/user/login" class="mac_user" data-lang="user_zjdengl">直接登录</a>
+          <a href="/user/findpass" data-lang="user_ybbzh">用密保找回</a>
+          {% if ac == 'phone' %}
+          <a href="/user/findpass-msg?ac=email" data-lang="user_yyxzh">用邮箱找回</a>
+          {% else %}
+          <a href="/user/findpass-msg?ac=phone" data-lang="user_ysjzh">用手机找回</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  'use strict';
+  var channel = '{{ ac|e('js') }}';
+  function $(sel){ return document.querySelector(sel); }
+  function trim(s){ return s ? s.replace(/^\s+|\s+$/g,'') : ''; }
+  function tip(id, msg){
+    var el = $(id);
+    if(!el) return;
+    el.textContent = msg || '';
+    el.style.display = msg ? 'block' : 'none';
+  }
+  function post(url, data){
+    return fetch(url, {
+      method: 'POST',
+      headers: {'Accept':'application/json','Content-Type':'application/json'},
+      body: JSON.stringify(data)
+    }).then(function(r){ return r.json(); });
+  }
+
+  $('#btn_send').addEventListener('click', function(){
+    var target = trim($('#to').value);
+    if(!target){ $('#to').focus(); return; }
+    var btn = this;
+    btn.disabled = true;
+    post('/api/auth/find-password/code', {channel: channel, target: target}).then(function(r){
+      if(r.status === 'ok'){
+        tip('#error_tip_send', '');
+        $('#fm').style.display = 'none';
+        $('#fm2').style.display = '';
+      } else {
+        tip('#error_tip_send', r.message || '发送失败');
+        btn.disabled = false;
+      }
+    }).catch(function(){ tip('#error_tip_send', '网络错误'); btn.disabled = false; });
+  });
+
+  $('#btn_submit').addEventListener('click', function(){
+    var code = trim($('#code').value), pwd = $('#user_pwd').value, pwd2 = $('#user_pwd2').value;
+    if(!code){ $('#code').focus(); return; }
+    if(!pwd){ $('#user_pwd').focus(); return; }
+    if(pwd !== pwd2){ tip('#error_tip_reset', '两次输入密码不一致'); return; }
+    var btn = this;
+    btn.disabled = true;
+    post('/api/auth/find-password/reset', {channel: channel, target: trim($('#to').value), code: code, password: pwd, password2: pwd2}).then(function(r){
+      if(r.status === 'ok'){ location.href = '/user/login'; return; }
+      tip('#error_tip_reset', r.message || '重置失败');
+      btn.disabled = false;
+    }).catch(function(){ tip('#error_tip_reset', '网络错误'); btn.disabled = false; });
+  });
+
+  $('#auth_nav_back').addEventListener('click', function(e){ e.preventDefault(); history.back(); });
+})();
+</script>
+</body>
+</html>

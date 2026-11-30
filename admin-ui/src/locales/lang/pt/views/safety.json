@@ -1,0 +1,237 @@
+{
+  "title": "Inspeção de segurança",
+  "tabCheckup": "Diagnóstico de segurança",
+  "tabFile": "Integridade de ficheiros",
+  "tabData": "Deteção de código malicioso",
+  "refresh": "Verificar novamente",
+  "summary": "{total} pontos · {risk} de risco elevado · {warn} avisos · {ok} normais",
+  "columnLevel": "Nível",
+  "columnItem": "Ponto",
+  "columnValue": "Valor atual",
+  "columnAction": "Ação",
+  "level": {
+    "ok": "Normal",
+    "warn": "Aviso",
+    "risk": "Risco elevado"
+  },
+  "secret": {
+    "empty": "Não definido",
+    "placeholder": "Ainda o valor de exemplo",
+    "set": "Definido"
+  },
+  "yes": "Sim",
+  "no": "Não",
+  "unset": "Não configurado",
+  "fix": "Corrigir",
+  "fixed": "Corrigido",
+  "fixFailed": "Falha ao corrigir",
+  "fixAllRecommended": "Corrigir todos os recomendados",
+  "enableAllSecurity": "Ativar todas as opções de segurança",
+  "fixAllRecommendedConfirm": "Aplicar todas as correções automáticas das verificações não aprovadas. Continuar?",
+  "enableAllSecurityConfirm": "Ativa a auditoria de administração, os limites anti-scraping de API e páginas e os cabeçalhos de segurança base; gera a chave de cifra da auditoria se estiver vazia. Continuar?",
+  "batchFixed": "{n} definição(ões) corrigida(s)",
+  "batchNothing": "Nada a corrigir",
+  "scan": "Analisar agora",
+  "scanning": "A analisar…",
+  "scanStarted": "Análise iniciada",
+  "scanFailed": "Falha na análise",
+  "baseline": "Lista de base",
+  "baselineReady": "Gerada",
+  "baselineMissing": "Ainda não gerada",
+  "baselineMissingHint": "Ainda não há manifesto de referência. Sites implementados com o script de publicação incluem-no; em implementações manuais execute php think integrity:manifest --bundle no diretório do código.",
+  "manifestFiles": "Ficheiros na lista",
+  "scannedFiles": "Analisados",
+  "modifiedCount": "Modificados",
+  "missingCount": "Em falta",
+  "extraCount": "A mais",
+  "finishedAt": "Concluído às",
+  "neverScannedHint": "Ainda não foi analisado. Clique em «Analisar agora».",
+  "failedHint": "A última análise falhou; pode voltar a executá-la.",
+  "diffKind": "Tipo",
+  "diffPath": "Ficheiro",
+  "diff": {
+    "modified": "Modificado",
+    "missing": "Em falta",
+    "extra": "A mais"
+  },
+  "noDiff": "Não foram encontradas diferenças",
+  "status": {
+    "never_scanned": "Ainda não analisado",
+    "queued": "Em fila",
+    "running": "A analisar",
+    "done": "Concluído",
+    "failed": "Falhou"
+  },
+  "alreadyOn": "Já ativo",
+  "malware": {
+    "scan": "Iniciar análise",
+    "scanning": "A analisar…",
+    "scanStarted": "Análise iniciada",
+    "scanFailed": "Não foi possível iniciar a análise",
+    "scanRunning": "Já existe uma análise em curso, tente mais tarde",
+    "scanResultTitle": "Última análise",
+    "hitCount": "Ocorrências",
+    "computing": "A contar",
+    "truncated": "Algumas tabelas atingiram o limite de linhas; o resultado pode estar incompleto",
+    "startedAt": "Início",
+    "finishedAt": "Fim",
+    "noScan": "Ainda não há análises — inicie uma acima.",
+    "noHit": "Não foi encontrado conteúdo suspeito",
+    "hitTable": "Ocorrências",
+    "hitTableId": "ID",
+    "hitTableName": "Tabela",
+    "hitColumn": "Campo",
+    "hitRow": "Linha",
+    "hitPattern": "Padrão",
+    "hitPreview": "Pré-visualização",
+    "pattern": {
+      "script_tag": "Etiqueta de script",
+      "iframe_tag": "Moldura incorporada",
+      "tp_php_block": "Bloco de modelo",
+      "tp_expr": "Expressão de modelo"
+    },
+    "clean": "Limpar ocorrências",
+    "cleaning": "A limpar…",
+    "cleanConfirm": "O conteúdo detetado nesta análise será removido segundo os padrões conhecidos. Os valores originais ficam guardados para reversão. Continuar?",
+    "cleanStarted": "Limpeza iniciada",
+    "cleanFailed": "Não foi possível iniciar a limpeza",
+    "cleanStale": "Os resultados da análise mudaram; volte a analisar antes de limpar",
+    "cleanResultTitle": "Última limpeza",
+    "cleanedCount": "Limpas",
+    "skippedCount": "Ignoradas",
+    "unresolvedCount": "Por resolver",
+    "skippedHint": "O conteúdo mudou após a análise e já não corresponde; nada foi alterado.",
+    "unresolvedHint": "Não foi possível remover por completo com os padrões conhecidos; requer revisão manual.",
+    "cleanRowTable": "Detalhe",
+    "cleanRowOutcome": "Resultado",
+    "cleanRowBefore": "Antes",
+    "outcome": {
+      "cleaned": "Limpa",
+      "unresolved": "Requer revisão"
+    },
+    "failed": "Falhou",
+    "errorDetail": "Motivo",
+    "historyTitle": "Histórico de análises",
+    "historyTime": "Início",
+    "historyStatus": "Estado",
+    "historyHits": "Ocorrências"
+  },
+  "checkup": {
+    "app_debug": {
+      "ok": "APP_DEBUG está desligado",
+      "risk": "Desligue APP_DEBUG em produção (.env; reinício; sem correção automática)"
+    },
+    "secret_db_password": {
+      "empty": "Senha da base de dados está vazia — risco de acesso não autorizado; defina em .env e reinicie (sem correção automática)",
+      "placeholder": "Senha da base de dados ainda parece o valor de exemplo; substitua por um segredo real (sem correção automática)",
+      "set": "Senha da base de dados está configurada"
+    },
+    "secret_cache_password": {
+      "empty": "Senha do Valkey está vazia — risco de acesso não autorizado; defina em .env e reinicie (sem correção automática)",
+      "placeholder": "Senha do Valkey ainda parece o valor de exemplo; substitua por um segredo real (sem correção automática)",
+      "set": "Senha do Valkey está configurada"
+    },
+    "secret_s3_key": {
+      "empty": "Access Key do armazenamento está vazia — risco de acesso não autorizado; defina em .env e reinicie (sem correção automática)",
+      "placeholder": "Access Key do armazenamento ainda parece o valor de exemplo; substitua por um segredo real (sem correção automática)",
+      "set": "Access Key do armazenamento está configurada"
+    },
+    "secret_s3_secret": {
+      "empty": "Secret Key do armazenamento está vazia — risco de acesso não autorizado; defina em .env e reinicie (sem correção automática)",
+      "placeholder": "Secret Key do armazenamento ainda parece o valor de exemplo; substitua por um segredo real (sem correção automática)",
+      "set": "Secret Key do armazenamento está configurada"
+    },
+    "secret_meili_master_key": {
+      "empty": "Chave mestra Meilisearch está vazia — risco de acesso não autorizado; defina em .env e reinicie (sem correção automática)",
+      "placeholder": "Chave mestra Meilisearch ainda parece o valor de exemplo; substitua por um segredo real (sem correção automática)",
+      "set": "Chave mestra Meilisearch está configurada"
+    },
+    "security_anomaly_auto_block_enabled": {
+      "on": "Banimento automático por acesso anómalo está ligado",
+      "off": "Banimento automático por acesso anómalo está desligado; recomenda-se ligar"
+    },
+    "security_headers_baseline_enabled": {
+      "on": "Cabeçalhos de segurança de base está ligado",
+      "off": "Cabeçalhos de segurança de base está desligado; recomenda-se ligar"
+    },
+    "security_xss_input_filter_enabled": {
+      "on": "Filtro XSS de entrada está ligado",
+      "off": "Filtro XSS de entrada está desligado; recomenda-se ligar"
+    },
+    "security_admin_audit_enabled": {
+      "on": "Auditoria de ações do admin está ligado",
+      "off": "Auditoria de ações do admin está desligado; recomenda-se ligar"
+    },
+    "security_anti_scrape_api_enabled": {
+      "on": "Limite anti-scraping da API está ligado",
+      "off": "Limite anti-scraping da API está desligado; recomenda-se ligar"
+    },
+    "security_anti_scrape_index_enabled": {
+      "on": "Limite anti-scraping de página está ligado",
+      "off": "Limite anti-scraping de página está desligado; recomenda-se ligar"
+    },
+    "security_csp_mode": {
+      "enforce": "Content Security Policy (CSP) está ligada (modo enforce)",
+      "report_only": "CSP está só em relatório e ainda não bloqueia; mude para enforce",
+      "off": "CSP está desligada; ligue-a. Sem política, aplica-se o padrão integrado"
+    },
+    "secret_admin_audit_crypto_secret": {
+      "set": "A chave de cifragem de auditoria está definida",
+      "empty": "Chave de cifragem de auditoria vazia; gere uma aleatória (não rodável depois)"
+    },
+    "security_trusted_proxies": "Proxies confiáveis: endereços (IP/CIDR, separados por vírgula) para identificar o IP real do cliente atrás de um proxy reverso. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_csp_policy": "Política CSP: string Content-Security-Policy; vazia usa o padrão integrado. Ajuste em Segurança.",
+    "security_csp_report_uri": "URI de relatório CSP: URL que recebe violações CSP do navegador (opcional).",
+    "security_xss_filter_admin": "Filtro XSS do admin: se entradas do painel também são limpas. Critério operacional.",
+    "security_xss_skip_json": "Ignorar XSS em JSON: se corpos JSON pulam a limpeza XSS.",
+    "security_anti_scrape_api_window_sec": "Janela anti-scraping da API (s): Janela do limite global da API. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_anti_scrape_api_max": "Limite anti-scraping da API: Máx. de pedidos na janela da API. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_anti_scrape_api_search_window_sec": "Janela anti-scraping de pesquisa API (s): Janela de limite para API com pesquisa. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_anti_scrape_api_search_max": "Limite anti-scraping de pesquisa API: Máx. de pedidos de pesquisa na API. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_anti_scrape_api_exempt": "Rotas isentas anti-scraping da API: controller/action separados por vírgula fora do limite. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_anti_scrape_index_window_sec": "Janela anti-scraping de página (s): Janela de limite para XHR de pesquisa. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_anti_scrape_index_max": "Limite anti-scraping de página: Máx. de XHR de pesquisa na janela. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_admin_login_verify": "Captcha de login do admin: Se o login do admin exige captcha. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_admin_audit_get": "Auditar GET: Se pedidos GET do admin entram no audit. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_admin_audit_encrypt": "Cifragem do payload de auditoria: Se payloads de auditoria são guardados com AES. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_admin_audit_extra_redact": "Mascaramento extra de auditoria: Fragmentos de nomes de parâmetros a mascarar. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_password_attempt_limit": "Limite de tentativas de senha: Se a verificação de senha soma um teto curto de tentativas. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_anomaly_block_duration_seconds": "Duração do banimento por anomalia: Segundos em que um IP fica banido. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_anomaly_throttle_duration_seconds": "Duração do throttle por anomalia: Segundos de abrandamento após limiares. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_anomaly_ip_whitelist": "Lista branca de IP de anomalia: IP/CIDR fora da deteção e banimento automático. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_anomaly_high_freq_threshold_count": "Limiar de alta frequência: Limiar de pedidos para anomalias de alta frequência. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_anomaly_high_freq_window_minutes": "Janela de alta frequência (min): Janela de estatísticas de alta frequência. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_anomaly_sensitive_path_threshold_count": "Limiar de caminhos sensíveis: Limiar de sondagens em caminhos sensíveis. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_anomaly_sensitive_path_window_minutes": "Janela de caminhos sensíveis (min): Janela de estatísticas de caminhos sensíveis. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_anomaly_sensitive_path_patterns": "Padrões de caminhos sensíveis: Fragmentos de URL tratados como sondagem sensível. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_anomaly_login_bruteforce_threshold_count": "Limiar de força bruta de login: Limiar de falhas para força bruta. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_anomaly_ua_threshold_count": "Limiar de UA anómalo: Limiar de comportamento de User-Agent anómalo. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_anomaly_ua_window_minutes": "Janela de UA anómalo (min): Janela de estatísticas de UA anómalo. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_anomaly_track_enabled": "Rastreamento de anomalias: Se a tarefa de rastreamento de anomalias está ativa. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_anomaly_err4_threshold_count": "Limiar de anomalia 4xx: Limiar de 4xx por IP num minuto. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_anomaly_track_max_ip": "Máx. de IPs por ronda: Máx. de IPs por classe e ronda. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "security_anomaly_retain_days": "Dias de retenção de anomalias: Dias de retenção ao limpar access_anomaly. Critério operacional — sem valor recomendado único; ajuste em Configurações de segurança.",
+    "host_local": "O host de {service} é loopback",
+    "host_remote": "O host de {service} é {host} (não loopback); confirme a exposição (.env; sem correção automática)",
+    "s3_no_endpoint": "Armazenamento sem endpoint personalizado; não é possível julgar loopback",
+    "runtime_writable": {
+      "ok": "runtime/ é gravável",
+      "risk": "runtime/ não é gravável; a app pode falhar (permissões; sem correção automática)"
+    },
+    "public_upload_residue": {
+      "no_dir": "public/storage em falta (armazenamento objeto; sem resíduo local)",
+      "clean": "Sem resíduos executáveis em public/storage",
+      "found": "{count} ficheiro(s) com extensão executável em public/storage; reveja manualmente"
+    },
+    "site_url_local": {
+      "empty": "URL do site vazia; links/callbacks podem falhar — defina uma URL pública",
+      "local": "A URL aponta para localhost/rede privada; externos e callbacks não chegam",
+      "ok": "A URL do site é pública"
+    },
+    "site_url_scheme": {
+      "unparseable": "URL em falta ou esquema ilegível",
+      "match": "O esquema coincide com este pedido ({scheme})",
+      "mismatch": "O esquema da URL do site é {site} e não coincide com este pedido; verifique proxy/TLS"
+    }
+  }
+}

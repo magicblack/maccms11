@@ -1,0 +1,23 @@
+{
+  "orderStatus": "Statut de la commande",
+  "searchOrderNo": "Rechercher par numéro de commande",
+  "memberId": "ID du membre",
+  "memberOrder": "Commandes de membres",
+  "orderNo": "Numéro de commande",
+  "amount": "Montant",
+  "points": "Points",
+  "payType": "Mode de paiement",
+  "payTime": "Date de paiement",
+  "downListTime": "Date de la commande",
+  "member": "Membre",
+  "statusPending": "Non payée",
+  "statusPaid": "Payée",
+  "statusCanceled": "Annulée",
+  "detailTitle": "Détail de la commande · {code}",
+  "total": "{n} au total",
+  "deleteSelected": "Supprimer la sélection",
+  "clearAll": "Vider les commandes",
+  "deleteConfirm": "Supprimer {n} commandes sélectionnées ? Seuls les enregistrements sont supprimés ; les points des membres ne changent pas.",
+  "clearConfirm": "Supprimer toutes les commandes ? Seuls les enregistrements sont supprimés ; les points des membres ne changent pas.",
+  "codeFuzzyHint": "Le numéro de commande accepte une correspondance partielle ; une partie suffit."
+}

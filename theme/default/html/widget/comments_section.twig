@@ -1,0 +1,15 @@
+{% if comment_config().status %}
+<div class="pannel clearfix" id="pinglun">
+  <div class="pannel_head clearfix">
+    <span class="pull_right"> <span data-lang="string_play_yg">共</span> &nbsp;<font color="#40CC92"><em class="mac_total"></em></font>&nbsp; <span data-lang="string_play_tpl">条评论</span> </span>
+    <h3 class="title" data-lang="string_play_pl">评论</h3>
+  </div>
+  {% include 'default/html/widget/comments.twig' with {
+    mid: mid|default(1),
+    item_id: item_id|default(0),
+    item_id_key: item_id_key|default(''),
+    comment_login: comment_config().login,
+    comment_verify: comment_config().verify
+  } %}
+</div>
+{% endif %}

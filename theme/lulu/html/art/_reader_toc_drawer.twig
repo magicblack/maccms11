@@ -1,0 +1,148 @@
+{% set toc_work = toc_work|default('') %}
+{% set toc_unit = toc_unit|default('章') %}
+{% set toc_pages = toc_pages|default([]) %}
+{% set toc_chapters = toc_chapters|default([]) %}
+{% set toc_kind = toc_kind|default('art') %}
+{% set toc_current = toc_current|default(0) %}
+{% set toc_items = toc_kind == 'manga' ? toc_chapters : toc_pages %}
+{% set toc_total = toc_items|length %}
+{% if toc_total == 0 %}
+  {% set toc_total = toc_fallback_total|default(0) %}
+{% endif %}
+<div class="lulu-reader-toc" id="lulu-reader-toc" data-lulu-reader-toc hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lulu-reader-toc-title">
+  <button type="button" class="lulu-reader-toc__mask" data-lulu-toc-mask tabindex="-1" aria-label="关闭"></button>
+  <div class="lulu-reader-toc__sheet">
+    <header class="lulu-reader-toc__head">
+      <div class="lulu-reader-toc__heading">
+        <p class="lulu-reader-toc__eyebrow">目录</p>
+        <h2 id="lulu-reader-toc-title" class="lulu-reader-toc__title">章节目录</h2>
+        <p class="lulu-reader-toc__meta">
+          <span class="lulu-reader-toc__work" title="{{ toc_work }}">{{ toc_work }}</span>
+          <span class="lulu-reader-toc__sub">全部章节</span>
+          <span class="lulu-reader-toc__count">{{ toc_total }} / {{ toc_total }} {{ toc_unit }}</span>
+        </p>
+      </div>
+      <button type="button" class="lulu-reader-toc__close" data-lulu-toc-close>关闭</button>
+    </header>
+    <div class="lulu-reader-toc__list" data-lulu-toc-list>
+      {% if toc_kind == 'manga' %}
+        {% for ch in toc_chapters %}
+          {% set _nid = ch.nid|default(loop.index) %}
+          {% set _ct = ch.name|default('') %}
+          {% set _title = _ct != '' ? _ct : '第' ~ _nid ~ '章' %}
+          {% set _cur = (_nid == toc_current) %}
+          {% set _href = url_manga_chapter(toc_manga_id, {sid: toc_sid, nid: _nid}) %}
+          {% if _cur %}
+          <span class="lulu-reader-toc__item is-current" aria-current="page">
+            <span class="lulu-reader-toc__index">{{ loop.index < 10 ? '0' ~ loop.index : loop.index }}</span>
+            <strong class="lulu-reader-toc__name" title="{{ _title }}">{{ _title }}</strong>
+          </span>
+          {% else %}
+          <a class="lulu-reader-toc__item" href="{{ _href }}" hx-push-url="false" hx-replace-url="true" data-lulu-toc-replace>
+            <span class="lulu-reader-toc__index">{{ loop.index < 10 ? '0' ~ loop.index : loop.index }}</span>
+            <strong class="lulu-reader-toc__name" title="{{ _title }}">{{ _title }}</strong>
+          </a>
+          {% endif %}
+        {% else %}
+          <p class="lulu-reader-toc__empty" role="status">暂无章节</p>
+        {% endfor %}
+      {% else %}
+        {% for p in toc_pages %}
+          {% set _pn = p.page|default(loop.index) %}
+          {% set _pt = p.title|default('') %}
+          {% set _title = _pt != '' ? _pt : '第' ~ _pn ~ '章' %}
+          {% set _cur = (_pn == toc_current) %}
+          {% if _cur %}
+          <span class="lulu-reader-toc__item is-current" aria-current="page">
+            <span class="lulu-reader-toc__index">{{ _pn < 10 ? '0' ~ _pn : _pn }}</span>
+            <strong class="lulu-reader-toc__name" title="{{ _title }}">{{ _title }}</strong>
+          </span>
+          {% else %}
+          <a class="lulu-reader-toc__item" href="/art/{{ toc_art_id }}/{{ _pn }}" hx-push-url="false" hx-replace-url="true" data-lulu-toc-replace>
+            <span class="lulu-reader-toc__index">{{ _pn < 10 ? '0' ~ _pn : _pn }}</span>
+            <strong class="lulu-reader-toc__name" title="{{ _title }}">{{ _title }}</strong>
+          </a>
+          {% endif %}
+        {% else %}
+          <p class="lulu-reader-toc__empty" role="status">暂无章节</p>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+<script data-lulu-toc-drawer-script>
+(function () {
+  function rootOf(el) {
+    return (el && el.closest && el.closest('.novel-reader-page')) || document.querySelector('.novel-reader-page');
+  }
+  function mount(el) {
+    if (!el) return el;
+    document.querySelectorAll('body > [data-lulu-reader-toc]').forEach(function (n) { if (n !== el) n.remove(); });
+    if (el.parentElement !== document.body) document.body.appendChild(el);
+    return el;
+  }
+  function drawer(root) {
+    return (root && root.querySelector('[data-lulu-reader-toc]')) || document.querySelector('body > [data-lulu-reader-toc]');
+  }
+  function setOpen(root, open) {
+    if (!root) return;
+    var d = mount(drawer(root));
+    if (!d) return;
+    if (open) {
+      var paper = root.querySelector('[data-lulu-reader-paper]');
+      if (paper && paper.classList.contains('is-open') && window.__luluPaperSetOpen) {
+        window.__luluPaperSetOpen(root, false);
+      }
+      d.hidden = false;
+      void d.offsetWidth;
+      d.classList.add('is-open');
+      d.setAttribute('aria-hidden', 'false');
+      d.removeAttribute('inert');
+      var cur = d.querySelector('.is-current');
+      if (cur && cur.scrollIntoView) {
+        try { cur.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) { cur.scrollIntoView(true); }
+      }
+    } else {
+      d.classList.remove('is-open');
+      d.setAttribute('aria-hidden', 'true');
+      d.setAttribute('inert', '');
+      window.setTimeout(function () {
+        if (!d.classList.contains('is-open')) d.hidden = true;
+      }, 300);
+    }
+    var btn = root.querySelector('[data-lulu-toc-open]');
+    if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  window.__luluTocSetOpen = setOpen;
+  function onClick(e) {
+    var t = e.target && e.target.closest ? e.target : null;
+    if (!t || !t.closest) return;
+    var openBtn = t.closest('[data-lulu-toc-open]');
+    if (openBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      var root = rootOf(openBtn);
+      var d = drawer(root);
+      setOpen(root, !(d && d.classList.contains('is-open')));
+      return;
+    }
+    var closeBtn = t.closest('[data-lulu-toc-close]');
+    var mask = t.closest('[data-lulu-toc-mask]');
+    if (closeBtn || mask) {
+      e.preventDefault();
+      setOpen(rootOf(closeBtn || mask), false);
+    }
+  }
+  function onKey(e) {
+    if (e.key !== 'Escape') return;
+    var root = document.querySelector('.novel-reader-page');
+    if (root) setOpen(root, false);
+  }
+  mount(document.querySelector('.novel-reader-page [data-lulu-reader-toc]') || document.querySelector('[data-lulu-reader-toc]'));
+  if (!window.__luluTocDrawerBound) {
+    window.__luluTocDrawerBound = 1;
+    document.addEventListener('click', onClick, true);
+    document.addEventListener('keydown', onKey);
+  }
+})();
+</script>

@@ -1,0 +1,49 @@
+{% set p = props|default({}) %}
+{% set _show_b1 = p.show_banner1|default(false) %}
+{% set _w = p.width|default('100%')|trim %}
+{% if _w == '' %}{% set _w = '100%' %}{% endif %}
+{% if _w matches '/^[0-9.]+%$/' or _w matches '/^[0-9.]+px$/' or _w matches '/^[0-9.]+rem$/' %}
+  {% set _w_safe = _w %}
+{% else %}
+  {% set _w_safe = '100%' %}
+{% endif %}
+{% set _h_raw = p.height|default(72) %}
+{% if _h_raw == '' or _h_raw is null %}{% set _h_raw = 72 %}{% endif %}
+{% if _h_raw > 800 %}
+  {% set _h = 800 %}
+{% elseif _h_raw < 0 %}
+  {% set _h = 0 %}
+{% else %}
+  {% set _h = _h_raw %}
+{% endif %}
+{% set _img = p.image|default('')|trim %}
+{% set _full = _w_safe == '100%' %}
+
+{% set _b1_html = '' %}
+{% if _show_b1 %}
+  {% set _b1_html %}{% include "page-builder-components/theme_ads/template.twig" with {props: {slot: 'banner1'}} %}{% endset %}
+{% endif %}
+{# 首页横幅1 嵌在装饰槽内：只有横幅1 真的有内容才替换掉空白占位；运营上传的装饰图照常显示；
+   广告关闭或没配时回到原来的装饰/占位，不让首页顶部高度变化 #}
+{% set _b1_on = _b1_html|trim != '' %}
+{% if _b1_on and _img == '' %}
+<div class="pb-header-decor pb-header-decor--full pb-header-decor--banner1-host" data-component="header_decor">
+  {{ _b1_html }}
+</div>
+{% elseif _h == 0 and _img == '' %}
+{# 高度为 0 且无图时不占位 #}
+{% else %}
+{% set _style = '' %}
+{% if not _full %}{% set _style = _style ~ 'width: ' ~ _w_safe ~ '; ' %}{% endif %}
+{% set _style = _style ~ 'height: ' ~ _h ~ 'px; min-height: ' ~ _h ~ 'px;' %}
+{% if _img %}
+  {% set _src = (_img starts with 'http://' or _img starts with 'https://' or _img starts with '//' or _img starts with '/') ? _img : mac_url_img(_img) %}
+  {% set _style = _style ~ ' background-image: url(\'' ~ _src ~ '\');' %}
+{% endif %}
+<div class="pb-header-decor{% if _full %} pb-header-decor--full{% endif %}{% if _img %} pb-header-decor--image{% endif %}" style="{{ _style }}" role="presentation" aria-hidden="true"></div>
+{% if _b1_on %}
+<div class="pb-header-decor pb-header-decor--full pb-header-decor--banner1-host" data-component="header_decor">
+  {{ _b1_html }}
+</div>
+{% endif %}
+{% endif %}

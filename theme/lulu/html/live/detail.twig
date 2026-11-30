@@ -1,0 +1,240 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set nav_active = 'live' %}
+{% set tab_active = 'live' %}
+{% set hide_site_ads = true %}
+
+{% set _live = live|default({}) %}
+{% set _title = _live.name|default(T.t('pt_live_detail', lang)) %}
+{% set _sub = _live.sub|default('') %}
+{% if _sub == '' %}{% set _sub = _live.blurb|default('')|striptags|slice(0, 80) %}{% endif %}
+{% set _pic = _live.pic|default('') %}
+{% set _urls = _live.urls|default([]) %}
+{% set _first = _urls|length > 0 ? _urls[0] : null %}
+{% set _play_url = _first ? _first.url|default('') : '' %}
+{% set _protocol = _first ? _first.protocol|default('') : '' %}
+{% set _hits = _live.hits|default(0) %}
+{% set _likes = _live.hits_day|default(0) %}
+{% set _favs = _live.hits_month|default(_live.hits_week|default(0)) %}
+{% set _live_base = (lang == site.default_lang ? '' : '/' ~ lang) ~ '/live' %}
+{% set _ph = asset('images/placeholder/poster-1.svg') %}
+{% set _icons = ads_visible() ? ad_slot_rows('icon1') : [] %}
+{% set _banners = ads_visible() ? ad_slot_rows('banner1') : [] %}
+{% set _float_ads = _icons %}
+{% set _popup_ads = _banners %}
+
+{% block title %}{{ _title }} - {{ _doc_site }}{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ asset('css/lulu-live.css') }}?v=1794610001">
+{% endblock %}
+
+{% block fragment %}
+<div class="vv-page-layout live-page" data-size="wide" data-live-id="{{ _live.id|default(0) }}">
+
+  {% include 'lulu/html/widget/theme_ads.twig' with {slot: 'all'} only %}
+  {% include 'lulu/html/widget/theme_ads.twig' with {slot: 'banner1'} only %}
+
+  <div class="live-page__compact-head">
+    <a class="live-page__back" href="{{ _live_base }}" aria-label="{{ T.t('page_back', lang) }}">
+      {% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size: 16} only %}
+      <span>返回</span>
+    </a>
+  </div>
+
+  <header class="live-page__header">
+    <p>LIVE NOW</p>
+    <h1>{{ _title }}</h1>
+    {% if _sub != '' %}<span>{{ _sub }}</span>{% else %}<span>{{ _title }}</span>{% endif %}
+  </header>
+
+  <section class="live-page__room" data-k-live-room>
+    <section class="stripcash-player" aria-label="{{ _title|e('html_attr') }}" data-k-live-player>
+      {% set _proto_l = _protocol|lower %}
+      {% set _url_l = _play_url|lower %}
+      {% set _is_native = _play_url != '' and (
+        '.mp4' in _url_l or '.webm' in _url_l or '.ogg' in _url_l
+        or _proto_l in ['mp4', 'http', 'https', '']
+      ) and ('.m3u8' not in _url_l) and ('flv' not in _proto_l) and ('.flv' not in _url_l) %}
+      <div class="stripcash-player__mount" data-k-live-mount>
+        {% if _is_native %}
+        <video
+          id="live-player-{{ _live.id|default(0) }}"
+          class="stripcash-player__video"
+          playsinline
+          preload="metadata"
+          poster="{{ _pic != '' ? _pic|img_url : _ph }}"
+          src="{{ _play_url }}"
+          data-live-url="{{ _play_url|e('html_attr') }}"
+          data-live-protocol="{{ _protocol|e('html_attr') }}"
+        ></video>
+        {% elseif _pic != '' or _play_url != '' %}
+        <img class="stripcash-player__poster" src="{{ _pic != '' ? _pic|img_url : _ph }}" alt="{{ _title|e }}" decoding="async">
+        {% if _play_url != '' and not _is_native %}
+        <div class="stripcash-player__status" role="status">
+          <p>当前线路需专用播放器（{{ _protocol != '' ? _protocol : 'stream' }}）</p>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="stripcash-player__status" role="status">
+          <span class="stripcash-player__spinner" aria-hidden="true"></span>
+          <p>暂无可用线路</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <button class="stripcash-player__shield" type="button" aria-label="暂停直播" data-k-live-shield
+              onclick="(function(btn){var v=btn.parentElement.querySelector('video');if(!v)return;if(v.paused){v.play();btn.setAttribute('aria-label','暂停直播');}else{v.pause();btn.setAttribute('aria-label','播放直播');}})(this)"></button>
+
+      <div class="stripcash-player__controls">
+        <span class="stripcash-player__live"><i></i> LIVE</span>
+        <div class="stripcash-player__actions">
+          <button type="button" aria-label="暂停直播" data-k-live-toggle
+                  onclick="(function(){var v=document.querySelector('[data-k-live-player] video');if(!v)return;v.paused?v.play():v.pause();})()">
+            {% include 'lulu/html/widget/icon.twig' with {name: 'pause', size: 20} only %}
+          </button>
+          <button type="button" aria-label="打开声音" data-k-live-mute
+                  onclick="(function(btn){var v=document.querySelector('[data-k-live-player] video');if(!v)return;v.muted=!v.muted;btn.setAttribute('aria-label', v.muted?'打开声音':'关闭声音');})(this)">
+            {% include 'lulu/html/widget/icon.twig' with {name: 'volume', size: 20} only %}
+          </button>
+          <label class="stripcash-player__volume">
+            <span class="stripcash-player__sr-only">直播音量</span>
+            <input type="range" min="0" max="1" step="0.05" value="0.8" aria-label="直播音量"
+                   oninput="(function(el){var v=document.querySelector('[data-k-live-player] video');if(v)v.volume=+el.value;})(this)">
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <aside class="stripcash-chat" aria-label="{{ _title|e('html_attr') }}聊天室">
+      <header class="stripcash-chat__header">
+        <strong>实时聊天</strong>
+        <span>官方消息 · 只读</span>
+      </header>
+      <div class="stripcash-chat__mount theme-dark">
+        <div class="stripcash-chat__placeholder">
+          <p class="stripcash-chat__hint">聊天室占位（对接源站 UI；业务消息未接入）</p>
+          <ul class="stripcash-chat__mock" aria-hidden="true">
+            <li><em>系统</em><span>欢迎来到 {{ _title }}</span></li>
+            <li><em>公告</em><span>请遵守社区规范，理性互动</span></li>
+          </ul>
+          {% if _live.blurb|default('') != '' %}
+          <p class="stripcash-chat__blurb">{{ _live.blurb|striptags|slice(0, 160) }}</p>
+          {% endif %}
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="live-page__metrics" aria-label="直播数据">
+    <span><strong>{{ _hits }}</strong> 在线</span>
+    <span><strong>{{ _likes }}</strong> 点赞</span>
+    <span><strong>{{ _favs }}</strong> 收藏</span>
+  </section>
+
+  {% if _urls|length > 1 %}
+  <div class="live-page__lines" role="group" aria-label="播放线路">
+    {% for u in _urls %}
+    <button type="button"
+            class="live-page__line{% if loop.first %} is-active{% endif %}"
+            data-live-url="{{ u.url|e('html_attr') }}"
+            data-live-protocol="{{ u.protocol|e('html_attr') }}"
+            onclick="(function(btn){var v=document.querySelector('[data-k-live-player] video');var url=btn.getAttribute('data-live-url')||'';if(v&&url){v.src=url;v.play();}btn.parentElement.querySelectorAll('.live-page__line').forEach(function(b){b.classList.toggle('is-active',b===btn);});})(this)">
+      {% if u.quality|default('') %}{{ u.quality }}{% else %}线路{{ loop.index }}{% endif %}
+    </button>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if channels|default([])|length > 0 %}
+  <section class="live-page__related" aria-label="同分类频道">
+    <h2 class="live-page__related-title">更多直播</h2>
+    <div class="live-page__related-scroller" role="list">
+      {% for ch in channels|slice(0, 12) %}
+      <a class="live-page__related-item{% if ch.id == _live.id %} is-active{% endif %}" role="listitem" href="{{ url_live(ch.id) }}" title="{{ ch.name|e }}">
+        <span class="live-page__related-cover">
+          {% if ch.pic %}<img src="{{ ch.pic|img_url }}" alt="" loading="lazy" decoding="async">{% endif %}
+        </span>
+        <span class="live-page__related-name">{{ ch.name }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <aside class="floating-ad-pair floating-ad-pair--fixed" aria-label="漂浮广告">
+    {% if _float_ads|length > 0 %}
+      {% for ad in _float_ads|slice(0, 2) %}
+      {% set _side = loop.index0 == 0 ? 'left' : 'right' %}
+      {% set _href = ad.url|default('') %}
+      {% set _label = ad.text|default('') != '' ? ad.text : (ad.note|default('') != '' ? ad.note : T.t('ads_slot', lang)) %}
+      <article class="floating-ad-pair__item is-{{ _side }}">
+        <button class="floating-ad-pair__close" type="button" aria-label="关闭广告" onclick="this.closest('.floating-ad-pair__item').hidden=true">
+          {% include 'lulu/html/widget/icon.twig' with {name: 'close', size: 13} only %}
+        </button>
+        <a class="vv-ad-card" href="{{ _href != '' ? _href : '#' }}"{% if _href != '' %} rel="nofollow noopener" data-external-browser-link{% endif %} aria-label="{{ _label }}">
+          <span class="vv-ad-card__media floating-ad-pair__media">
+            <img src="{{ ad.image|default('')|img_url }}" alt="" loading="lazy" decoding="async">
+          </span>
+        </a>
+      </article>
+      {% endfor %}
+      {% if _float_ads|length == 1 %}
+      <article class="floating-ad-pair__item is-right">
+        <button class="floating-ad-pair__close" type="button" aria-label="关闭广告" onclick="this.closest('.floating-ad-pair__item').hidden=true">
+          {% include 'lulu/html/widget/icon.twig' with {name: 'close', size: 13} only %}
+        </button>
+        <a class="vv-ad-card" href="#" aria-label="{{ T.t('ads_slot', lang) }}">
+          <span class="vv-ad-card__media floating-ad-pair__media">
+            <img src="{{ asset('images/placeholder/poster-5.svg') }}" alt="" loading="lazy" decoding="async">
+          </span>
+        </a>
+      </article>
+      {% endif %}
+    {% else %}
+      <article class="floating-ad-pair__item is-left">
+        <button class="floating-ad-pair__close" type="button" aria-label="关闭广告" onclick="this.closest('.floating-ad-pair__item').hidden=true">
+          {% include 'lulu/html/widget/icon.twig' with {name: 'close', size: 13} only %}
+        </button>
+        <a class="vv-ad-card" href="#" aria-label="{{ T.t('ads_slot', lang) }}">
+          <span class="vv-ad-card__media floating-ad-pair__media">
+            <img src="{{ asset('images/placeholder/poster-2.svg') }}" alt="" loading="lazy" decoding="async">
+          </span>
+        </a>
+      </article>
+      <article class="floating-ad-pair__item is-right">
+        <button class="floating-ad-pair__close" type="button" aria-label="关闭广告" onclick="this.closest('.floating-ad-pair__item').hidden=true">
+          {% include 'lulu/html/widget/icon.twig' with {name: 'close', size: 13} only %}
+        </button>
+        <a class="vv-ad-card" href="#" aria-label="{{ T.t('ads_slot', lang) }}">
+          <span class="vv-ad-card__media floating-ad-pair__media">
+            <img src="{{ asset('images/placeholder/poster-3.svg') }}" alt="" loading="lazy" decoding="async">
+          </span>
+        </a>
+      </article>
+    {% endif %}
+  </aside>
+
+  <section class="vv-ad-slot{% if _popup_ads|length > 0 %} is-visible{% endif %}"
+           data-slot-code="弹窗广告"
+           data-size-preset="popup"
+           data-aspect-ratio="0.75"
+           aria-label="弹窗广告">
+    {% if _popup_ads|length > 0 %}
+    {% set _pad = _popup_ads[0] %}
+    {% set _phref = _pad.url|default('') %}
+    <div class="vv-ad-slot__card">
+      <button class="vv-ad-slot__close" type="button" aria-label="关闭弹窗广告" onclick="this.closest('.vv-ad-slot').classList.remove('is-visible');this.closest('.vv-ad-slot__card').hidden=true">
+        {% include 'lulu/html/widget/icon.twig' with {name: 'close', size: 14} only %}
+      </button>
+      <a href="{{ _phref != '' ? _phref : '#' }}"{% if _phref != '' %} target="_blank" rel="nofollow noopener" data-external-browser-link{% endif %}>
+        <img src="{{ _pad.image|default('')|img_url }}" alt="" loading="lazy" decoding="async">
+      </a>
+    </div>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}

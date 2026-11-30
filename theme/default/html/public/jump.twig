@@ -1,0 +1,42 @@
+{# ：系统提示跳转页（`template.page_404` 为空时 `NotFoundPageService` 用它），照 v10 `template/default/html/public/jump.html`。
+   变量 `msg`、`url`、`wait` 同 v10；文案按当前语言由服务端传入（`texts`，九语）。 #}
+<!DOCTYPE html>
+<html lang="{{ lang|default('zh-Hans') }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+<meta name="robots" content="noindex">
+<title>{{ title|default(texts.jump_title) }}</title>
+<link rel="stylesheet" href="/theme/default/asset/css/public-head-early.css">
+<link rel="stylesheet" href="/theme/default/asset/css/public-head-main.css">
+<style>body{background:var(--tpl-bg-base)}</style>
+</head>
+<body>
+{% include 'default/html/widget/global_iframe.twig' %}
+<div class="jump-wrap">
+<div class="weui_msg_jump">
+    <div class="weui_icon">
+        <div class="jump-bg"></div>
+    </div>
+    <div class="weui_text">
+        <h4 class="weui_msg_title">{{ texts.jump_title }}</h4>
+        <p class="weui_xtts"><span>{{ texts.jump_dear }}</span> {{ msg }}</p>
+        <p class="weui_tzt"><span>{{ texts.jump_auto }}</span> <a id="href" href="{{ url }}">{{ texts.jump_link }}</a> <span>{{ texts.jump_wait }}</span> <b id="wait">{{ wait }}</b></p>
+    </div>
+</div>
+</div>
+<script>
+(function () {
+    var wait = document.getElementById('wait'),
+        href = document.getElementById('href').href;
+    var interval = setInterval(function () {
+        var time = --wait.innerHTML;
+        if (time <= 0) {
+            location.href = href;
+            clearInterval(interval);
+        }
+    }, 1000);
+})();
+</script>
+</body>
+</html>

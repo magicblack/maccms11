@@ -1,0 +1,28 @@
+{# 多列布局：编辑器只暴露 col_left / col_right（component.json），props.cols 仅作兼容；都没有时回退 [8,4] #}
+{% set cols = props.cols|default([props.col_left|default(8), props.col_right|default(4)]) %}
+{% set tpl_parts = [] %}
+{% for c in cols %}
+  {% set tpl_parts = tpl_parts|merge([c ~ 'fr']) %}
+{% endfor %}
+{% set stack_at = props.stack_at|default(720) %}
+<div class="bili-columns" style="--pb-cols: {{ tpl_parts|join(' ') }}; --pb-stack-at: {{ stack_at }}px;">
+  {% for i in 0..(cols|length - 1) %}
+    {% set col_children = slots[i]|default(slots['' ~ i]|default([])) %}
+    {% if pb_preview|default(false) %}
+  <div class="bili-columns__col">
+    {% for j, child in col_children %}
+      {% include "page_builder/block.twig" with {block: child, pb_path: pb_path ~ '/' ~ i ~ '/' ~ j, pb_preview: pb_preview} %}
+    {% endfor %}
+  </div>
+    {% else %}
+      {% set _pb_col_html %}
+        {% for j, child in col_children %}
+          {% include "page_builder/block.twig" with {block: child, pb_path: pb_path ~ '/' ~ i ~ '/' ~ j, pb_preview: pb_preview} %}
+        {% endfor %}
+      {% endset %}
+      {% if _pb_col_html|trim is not empty %}
+  <div class="bili-columns__col">{{ _pb_col_html|raw }}</div>
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+</div>

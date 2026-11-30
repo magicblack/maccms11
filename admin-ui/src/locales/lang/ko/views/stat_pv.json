@@ -1,0 +1,18 @@
+{
+  "title": "PV 기록",
+  "memberId": "회원 ID",
+  "visitorId": "방문자 ID",
+  "route": "경로",
+  "columnRoute": "경로",
+  "columnContent": "콘텐츠",
+  "columnVisitor": "방문자 ID",
+  "columnUserId": "회원 ID",
+  "columnStay": "체류(ms)",
+  "columnPrevPath": "이전 경로",
+  "columnReferer": "출처",
+  "columnTime": "시간",
+  "totalCount": "총 {n}건",
+  "rangeRequired": "기간을 선택하세요",
+  "rangeInvalid": "잘못된 기간입니다",
+  "rangeTooLong": "기간은 {n}일을 초과할 수 없습니다"
+}

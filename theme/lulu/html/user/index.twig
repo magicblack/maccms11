@@ -1,0 +1,182 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set hide_site_ads = true %}
+{% set hide_site_footer = true %}
+{% set show_topnav = false %}
+{% set _u = user|default({}) %}
+{% set _logged = (_u.user_id|default(_u.id|default(0))) > 0 %}
+{% set _name = _u.user_name|default(_u.nick_name|default(_u.name|default(''))) %}
+{% if _name == '' %}{% set _name = _logged ? ('用户' ~ (_u.user_id|default(_u.id|default('')))) : '未登录' %}{% endif %}
+{% set _points = _u.user_points|default(_u.points|default(0)) %}
+{% set _group = attribute(_u.group|default({}), 'group_name')|default(attribute(_u.primary_group|default({}), 'name')|default(_u.group_name|default('普通会员'))) %}
+{% set _portrait = _u.portrait_thumb|default(_u.portrait|default('')) %}
+{% set _uid = _u.user_id|default(_u.id|default(0)) %}
+{% set _title = T.t('nav_mine', lang) %}
+
+{% block title %}{{ _title }} - {{ _doc_site }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-mine.css') }}?v=1794762903">
+{% endblock %}
+
+{% block fragment %}
+<header class="mine-shell-header" data-mine-profile-bar>
+  <div class="mine-shell-header__inner">
+    <div class="site-header__profile-bar">
+      <a class="site-header__profile-brand" href="/" aria-label="返回首页">
+        {% include 'lulu/html/widget/brand_logo.twig' with {size: 28, lulu_brand: lulu_brand|default({})} only %}
+      </a>
+      <span class="site-header__profile-caption">个人中心</span>
+      <div class="site-header__profile-actions">
+        <a href="/user/info" aria-label="查看设置" title="查看设置">
+          {% include 'lulu/html/widget/icon.twig' with {name: 'settings', size: 20} only %}
+        </a>
+        <button type="button" data-k-theme-toggle aria-label="切换主题" title="切换主题">
+          {% include 'lulu/html/widget/icon.twig' with {name: 'moon', size: 20} only %}
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="vv-page-layout mine-page" data-size="content">
+  <section class="mine-page__account" aria-labelledby="mine-page-title">
+    <div class="mine-page__profile">
+      <div class="mine-page__avatar" data-mine-avatar aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="mine-icon" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg>
+        {% if _portrait != '' %}
+        <span class="vv-image vv-image--loaded" data-state="loaded">
+          <img class="vv-image__element" src="{{ _portrait|img_url }}" alt="{{ site.name }}" loading="eager">
+        </span>
+        {% endif %}
+      </div>
+      <div class="mine-page__identity">
+        <h1 id="mine-page-title" data-mine-name>{{ _name }}</h1>
+        <div class="mine-page__member-meta" data-mine-meta>
+          {% if _logged %}
+          <span class="mine-page__status">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="mine-icon" aria-hidden="true"><path fill-rule="evenodd" d="M12.516 2.17a.75.75 0 0 0-1.032 0 11.209 11.209 0 0 1-7.877 3.08.75.75 0 0 0-.722.515A12.74 12.74 0 0 0 2.25 9.75c0 5.942 4.064 10.933 9.563 12.348a.749.749 0 0 0 .374 0c5.499-1.415 9.563-6.406 9.563-12.348 0-1.39-.223-2.73-.635-3.985a.75.75 0 0 0-.722-.516l-.143.001c-2.996 0-5.717-1.17-7.734-3.08Zm3.094 8.016a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z" clip-rule="evenodd"/></svg>
+            已登录
+          </span>
+          <span class="mine-page__level">{{ _group }}</span>
+          {% else %}
+          <span class="mine-page__status">游客</span>
+          <a class="mine-page__level" href="/user/login" data-k-login>去登录</a>
+          {% endif %}
+        </div>
+        {% if _logged %}
+        <p data-mine-idline>ID：{{ _uid }}</p>
+        {% else %}
+        <p data-mine-idline>登录后同步余额、记录与账号设置</p>
+        {% endif %}
+      </div>
+      <a class="mine-page__profile-edit" href="{{ _logged ? '/user/info' : '/user/login' }}"{% if not _logged %} data-k-login{% endif %} aria-label="编辑账号信息">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="mine-icon" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
+      </a>
+    </div>
+
+    <div class="mine-page__wallet" aria-labelledby="wallet-title">
+      <div class="mine-page__balance">
+        <h2 id="wallet-title">我的余额</h2>
+        <div class="mine-page__amount">
+          <strong aria-live="polite" data-mine-points>{{ _points }}</strong>
+          <span>{{ T.t('member_points', lang) }}</span>
+        </div>
+      </div>
+      <div class="mine-page__wallet-actions">
+        <a href="/user/plog" class="mine-page__wallet-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="mine-icon" aria-hidden="true"><path d="M2.273 5.625A4.483 4.483 0 0 1 5.25 4.5h13.5c1.141 0 2.183.425 2.977 1.125A3 3 0 0 0 18.75 3H5.25a3 3 0 0 0-2.977 2.625ZM2.273 8.625A4.483 4.483 0 0 1 5.25 7.5h13.5c1.141 0 2.183.425 2.977 1.125A3 3 0 0 0 18.75 6H5.25a3 3 0 0 0-2.977 2.625ZM5.25 9a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h13.5a3 3 0 0 0 3-3v-6a3 3 0 0 0-3-3H15a.75.75 0 0 0-.75.75 2.25 2.25 0 0 1-4.5 0A.75.75 0 0 0 9 9H5.25Z"/></svg>
+          我的钱包
+        </a>
+        {% if pay_enabled|default(true) %}
+        <a href="/user/buy" class="mine-page__recharge">
+          充值
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="mine-icon" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
+        </a>
+        {% endif %}
+      </div>
+      <a href="/user/orders" class="mine-page__orders-link">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="mine-icon" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+        <span>充值记录</span>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="mine-icon mine-page__orders-chevron" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <section class="mine-page__shortcuts" aria-labelledby="quick-access-title">
+    <h2 id="quick-access-title" class="mine-page__visually-hidden">快捷入口</h2>
+    <a href="/user/plays" class="mine-page__shortcut">
+      <span class="mine-page__shortcut-icon" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="mine-icon"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+      </span>
+      <strong>观看记录</strong>
+      <small>查看账号观看记录</small>
+    </a>
+    <a href="/search" class="mine-page__shortcut">
+      <span class="mine-page__shortcut-icon" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="mine-icon"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
+      </span>
+      <strong>搜索记录</strong>
+      <small>开始搜索</small>
+    </a>
+    <a href="/label/rank" class="mine-page__shortcut">
+      <span class="mine-page__shortcut-icon" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="mine-icon"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"/></svg>
+      </span>
+      <strong>热播排行</strong>
+      <small>查看全站热榜</small>
+    </a>
+  </section>
+
+  <div class="mine-page__utility">
+    <section class="mine-page__services" aria-labelledby="services-title">
+      <header class="mine-page__section-heading"><h2 id="services-title">账号管理</h2></header>
+      <section class="account-access account-access--embedded" aria-label="账号与登录">
+        <div class="account-access__actions">
+          <a href="{{ _logged ? '/user/info' : '/user/login' }}" data-mine-login-info{% if not _logged %} data-k-login{% endif %}>
+            <span class="account-access__action-icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="mine-icon"><path fill-rule="evenodd" d="M15.75 1.5a6.75 6.75 0 0 0-6.651 7.906c.067.39-.032.717-.221.906l-6.5 6.499a3 3 0 0 0-.878 2.121v2.818c0 .414.336.75.75.75H6a.75.75 0 0 0 .75-.75v-1.5h1.5A.75.75 0 0 0 9 19.5V18h1.5a.75.75 0 0 0 .53-.22l2.658-2.658c.19-.189.517-.288.906-.22A6.75 6.75 0 1 0 15.75 1.5Zm0 3a.75.75 0 0 0 0 1.5A2.25 2.25 0 0 1 18 8.25a.75.75 0 0 0 1.5 0 3.75 3.75 0 0 0-3.75-3.75Z" clip-rule="evenodd"/></svg>
+            </span>
+            <span><strong>登录信息</strong><small>设置用户名、昵称和登录密码</small></span>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="mine-icon account-access__chevron" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
+          </a>
+        </div>
+      </section>
+    </section>
+
+    <section class="mine-page__services" aria-labelledby="settings-title">
+      <header class="mine-page__section-heading"><h2 id="settings-title">设置与服务</h2></header>
+      <div class="mine-page__settings">
+        <button class="mine-page__service" type="button" role="switch" data-k-theme-toggle data-mine-dark-switch aria-checked="true">
+          <span class="mine-page__service-icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="mine-icon"><path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 0 1 .162.819A8.97 8.97 0 0 0 9 6a9 9 0 0 0 9 9 8.97 8.97 0 0 0 3.463-.69.75.75 0 0 1 .981.98 10.503 10.503 0 0 1-9.694 6.46c-5.799 0-10.5-4.7-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 0 1 .818.162Z" clip-rule="evenodd"/></svg>
+          </span>
+          <span class="mine-page__service-copy"><strong>深色模式</strong><small data-mine-dark-label>已开启</small></span>
+          <span class="mine-page__switch is-on" data-mine-dark-knob aria-hidden="true"><i></i></span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+</div>
+<script>
+(function () {
+  function syncDark() {
+    var light = document.documentElement.classList.contains('light');
+    var btn = document.querySelector('[data-mine-dark-switch]');
+    var knob = document.querySelector('[data-mine-dark-knob]');
+    var label = document.querySelector('[data-mine-dark-label]');
+    if (!btn) return;
+    btn.setAttribute('aria-checked', light ? 'false' : 'true');
+    if (knob) knob.classList.toggle('is-on', !light);
+    if (label) label.textContent = light ? '已关闭' : '已开启';
+  }
+  syncDark();
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-k-theme-toggle]')) setTimeout(syncDark, 0);
+  });
+})();
+</script>
+
+<section class="vv-ad-slot" data-slot-code="弹窗广告" data-size-preset="popup" data-aspect-ratio="0.75" aria-label="弹窗广告"></section>
+{% endblock %}

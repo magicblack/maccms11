@@ -1,0 +1,34 @@
+{% extends 'default/html/layout/base.twig' %}
+
+{# ：照 v10 widget/seos.html aid 100。 #}
+{% block title %}{{ maccms.seo.plot.name }}{% if (pagination.page ?? 1) > 1 %} - {{ theme_lang('title_page_n', '第{page}页', {page: pagination.page}) }}{% endif %} - {{ site.name }}{% endblock %}
+
+{% block meta %}
+<meta name="keywords" content="{{ maccms.seo.plot.key }}">
+<meta name="description" content="{{ maccms.seo.plot.des }}">
+{% endblock %}
+
+{% block content %}
+<div class="member-wrap">
+  <div class="container">
+    <div class="row">
+      <div class="pannel clearfix">
+        <div class="pannel_head clearfix"><h2 data-lang="vod_plot" class="title">分集剧情</h2></div>
+        <form class="plot-search" method="get" action="/plot/search">
+          <input type="text" name="wd" value="{{ wd|default('')|wall_filter }}" placeholder="搜索剧情影片" data-placeholder="ui_4997e9b27b">
+          <button data-lang="string_search" type="submit">搜索</button>
+        </form>
+        <ul class="vodlist mac-poster--v">
+          {% for item in items|default([]) %}
+          <li class="vodlist_item"><a class="vodlist_thumb" href="/plot/{{ item.id }}" title="{{ item.name }}"><img src="{{ item.pic|img_url }}" alt="{{ item.name }}" loading="lazy"></a>
+            <div class="vodlist_titbox"><a href="/plot/{{ item.id }}" title="{{ item.name }}">{{ item.name }}</a></div></li>
+          {% else %}
+          <li data-lang="ui_d627754e79" class="no-data">暂无内容~~</li>
+          {% endfor %}
+        </ul>
+        {% include 'default/html/widget/type_paging.twig' with {pagination: pagination} %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

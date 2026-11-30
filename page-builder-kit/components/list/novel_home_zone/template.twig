@@ -1,0 +1,59 @@
+{# 首页小说分类专区：单标题 + 图标；内容区按顶级分类 layout 分组（cover 两行书封网格，text 多列纯文字序号列表） #}
+{% import "page-builder-components/_shared/macros.twig" as pb %}
+{% set p = props|default({}) %}
+{% set type_num = p.type_num|default(4) %}
+{% set row_num = p.row_num|default(10) %}
+{% set by = p.by|default('hits') %}
+
+{% set _cover_groups = [] %}
+{% set _text_groups = [] %}
+{% for t in mac_top_types(2, type_num) %}
+  {% set zone_rows = mac_art({num: row_num, type: t.type_id, order: 'desc', by: by}).list|default([]) %}
+  {% if zone_rows is not empty %}
+    {% set _zone_mode = mac_layout_mode(mac_type_layout(t.type_id), zone_rows) %}
+    {% if _zone_mode == 'text' %}
+      {% set _text_groups = _text_groups|merge([{type: t, rows: zone_rows, mode: 'text'}]) %}
+    {% else %}
+      {% set _cover_groups = _cover_groups|merge([{type: t, rows: zone_rows, mode: 'cover'}]) %}
+    {% endif %}
+  {% endif %}
+{% endfor %}
+{% set _groups = _cover_groups|merge(_text_groups) %}
+
+{% if _groups is not empty %}
+<section class="bili-sec nv-sec--zone" data-component="novel_home_zone" aria-labelledby="nv-zone-heading">
+  {% include "page-builder-components/_shared/sec_head.twig" with {
+    id: 'nv-zone-heading',
+    title: p.title|default('最新小说'),
+    lang: p.title_key|default('art_index_latest_novel'),
+    more_url: mac_url(p.more_url|default('art/index')),
+    icon_mod: 'art',
+    icon_name: 'channel-gbook',
+    show_icon: true
+  } %}
+  <div class="bili-sec__body nv-zone-groups">
+    {% for g in _groups %}
+      {% if g.mode == 'text' %}
+      <div class="nv-zone-group nv-zone-group--text" data-layout="text" data-type-id="{{ g.type.type_id }}">
+        {% include "page-builder-components/_shared/novel_home_zone_text_cols.twig" with {
+          list: g.rows,
+          col_num: p.col_num|default(4)
+        } %}
+      </div>
+      {% else %}
+      {% set _type_cover = mac_type_cover(g.type.type_id) %}
+      {% set _cover_props = _type_cover
+        ? {card: _type_cover.orient == 'h' ? 'poster-h' : 'poster-v', ratio: _type_cover.ratio, ratio_w: 0, ratio_h: 0}
+        : {card: 'poster-v', ratio: '3-4'} %}
+      {% set _cover_cls = pb.pb_cover_classes(_cover_props) %}
+      {% set _cover_style = pb.pb_cover_style(_cover_props) %}
+      <div class="nv-zone-group nv-zone-group--cover" data-layout="cover" data-type-id="{{ g.type.type_id }}">
+        <div class="bili-grid pb-art-list nv-zone-grid {{ _cover_cls }}"{% if _cover_style %} style="{{ _cover_style }}"{% endif %}>
+          {% for a in g.rows %}{% include "page-builder-components/_shared/art_book_card.twig" %}{% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}

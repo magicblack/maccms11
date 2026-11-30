@@ -1,0 +1,164 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block user_title %}{{ theme_lang('title_user_notify', '消息中心') }}{% endblock %}
+{% block user_nav_title %}<span data-lang="notify_title">消息中心</span>{% endblock %}
+
+{% block body_attrs %} class="page-user-notify"{% endblock %}
+
+{% block user_css %}
+<link rel="stylesheet" href="{{ asset('css/notify-page.css') }}">
+{% endblock %}
+
+{% block user_content %}
+{% set _list    = (notify is defined ? notify.items|default([]) : []) %}
+{% set _total   = (notify is defined ? notify.total|default(0) : 0) %}
+{% set _page    = (notify is defined ? notify.page|default(1) : 1) %}
+{% set _perPage = (notify is defined ? notify.per_page|default(20) : 20) %}
+{% set _pages   = _perPage > 0 ? ((_total + _perPage - 1) // _perPage) : 1 %}
+{% set _cur_type = notify_type|default('') %}
+{% set _type_text = {
+  announce: '公告',
+  system: '系统',
+  'system.broadcast': '公告',
+  order: '订单',
+  vip: 'VIP',
+  'user.vip_expiring': 'VIP',
+  'trade.vip': 'VIP',
+  'trade.order': '订单',
+  activity: '活动',
+  'system.activity': '活动',
+  reply: '回复',
+  'comment.reply': '回复',
+  'comment.approved': '回复',
+  'gbook.reply': '回复',
+  pm: '私信',
+  'pm.new': '私信',
+  follow: '关注',
+  'follow.new': '关注',
+  'points.register': '积分'
+} %}{#- i18n-ignore：与下方 _type_lang 逐项对应 -#}
+{% set _type_lang = {
+  announce: 'notify_type_announce',
+  system: 'notify_type_system',
+  'system.broadcast': 'notify_type_announce',
+  order: 'notify_type_order',
+  vip: 'notify_type_vip',
+  'user.vip_expiring': 'notify_type_vip',
+  'trade.vip': 'notify_type_vip',
+  'trade.order': 'notify_type_order',
+  activity: 'notify_type_activity',
+  'system.activity': 'notify_type_activity',
+  reply: 'notify_type_reply',
+  'comment.reply': 'notify_type_reply',
+  'comment.approved': 'notify_type_reply',
+  'gbook.reply': 'notify_type_reply',
+  pm: 'notify_type_pm',
+  'pm.new': 'notify_type_pm',
+  follow: 'notify_type_follow',
+  'follow.new': 'notify_type_follow',
+  'points.register': 'notify_type_points'
+} %}
+{% set _tabs = [
+  { key: '', label: '全部', lang: 'string_all' },
+  { key: 'announce', label: '公告', lang: 'notify_type_announce' },
+  { key: 'system', label: '系统', lang: 'notify_type_system' },
+  { key: 'order', label: '订单', lang: 'notify_type_order' },
+  { key: 'vip', label: 'VIP', lang: 'notify_type_vip' },
+  { key: 'activity', label: '活动', lang: 'notify_type_activity' },
+  { key: 'reply', label: '回复', lang: 'notify_type_reply' }
+] %}
+
+<div class="m-nav">
+  <a href="/user/index" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+  <span class="mb-title" data-lang="notify_title">消息中心</span>
+</div>
+<div class="co-right co-right-bg" data-mac-notify-page>
+  <div class="mac-notify-toolbar">
+    <div class="mac-notify-tabs" role="tablist">
+      {% for tab in _tabs %}
+      <a href="/user/notify{% if tab.key %}?type={{ tab.key }}{% endif %}"
+         class="{% if _cur_type == tab.key %}is-active{% endif %}"
+         data-notify-type="{{ tab.key }}"
+         role="tab"
+         aria-selected="{{ _cur_type == tab.key ? 'true' : 'false' }}"
+         data-lang="{{ tab.lang }}">{{ tab.label }}</a>
+      {% endfor %}
+    </div>
+    <a href="javascript:;" id="js-notify-mark-all" class="mac-notify-mark-all" data-lang="notify_mark_all_read">全部已读</a>
+  </div>
+
+  <ul id="js-notify-list" class="mac-notify-list" role="list">
+    {% for item in _list %}
+    {% set _body = item.content|default('') %}
+    {% set _unread = not item.is_read %}
+    <li class="mac-notify-item{% if _unread %} is-unread{% endif %}"
+        data-id="{{ item.id }}" data-link="{{ item.link|default('') }}" role="button" tabindex="0">
+      <div class="mac-notify-item__meta">
+        <span class="mac-notify-item__type" data-lang="{{ _type_lang[item.type]|default('') }}">
+          {{- _type_text[item.type]|default(item.type) -}}
+        </span>
+        <span class="mac-notify-item__time">{{ item.created_at|default('') }}</span>
+      </div>
+      <div class="mac-notify-item__title">{{ item.title|default('') }}{% if _unread %}<span class="mac-notify-item__dot" data-lang="notify_unread">未读</span>{% endif %}</div>
+      {% if _body is not empty %}
+      {% set _body_limit = 120 %}
+      {% if _body|length > _body_limit %}
+      <div class="mac-notify-item__body is-collapsed" data-notify-body>
+        <p class="mac-notify-item__body-text" data-preview="{{ (_body|slice(0, _body_limit) ~ '…')|e('html_attr') }}" data-full="{{ _body|e('html_attr') }}">{{ _body|slice(0, _body_limit) }}…</p>
+        <button type="button" class="mac-notify-item__toggle" data-notify-expand aria-expanded="false">
+          <span class="mac-notify-item__toggle-label" data-lang="notify_expand">展开</span>
+          <i class="mac-notify-item__toggle-ico" aria-hidden="true"></i>
+        </button>
+      </div>
+      {% else %}
+      <div class="mac-notify-item__body"><p class="mac-notify-item__body-text">{{ _body }}</p></div>
+      {% endif %}
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+
+  <p id="js-notify-loading" class="mac-notify-loading" hidden data-lang="string_loading">加载中~</p>
+  <p id="js-notify-empty" class="mac-notify-empty" data-lang="notify_empty"
+     data-hint="公告、订单和系统提醒都会出现在这里"{% if _list is not empty %} hidden{% endif %}>暂无消息</p>
+
+  <nav id="js-notify-pager" class="mac-notify-pager" aria-label="消息分页" data-aria-label="ui_0bb311363a"{% if _pages <= 1 %} hidden{% endif %}
+       data-page="{{ _page }}" data-pagecount="{{ _pages }}">
+    <button type="button" data-notify-page="prev"{% if _page <= 1 %} disabled{% endif %} data-lang="string_prev">上一页</button>
+    <span data-notify-page-label>{{ _page }} / {{ _pages }}</span>
+    <button type="button" data-notify-page="next"{% if _page >= _pages %} disabled{% endif %} data-lang="string_next">下一页</button>
+  </nav>
+
+  <section id="js-notify-push" class="mac-notify-push" hidden>
+    <h3 class="mac-notify-push__title" data-lang="notify_push_title">浏览器推送</h3>
+    <p id="js-notify-push-tip" class="mac-notify-push__tip" data-lang="notify_push_off_tip">开启后可收到站点公告与新剧提醒</p>
+    <button type="button" id="js-notify-push-btn" class="mac-notify-push__btn" data-state="off" data-lang="notify_push_on">开启推送通知</button>
+  </section>
+</div>
+
+<script>
+(function () {
+  var pager = document.getElementById('js-notify-pager');
+  if (!pager) { return; }
+  var page = parseInt(pager.getAttribute('data-page') || '1', 10);
+  var pages = parseInt(pager.getAttribute('data-pagecount') || '1', 10);
+
+  [['prev', page - 1], ['next', page + 1]].forEach(function (pair) {
+    var btn = pager.querySelector('[data-notify-page="' + pair[0] + '"]');
+    var target = pair[1];
+    if (!btn || target < 1 || target > pages) { return; }
+    btn.addEventListener('click', function () {
+      var q = new URLSearchParams(window.location.search);
+      q.set('page', String(target));
+      window.location.href = (window.macPath || String)(window.location.pathname + '?' + q.toString());
+    });
+  });
+})();
+</script>
+{% endblock %}
+
+{% block user_scripts %}
+<script src="/theme/default/js/user-notify-api.js"></script>
+<script src="/theme/default/js/mac-push-subscribe.js?v=20261009"></script>
+<script src="/theme/default/js/user-notify-push.js"></script>
+{% endblock %}

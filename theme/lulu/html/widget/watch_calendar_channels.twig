@@ -1,0 +1,32 @@
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set _cols = [] %}
+{% for c in cal_channel_cols|default([]) %}
+{% set _cols = _cols|merge([c|merge({name: c.key in ['series', 'movie', 'variety', 'hits'] ? T.t('cal_col_' ~ c.key, lang) : c.name})]) %}
+{% endfor %}
+{% if _cols is empty %}
+{% set _cols = [
+    { key: 'series', name: T.t('cal_col_series', lang), more: '/type/tv.html' },
+    { key: 'movie', name: T.t('cal_col_movie', lang), more: '/type/movie.html' },
+    { key: 'variety', name: T.t('cal_col_variety', lang), more: '/type/variety.html' },
+    { key: 'hits', name: T.t('cal_col_hits', lang), more: '/vod' }
+] %}
+{% endif %}
+
+<div class="k-chans k-chans--pending"
+     data-k-cal-chans
+     data-k-cal-pending="1"
+     data-k-ph="{{ asset('images/placeholder/poster-1.svg') }}"
+     data-k-cal-channels="{{ _cols|json_encode }}">
+    {% for col in _cols %}
+    <div class="k-chan" data-k-cal-chan="{{ col.key }}">
+        <div class="k-chan__head">
+            <a class="k-chan__name" href="{{ col.more }}">{{ col.name }}</a>
+            <span class="k-chan__count"><b data-k-cal-col-count>—</b></span>
+        </div>
+        <div class="k-chan__items">
+            <span class="k-mini__title k-cal__pending">{{ T.t('cal_loading', lang) }}</span>
+        </div>
+    </div>
+    {% endfor %}
+</div>

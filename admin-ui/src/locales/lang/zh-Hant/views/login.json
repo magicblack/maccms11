@@ -1,0 +1,15 @@
+{
+  "kef1990": "超級控制台",
+  "adminAccount": "管理員賬號",
+  "password": "密碼",
+  "k402d19": "登入",
+  "kd118ef": "賬號或密碼不能為空",
+  "k04c8f7": "登入中...",
+  "kb6076a": "登入失敗",
+  "k71fa3b": "登入成功",
+  "mockHint": "開發 Mock：{account} / {password}",
+  "captchaPlaceholder": "請輸入圖中驗證碼",
+  "captchaRequired": "後端已開啟登入驗證碼，請輸入圖中字符",
+  "captchaInvalid": "驗證碼不正確，已更換一張",
+  "captchaRefresh": "點擊可更換驗證碼"
+}

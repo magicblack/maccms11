@@ -1,0 +1,167 @@
+/* 充值卡记录：兑换表单独立成行，避免全局 .search-button 30% 宽贴到输入框右侧 */
+body.mac-cards-wrap #member {
+  height: auto;
+}
+
+body.mac-cards-wrap [data-mac-user-cards] > .mac-cards-redeem {
+  box-sizing: border-box;
+  display: block;
+  margin: 0 0 16px;
+  max-width: 100%;
+  width: 100%;
+}
+
+body.mac-cards-wrap [data-mac-user-cards] .mac-cards-redeem__row {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  gap: 12px;
+  margin: 0 0 12px;
+  max-width: 520px;
+  width: 100%;
+}
+
+body.mac-cards-wrap [data-mac-user-cards] .mac-cards-redeem__row .xiang {
+  color: var(--tpl-text, #333);
+  display: block;
+  flex: 0 0 56px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 36px;
+  padding: 0;
+  text-align: left;
+  width: 56px;
+}
+
+body.mac-cards-wrap [data-mac-user-cards] .mac-cards-redeem__row .member-input {
+  background-color: #f8f8f8;
+  border: 1px solid transparent;
+  border-radius: var(--tpl-radius, 25px);
+  box-sizing: border-box;
+  color: #555;
+  flex: 1 1 auto;
+  font-size: 14px !important;
+  height: 36px;
+  line-height: 36px;
+  margin: 0;
+  max-width: none;
+  min-width: 0;
+  padding: 0 12px;
+  width: auto !important;
+}
+
+body.mac-cards-wrap [data-mac-user-cards] .mac-cards-redeem__row .member-input:focus {
+  border-color: var(--tpl-accent, #40cc92);
+  outline: none;
+}
+
+body.mac-cards-wrap [data-mac-user-cards] .mac-cards-redeem__submit {
+  box-sizing: border-box;
+  clear: both;
+  display: block;
+  margin: 4px 0 8px;
+  max-width: 520px;
+  padding: 0 0 0 68px;
+  text-align: left;
+  width: 100%;
+}
+
+body.mac-cards-wrap [data-mac-user-cards] .mac-cards-redeem__submit .search-button {
+  background: var(--tpl-accent, #40cc92);
+  border: none;
+  border-radius: var(--tpl-radius, 25px);
+  box-sizing: border-box;
+  color: #fff;
+  cursor: pointer;
+  display: inline-block;
+  flex: none;
+  float: none;
+  font-size: 14px;
+  font-weight: 600;
+  height: 40px;
+  line-height: 40px;
+  margin: 0;
+  max-width: 100%;
+  min-width: 140px;
+  padding: 0 28px;
+  vertical-align: top;
+  width: auto !important;
+}
+
+body.mac-cards-wrap [data-mac-user-cards] .mac-cards-redeem__submit .search-button:hover {
+  background: var(--tpl-accent-hover, #36b67e);
+}
+
+body.mac-cards-wrap [data-mac-user-cards] ul.mac-cards-list {
+  display: block;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+body.mac-cards-wrap [data-mac-user-cards] ul.mac-cards-list > li.mac-cards-item {
+  background: #fff;
+  border-bottom: 1px solid var(--tpl-border-soft, #eee);
+  box-sizing: border-box;
+  display: block;
+  list-style: none;
+  margin: 0;
+  overflow: hidden;
+  padding: 12px 0;
+}
+
+body.mac-cards-wrap [data-mac-user-cards] ul.mac-cards-list > li.mac-cards-item:last-child {
+  border-bottom: none;
+}
+
+body.mac-cards-wrap [data-mac-user-cards] .mac-cards-item__head,
+body.mac-cards-wrap [data-mac-user-cards] .mac-cards-item__body {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+body.mac-cards-wrap [data-mac-user-cards] .mac-cards-item__head {
+  margin-bottom: 6px;
+}
+
+body.mac-cards-wrap [data-mac-user-cards] .mac-cards-item__code {
+  color: var(--tpl-text, #333);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+body.mac-cards-wrap [data-mac-user-cards] .mac-cards-item__status {
+  color: var(--tpl-accent, #40cc92);
+  font-size: 12px;
+}
+
+body.mac-cards-wrap [data-mac-user-cards] .mac-cards-item__value,
+body.mac-cards-wrap [data-mac-user-cards] .mac-cards-item__time {
+  color: var(--tpl-text-muted, #666);
+  font-size: 12px;
+}
+
+body.mac-cards-wrap [data-mac-user-cards] ul.mac-cards-list > li.mac-cards-empty {
+  border: none;
+  color: var(--tpl-text-subtle, #999);
+  font-size: 14px;
+  padding: 40px 16px;
+  text-align: center;
+}
+
+@media (max-width: 820px) {
+  body.mac-cards-wrap [data-mac-user-cards] .mac-cards-redeem__row {
+    max-width: 100%;
+  }
+
+  body.mac-cards-wrap [data-mac-user-cards] .mac-cards-redeem__submit {
+    max-width: 100%;
+    padding-left: 0;
+  }
+
+  body.mac-cards-wrap [data-mac-user-cards] .mac-cards-redeem__submit .search-button {
+    display: block;
+    width: 100% !important;
+  }
+}

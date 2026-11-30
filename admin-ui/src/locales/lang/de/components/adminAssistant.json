@@ -1,0 +1,14 @@
+{
+  "title": "Admin-Assistent",
+  "open": "Admin-Assistent öffnen",
+  "placeholder": "Fragen zur Admin-Oberfläche…",
+  "send": "Senden",
+  "thinking": "Denkt nach…",
+  "close": "Schließen",
+  "roleUser": "Sie",
+  "roleAssistant": "Assistent",
+  "disabled": "Assistent ist aus oder ohne API-Schlüssel. Unter System → Admin-Assistent aktivieren.",
+  "networkError": "Netzwerkfehler. Bitte später erneut versuchen.",
+  "subtitle": "Hilfe zur Admin-Oberfläche",
+  "emptyHint": "Fragen Sie z. B.: Wie lege ich einen Admin an?"
+}

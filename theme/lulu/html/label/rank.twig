@@ -1,0 +1,335 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set nav_active = 'rank' %}
+{% set tab_active = '' %}
+{% set show_topnav = false %}
+{% set hide_tabbar = true %}
+{% set hide_site_ads = true %}
+{% set hide_site_footer = true %}
+
+{% set _page_title = rank_title|default('') != '' ? rank_title : T.t('nav_hot', lang) %}
+
+{% set _chans = lulu_vod_chans|default([]) %}
+
+{% set _server_paged = rank_total is defined %}
+{% if _server_paged %}
+  {% set _slice = items|default([]) %}
+  {% set _per = rank_per_page|default(24) + 0 %}
+  {% set _page = rank_page|default(param.page|default(1)) + 0 %}
+  {% if _page < 1 %}{% set _page = 1 %}{% endif %}
+  {% set _total = rank_total + 0 %}
+  {% set _total_pages = _total > 0 ? ((_total + _per - 1) / _per)|round(0, 'ceil') : 1 %}
+  {% if _total_pages < 1 %}{% set _total_pages = 1 %}{% endif %}
+{% else %}
+  {% set _dim = 'all' %}
+  {% if rank_rows is defined %}
+    {% if (rank_rows.all|default([]))|length == 0 and (rank_rows.week|default([]))|length > 0 %}
+      {% set _dim = 'week' %}
+    {% elseif (rank_rows.all|default([]))|length == 0 and (rank_rows.month|default([]))|length > 0 %}
+      {% set _dim = 'month' %}
+    {% endif %}
+  {% endif %}
+
+  {% set _items = [] %}
+  {% set _seen = {} %}
+  {% if rank_rows is defined %}
+    {% for row in rank_rows[_dim]|default([]) %}
+      {% set _tname = row.type.name|default('') %}
+      {% for it in row.items|default([]) %}
+        {% set _id = it.id|default(it.vod_id|default(0)) %}
+        {% set _key = _id ~ '' %}
+        {% if _id == 0 or _seen[_key] is not defined %}
+          {% if _id != 0 %}
+            {% set _seen = _seen|merge({(_key): 1}) %}
+          {% endif %}
+          {% set _items = _items|merge([it|merge({type_label: _tname})]) %}
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
+  {% endif %}
+  {% if items is defined and items|length > 0 %}
+    {% set _items = items %}
+  {% endif %}
+
+  {% set _per = 24 %}
+  {% set _page = param.page|default(1) + 0 %}
+  {% if _page < 1 %}{% set _page = 1 %}{% endif %}
+  {% set _total = _items|length %}
+  {% set _total_pages = _total > 0 ? ((_total + _per - 1) / _per)|round(0, 'ceil') : 1 %}
+  {% if _page > _total_pages %}{% set _page = _total_pages %}{% endif %}
+  {% set _offset = (_page - 1) * _per %}
+  {% set _slice = _items|slice(_offset, _per) %}
+{% endif %}
+
+{% set _top_ads = ads_visible() ? ad_slot_rows('banner1') : [] %}
+{% set _insert_ads_raw = ads_visible() ? ad_slot_rows('icon1') : [] %}
+{% set _insert_ads = [] %}
+{% for _ia in _insert_ads_raw %}
+  {% set _ia_href = _ia.url|default(_ia.link|default('')) %}
+  {% set _ia_img = _ia.image|default(_ia.image_mobile|default('')) %}
+  {% if _ia_href != '' and _ia_img != '' %}
+    {% set _insert_ads = _insert_ads|merge([_ia]) %}
+  {% endif %}
+{% endfor %}
+
+{% set _slide_n = _top_ads|length %}
+
+{% block title %}{{ _page_title }} - {{ _doc_site }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-rank.css') }}?v=1794764400">
+{% endblock %}
+
+{% block fragment %}
+
+<header class="site-header site-header--compact lulu-rank__header" data-mode="section" role="banner">
+  <div class="vv-page-layout site-header__inner" data-size="wide">
+    <div class="site-header__compact-bar">
+      <a class="site-header__compact-button is-back is-home" href="/" aria-label="{{ T.t('nav_home', lang) }}" title="返回首页" data-action="home">
+        {% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size: 22} only %}
+      </a>
+      <nav class="site-header__compact-navigation" aria-label="{{ T.t('channel_nav', lang) }}">
+        <a href="/"{% if nav_active|default('') == 'home' %} aria-current="page" class="is-active"{% endif %}>{{ T.t('nav_home', lang) }}</a>
+        <a href="/label/rank"{% if nav_active|default('') == 'rank' %} aria-current="page" class="is-active"{% endif %}>{{ T.t('nav_hot', lang) }}</a>
+        {% for c in _chans %}
+          {% if c.name|default('') != '' and c.href|default('') != '' %}
+          <a href="{{ c.href }}">{{ c.name }}</a>
+          {% endif %}
+        {% endfor %}
+      </nav>
+      <div class="site-header__compact-actions">
+        <a class="site-header__compact-button" href="/search" aria-label="{{ T.t('search_btn', lang) }}" title="{{ T.t('search_btn', lang) }}">
+          {% include 'lulu/html/widget/icon.twig' with {name: 'search', size: 20} only %}
+        </a>
+        <button type="button" class="site-header__compact-button" data-k-theme-toggle aria-label="{{ T.t('theme_toggle', lang) }}" title="{{ T.t('theme_toggle', lang) }}">
+          {% include 'lulu/html/widget/icon.twig' with {name: 'moon', size: 20} only %}
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="lulu-rank" data-lulu-browse="rank">
+  <div class="lulu-rank__browse lulu-browse lulu-browse--rank">
+    <section class="lulu-browse__section" aria-label="{{ _page_title }}">
+      <div class="lulu-browse__content">
+
+        {% if _slide_n > 0 %}
+        <section class="lulu-browse__top-slideshow" data-slot-code="最新视频_顶部幻灯片" data-size-preset="section-banner" data-aspect-ratio="4" aria-label="最新视频_顶部幻灯片">
+          <div class="lulu-browse__carousel" aria-roledescription="carousel" data-lulu-rank-carousel>
+            <div class="lulu-browse__carousel-viewport">
+              <div class="lulu-browse__carousel-track">
+                  {% for ad in _top_ads %}
+                  {% set _href = ad.url|default('') %}
+                  {% set _label = ad.text|default(ad.note|default('广告')) %}
+                  <div class="lulu-browse__carousel-slide"{% if not loop.first %} aria-hidden="true"{% endif %}>
+                    <article class="lulu-rank-adcard lulu-rank-adcard--banner">
+                      <a class="lulu-rank-adcard__action" href="{{ _href != '' ? _href : '#' }}"{% if _href != '' %} target="_blank" rel="noopener noreferrer sponsored" data-external-browser-link{% endif %} aria-label="{{ _label }}">
+                        <span class="lulu-rank-adcard__media lulu-rank-adcard__media--banner">
+                          {% if ad.image|default('') != '' %}
+                          <img class="lulu-rank-adcard__img" src="{{ ad.image|img_url }}" alt="" loading="{{ loop.first ? 'eager' : 'lazy' }}" decoding="async" referrerpolicy="no-referrer">
+                          {% endif %}
+                          <span class="lulu-rank-adcard__badge">广告</span>
+                        </span>
+                      </a>
+                    </article>
+                  </div>
+                  {% endfor %}
+              </div>
+            </div>
+            <div class="lulu-browse__carousel-indicators vv-ad-carousel__indicators" aria-hidden="true">
+              {% for i in 1.._slide_n %}
+              <button type="button" class="lulu-browse__carousel-indicator{% if loop.first %} lulu-browse__carousel-indicator--active vv-ad-carousel__indicator--active{% endif %}" aria-label="切换到第 {{ i }} 条广告"{% if loop.first %} aria-current="true"{% endif %}></button>
+              {% endfor %}
+            </div>
+          </div>
+        </section>
+        {% endif %}
+
+        {% if _slice|length %}
+        <div class="lulu-browse__grid" role="list" aria-label="视频网格列表">
+          {% for it in _slice %}
+
+            {% set _cat = it.type_label|default(it.type_name|default(it.type.name|default(''))) %}
+            <div class="lulu-browse__item" role="listitem">
+              {% include 'lulu/html/label/_rank_card.twig' with {it: it, cat: _cat} only %}
+            </div>
+
+            {% if _insert_ads|length and loop.index % 4 == 0 %}
+              {% set _ad_n = (loop.index / 4)|round(0, 'floor') - 1 %}
+              {% if _ad_n < 4 %}
+              {% set _ad = _insert_ads[_ad_n % (_insert_ads|length)] %}
+              <div class="lulu-browse__item lulu-browse__item--ad" role="listitem">
+                {% include 'lulu/html/label/_rank_inserted_ad.twig' with {ad: _ad, placeholder_i: _ad_n + 1} only %}
+              </div>
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        <nav class="lulu-browse__pager" aria-label="分页导航" data-lulu-pager data-page="{{ _page }}" data-total="{{ _total_pages }}">
+          {% if _page > 1 %}
+          <a class="lulu-browse__pager-btn lulu-browse__pager-btn--prev" href="?page={{ _page - 1 }}" aria-label="上一页">上一页</a>
+          {% else %}
+          <button class="lulu-browse__pager-btn lulu-browse__pager-btn--prev" type="button" disabled aria-label="上一页">上一页</button>
+          {% endif %}
+          <button type="button" class="lulu-browse__pager-page" data-lulu-pager-page data-page="{{ _page }}" data-total="{{ _total_pages }}" aria-current="page" aria-label="当前第 {{ _page }} 页，共 {{ _total_pages }} 页，点击输入页码">
+            <span>{{ _page }}</span><span aria-hidden="true">/</span><span>{{ _total_pages }}</span>
+          </button>
+          {% if _page < _total_pages %}
+          <a class="lulu-browse__pager-btn lulu-browse__pager-btn--next" href="?page={{ _page + 1 }}" aria-label="下一页">下一页</a>
+          {% else %}
+          <button class="lulu-browse__pager-btn lulu-browse__pager-btn--next" type="button" disabled aria-label="下一页">下一页</button>
+          {% endif %}
+        </nav>
+        {% else %}
+        <div class="lulu-browse__empty">
+          <p class="lulu-browse__empty-title">暂无匹配内容</p>
+          <p class="lulu-browse__empty-desc">可以切换分类或稍后重试</p>
+        </div>
+        {% endif %}
+
+      </div>
+    </section>
+  </div>
+
+  <footer class="lulu-rank-footer site-footer" role="contentinfo">
+    <div class="lulu-rank-footer__inner site-footer__inner">
+      <div class="lulu-rank-footer__identity site-footer__identity">
+        {% set _bn = lulu_brand.name|default('') %}
+        {% if _bn != '' %}<strong class="lulu-rank-footer__title site-footer__title">{{ _bn }}</strong>{% endif %}
+        <div class="lulu-rank-footer__meta site-footer__meta">
+          <span>© 2026{% if _bn != '' %} {{ _bn }}{% endif %}</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<section class="vv-ad-slot" data-slot-code="弹窗广告" data-size-preset="popup" data-aspect-ratio="0.75" aria-label="弹窗广告"></section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  /* 顶通 carousel：scroll-snap + 指示点 + 自动轮播（专页自持） */
+  (function initRankCarousel() {
+    var root = document.querySelector('[data-lulu-rank-carousel]');
+    if (!root || root.getAttribute('data-ready') === '1') return;
+    var vp = root.querySelector('.lulu-browse__carousel-viewport');
+    var slides = root.querySelectorAll('.lulu-browse__carousel-slide');
+    var dots = root.querySelectorAll('.lulu-browse__carousel-indicator, .lulu-browse__carousel-indicators button');
+    if (!vp || slides.length < 2) return;
+    root.setAttribute('data-ready', '1');
+    var i = 0;
+    var timer = null;
+    function go(n) {
+      i = ((n % slides.length) + slides.length) % slides.length;
+      var s = slides[i];
+      /* 只滚轮播视口横向；scrollIntoView 会在触底时把窗口弹回顶部 */
+      if (s && vp) {
+        var left = s.offsetLeft;
+        if (typeof vp.scrollTo === 'function') {
+          try { vp.scrollTo({ left: left, behavior: 'smooth' }); }
+          catch (err) { vp.scrollLeft = left; }
+        } else {
+          vp.scrollLeft = left;
+        }
+      }
+      slides.forEach(function (el, idx) {
+        if (idx === i) el.removeAttribute('aria-hidden');
+        else el.setAttribute('aria-hidden', 'true');
+      });
+      dots.forEach(function (d, idx) {
+        var on = idx === i;
+        d.classList.toggle('lulu-browse__carousel-indicator--active', on);
+        d.classList.toggle('vv-ad-carousel__indicator--active', on);
+        if (on) d.setAttribute('aria-current', 'true');
+        else d.removeAttribute('aria-current');
+      });
+    }
+    function arm() {
+      if (timer) clearInterval(timer);
+      timer = setInterval(function () { go(i + 1); }, 4200);
+    }
+    dots.forEach(function (d, idx) {
+      d.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        go(idx);
+        arm();
+      });
+    });
+    vp.addEventListener('scroll', function () {
+      var w = vp.clientWidth || 1;
+      var n = Math.round(vp.scrollLeft / w);
+      if (n !== i && n >= 0 && n < slides.length) {
+        i = n;
+        slides.forEach(function (el, idx) {
+          if (idx === i) el.removeAttribute('aria-hidden');
+          else el.setAttribute('aria-hidden', 'true');
+        });
+        dots.forEach(function (d, idx) {
+          var on = idx === i;
+          d.classList.toggle('lulu-browse__carousel-indicator--active', on);
+          d.classList.toggle('vv-ad-carousel__indicator--active', on);
+          if (on) d.setAttribute('aria-current', 'true');
+          else d.removeAttribute('aria-current');
+        });
+      }
+    }, { passive: true });
+    root.addEventListener('pointerenter', function () { if (timer) clearInterval(timer); });
+    root.addEventListener('pointerleave', arm);
+    go(0);
+    arm();
+  })();
+
+  var nav = document.querySelector('[data-lulu-pager]');
+  if (!nav) return;
+  var pageBtn = nav.querySelector('[data-lulu-pager-page]');
+  if (!pageBtn) return;
+  var total = parseInt(pageBtn.getAttribute('data-total') || '1', 10) || 1;
+  var current = parseInt(pageBtn.getAttribute('data-page') || '1', 10) || 1;
+
+  pageBtn.addEventListener('click', function () {
+    if (nav.querySelector('.lulu-browse__pager-page-input')) return;
+    var wrap = document.createElement('label');
+    wrap.className = 'lulu-browse__pager-page-input';
+    wrap.innerHTML =
+      '<input class="lulu-browse__pager-input" type="number" min="1" max="' + total +
+      '" value="' + current + '" inputmode="numeric" aria-label="输入页码">' +
+      '<span aria-hidden="true">/</span>' +
+      '<span class="lulu-browse__pager-total">' + total + '</span>';
+    pageBtn.replaceWith(wrap);
+    var input = wrap.querySelector('input');
+    input.focus();
+    input.select();
+
+    function go() {
+      var n = parseInt(input.value, 10);
+      if (!n || n < 1) n = 1;
+      if (n > total) n = total;
+      if (n === current) {
+        wrap.replaceWith(pageBtn);
+        return;
+      }
+      var url = new URL(location.href);
+      url.searchParams.set('page', String(n));
+      location.href = url.toString();
+    }
+
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        go();
+      } else if (e.key === 'Escape') {
+        wrap.replaceWith(pageBtn);
+      }
+    });
+    input.addEventListener('blur', function () {
+      setTimeout(go, 0);
+    });
+  });
+})();
+</script>
+{% endblock %}

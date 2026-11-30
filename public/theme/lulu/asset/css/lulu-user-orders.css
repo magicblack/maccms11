@@ -1,0 +1,323 @@
+/* lulu-user-orders.css — /user/orders 与 /user/order-info 专页
+ * 卡片语言对齐钱包/充值（surface、16 圆角、16–20 内边距）。不改壳层 / tokens。
+ * #app-main:has(> .mine-shell-header) 清顶规则保留，这里只加头下间距。
+ */
+
+.orders-page {
+  --site-accent: var(--k-primary, #ff5d79);
+  --site-accent-strong: var(--k-primary-strong, #e64166);
+  --site-accent-soft: var(--k-accent-soft, rgb(255 93 121 / 14%));
+  --site-border: var(--k-border, rgb(255 255 255 / 10%));
+  --site-surface: var(--k-surface, #151823);
+  --site-surface-muted: var(--k-surface-1, #1a1e2b);
+  --vv-color-text: var(--k-text, #f7f7fb);
+  --vv-color-muted: var(--k-text-muted, #9da2b3);
+  --vv-page-layout-gutter: var(--vv-layout-page-gutter, clamp(16px, 4vw, 32px));
+  --vv-page-layout-block-start: 16px;
+  --vv-page-layout-block-end: 36px;
+  color: var(--vv-color-text);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--vv-page-layout-max-width, 1200px);
+  margin-right: auto;
+  margin-left: auto;
+  padding: var(--vv-page-layout-block-start) var(--vv-page-layout-gutter) var(--vv-page-layout-block-end);
+}
+
+.orders-page *,
+.orders-page *::before,
+.orders-page *::after { box-sizing: border-box; }
+
+.orders-page a { color: inherit; }
+
+.orders-page__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 20px;
+}
+
+.orders-page__header h1 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.orders-page__header p {
+  margin: 0;
+  color: var(--vv-color-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.orders-page__wallet-link {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  color: var(--site-accent-strong, var(--k-primary-strong, #e64166));
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.orders-page__wallet-link svg {
+  width: 16px;
+  height: 16px;
+}
+
+.orders-page__card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--site-border);
+  border-radius: 16px;
+  background: var(--site-surface);
+}
+
+.orders-page__records {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.orders-page__records h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.orders-page__records h2 svg {
+  width: 18px;
+  height: 18px;
+  color: var(--vv-color-muted);
+}
+
+.orders-page__records-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.orders-page__records-meta small {
+  color: var(--vv-color-muted);
+  font-size: 12px;
+}
+
+.orders-page__records-meta button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--vv-color-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.orders-page__records-meta button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.orders-page__list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.orders-page__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+}
+
+.orders-page__item + .orders-page__item {
+  border-top: 1px solid var(--site-border);
+}
+
+.orders-page__item-copy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.orders-page__item-copy strong {
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.orders-page__status {
+  display: inline-flex;
+  width: fit-content;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--site-surface-muted);
+  color: var(--vv-color-muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.orders-page__status.is-paid {
+  background: var(--site-accent-soft);
+  color: var(--site-accent-strong);
+}
+
+.orders-page__status.is-pending {
+  background: color-mix(in srgb, var(--vv-color-muted) 16%, transparent);
+  color: var(--vv-color-text);
+}
+
+.orders-page__item-copy small,
+.orders-page__item-copy time {
+  color: var(--vv-color-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.orders-page__item-action {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--site-surface-muted);
+  color: var(--vv-color-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.orders-page__item-action.is-pay {
+  background: var(--site-accent-soft);
+  color: var(--site-accent-strong);
+}
+
+.orders-page__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 16px;
+  color: var(--vv-color-muted);
+  font-size: 13px;
+}
+
+.orders-page__pagination a {
+  color: var(--site-accent-strong);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.orders-page .vv-data-state {
+  padding: 44px 0 32px;
+  text-align: center;
+}
+
+.orders-page .vv-page-state__title {
+  margin: 0 0 8px;
+  color: var(--vv-color-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.orders-page .vv-page-state__description {
+  margin: 0;
+  color: var(--vv-color-muted);
+  font-size: 12px;
+}
+
+.orders-page__deflist {
+  margin: 0;
+}
+
+.orders-page__deflist > div {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+}
+
+.orders-page__deflist > div + div {
+  border-top: 1px solid var(--site-border);
+}
+
+.orders-page__deflist dt {
+  flex-shrink: 0;
+  color: var(--vv-color-muted);
+  font-size: 13px;
+}
+
+.orders-page__deflist dd {
+  margin: 0;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.orders-page__detail-actions {
+  margin-top: 20px;
+}
+
+.orders-page__primary {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--k-accent-gradient, linear-gradient(135deg, #ff8a67, #ff4d83 58%, #9c55ff));
+  color: #fff !important;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+html.has-k-bottom-ads .orders-page,
+html:has(#bottom_ads:not([hidden])) .orders-page {
+  padding-bottom: 36px !important;
+}
+
+@media (max-width: 760px) {
+  .orders-page__header {
+    margin-bottom: 20px;
+  }
+
+  .orders-page__header h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .orders-page__header p {
+    margin: 0;
+  }
+
+  .orders-page__card {
+    padding: 16px;
+  }
+}

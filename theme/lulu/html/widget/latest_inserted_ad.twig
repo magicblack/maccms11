@@ -1,0 +1,17 @@
+{% set _href = ad.url|default(ad.link|default('')) %}
+{% set _img = ad.image|default('') %}
+{% set _label = ad.text|default(ad.note|default('')) %}
+{% if _label == '' %}
+  {% set _label = '广告' %}
+{% endif %}
+{% if _img != '' %}
+<article class="lulu-latest-adcard lulu-browse__inserted-ad">
+  <a class="lulu-latest-adcard__action" href="{{ _href != '' ? _href : '#' }}"{% if _href != '' %} target="_blank" rel="noopener noreferrer sponsored" data-external-browser-link{% endif %} aria-label="{{ _label }}">
+    <span class="lulu-latest-adcard__media">
+      <img class="lulu-latest-adcard__img" src="{{ _img|img_url }}" alt="{{ _label }}" loading="lazy" decoding="async">
+      <span class="lulu-latest-adcard__badge">广告</span>
+    </span>
+    <strong class="lulu-latest-adcard__title">{{ _label }}</strong>
+  </a>
+</article>
+{% endif %}

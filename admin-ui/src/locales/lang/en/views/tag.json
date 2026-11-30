@@ -1,0 +1,13 @@
+{
+  "tagManage": "Tag Management",
+  "searchTagName": "Search Tag Name",
+  "deleteCheck": "Delete Selected",
+  "tagName": "Tag Name",
+  "k373f31": "References",
+  "pleaseFillTagName": "Please enter the tag name",
+  "confirmDeleteSelectedTag": "Delete the selected tags?",
+  "editTag": "Edit Tag",
+  "addTag": "Add Tag",
+  "total": "{n} in total",
+  "confirmDeleteTag": "Delete tag \"{name}\"?"
+}

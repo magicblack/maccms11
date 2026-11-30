@@ -1,0 +1,37 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set nav_active = 'history' %}
+{% set hide_site_ads = true %}
+{% set tab_active = 'history' %}
+{% set _title = T.t('member_sessions', lang) %}
+
+{% block title %}{{ _title }} - {{ _doc_site }}{% endblock %}
+
+{% block fragment %}
+<div class="k-page k-sess" data-k-dynamics-sessions>
+    {% include 'lulu/html/widget/library_bar.twig' %}
+
+    {% include 'lulu/html/widget/library_tabs.twig' with {lib_active: 'sessions'} %}
+
+    <div class="k-lib__head">
+        <h2 class="k-lib__head-title">
+            {{ _title }}
+            <span class="k-lib__count">0</span>
+        </h2>
+        <div class="k-sess__tools">
+            <span class="k-sess__cloud is-active" title="{{ T.t('sess_cloud', lang) }}">{{ T.t('sess_cloud', lang) }}</span>
+            <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-sess-clear>{{ T.t('hist_clear', lang) }}</button>
+        </div>
+    </div>
+    <div class="k-lib__panel k-sess__panel">
+        <div class="k-sess__list" data-k-sess-panel role="list" hidden></div>
+        <div class="k-sess__empty" data-k-sess-empty>
+            <span class="k-sess__empty-ico" aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name:'chat', size:28} only %}</span>
+            <p class="k-sess__empty-title">{{ T.t('sess_empty', lang) }}</p>
+            <p class="k-sess__empty-desc">{{ T.t('sess_empty_d', lang) }}</p>
+            {% if ai_search_enabled|default(false) %}<a class="k-btn k-btn--primary k-btn--sm" href="/ai-chat">{{ T.t('sess_go_ai', lang) }}</a>{% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

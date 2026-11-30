@@ -1,0 +1,210 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+
+{% set show_topnav = false %}
+{% set hide_tabbar = true %}
+{% set nav_active = 'series' %}
+{% set tab_active = 'home' %}
+
+{% set _title = series_title|default('剧集详情') %}
+{% set _eps = series_episodes|default([]) %}
+{% set _cur = series_current|default(null) %}
+{% set _prev = series_prev|default(null) %}
+{% set _next = series_next|default(null) %}
+{% set _nid = series_nid|default(1) %}
+{% set _poster = vod.pic|default(vod.pic_thumb|default('')) %}
+{% set _missing = series_missing|default(false) %}
+{% set _sources = play_sources|default([]) %}
+{% set _has_play = player_aaaa.url|default('') != '' %}
+
+{% set seo_seos = _has_play ? 'play' : 'detail' %}
+{% set _seos = theme('seos')|default({}) %}
+{% set _sn = seo_seos == 'play' ? _seos.play_name|default('') : _seos.detail_name|default('') %}
+{% block title %}{{ (seo_ai.title|default('')) ?: ((_title != '' ? _title : '剧集详情') ~ (_sn != '' ? (seo_seos == 'detail' ? '_' ~ _sn : _sn) : '') ~ ' - ' ~ _doc_site) }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-series.css') }}?v=1794762960">
+<link rel="stylesheet" href="{{ asset('css/player-art.css') }}?v=1791877300">
+{% endblock %}
+
+{% block fragment %}
+{% if htmx_request %}<link rel="stylesheet" href="{{ asset('css/lulu-series.css') }}?v=1794762960">{% endif %}
+<header class="site-header site-header--compact" data-mode="section">
+    <div class="vv-page-layout site-header__inner" data-size="wide">
+        <div class="site-header__compact-bar">
+            <a class="site-header__compact-button is-back is-previous" href="/series" hx-boost="false" data-lulu-series-list-replace aria-label="返回上一层" title="返回上一层">
+                {% include 'lulu/html/widget/icon.twig' with {name:'chevronL', size:20} only %}
+            </a>
+            <strong class="site-header__compact-title">剧集详情</strong>
+            <div class="site-header__compact-actions">
+                <a class="site-header__compact-button" href="/search" aria-label="搜索" title="搜索">
+                    {% include 'lulu/html/widget/icon.twig' with {name:'search', size:20} only %}
+                </a>
+                <button class="site-header__compact-button" type="button" data-k-share aria-label="分享" title="分享">
+                    {% include 'lulu/html/widget/icon.twig' with {name:'share', size:20} only %}
+                </button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="vv-page-layout video-player-page" data-size="wide" data-lulu-series-detail>
+    <div class="vv-stack-layout" data-align="stretch">
+        <div class="video-player-page__player-shell">
+            <div class="vv-video-player{% if _has_play %} is-armed{% endif %}" data-lulu-series-player>
+                <div class="vv-video-player__stage vv-video-player__stage--poster" data-lulu-series-poster{% if _has_play %} role="button" tabindex="0" aria-label="播放"{% endif %}>
+                    {% if _poster %}
+                    <div class="vv-video-player__poster" style="background-image:url('{{ _poster|img_url }}')"></div>
+                    {% else %}
+                    <div class="vv-video-player__poster vv-video-player__poster--empty"></div>
+                    {% endif %}
+                    <span class="vv-video-player__playhint" aria-hidden="true">
+                        {% include 'lulu/html/widget/icon.twig' with {name:'play', size:36} only %}
+                    </span>
+                </div>
+                {% if _has_play %}
+                <section class="k-apt vv-video-player__artplayer"
+                         data-k-artplayer
+                         data-k-player-aaaa='{{ player_aaaa|default({})|json_encode|raw }}'
+                         data-k-danmaku-api="/api/danmaku/dplayer"
+                         data-k-parse-config='{{ player_config|default({})|json_encode|raw }}'
+                         data-k-sources='{{ _sources|json_encode|raw }}'>
+                    <div class="k-apt__mount"></div>
+                    <noscript><p class="k-apt__fallback">播放器需要启用 JavaScript。</p></noscript>
+                </section>
+                {% endif %}
+            </div>
+        </div>
+
+        {% include 'lulu/html/series/_icon_ads.twig' %}
+    </div>
+
+    <section class="series-detail">
+            <a class="series-detail__back" href="/series" hx-boost="false" data-lulu-series-list-replace>‹ 返回剧集列表</a>
+
+            {% if _missing or _title == '' %}
+            <header class="series-detail__heading">
+                <h1>剧集不存在或已下架</h1>
+            </header>
+            {% else %}
+            <header class="series-detail__heading">
+                <h1>{{ _title }}</h1>
+                <p>
+                    已更新 {{ series_updated|default(0) }} / {{ series_total_ep|default(0) }} 集
+                    {% if series_is_end|default(false) %}<span> · 已完结</span>{% endif %}
+                </p>
+                {% if series_blurb|default('') != '' %}
+                <details class="series-detail__intro">
+                    <summary>剧情介绍</summary>
+                    <p>{{ series_blurb|striptags }}</p>
+                </details>
+                {% endif %}
+            </header>
+
+            <div class="series-detail__controls">
+                {% if _prev %}
+                <a href="{{ _prev.href }}" hx-boost="false" data-lulu-series-ep>上一集</a>
+                {% else %}
+                <button type="button" disabled>上一集</button>
+                {% endif %}
+                <strong>第 {{ _nid }} 集</strong>
+                {% if _next %}
+                <a href="{{ _next.href }}" hx-boost="false" data-lulu-series-ep>下一集</a>
+                {% else %}
+                <button type="button" disabled>下一集</button>
+                {% endif %}
+            </div>
+
+            {% if _cur %}
+            <p class="series-detail__episode-title">{{ _cur.title|default(_cur.name) }}</p>
+            {% endif %}
+
+            <h2 class="series-detail__episodes-title">
+                选集 <span>（{{ _eps|length }}）</span>
+            </h2>
+            <div class="series-detail__episodes">
+                {% for ep in _eps %}
+                <a href="{{ ep.href }}"
+                   class="{{ ep.nid == _nid ? 'is-selected' : '' }}"
+                   hx-boost="false"
+                   data-lulu-series-ep
+                   {% if ep.nid == _nid %}aria-current="true"{% endif %}
+                   title="{{ ep.title|default(ep.name) }}">第 {{ ep.nid }} 集</a>
+                {% else %}
+                <span class="series-detail__episodes-empty">暂无选集</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+    </section>
+</div>
+<script>
+(function () {
+  var shareBtn = document.querySelector('[data-k-share]');
+  if (shareBtn && !shareBtn.__luluSeriesShare) {
+    shareBtn.__luluSeriesShare = true;
+    shareBtn.addEventListener('click', function () {
+      var url = window.location.href;
+      if (navigator.share) {
+        navigator.share({ title: document.title, url: url }).catch(function () {});
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(function () {});
+      }
+    });
+  }
+  var root = document.querySelector('[data-lulu-series-player]');
+  var poster = root && root.querySelector('[data-lulu-series-poster]');
+  if (!root || !poster || !root.classList.contains('is-armed')) return;
+  var start = function () {
+    root.classList.add('is-playing');
+    var host = root.querySelector('[data-k-artplayer]');
+    var inst = host && (host.__kanjuArt || host.__art);
+    if (inst && typeof inst.play === 'function') {
+      try { inst.play(); } catch (e) {}
+    }
+  };
+  poster.addEventListener('click', start);
+  poster.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      start();
+    }
+  });
+})();
+(function () {
+  /* 同一详情仅换集（?ep=）时 replace，避免把每一集推进历史；旧 /play 链由服务端 replace。 */
+  var root = document.querySelector('[data-lulu-series-detail]');
+  if (!root) return;
+  root.addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-lulu-series-ep][href]');
+    if (!a) return;
+    var next;
+    try { next = new URL(a.getAttribute('href'), location.href); } catch (err) { return; }
+    if (next.origin !== location.origin) return;
+    if (next.pathname !== location.pathname) return;
+    var cur = new URL(location.href);
+    cur.searchParams.forEach(function (v, k) {
+      if (k === 'ep' || k === 'nid') return;
+      if (!next.searchParams.has(k)) next.searchParams.set(k, v);
+    });
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+    var dest = next.pathname + next.search + next.hash;
+    if (dest === location.pathname + location.search + location.hash) return;
+    location.replace(dest);
+  }, true);
+})();
+(function () {
+  /* 详情返回用 replace 换成列表，禁止再 push 一条 /series，避免列表顶栏 history.back 又弹回详情。 */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-lulu-series-list-replace][href]');
+    if (!a) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+    location.replace('/series');
+  }, true);
+})();
+</script>
+{% endblock %}

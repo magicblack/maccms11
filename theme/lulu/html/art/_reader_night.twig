@@ -1,0 +1,38 @@
+<script>
+(function () {
+  var root = document.querySelector('.novel-reader-page');
+  if (!root) return;
+  var KEY = 'lulu-reader-theme';
+  function apply(theme) {
+    root.setAttribute('data-lulu-reader-theme', theme);
+    var btn = root.querySelector('[data-lulu-reader-night]');
+    if (!btn) return;
+    var night = theme === 'night';
+    btn.setAttribute('aria-pressed', night ? 'true' : 'false');
+    var action = night ? '切换到日间模式' : '切换到夜间模式';
+    btn.setAttribute('aria-label', action);
+    btn.setAttribute('title', action);
+    var label = btn.querySelector('[data-lulu-reader-label]');
+    if (label) label.textContent = night ? '日间' : '夜间';
+    var icons = btn.querySelectorAll('[data-lulu-reader-icon]');
+    for (var i = 0; i < icons.length; i++) {
+      icons[i].hidden = icons[i].getAttribute('data-lulu-reader-icon') !== (night ? 'sun' : 'moon');
+    }
+  }
+  var initial = 'day';
+  try {
+    var saved = localStorage.getItem(KEY);
+    if (saved === 'night' || saved === 'day') initial = saved;
+  } catch (e) {}
+  apply(initial);
+  var btn = root.querySelector('[data-lulu-reader-night]');
+  if (btn && !btn.getAttribute('data-k-bound')) {
+    btn.setAttribute('data-k-bound', '1');
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-lulu-reader-theme') === 'night' ? 'day' : 'night';
+      apply(next);
+      try { localStorage.setItem(KEY, next); } catch (e2) {}
+    });
+  }
+})();
+</script>

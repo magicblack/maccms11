@@ -1,0 +1,46 @@
+{
+  "title": "緩存預熱",
+  "types": "預熱頁型",
+  "types_": {
+    "home": "首頁",
+    "type": "分類頁",
+    "vod": "視頻詳情",
+    "art": "文章詳情",
+    "manga": "漫畫詳情",
+    "actor": "演員詳情",
+    "role": "角色詳情",
+    "topic": "專題詳情",
+    "website": "網址詳情",
+    "live": "直播詳情"
+  },
+  "forceRefresh": "強制刷新",
+  "forceRefreshTip": "本次預熱是否覆蓋已有緩存；不選時按設置裡的預設值（當前預設：{def}）。",
+  "start": "立即預熱",
+  "started": "已開始預熱",
+  "startFailed": "預熱發起失敗",
+  "staticDisabled": "靜態生成功能已被關閉，請先在本頁打開“啟用靜態生成”再預熱。",
+  "status": "狀態",
+  "statuses": {
+    "queued": "排隊中",
+    "running": "預熱中",
+    "done": "已完成",
+    "failed": "失敗"
+  },
+  "planned": "計劃頁數",
+  "success": "成功",
+  "failed": "失敗",
+  "createdAt": "發起時間",
+  "startedAt": "開始時間",
+  "finishedAt": "完成時間",
+  "siteScope": "站點範圍",
+  "siteScopePlaceholder": "不選 = 全部站點",
+  "siteScopeTip": "按站點逐站預熱：預設站點與每個已綁域名的站點各跑一遍；不選就是全部站點。",
+  "siteScopeAll": "全部站點",
+  "siteScopeDefault": "預設站點",
+  "wapSkipReason": "手機端跳過原因",
+  "wapSkip_": {
+    "no_mobile_presentation": "站點沒有手機呈現能力（未綁定 WAP 域名且未配置手機模板）"
+  },
+  "typesRun": "本次預熱頁型",
+  "typesRunTip": "只對這一次預熱生效；要改長期預設值，用上面的「預熱頁型」。"
+}

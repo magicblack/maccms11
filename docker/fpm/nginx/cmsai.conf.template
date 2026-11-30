@@ -1,0 +1,201 @@
+# nginx 站点配置（官方镜像启动时用 envsubst 渲染 /etc/nginx/templates/*.template → /etc/nginx/conf.d/）。
+# 行为与 docker/frankenphp/caddy/sites/cmsai.caddy 对齐：/storage/* 只读反代对象存储，其余交给 public/index.php。
+# 只做 HTTP；TLS 由前置网关终止（见 docker/README.md）。
+
+# HEAD /robots.txt 交给 PHP 时按 GET 处理（issue #77：应用的 Route::get 不匹配 HEAD，v10 静态文件对 HEAD 返回 200）；
+# nginx 对 HEAD 请求本来就不发响应体。只认原始请求行，改写后的内部跳转不影响判断。
+map "$request_method:$request_uri" $cmsai_fastcgi_method {
+    "~^HEAD:/robots\.txt(\?.*)?$" GET;
+    default $request_method;
+}
+
+server {
+    listen ${HTTP_PORT};
+    server_name _;
+    root /srv/cmsai/public;
+
+    client_max_body_size 100m;
+    client_header_timeout 10s;
+    client_body_timeout 300s;
+    send_timeout 300s;
+    keepalive_timeout 300s;
+
+    gzip on;
+    gzip_types text/plain text/css application/json application/javascript text/xml application/xml image/svg+xml;
+
+    access_log /var/log/nginx/cmsai-access.log;
+
+    # issue #1500：不在 Server 头与 nginx 自己的错误页里带版本号。
+    server_tokens off;
+
+    # issue #1500：nginx 自己产生的 502/503/504（php-fpm 挂了、超时）回随包发布的静态错误页（public/error-pages/，
+    # 由 tests/tools/build-error-pages.php 生成），不出 nginx 默认页。状态码不变。应用自己回的 5xx 不受影响（未开 fastcgi_intercept_errors）。
+    error_page 502 503 504 /error-pages/50x.html;
+    location ^~ /error-pages/ {
+        add_header Cache-Control "no-store" always;
+    }
+
+    # 对象存储只读反代：/storage/<key> → 127.0.0.1:9000/cmsai/<key>；非 GET/HEAD 一律 405。
+    # issue #1500：上游的 4xx/5xx（S3 的 `<Code>NoSuchKey</Code>` XML 等）不透传，换成静态错误页、状态码不变。
+    # proxy_intercept_errors 与 error_page 由下面的嵌套 location 继承（它们没有自己的 error_page）。
+    location ^~ /storage/ {
+        if ($request_method !~ ^(GET|HEAD)$) {
+            return 405;
+        }
+        rewrite ^/storage/(.*)$ /cmsai/$1 break;
+        proxy_pass http://127.0.0.1:9000;
+        proxy_set_header Host 127.0.0.1:9000;
+        proxy_intercept_errors on;
+        error_page 400 403 404 /error-pages/404.html;
+        error_page 500 502 503 504 /error-pages/50x.html;
+
+        # 模板包版本路径（issue #1451）：`files/<YmdHis-8 位十六进制>/` 下的对象写入后不再改写（每次保存 / 发布都生成新版本，
+        # 见 TemplatePackageService::nextVersion()），URL 即内容版本，给一年 immutable。上游自带的 Cache-Control 先隐藏再加，
+        # 保证只有一条。add_header 不带 always：404 等错误响应不加长缓存。版本段用严格格式，别的写法退化成不加（安全方向）。
+        # 与 frankenphp/caddy/sites/cmsai.caddy 的 @template_versioned 对齐。正则含 `{`，必须加引号。嵌套 location 不继承外层的 if/rewrite/proxy_pass，这里整套重复。
+        location ~ "^/storage/templates/[A-Za-z0-9_-]+/files/[0-9]{14}-[0-9a-f]{8}/" {
+            if ($request_method !~ ^(GET|HEAD)$) {
+                return 405;
+            }
+            rewrite ^/storage/(.*)$ /cmsai/$1 break;
+            proxy_pass http://127.0.0.1:9000;
+            proxy_set_header Host 127.0.0.1:9000;
+            proxy_hide_header Cache-Control;
+            add_header Cache-Control "public, max-age=31536000, immutable";
+
+            # 模板包 asset/** 下的脚本加 nosniff（issue #78 广告脚本、#516 通用 js），与 caddy 的 @template_js 对齐。
+            # 本层有 add_header 时不继承上一层的 add_header，长缓存头在这里重复写一次；proxy_hide_header 本层没写，沿用上一层的。
+            location ~* ^/storage/templates/[A-Za-z0-9_-]+/files/[^/]+/asset/.+\.js$ {
+                if ($request_method !~ ^(GET|HEAD)$) {
+                    return 405;
+                }
+                rewrite ^/storage/(.*)$ /cmsai/$1 break;
+                proxy_pass http://127.0.0.1:9000;
+                proxy_set_header Host 127.0.0.1:9000;
+                add_header Cache-Control "public, max-age=31536000, immutable";
+                add_header X-Content-Type-Options nosniff always;
+            }
+        }
+
+        # 不是规范版本段的模板包脚本（历史遗留写法）仍然加 nosniff，不加长缓存。
+        location ~* ^/storage/templates/[A-Za-z0-9_-]+/files/[^/]+/asset/.+\.js$ {
+            if ($request_method !~ ^(GET|HEAD)$) {
+                return 405;
+            }
+            rewrite ^/storage/(.*)$ /cmsai/$1 break;
+            proxy_pass http://127.0.0.1:9000;
+            proxy_set_header Host 127.0.0.1:9000;
+            add_header X-Content-Type-Options nosniff always;
+        }
+    }
+
+    # 后台构建产物（issue #1451）：vite 默认命名 assets/[name]-[hash].[ext]，文件名随内容变，给一年 immutable。
+    # 入口 /admin/（index.html）由应用回 no-cache（app/admin/controller/Index.php），不在这里。
+    # 缺失的文件照旧交给应用（@app 不继承本 location 的 add_header）；add_header 不带 always，错误响应不加。
+    location ^~ /admin/assets/ {
+        try_files $uri @app;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    # v10 旧上传地址（issue #1379）：/upload/<path> → 对象 upload/<path>，与 /storage/* 同一只读反代口径，只是不剥前缀。
+    # 与 frankenphp/caddy/sites/cmsai.caddy 的 `handle /upload/*` 对齐。
+    location ^~ /upload/ {
+        if ($request_method !~ ^(GET|HEAD)$) {
+            return 405;
+        }
+        rewrite ^/(upload/.*)$ /cmsai/$1 break;
+        proxy_pass http://127.0.0.1:9000;
+        proxy_set_header Host 127.0.0.1:9000;
+        # issue #1500：同 /storage/。
+        proxy_intercept_errors on;
+        error_page 400 403 404 /error-pages/404.html;
+        error_page 500 502 503 504 /error-pages/50x.html;
+    }
+
+    # robots.txt 按域名动态生成（issue #77）：内部改写到 GET /api/robots，Host 不变（DomainResolve 按它出内容），
+    # public/robots.txt 不再被命中。与 frankenphp/caddy/sites/cmsai.caddy 的同名规则对齐。
+    location = /robots.txt {
+        rewrite ^ /api/robots last;
+    }
+
+    # 点文件不对外（.env 不在 public/ 下，这里是兜底）。
+    location ~ /\.(?!well-known/) {
+        return 404;
+    }
+
+    # public/ 下只有 index.php 是入口；其它 .php（如 router.php 是 CLI 内置服务器用的）既不执行也不当静态文件吐源码。
+    location = /index.php {
+        include fastcgi_params;
+        # issue #1847：把前置代理带来的转发头原样交给 PHP。信任判断不在这里做——PHP 侧 `ClientIp`
+        # 只在连接层 `REMOTE_ADDR`（由 `fastcgi_params` 设成真实上一跳）命中 `trusted_proxies` 时才采信
+        # 这两个头，这里只负责别把它们丢掉，也不改写 `REMOTE_ADDR`。缺这个参数时 fpm 一套的取 IP 会退回
+        # 主机网关地址（127.0.0.1），限流与访问统计全站共用一个桶。
+        fastcgi_param HTTP_X_FORWARDED_FOR $http_x_forwarded_for;
+        fastcgi_param HTTP_X_REAL_IP      $http_x_real_ip;
+        fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+        fastcgi_param SCRIPT_NAME /index.php;
+        fastcgi_param PATH_INFO "";
+        fastcgi_pass 127.0.0.1:9100;
+        fastcgi_read_timeout 300s;
+    }
+    # v10 旧入口 /api.php、/admin.php（不带子路径；带子路径的不以 .php 结尾，走下面的 location /）不是 public/ 下的文件，
+    # 交给应用认领（admin.php 301 到 /admin/，见 app/admin/middleware/LegacyPathRedirect.php），与 FrankenPHP 一致（issue #1074）。
+    # 正则 location 按出现顺序匹配，这一条必须在下面的 \.php$ 之前。
+    location ~ ^/(api|admin)\.php$ {
+        include fastcgi_params;
+        # issue #1847：把前置代理带来的转发头原样交给 PHP。信任判断不在这里做——PHP 侧 `ClientIp`
+        # 只在连接层 `REMOTE_ADDR`（由 `fastcgi_params` 设成真实上一跳）命中 `trusted_proxies` 时才采信
+        # 这两个头，这里只负责别把它们丢掉，也不改写 `REMOTE_ADDR`。缺这个参数时 fpm 一套的取 IP 会退回
+        # 主机网关地址（127.0.0.1），限流与访问统计全站共用一个桶。
+        fastcgi_param HTTP_X_FORWARDED_FOR $http_x_forwarded_for;
+        fastcgi_param HTTP_X_REAL_IP      $http_x_real_ip;
+        fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+        fastcgi_param SCRIPT_NAME /index.php;
+        fastcgi_param PATH_INFO $uri;
+        fastcgi_pass 127.0.0.1:9100;
+        fastcgi_read_timeout 300s;
+    }
+    location ~ \.php$ {
+        return 404;
+    }
+
+    location / {
+        try_files $uri @app;
+    }
+
+    # issue #1119：SSE 长连接转到 php-fpm 的 sse 池（127.0.0.1:9101，见 php-fpm/zz-cmsai.conf），不占 www 池的 worker。
+    # 只认这一个规范地址（前台脚本只连它）；其它能落到 SSE 控制器的写法照常进 www 池，在那里被 0 条上限直接 503。
+    location = /api/sse/stream {
+        include fastcgi_params;
+        # issue #1847：把前置代理带来的转发头原样交给 PHP。信任判断不在这里做——PHP 侧 `ClientIp`
+        # 只在连接层 `REMOTE_ADDR`（由 `fastcgi_params` 设成真实上一跳）命中 `trusted_proxies` 时才采信
+        # 这两个头，这里只负责别把它们丢掉，也不改写 `REMOTE_ADDR`。缺这个参数时 fpm 一套的取 IP 会退回
+        # 主机网关地址（127.0.0.1），限流与访问统计全站共用一个桶。
+        fastcgi_param HTTP_X_FORWARDED_FOR $http_x_forwarded_for;
+        fastcgi_param HTTP_X_REAL_IP      $http_x_real_ip;
+        fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+        fastcgi_param SCRIPT_NAME /index.php;
+        fastcgi_param PATH_INFO $uri;
+        fastcgi_pass 127.0.0.1:9101;
+        # 两次写入之间的最长间隔，心跳（sse.heartbeat_sec，出厂 15 秒）远小于它；与 sse 池的 request_terminate_timeout 对齐
+        fastcgi_read_timeout 330s;
+    }
+
+    # ThinkPHP 从 PATH_INFO 取路由（vendor/topthink/framework/src/think/Request.php::pathinfo()）。
+    location @app {
+        include fastcgi_params;
+        # issue #1847：把前置代理带来的转发头原样交给 PHP。信任判断不在这里做——PHP 侧 `ClientIp`
+        # 只在连接层 `REMOTE_ADDR`（由 `fastcgi_params` 设成真实上一跳）命中 `trusted_proxies` 时才采信
+        # 这两个头，这里只负责别把它们丢掉，也不改写 `REMOTE_ADDR`。缺这个参数时 fpm 一套的取 IP 会退回
+        # 主机网关地址（127.0.0.1），限流与访问统计全站共用一个桶。
+        fastcgi_param HTTP_X_FORWARDED_FOR $http_x_forwarded_for;
+        fastcgi_param HTTP_X_REAL_IP      $http_x_real_ip;
+        fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+        fastcgi_param SCRIPT_NAME /index.php;
+        fastcgi_param PATH_INFO $uri;
+        # 覆盖 fastcgi_params 里的 REQUEST_METHOD（同名参数以后者为准），见文件开头的 map
+        fastcgi_param REQUEST_METHOD $cmsai_fastcgi_method;
+        fastcgi_pass 127.0.0.1:9100;
+        fastcgi_read_timeout 300s;
+    }
+}

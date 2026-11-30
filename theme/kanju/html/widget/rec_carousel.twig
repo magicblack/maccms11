@@ -1,0 +1,40 @@
+{#-
+  ：推荐 9 影片 + PB 主题轮播 banner_swiper 广告的通用轮播体。
+  由 midnight/index.twig 与 vod/play.twig 传入已用 ad_interleave 插页的 slides。
+  参数：slides=list, lang=语言码, variant='showcase'|'ads'
+-#}
+{% if slides|default([])|length > 0 or hydrate_vods|default(false) %}
+<div class="k-rec-carousel k-rec-carousel--{{ variant|default('showcase') }}" data-k-rec-carousel data-k-rec-interval="5000"{% if hydrate_vods|default(false) %} data-k-rec-vod-hydrate="1" data-k-rec-vod-api="/api.php/vod/get_banner?level=9&num=60"{% endif %}>
+  <div class="k-rec-carousel__viewport" data-k-rec-viewport>
+    <div class="k-rec-carousel__track">
+      {% for slide in slides %}
+        {% if slide.kind == 'ad' %}
+          {% set _ad = slide.ad %}
+          {% set _href = _ad.url|default('') %}
+          {% set _note = _ad.note|default('') %}
+          {% set _src = _ad.image|default(_ad.image_mobile|default(''))|img_url %}
+          <a class="k-rec-carousel__card k-rec-carousel__card--ad" href="{{ _href != '' ? _href : '#' }}"{% if _href != '' %} target="_blank" rel="nofollow noopener"{% endif %}{% if _note != '' %} data-k-ad-note="{{ _note }}"{% endif %}>
+            <span class="k-rec-carousel__backdrop" style="background-image:url('{{ _src }}')" aria-hidden="true"></span>
+            <span class="k-rec-carousel__thumb">{{ ad_pic_html(_ad.image|default(''), _ad.image_mobile|default(''), '', _note, _ad.height|default(''), true)|raw }}</span>
+            <span class="k-rec-carousel__shade" aria-hidden="true"></span>
+          </a>
+        {% else %}
+          {% set _vod = slide.item %}
+          {% set _src = _vod.pic|default('')|img_url %}
+          <a class="k-rec-carousel__card" href="{{ url_vod(_vod.id) }}" title="{{ _vod.name|default('') }}">
+            <span class="k-rec-carousel__backdrop" style="background-image:url('{{ _src }}')" aria-hidden="true"></span>
+            <span class="k-rec-carousel__thumb"><img src="{{ _src }}" alt="" loading="lazy" decoding="async"></span>
+            <span class="k-rec-carousel__shade" aria-hidden="true"></span>
+            <span class="k-rec-carousel__caption"><strong class="k-rec-carousel__title">{{ _vod.name|default('') }}</strong></span>
+          </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+    <button type="button" class="k-rec-carousel__arrow k-rec-carousel__arrow--prev" data-k-rec-prev aria-label="{{ T.t('mid_coach_prev', lang) }}">&#8249;</button>
+    <button type="button" class="k-rec-carousel__arrow k-rec-carousel__arrow--next" data-k-rec-next aria-label="{{ T.t('mid_coach_next', lang) }}">&#8250;</button>
+    <div class="k-rec-carousel__nav">
+      <span class="k-rec-carousel__dots" data-k-rec-dots aria-hidden="true"></span>
+    </div>
+  </div>
+</div>
+{% endif %}

@@ -1,0 +1,38 @@
+/* AI 对话页。只用自带变量，深色模式跟随 body.bstem。 */
+.ai-chat{max-width:860px;margin:0 auto;padding:16px 12px 96px;display:flex;flex-direction:column;min-height:70vh}
+.ai-chat__head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.ai-chat__title{font-size:20px;margin:0}
+.ai-chat__all{font-size:13px;color:#2f7cf6;text-decoration:none}
+.ai-chat__cancel{margin-left:auto;border:0;background:none;color:#888;font-size:13px;cursor:pointer}
+.ai-chat__log{flex:1;display:flex;flex-direction:column;gap:12px}
+.ai-chat__empty{color:#999;text-align:center;margin:48px 0}
+.ai-chat__msg{padding:10px 14px;border-radius:12px;max-width:100%;word-break:break-word;line-height:1.6}
+.ai-chat__msg--me{align-self:flex-end;background:#2f7cf6;color:#fff}
+.ai-chat__msg--ai{align-self:stretch;background:#f4f5f7;color:#222}
+body.bstem .ai-chat__msg--ai{background:#232323;color:#ddd}
+.ai-chat__intro{font-size:12px;color:#888;margin-bottom:6px}
+.ai-chat__loading{color:#888}
+.ai-chat__err{color:#d33}
+.ai-chat__sec{margin-top:12px}
+.ai-chat__sec h3{font-size:14px;margin:0 0 6px}
+.ai-chat__sec h4{font-size:12px;color:#888;margin:8px 0 4px}
+.ai-chat__cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.ai-chat__card{display:flex;flex-direction:column;text-decoration:none;color:inherit}
+.ai-chat__card .ai-chat__thumb{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;background:#ddd}
+.ai-chat__name{margin-top:4px;font-size:13px;font-weight:600}
+.ai-chat__sub{display:block;font-size:12px;color:#888}
+.ai-chat__list{list-style:none;margin:0;padding:0}
+.ai-chat__list li{padding:4px 0}
+.ai-chat__list .ai-chat__thumb{width:32px;height:32px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:6px}
+.ai-chat__a{color:#2f7cf6;text-decoration:none}
+.ai-chat__reslinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.ai-chat__res{font-size:12px;color:#2f7cf6}
+.ai-chat__sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ai-chat__sugbtn{border:1px solid #ccc;background:transparent;border-radius:16px;padding:4px 12px;cursor:pointer;color:inherit}
+.ai-chat__captcha{display:flex;gap:8px;align-items:center;margin-top:8px}
+.ai-chat__captchaimg{height:36px;cursor:pointer}
+.ai-chat__form{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid #eee;max-width:860px;margin:0 auto}
+body.bstem .ai-chat__form{background:#1a1a1a;border-color:#333}
+.ai-chat__form input{flex:1;height:40px;padding:0 12px;border:1px solid #ccc;border-radius:20px;background:transparent;color:inherit}
+.ai-chat__send{height:40px;padding:0 20px;border:0;border-radius:20px;background:#2f7cf6;color:#fff;cursor:pointer}
+.ai-chat__send.is-busy{background:#888}

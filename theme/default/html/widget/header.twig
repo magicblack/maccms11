@@ -1,0 +1,604 @@
+{% set _nav = theme('nav') %}
+{% set _rank = theme('rank') %}
+{% set _logo = theme('logo') %}
+{% set _contact = theme('contact') %}
+
+{% set _topic = theme('topic') %}
+{% set _topic_ok = (_topic['hbtn'] is defined and _topic['hbtn']) ? true : false %}
+
+{% set _custom_nav = (_nav['customs'] is defined and _nav['customs'] is iterable) ? _nav['customs']|filter(c => c['enabled']|default(false)) : [] %}
+
+{% set _inner_head_title = inner_head_title|default('') %}
+{% set _cur_tid = current_type_id|default(0) %}
+{% set _cur_tpid = current_type_pid|default(0) %}
+
+{% if _cur_tid == 0 %}
+  {% if vod is defined and vod is iterable and vod['type_id']|default(0) %}
+    {% set _cur_tid = vod['type_id'] %}
+    {% set _cur_tpid = vod['type_id_1']|default(0) %}
+  {% elseif art is defined and art is iterable and art['type_id']|default(0) %}
+    {% set _cur_tid = art['type_id'] %}
+    {% set _cur_tpid = art['type_id_1']|default(0) %}
+  {% elseif manga is defined and manga is iterable and manga['type_id']|default(0) %}
+    {% set _cur_tid = manga['type_id'] %}
+    {% set _cur_tpid = manga['type_id_1']|default(0) %}
+  {% elseif type is defined and type is iterable and type['id']|default(0) %}
+    {% set _cur_tid = type['id'] %}
+    {% set _cur_tpid = type['pid']|default(0) %}
+  {% endif %}
+{% endif %}
+
+{% set _canonical_path = page.canonical|default('') %}
+{% set _is_rank = _canonical_path ends with '/label/rank' %}
+{% set _is_gbook = _canonical_path ends with '/gbook' %}
+
+{# 顶栏分类：nav.id → 否则 type.hom → 否则留空（不再默认倒出全部 mid=1 分类） #}
+{% set _nav_ids = (_nav['id'] is defined and _nav['id']|trim != '') ? _nav['id']|split(',')|map(v => v|trim)|filter(v => v != '') : [] %}
+{% set _hom_ids = [] %}
+{% for _hr in theme('type').hom|default([]) %}
+  {% if _hr.id is defined and _hr.id %}{% set _hom_ids = _hom_ids|merge([_hr.id ~ '']) %}{% endif %}
+{% endfor %}
+{% set _top_nav_cats = [] %}
+{% if _nav_ids|length > 0 %}
+  {% for cat in categories|default([]) %}
+    {% if (cat.id ~ '') in _nav_ids %}{% set _top_nav_cats = _top_nav_cats|merge([cat]) %}{% endif %}
+    {% for child in cat.children|default([]) %}
+      {% if (child.id ~ '') in _nav_ids %}{% set _top_nav_cats = _top_nav_cats|merge([child]) %}{% endif %}
+    {% endfor %}
+  {% endfor %}
+{% elseif _hom_ids|length > 0 %}
+  {% for cat in categories|default([]) %}
+    {% if (cat.id ~ '') in _hom_ids %}{% set _top_nav_cats = _top_nav_cats|merge([cat]) %}{% endif %}
+    {% for child in cat.children|default([]) %}
+      {% if (child.id ~ '') in _hom_ids %}{% set _top_nav_cats = _top_nav_cats|merge([child]) %}{% endif %}
+    {% endfor %}
+  {% endfor %}
+{% endif %}
+
+{# 频道主页：恒排在「首页」之后，只保留本站确实有公开分类的模块 #}
+{% set _all_cats = [] %}
+{% for _top in categories|default([]) %}
+  {% set _all_cats = _all_cats|merge([_top]) %}
+  {% for _child in _top.children|default([]) %}
+    {% set _all_cats = _all_cats|merge([_child]) %}
+  {% endfor %}
+{% endfor %}
+{% set _home_links = [] %}
+{% for _h in [{mid: 1, mod: 'vod', label: '影视', lang: 'string_nav_vod', href: '/vod'}, {mid: 2, mod: 'art', label: '小说', lang: 'string_art', href: '/art'}, {mid: 12, mod: 'manga', label: '漫画', lang: 'ui_fe14807693', href: '/manga'}] %}
+  {% set _has_cat = false %}
+  {% for _c in _all_cats %}
+    {% if _c.mid|default(0) == _h.mid %}{% set _has_cat = true %}{% endif %}
+  {% endfor %}
+  {% if _has_cat %}{% set _home_links = _home_links|merge([_h]) %}{% endif %}
+{% endfor %}
+
+{# 频道主页高亮：只认 /vod、/art、/manga 及其子路径，避免与分类项同时点亮 #}
+{% set _nav_path_mod = '' %}
+{% for _m in ['vod', 'art', 'manga'] %}
+  {% if _canonical_path == '/' ~ _m or _canonical_path starts with '/' ~ _m ~ '/' %}
+    {% set _nav_path_mod = _m %}
+  {% endif %}
+{% endfor %}
+
+{% set _site = site_config() %}
+{% set _hot_host = (_site['url'] is defined and _site['url']) ? _site['url']|replace({'http://': '', 'https://': ''}) : '' %}
+{% set _permanent_hot = _hot_host ? '域名: ' ~ _hot_host : '' %}{#- i18n-ignore：显示由 module-head.js 按 string_domain_host 翻译 -#}
+
+{% set _logo_w = (_logo['wpic'] is defined and _logo['wpic']) ? _logo['wpic'] : '' %}
+{% set _logo_b = (_logo['bpic'] is defined and _logo['bpic']) ? _logo['bpic'] : '' %}
+{% set _lottie_w = (_logo_w ends with '.json') ? _logo_w|img_url : '/theme/default/asset/lottie/logo/logo.json' %}
+{% set _lottie_b = (_logo_b ends with '.json') ? _logo_b|img_url : '/theme/default/asset/lottie/logo/logo-black.json' %}
+
+<div class="head_box show-pc">
+  <div class="header">
+    <div class="head_a">
+
+      
+      
+      <div class="head_logo">
+        <div class="mac-logo mac-logo--head-pending">
+          <a title="{{ site.name }}" class="logo logo_b white_logo" href="/">
+            <span class="mac-logo-lottie" data-mac-logo-lottie="1" data-mac-logo-lottie-url="{{ _lottie_w }}" aria-hidden="true"></span>
+          </a>
+          <a title="{{ site.name }}" class="logo logo_b black_logo" style="display:none;" href="/">
+            <span class="mac-logo-lottie" data-mac-logo-lottie="1" data-mac-logo-lottie-url="{{ _lottie_b }}" aria-hidden="true"></span>
+          </a>
+        </div>
+      </div>
+
+      
+      
+      <div class="head_menu_a hidden_xs hidden_mi">
+        <div class="top_nav_wrap">
+          <ul class="top_nav clearfix">
+            <li data-sid="0"{% if _cur_tid == 0 and _cur_tpid == 0 and _nav_path_mod == '' %} class="active"{% endif %}>
+              <a href="/"><span data-lang="string_home">首页</span></a>
+            </li>
+            {% for _h in _home_links %}
+              <li data-sid="home-{{ _h.mod }}"{% if _nav_path_mod == _h.mod %} class="active"{% endif %}>
+                <a href="{{ _h.href }}" title="{{ _h.label }}" data-title="{{ _h.lang }}" data-lang="{{ _h.lang }}">{{ _h.label }}</a>
+              </li>
+            {% endfor %}
+            {% for row in _top_nav_cats %}
+              <li data-sid="{{ row.id }}"{% if row.id == _cur_tid or row.id == _cur_tpid %} class="active"{% endif %}>
+                <a href="{{ url_type({en: row.en}) }}">{{ row.name }}</a>
+              </li>
+            {% endfor %}
+            <li data-sid="live">
+              <a data-lang="live/show_title" href="/live" title="直播" data-title="live/show_title">直播</a>
+            </li>
+            {% if _topic_ok %}
+              <li data-sid="6">
+                <a data-lang="string_topic" href="/topic" title="专题" data-title="string_topic">专题</a>
+              </li>
+            {% endif %}
+            <li data-sid="7">
+              <a data-lang="string_home_today_new" href="/vod/last" title="最近更新" data-title="string_home_today_new">最近更新</a>
+            </li>
+            
+            {% for c in _custom_nav %}
+              <li>
+                <a href="{{ c['link']|default('#') }}" title="{{ c['name']|default('') }}" target="_blank">{{ c['name']|default('') }}</a>
+              </li>
+            {% endfor %}
+          </ul>
+          <a href="javascript:;" class="top_nav_more_btn" id="topNavMoreBtn" data-title="string_more" title="更多" aria-label="更多" data-aria-label="string_more">
+            <i class="iconfont">&#xe640;</i>
+          </a>
+          <div class="top_nav_overlay" id="topNavOverlay">
+            <div class="top_nav_overlay_inner">
+              <a data-lang="string_home" href="/" class="top_nav_overlay_item" title="首页" data-title="string_home">首页</a>
+              {% for _h in _home_links %}
+                <a href="{{ _h.href }}" class="top_nav_overlay_item{% if _nav_path_mod == _h.mod %} active{% endif %}" title="{{ _h.label }}" data-title="{{ _h.lang }}" data-lang="{{ _h.lang }}">{{ _h.label }}</a>
+              {% endfor %}
+              {% for row in _top_nav_cats %}
+                <a href="{{ url_type({en: row.en}) }}" class="top_nav_overlay_item" title="{{ row.name }}">{{ row.name }}</a>
+              {% endfor %}
+              <a data-lang="live/show_title" href="/live" class="top_nav_overlay_item" title="直播" data-title="live/show_title">直播</a>
+              {% if _topic_ok %}
+                <a data-lang="string_topic" href="/topic" class="top_nav_overlay_item" title="专题" data-title="string_topic">专题</a>
+              {% endif %}
+              <a data-lang="string_home_today_new" href="/vod/last" class="top_nav_overlay_item" title="最近更新" data-title="string_home_today_new">最近更新</a>
+              {% for c in _custom_nav %}
+                <a href="{{ c['link']|default('#') }}" class="top_nav_overlay_item" title="{{ c['name']|default('') }}" target="_blank">{{ c['name']|default('') }}</a>
+              {% endfor %}
+              <a data-lang="string_all_films" href="/vod/last" class="top_nav_overlay_btn_all">全部影片</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="head_a_tools">
+        <div class="head_search head_search_capsule_host">
+          <div class="head_search_inner">
+            <div class="head_search_row head_search_row_capsule">
+              <form method="get" action="/search">
+                <div class="head_search_capsule">
+                  <span class="head_search_capsule_hot" aria-hidden="true">
+                    <img src="/theme/default/images/svg/hot.svg" alt="">
+                  </span>
+                  <div class="head_search_capsule_field">
+                    <input autocomplete="off" type="text" id="txt" name="wd" class="mac_wd form_control js-pc-search-input" value="{{ wd|default('')|wall_filter }}" placeholder="{{ _permanent_hot ? '' : '搜索影片、文章、漫画…' }}"{% if not _permanent_hot %} data-placeholder="string_search_ph_all"{% endif %}>
+                    <div class="head_hot_overlay head_hot_overlay_home" data-fallback-hot-lang="string_home_search_placeholder" data-hot-words="" data-permanent-hot="{{ _permanent_hot }}" data-permanent-host="{{ _hot_host }}" id="headHotOverlayPc">
+                      <div class="head_hot_overlay_viewport"><div class="head_hot_overlay_track"></div></div>
+                    </div>
+                  </div>
+                  <button class="submit head_search_capsule_submit" id="searchbutton" type="submit" title="搜索" data-title="string_search">
+                    <img class="head_search_capsule_ai_ico" src="/theme/default/images/home/search_ai.gif" alt="" width="20" height="20">
+                    <span data-lang="string_search">搜索</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+            
+            <div class="mac_results mac_results_hot mac_search_drop_inner js-pc-search-drop-root" style="display:none;">
+              <div class="mac_search_drop_scroll">
+                <main class="search-hub__main">
+                  <section class="search-hub__section search-hub__history js-pc-search-drop-history" hidden aria-labelledby="pcSearchDropHistoryTitle">
+                    <div class="search-hub__section-head">
+                      <h2 data-lang="string_search_history" class="search-hub__section-title" id="pcSearchDropHistoryTitle">搜索历史</h2>
+                      <button data-lang="string_qk" type="button" class="search-hub__history-clear js-pc-search-drop-history-clear" title="清空" data-title="string_qk" aria-label="清空搜索历史" data-aria-label="ui_1aaedfdf70">清空</button>
+                    </div>
+                    <div class="search-hub__history-body">
+                      <div class="search-hub__tags js-pc-search-drop-history-tags"></div>
+                      <div class="search-hub__history-toggle-wrap">
+                        <button type="button" class="search-hub__history-toggle js-pc-search-drop-history-toggle" aria-expanded="false" aria-label="展开或收起历史" data-aria-label="ui_215b3e6931">
+                          <i class="iconfont search-hub__history-toggle-ico">&#xe623;</i>
+                        </button>
+                      </div>
+                    </div>
+                  </section>
+                  <section class="search-hub__section js-pc-search-drop-suggest-section" hidden aria-labelledby="pcSearchDropSuggestTitle">
+                    <div class="search-hub__section-head">
+                      <h2 data-lang="ui_e0ded84164" class="search-hub__section-title" id="pcSearchDropSuggestTitle">搜索建议</h2>
+                    </div>
+                    <ul class="search-hub__hot-list js-pc-search-drop-suggest-list"></ul>
+                    <p data-lang="string_topic_feed_loading" class="search-hub__hot-msg search-hub__hot-msg--loading js-pc-search-drop-suggest-loading" hidden>加载中…</p>
+                    <p data-lang="ui_f5f898dae7" class="search-hub__hot-msg search-hub__hot-msg--empty js-pc-search-drop-suggest-empty" hidden>暂无匹配</p>
+                  </section>
+                  <section class="search-hub__section js-pc-search-drop-hot-section" aria-labelledby="pcSearchDropHotTitle">
+                    <div class="search-hub__section-head search-hub__section-head--hot">
+                      <h2 data-lang="hot_search" class="search-hub__section-title" id="pcSearchDropHotTitle">热门搜索</h2>
+                    </div>
+                    <ul class="search-hub__hot-list js-pc-search-drop-hot-list"></ul>
+                    <p data-lang="string_topic_feed_loading" class="search-hub__hot-msg search-hub__hot-msg--loading js-pc-search-drop-hot-loading">加载中…</p>
+                    <p data-lang="string_search_hot_empty" class="search-hub__hot-msg search-hub__hot-msg--empty js-pc-search-drop-hot-empty" hidden>暂无热门推荐</p>
+                    <p data-lang="string_search_hot_err" class="search-hub__hot-msg search-hub__hot-msg--error js-pc-search-drop-hot-error" hidden>热门加载失败，请稍后重试</p>
+                  </section>
+                </main>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="head_user">
+          <ul>
+            
+            {% if front_langs()|length > 1 %}
+            <li class="top_ico change-lang">
+              <a title="语言切换" data-title="string_lang_change" class="top_link" href="javascript:;">
+                <i class="iconfont no-lang">&#xe611;</i>
+                {% include 'default/html/widget/lang_menu.twig' %}
+              </a>
+            </li>
+            {% endif %}
+            {% if _rank['btn'] is not defined or _rank['btn'] != '0' %}
+            <li class="top_ico">
+              <a class="top_link" href="/label/rank" title="{{ _rank['title']|default('排行榜') }}"{% if _rank['title']|default('') in ['', '排行榜'] %} data-title="string_rank"{% endif %}>
+                <span class="head-nav-icon-theme head-nav-icon-theme--lightbg" aria-hidden="true">
+                  <img class="head-nav-icon" src="/theme/default/images/head-nav/排行榜.png" width="52" height="52" alt="" decoding="async">
+                </span>
+                <span class="head-nav-icon-theme head-nav-icon-theme--darkbg" aria-hidden="true">
+                  <img class="head-nav-icon" src="/theme/default/images/head-nav/排行榜-黑色使用.png" width="52" height="52" alt="" decoding="async">
+                </span>
+              </a>
+            </li>
+            {% endif %}
+            <li class="top_ico">
+              <a class="top_link js-save-site-url" href="javascript:;" title="保存网址" data-title="ui_e784fa685e">
+                <span class="head-nav-icon-theme head-nav-icon-theme--lightbg" aria-hidden="true">
+                  <span class="head-latest-url-flip">
+                    <img class="head-latest-url-flip__img head-latest-url-flip__img--a" src="/theme/default/images/head-nav/最新网址.png" width="52" height="52" alt="" decoding="async">
+                    <img class="head-latest-url-flip__img head-latest-url-flip__img--b" src="/theme/default/images/head-nav/最新网址2.png" width="52" height="52" alt="" decoding="async">
+                  </span>
+                </span>
+                <span class="head-nav-icon-theme head-nav-icon-theme--darkbg" aria-hidden="true">
+                  <span class="head-latest-url-flip">
+                    <img class="head-latest-url-flip__img head-latest-url-flip__img--a" src="/theme/default/images/head-nav/最新网址1-黑色使用.png" width="52" height="52" alt="" decoding="async">
+                    <img class="head-latest-url-flip__img head-latest-url-flip__img--b" src="/theme/default/images/head-nav/最新网址2-黑色使用.png" width="52" height="52" alt="" decoding="async">
+                  </span>
+                </span>
+              </a>
+            </li>
+            <li class="top_ico">
+              <a class="user_login top_link mac_head_plays" href="javascript:;" title="播放记录" data-title="ui_e6ce690d61">
+                <span class="head-nav-icon-theme head-nav-icon-theme--lightbg" aria-hidden="true">
+                  <img class="head-nav-icon" src="/theme/default/images/head-nav/观看历史.png" width="52" height="52" alt="" decoding="async">
+                </span>
+                <span class="head-nav-icon-theme head-nav-icon-theme--darkbg" aria-hidden="true">
+                  <img class="head-nav-icon" src="/theme/default/images/head-nav/观看历史-黑色使用.png" width="52" height="52" alt="" decoding="async">
+                </span>
+              </a>
+            </li>
+            
+            {% include 'default/html/widget/notify_bell.twig' %}
+            {% if user_status|default('1') == '1' %}
+            <li class="top_ico">
+              <a class="mac_user top_link" href="javascript:;" title="会员" data-title="string_hy">
+                <img class="head-nav-icon" src="/theme/default/images/head-nav/用户默认.png" width="52" height="52" alt="" decoding="async">
+              </a>
+            </li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="head_box show-mobile mobile-head">
+  {% if _inner_head_title %}
+  
+  <div class="head_inner_mobile_toolbar">
+    <a class="bk_btn fl" href="javascript:MAC.GoBack()" title="返回" data-title="string_back"><i class="iconfont">&#xe625;</i></a>
+    <span class="hd_tit">{{ _inner_head_title }}</span>
+    <a class="se_btn fr open-share" href="javascript:void(0)" title="分享" data-title="string_share"><i class="iconfont">&#xe615;</i></a>
+  </div>
+  {% else %}
+  <div class="header">
+    <div class="head_a">
+      <div class="head_logo">
+        <div class="mac-logo mac-logo--head-pending">
+          <a title="{{ site.name }}" class="logo logo_b white_logo" href="/">
+            <span class="mac-logo-lottie" data-mac-logo-lottie="1" data-mac-logo-lottie-url="{{ _lottie_w }}" aria-hidden="true"></span>
+          </a>
+          <a title="{{ site.name }}" class="logo logo_b black_logo" style="display:none;" href="/">
+            <span class="mac-logo-lottie" data-mac-logo-lottie="1" data-mac-logo-lottie-url="{{ _lottie_b }}" aria-hidden="true"></span>
+          </a>
+        </div>
+      </div>
+      <div class="head_user">
+        <ul>
+          {#- ：移动端页头的语言入口（图标沿用 head.css 的 .change-lang-mobile），点开由 module-head.js 弹出同一份菜单 -#}
+          {% if front_langs()|length > 1 %}
+          <li class="top_ico change-lang">
+            <a title="语言切换" data-title="string_lang_change" class="top_link" href="javascript:;">
+              <span class="change-lang-mobile" aria-hidden="true"></span>
+              {% include 'default/html/widget/lang_menu.twig' %}
+            </a>
+          </li>
+          {% endif %}
+          {% if _rank['btn'] is not defined or _rank['btn'] != '0' %}
+          <li class="top_ico">
+            <a class="top_link" href="/label/rank" title="{{ _rank['title']|default('排行榜') }}"{% if _rank['title']|default('') in ['', '排行榜'] %} data-title="string_rank"{% endif %}>
+              <span class="head-nav-icon-theme head-nav-icon-theme--lightbg" aria-hidden="true">
+                <img class="head-nav-icon" src="/theme/default/images/head-nav/排行榜.png" width="52" height="52" alt="" decoding="async">
+              </span>
+              <span class="head-nav-icon-theme head-nav-icon-theme--darkbg" aria-hidden="true">
+                <img class="head-nav-icon" src="/theme/default/images/head-nav/排行榜-黑色使用.png" width="52" height="52" alt="" decoding="async">
+              </span>
+            </a>
+          </li>
+          {% endif %}
+          
+          <li class="top_ico">
+            <a class="top_link js-save-site-url" href="javascript:;" title="保存网址" data-title="ui_e784fa685e">
+              <span class="head-nav-icon-theme head-nav-icon-theme--lightbg" aria-hidden="true">
+                <span class="head-latest-url-flip">
+                  <img class="head-latest-url-flip__img head-latest-url-flip__img--a" src="/theme/default/images/head-nav/最新网址.png" width="52" height="52" alt="" decoding="async">
+                  <img class="head-latest-url-flip__img head-latest-url-flip__img--b" src="/theme/default/images/head-nav/最新网址2.png" width="52" height="52" alt="" decoding="async">
+                </span>
+              </span>
+              <span class="head-nav-icon-theme head-nav-icon-theme--darkbg" aria-hidden="true">
+                <span class="head-latest-url-flip">
+                  <img class="head-latest-url-flip__img head-latest-url-flip__img--a" src="/theme/default/images/head-nav/最新网址1-黑色使用.png" width="52" height="52" alt="" decoding="async">
+                  <img class="head-latest-url-flip__img head-latest-url-flip__img--b" src="/theme/default/images/head-nav/最新网址2-黑色使用.png" width="52" height="52" alt="" decoding="async">
+                </span>
+              </span>
+            </a>
+          </li>
+          
+          <li class="top_ico">
+            <a class="user_login top_link mac_head_plays" href="javascript:;" title="播放记录" data-title="ui_e6ce690d61">
+              <span class="head-nav-icon-theme head-nav-icon-theme--lightbg" aria-hidden="true">
+                <img class="head-nav-icon" src="/theme/default/images/head-nav/观看历史.png" width="52" height="52" alt="" decoding="async">
+              </span>
+              <span class="head-nav-icon-theme head-nav-icon-theme--darkbg" aria-hidden="true">
+                <img class="head-nav-icon" src="/theme/default/images/head-nav/观看历史-黑色使用.png" width="52" height="52" alt="" decoding="async">
+              </span>
+            </a>
+          </li>
+          
+          {% include 'default/html/widget/notify_bell.twig' %}
+          {% if user_status|default('1') == '1' %}
+          <li class="top_ico">
+            <a class="mac_user top_link" href="javascript:;" title="会员" data-title="string_hy">
+              <img class="head-nav-icon" src="/theme/default/images/head-nav/用户默认.png" width="52" height="52" alt="" decoding="async">
+            </a>
+          </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="header box">
+    <div class="head_b">
+      <div class="head_search head_search_mobile head_search_mobile_capsule head_search_capsule_host">
+        <div class="head_menu_b">
+          <a class="menu" href="javascript:void(0)" title="全部分类" data-title="all_types">
+            <i class="iconfont menu_ico">&#xe640;</i>
+            <span class="hidden_xs">&nbsp;<span data-lang="all_types">全部分类</span></span>
+          </a>
+          
+          <div class="all_menu" id="allMenu" style="display:none;">
+            <div class="all_menu_inner g_wrap_p">
+              <div class="all_menu_header">
+                <span class="all_menu_title">{{ site.name }}</span>
+                <a class="close_menu" href="javascript:void(0)" title="关闭" data-title="string_close">
+                  <i class="iconfont all_menu_close_icon">&#xe616;</i>
+                </a>
+              </div>
+              <ul class="menuNavList all-menu-nav">
+                <li class="all-menu-item">
+                  <a class="all-menu-row" href="/" title="首页" data-title="string_home">
+                    <span class="all-menu-ico">
+                      <img class="size-46" src="/theme/default/images/nav/home@2x.png" alt="">
+                    </span>
+                    <span data-lang="string_home" class="all-menu-label">首页</span>
+                  </a>
+                </li>
+                {#- v10 `widget/all_menu.html:20-40`：配置了 `allmenu` 时只列这些分类（名称、图标取配置项），否则列全部一级分类 -#}
+                {% set _allmenu = theme('allmenu')|default([]) %}
+                {% if _allmenu|length > 0 %}
+                {% set _all_types = [] %}
+                {% for cat in categories|default([]) %}
+                  {% set _all_types = _all_types|merge([cat])|merge(cat.children|default([])) %}
+                {% endfor %}
+                {% for item in _allmenu %}
+                {% set cat = _all_types|filter(t => t.id == (item.id|default(0)))|first %}
+                {% if cat %}
+                {% set _am_name = item.name|default('') ?: cat.name %}
+                <li class="all-menu-item all-menu-item--branch{% if cat.id == _cur_tid or cat.id == _cur_tpid %} active{% endif %}" data-allmenu-id="{{ cat.id }}">
+                  <a class="all-menu-row" href="{{ url_type({en: cat.en}) }}" title="{{ _am_name }}">
+                    <span class="all-menu-ico">
+                      {% if item.icon|default('') != '' %}<img class="size-46" src="{{ item.icon|img_url }}" alt="{{ _am_name }}">{% endif %}
+                    </span>
+                    <span class="all-menu-label">{{ _am_name }}</span>
+                  </a>
+                  <div class="all-menu-sub" role="group" aria-label="子分类" data-aria-label="ui_3b150c147a">
+                    {% for child in cat.children|default([]) %}
+                      <a class="all-menu-tag{% if child.id == _cur_tid %} is-active{% endif %}" href="{{ url_type({en: child.en}) }}">{{ child.name }}</a>
+                    {% endfor %}
+                  </div>
+                </li>
+                {% endif %}
+                {% endfor %}
+                {% else %}
+                {% for cat in categories|default([]) %}
+                <li class="all-menu-item all-menu-item--branch{% if cat.id == _cur_tid or cat.id == _cur_tpid %} active{% endif %}" data-allmenu-id="{{ cat.id }}">
+                  <a class="all-menu-row" href="{{ url_type({en: cat.en}) }}" title="{{ cat.name }}">
+                    <span class="all-menu-ico">
+                      <img class="size-46" src="/theme/default/images/nav/nav{{ loop.index > 10 ? 10 : loop.index }}.png" alt="{{ cat.name }}">
+                    </span>
+                    <span class="all-menu-label">{{ cat.name }}</span>
+                  </a>
+                  
+                  <div class="all-menu-sub" role="group" aria-label="子分类" data-aria-label="ui_3b150c147a">
+                    {% for child in cat.children|default([]) %}
+                      <a class="all-menu-tag{% if child.id == _cur_tid %} is-active{% endif %}" href="{{ url_type({en: child.en}) }}">{{ child.name }}</a>
+                    {% endfor %}
+                  </div>
+                </li>
+                {% endfor %}
+                {% endif %}
+                {% if _rank['btn'] is not defined or _rank['btn'] != '0' %}
+                <li class="all-menu-item{% if _is_rank %} active{% endif %}">
+                  <a class="all-menu-row" href="/label/rank" title="排行榜" data-title="string_paihangb">
+                    <span class="all-menu-ico">
+                      <img class="size-46" src="/theme/default/images/nav/nav8.png" alt="排行榜" data-alt="string_paihangb">
+                    </span>
+                    <span data-lang="string_paihangb" class="all-menu-label">排行榜</span>
+                  </a>
+                </li>
+                {% endif %}
+                <li class="all-menu-item">
+                  <a class="all-menu-row" href="/live" title="直播" data-title="live/show_title">
+                    <span class="all-menu-ico">
+                      <img class="size-46" src="/theme/default/images/nav/live_ic@2x.png" alt="直播" data-alt="live/show_title">
+                    </span>
+                    <span data-lang="live/show_title" class="all-menu-label">直播</span>
+                  </a>
+                </li>
+                {% if _topic_ok %}
+                <li class="all-menu-item">
+                  <a class="all-menu-row" href="/topic" title="专题" data-title="string_topic">
+                    <span class="all-menu-ico">
+                      <img class="size-46" src="/theme/default/images/nav/nav9.png" alt="专题" data-alt="string_topic">
+                    </span>
+                    <span data-lang="string_topic" class="all-menu-label">专题</span>
+                  </a>
+                </li>
+                {% endif %}
+                <li class="all-menu-item{% if _is_gbook %} active{% endif %}">
+                  <a class="all-menu-row" href="/gbook" title="留言" data-title="string_ly">
+                    <span class="all-menu-ico">
+                      <img class="size-46" src="/theme/default/images/nav/nav10.png" alt="留言" data-alt="string_ly">
+                    </span>
+                    <span data-lang="string_ly" class="all-menu-label">留言</span>
+                  </a>
+                </li>
+                <li class="all-menu-item">
+                  <a class="all-menu-row" href="/vod/last" title="最新" data-title="string_zuixin">
+                    <span class="all-menu-ico">
+                      <img class="size-46" src="/theme/default/images/nav/nav7.png" alt="最新" data-alt="string_zuixin">
+                    </span>
+                    <span data-lang="string_zuixin" class="all-menu-label">最新</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <div class="all_menu_overlay" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="head_search_inner">
+          <form method="get" action="/search">
+            <div class="head_search_capsule">
+              <span class="head_search_capsule_hot" aria-hidden="true">
+                <img src="/theme/default/images/svg/hot.svg" alt="">
+              </span>
+              <div class="head_search_capsule_field">
+                <input autocomplete="off" type="text" id="txtMobile" name="wd" class="mac_wd form_control" value="{{ wd|default('')|wall_filter }}" placeholder="{{ _permanent_hot ? '' : '搜索' }}"{% if not _permanent_hot %} data-placeholder="string_search"{% endif %}>
+                <div class="head_hot_overlay head_hot_overlay_home" data-fallback-hot-lang="string_home_search_placeholder" data-hot-words="" data-permanent-hot="{{ _permanent_hot }}" data-permanent-host="{{ _hot_host }}" id="headHotOverlayMobile">
+                  <div class="head_hot_overlay_viewport"><div class="head_hot_overlay_track"></div></div>
+                </div>
+              </div>
+              <button class="submit head_search_capsule_submit" type="submit" title="搜索" data-title="string_search">
+                <img class="head_search_capsule_ai_ico" src="/theme/default/images/home/search_ai.gif" alt="" width="20" height="20">
+                <span data-lang="string_search">搜索</span>
+              </button>
+            </div>
+          </form>
+          
+          <div class="mac_results mac_results_hot" style="display:none;">
+            <div class="hot mac_item">
+              <p data-lang="hot_search" class="mac_title">热门搜索</p>
+              <ul class="hot_keys"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+(function () {
+  var MAX = 5;
+  function fill(words) {
+    words = (words || []).map(function (w) { return (w || '').trim(); }).filter(Boolean).slice(0, MAX);
+    if (!words.length) return;
+    var list = document.querySelectorAll('.head_hot_overlay[data-hot-words]');
+    for (var i = 0; i < list.length; i++) list[i].setAttribute('data-hot-words', words.join(','));
+    if (window.jQuery) window.jQuery(document).trigger('ajaxSuccess', [null, { url: '/index.php/ajax/suggest' }]);
+  }
+  function api(url, pick) {
+    return fetch(url, { credentials: 'same-origin' }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (j) {
+      return (j && j.data && j.data.items) ? j.data.items.map(pick) : [];
+    }).catch(function () { return []; });
+  }
+  // 跑马灯：优先日志热词；空日志时用站长配置词（v10 search_hot / #255 config_items），再不行才影片名
+  fetch('/api/search/hot?num=5', { credentials: 'same-origin' }).then(function (r) {
+    return r.ok ? r.json() : null;
+  }).then(function (j) {
+    var pick = function (it) { return it && it.keyword; };
+    var words = (j && j.data && j.data.items) ? j.data.items.map(pick).filter(Boolean) : [];
+    if (!words.length && j && j.data && j.data.config_items) {
+      words = j.data.config_items.map(pick).filter(Boolean);
+    }
+    if (words.length) { fill(words); return; }
+    api('/api/vods?order=hits_day&per_page=5', function (it) { return it && it.name; }).then(fill);
+  }).catch(function () {
+    api('/api/vods?order=hits_day&per_page=5', function (it) { return it && it.name; }).then(fill);
+  });
+})();
+</script>
+
+<script>
+(function () {
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a.bk_btn, a.btn-left') : null;
+    if (!a) return;
+    if (window.MAC && typeof window.MAC.GoBack === 'function') return;
+    var href = a.getAttribute('href') || '';
+    if (href.indexOf('MAC.GoBack') === -1) return;
+    e.preventDefault();
+    var host = document.domain;
+    if (document.referrer && document.referrer.indexOf(host) > 0) { history.back(); return; }
+        window.location = location.protocol + '//' + host + (location.port ? ':' + location.port : '');
+  }, true);
+})();
+</script>
+
+<script>
+(function(){
+  function light(){return document.querySelectorAll('.mac-logo .white_logo');}
+  function dark(){return document.querySelectorAll('.mac-logo .black_logo');}
+  var isDark=document.body.classList.contains('bstem');
+  if(isDark){
+    light().forEach(function(e){e.style.display='none';});
+    dark().forEach(function(e){e.style.display='';});
+  }
+  var orig=window.macSyncThemeUi;
+  window.macSyncThemeUi=function(){
+    if(orig)orig();
+    var d=document.body.classList.contains('bstem');
+    light().forEach(function(e){e.style.display=d?'none':'';});
+    dark().forEach(function(e){e.style.display=d?'':'none';});
+  };
+})();
+</script>

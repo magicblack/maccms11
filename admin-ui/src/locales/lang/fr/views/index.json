@@ -1,0 +1,10 @@
+{
+  "quickmenu": {
+    "kb1a369": "Format requis : 1. Nom du menu, URL du menu ; 2. Un menu rapide par ligne.",
+    "kc13365": "Prend en charge les chemins des modules du système, les chemins absolus, les adresses distantes, les séparateurs de ligne (###), etc.",
+    "k6685e3": "Menus rapides personnalisés",
+    "kf3971e": "Nom du menu,URL du menu",
+    "k6ec5bc": "Configuration des menus rapides",
+    "saveUnavailable": "L'enregistrement du menu rapide n'est pas encore disponible."
+  }
+}

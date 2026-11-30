@@ -1,0 +1,89 @@
+{
+    "template": "manga/show",
+    "layout": "base",
+    "page_type": "list",
+    "layout_mod": "list",
+    "regions": {
+        "site_header": [
+            {
+                "component": "site_nav",
+                "props": {
+                    "max": 8,
+                    "show_search": true,
+                    "type_ids": []
+                }
+            }
+        ],
+        "hero": [],
+        "channel": [
+            {
+                "component": "channel_strip",
+                "props": {
+                    "compact": true,
+                    "chip_limit": 11,
+                    "show_icons": true,
+                    "show_more": true,
+                    "type_ids": [],
+                    "show_live": false,
+                    "show_gbook": true,
+                    "show_map": true
+                }
+            }
+        ],
+        "content": [
+            {
+                "component": "filter_panel",
+                "props": {
+                    "preset": "manga_show"
+                }
+            },
+            {
+                "component": "section",
+                "props": {
+                    "title": "筛选结果",
+                    "variant": "plain",
+                    "icon": "book",
+                    "head_sort": "content_show",
+                    "title_key": "string_filter_results"
+                },
+                "slots": {
+                    "body": [
+                        {
+                            "component": "manga_list",
+                            "props": {
+                                "num": 24,
+                                "by": "time",
+                                "order": "desc",
+                                "type": "current",
+                                "render": "grid",
+                                "card": "poster-v",
+                                "ratio": "default",
+                                "paging": true,
+                                "pageurl": "manga/show"
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "component": "theme_ads",
+                "props": {
+                    "slot": "all"
+                }
+            }
+        ],
+        "sidebar": [],
+        "footer": [
+            {
+                "component": "site_footer",
+                "props": {
+                    "variant": "default",
+                    "copyright": "",
+                    "show_nav": true,
+                    "show_friends": true,
+                    "logo": ""
+                }
+            }
+        ]
+    }
+}

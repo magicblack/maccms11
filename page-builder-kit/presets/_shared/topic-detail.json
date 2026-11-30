@@ -1,0 +1,48 @@
+{
+    "template": "topic/detail",
+    "layout": "base",
+    "page_type": "detail",
+    "layout_mod": "list",
+    "regions": {
+        "site_header": [
+            {
+                "component": "site_nav",
+                "props": []
+            }
+        ],
+        "hero": [],
+        "channel": [],
+        "content": [
+            {
+                "component": "topic_detail",
+                "props": {
+                    "show_intro": true,
+                    "num": 0,
+                    "vod_title": "专题影片",
+                    "vod_title_lang": "topic_vod_title",
+                    "art_title": "相关文章",
+                    "art_title_lang": "string_topic_arts"
+                }
+            },
+            {
+                "component": "theme_ads",
+                "props": {
+                    "slot": "all"
+                }
+            }
+        ],
+        "sidebar": [],
+        "footer": [
+            {
+                "component": "site_footer",
+                "props": {
+                    "variant": "default",
+                    "show_nav": true,
+                    "show_friends": true,
+                    "copyright": "",
+                    "logo": ""
+                }
+            }
+        ]
+    }
+}

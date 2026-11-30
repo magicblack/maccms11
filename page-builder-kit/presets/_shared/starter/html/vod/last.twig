@@ -1,0 +1,101 @@
+{# T0: 全站最近更新（/vod/last）— 数据由 Vod::last() SSR 为 last_groups #}
+{% extends "html/layout/base.twig" %}
+{% import "@shared/components.twig" as c %}
+{% import "page-builder-components/_shared/macros.twig" as pb %}
+{% block layout_mod %} list{% endblock %}
+{% block page_class %} pb-components-only page-vod-last{% endblock %}
+{% block theme_styles %}
+<link rel="stylesheet" href="{{ maccms.path_tpl }}asset/css/tokens.css">
+{% set _pb_td_override = mac_theme_override_css_href() %}
+{% if _pb_td_override %}<link rel="stylesheet" href="{{ _pb_td_override }}">{% endif %}
+<link rel="stylesheet" href="{{ maccms.path_tpl }}asset/css/pb-shell.css">
+{% endblock %}
+{% block title %}{{ maccms.page_title|default(theme_lang('title_vod_last', '最近更新')) }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/_shared/css/peers.css">
+<link rel="stylesheet" href="{{ maccms.path_tpl }}asset/css/pb-t0.css?v=3">
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/site_nav/style.css">
+<script src="{{ maccms.path_tpl }}page-builder-components/site_nav/script.js" defer></script>
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/notify_bell/style.css">
+<script src="{{ maccms.path_tpl }}page-builder-components/notify_bell/script.js" defer></script>
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/header_decor/style.css">
+<script src="{{ maccms.path_tpl }}page-builder-components/header_decor/script.js" defer></script>
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/channel_strip/style.css">
+<script src="{{ maccms.path_tpl }}page-builder-components/channel_strip/script.js" defer></script>
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/vod_list/style.css">
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/site_footer/style.css">
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/bottom_nav/style.css">
+{% endblock %}
+
+{% block site_header %}
+  {% include 'page-builder-components/site_nav/template.twig' with {props: { max: 8, show_search: true, type_ids: [] }} %}
+{% endblock %}
+{% block channel %}
+  {% include 'page-builder-components/channel_strip/template.twig' with {props: { compact: false, show_icons: true, show_more: true, type_ids: [] }} %}
+  {# 横幅1 在栏目导航下方：页脚上方已不再挂 banner1，未经 Page Builder 编译的固定页在这里补上 #}
+  {% include 'page-builder-components/theme_ads/template.twig' with {props: {slot: 'banner1'}} %}
+{% endblock %}
+{% block content %}
+<section class="pb-t0" aria-labelledby="pb-t0-vod-last-title">
+  <header class="pb-t0__hero">
+    <p class="pb-t0__kicker" data-lang="pb_ad_update">更新</p>
+    <h1 class="pb-t0__title" id="pb-t0-vod-last-title" data-lang="string_zuijingx">最近更新</h1>
+    <p class="pb-t0__desc" data-lang="pb_vod_last_desc">按栏目浏览全站最新影片。</p>
+  </header>
+  {% if last_groups|default([]) is not empty %}
+    {% for group in last_groups|default([]) %}
+      {% set _type = group.type|default({}) %}
+      {% set _items = group.items|default([]) %}
+      {% if _items is not empty %}
+      <div class="pb-t0__panel">
+        <div class="pb-t0__panel-head">
+          <h2 class="pb-t0__panel-title">{{ _type.name|default('') }}</h2>
+          {% if (_type.id|default(0)) > 0 %}
+          <a class="pb-t0__panel-more" href="{{ mac_url_type({type_id: _type.id, type_name: _type.name, type_en: _type.en}) }}" data-lang="string_more">更多</a>
+          {% endif %}
+        </div>
+        {# 按分类分组：该分类有 extend.cover 则整块用该比例；无比例或全站兜底(type=0) 则 16:9 横槽 + runtime contain #}
+        {% set _group_tid = _type.id|default(0) %}
+        {% set _group_type_cover = _group_tid > 0 ? mac_type_cover(_group_tid) : [] %}
+        {% if _group_type_cover %}
+          {% set _group_cover_props = {card: _group_type_cover.orient == 'h' ? 'poster-h' : 'poster-v', ratio: _group_type_cover.ratio, ratio_w: 0, ratio_h: 0} %}
+        {% else %}
+          {% set _group_cover_props = {card: 'poster-h', ratio: '16-9', ratio_w: 0, ratio_h: 0} %}
+        {% endif %}
+        {% set _group_cover_cls = pb.pb_cover_classes(_group_cover_props) %}
+        {% set _group_cover_style = pb.pb_cover_style(_group_cover_props) %}
+        <div class="bili-grid pb-vod-list {{ _group_cover_cls }}"{% if _group_cover_style %} style="{{ _group_cover_style }}"{% endif %}>
+          {% for item in _items %}
+            {% set vo = {
+              vod_id: item.id|default(item.vod_id|default(0)),
+              vod_name: item.name|default(item.vod_name|default('')),
+              vod_pic: item.pic|default(item.vod_pic|default('')),
+              vod_remarks: item.remarks|default(item.vod_remarks|default('')),
+              vod_hits: item.hits|default(item.vod_hits|default(0)),
+              vod_duration: item.duration|default(item.vod_duration|default('')),
+              type_id: item.type_id|default(item.vod_type_id|default(_group_tid)),
+              vod_points: item.vod_points|default(item.points|default(0)),
+              vod_points_play: item.vod_points_play|default(item.points_play|default(0)),
+              type_is_vip_exclusive: item.type_is_vip_exclusive|default(0)
+            } %}
+            {% include "page-builder-components/_shared/vod_card.twig" with {_vod_card_uniform_cover: true} %}
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    {% endfor %}
+  {% else %}
+  <div class="pb-t0__panel">
+    <div class="pb-t0__empty">
+      <p data-lang="string_empty_default">暂无内容</p>
+      <a class="pb-t0__btn" href="{{ maccms.path|default('/') }}" data-lang="plot_back_home">回首页</a>
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+{% block sidebar %}{% endblock %}
+{% block footer %}
+  {% include 'page-builder-components/site_footer/template.twig' with {props: { variant: 'default', copyright: '', show_nav: true, show_friends: true, logo: '' }} %}
+  {% include 'page-builder-components/bottom_nav/template.twig' with {props: {  }} %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{
+  "status_queued": "En cola",
+  "status_running": "En curso",
+  "status_done": "Completado",
+  "status_failed": "Fallido",
+  "status_partial": "Parcialmente completado (omitidos)",
+  "skipped": "{skipped} vídeos omitidos",
+  "skippedSample": " (ejemplo: {ids})",
+  "progress": "Procesados {processed} / {matched}, modificados {updated}",
+  "confirmPurge": "¿Eliminar definitivamente los {n} elementos coincidentes (dentro y fuera de la papelera)? No se puede deshacer.",
+  "renamePlay": "Reescribir fuente de reproducción",
+  "playFrom": "Fuente original",
+  "playTo": "Cambiar a",
+  "playRequired": "Elige dos fuentes de reproducción distintas",
+  "generateTags": "Generar etiquetas",
+  "confirmGenerateTags": "¿Regenerar las etiquetas de los {n} elementos seleccionados con el servicio en la nube (se sustituyen las actuales)?",
+  "generateTagsResult": "Listo: {success} correctos, {failed} fallidos"
+}

@@ -1,0 +1,157 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+{% set _kcfg = k_cfg|default({}) %}
+
+{% set nav_active = '' %}
+{% set tab_active = 'ai' %}
+{% set show_topnav = false %}
+
+{% set hide_tabbar = true %}
+{% set page_title = site.name %}
+
+{% set _wd = wd|default('') %}
+{% set _has_wd = _wd != '' %}
+
+{% set _scope_key = {all: 'cmenu_chip_all', title: 'cmenu_chip_title', cast: 'cmenu_chip_cast'}[scope|default('all')]|default('cmenu_chip_all') %}
+{% set _mode_key = mode|default('quick') == 'smart' ? 'mode_smart' : 'mode_fast' %}
+
+{% set _filters = filters|default([]) %}
+{% set _total = total|default(rows|default([])|length) %}
+
+{% set _rows = rows|default([]) %}
+{% set _fallback = fallback|default(false) %}
+
+{% block title %}{{ T.t('ais_title', lang) }} - {{ _doc_site }}{% endblock %}
+
+{% block fragment %}
+<div class="k-page k-ais k-ais--chat" data-k-ais-page data-k-ais-scope="{{ scope|default('all') }}" data-k-ais-mode="{{ mode|default('quick') }}">
+    <header class="k-page__bar k-ais__bar">
+        <div class="k-ais__bar-left">
+            <a class="k-ais__ctrl k-page__back k-ais__back" href="/" aria-label="{{ T.t('page_back', lang) }}" title="{{ T.t('page_back', lang) }}">
+                {% include 'lulu/html/widget/icon.twig' with {name:'chevronL', size:16} only %}
+            </a>
+        </div>
+        <span class="k-page__bar-title">{{ site.name }}</span>
+
+        <a class="k-ais__home-link" href="/" aria-label="{{ T.t('ais_home', lang) }}" title="{{ T.t('ais_home', lang) }}">{{ T.t('ais_home', lang) }}</a>
+    </header>
+
+    {% if not _has_wd %}
+    <section class="k-ais__card k-ais__empty">
+        <p class="k-rail-empty">{{ (_kcfg.ai_empty|default('') != '') ? _kcfg.ai_empty : T.t('ais_empty', lang) }}</p>
+        <p class="k-srch__hint">{{ (_kcfg.ai_empty_hint|default('') != '') ? _kcfg.ai_empty_hint : T.t('ais_empty_hint', lang) }}
+            · <a href="/search">{{ T.t('pl_search', lang) }}</a>
+            · <a href="/search/hub">{{ T.t('srch_browse', lang) }}</a>
+        </p>
+    </section>
+    {% elseif _rows|length == 0 %}
+    <div class="k-ais__thread" role="log" aria-live="polite">
+        <div class="k-msg k-msg--user">
+            <div class="k-msg__bubble" data-k-msg-text>{{ _wd }}</div>
+        </div>
+        <div class="k-msg k-msg--ai k-ais__turn">
+            <div class="k-msg__avatar k-msg__avatar--tv" aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name:'tv', size:14} only %}</div>
+            <div class="k-msg__body">
+                <p class="k-ais__sum">未找到与「{{ _wd }}」相关的影片，换个词试试。</p>
+                <p class="k-srch__hint">
+                    <a href="/search?wd={{ _wd|url_encode }}">{{ T.t('pl_search', lang) }}</a>
+                    · <a href="/search/hub">{{ T.t('srch_browse', lang) }}</a>
+                </p>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="k-ais__thread" role="log" aria-live="polite">
+        <div class="k-msg k-msg--user">
+            <div class="k-msg__bubble" data-k-msg-text>{{ _wd }}</div>
+        </div>
+
+        <div class="k-msg k-msg--ai k-ais__turn">
+            <div class="k-msg__avatar k-msg__avatar--tv" aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name:'tv', size:14} only %}</div>
+            <div class="k-msg__body">
+                <p class="k-ais__status">
+
+                    <span class="k-ais__state-phrase">
+                        <span class="k-ais__state">{{ T.t('ais_opened', lang) }}</span><span class="k-ais__state-sub">{{ T.t('ais_opened_sub', lang) }}</span>
+                    </span>
+                </p>
+                <p class="k-ais__sum">
+                    {% if _fallback %}
+                    <span class="k-ais__mode">{{ T.t(_scope_key, lang) }} · {{ T.t(_mode_key, lang) }}</span>{{ T.t('ais_fallback_a', lang) }}{{ _wd }}{{ T.t('ais_fallback_b', lang) }}<b>{{ _total }}</b>{{ T.t('ais_fallback_c', lang) }}
+                    {% else %}
+                    <span class="k-ais__mode">{{ T.t(_scope_key, lang) }} · {{ T.t(_mode_key, lang) }}</span>找到 <b>{{ _total }}</b> 个与「{{ _wd }}」相关的可看结果
+                    {% endif %}
+                </p>
+
+                <details class="k-ais__card" data-k-ais-card open>
+                    <summary class="k-ais__cardhead">
+                        <h2>{{ T.t('ais_related', lang) }}<small>({{ T.t('ais_about', lang) }}{{ _rows|length }})</small></h2>
+                        <span class="k-ais__sync">
+                            <span class="k-ais__sync-tokens">{{ T.t('ais_sync_tokens', lang) }}</span>
+                            <span class="k-ais__sync-toggle" data-k-ais-collapse-label data-k-label-collapse="{{ T.t('ais_collapse', lang) }}" data-k-label-expand="{{ T.t('ais_expand', lang) }}">{{ T.t('ais_collapse', lang) }}</span>
+                        </span>
+                    </summary>
+
+                    <nav class="k-ais__chips" aria-label="{{ T.t('ais_filters', lang) }}" data-k-ais-filters>
+                        {% for f in _filters %}
+                        <button type="button"
+                            class="k-ais__chip{{ f.on ? ' is-active' : '' }}"
+                            data-k-ais-filter="{{ f.key|default(f.label) }}"
+                            {% if f.on %}aria-current="true"{% endif %}>{{ f.label }}<i>{{ f.n }}</i></button>
+                        {% endfor %}
+                        <button type="button" class="k-ais__chip k-ais__chip--more" data-k-ais-fmore-open>{{ T.t('sec_more', lang) }}</button>
+                    </nav>
+
+                    <p class="k-ais__sub"><span data-k-ais-sub-label>{{ T.t('ais_recommend', lang) }}</span><em data-k-ais-sub-count>{{ T.t('ais_sorted', lang) }} {{ _total }} {{ T.t('ais_versions', lang) }}</em></p>
+
+                    <div class="k-ais__rows" data-k-ais-rows>
+                        {% for r in _rows %}
+                        {% include 'lulu/html/ai_search/_ais_row.twig' with {r: r, wd: _wd, ord: loop.index0} only %}
+                        {% endfor %}
+                    </div>
+
+                    <section class="k-ais-alt" data-k-ais-alt aria-label="换个方式查找">
+                        <h3 class="k-ais-alt__title">结果不满意？试试换个方式。</h3>
+                        <div class="k-ais-alt__grid">
+                            <a class="k-ais-alt__card" href="/search?wd={{ _wd|url_encode }}" data-k-ais-alt-card="title">
+                                <strong>按片名/别名查找</strong>
+                                <span>适合输入准确片名或别名</span>
+                            </a>
+                            <a class="k-ais-alt__card" href="/ai-search?wd={{ _wd|url_encode }}&amp;scope=cast" data-k-ais-alt-card="cast">
+                                <strong>按演员/导演查找</strong>
+                                <span>适合人名和拼音首字母</span>
+                            </a>
+                            <button type="button" class="k-ais-alt__card" data-k-ais-alt-card="ai" data-k-ais-alt-ai>
+                                <strong>AI 智能搜索</strong>
+                                <span>沿用当前范围，继续用 AI 搜</span>
+                            </button>
+                        </div>
+                        <div class="k-ais-rate" data-k-ais-rate>
+                            <span class="k-ais-rate__q">这次结果怎么样？</span>
+                            <div class="k-ais-rate__acts">
+                                <button type="button" class="k-ais-rate__btn" data-k-ais-rate="helpful">{{ T.t('msg_helpful', lang) }}</button>
+                                <button type="button" class="k-ais-rate__btn" data-k-ais-rate="feedback" data-k-open="feedback">问题反馈</button>
+                                <button type="button" class="k-ais-rate__btn" data-k-ais-rate="share" data-k-open="share">{{ T.t('nav_share', lang) }}</button>
+                            </div>
+                        </div>
+                    </section>
+                </details>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="k-ais__dock">
+
+        {% include 'lulu/html/widget/composer.twig' with {
+            extra_class: 'k-ais__composer',
+            input_value: _wd,
+            placeholder: (_kcfg.ai_placeholder|default('') != '') ? _kcfg.ai_placeholder : T.t('hero_placeholder', lang)
+        } %}
+    </div>
+
+    {% include 'lulu/html/ai_search/_overlays.twig' %}
+
+</div>
+{% endblock %}
+

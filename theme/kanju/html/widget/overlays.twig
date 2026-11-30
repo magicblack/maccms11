@@ -1,0 +1,953 @@
+{% import 'kanju/html/widget/i18n.twig' as T %}
+
+<div id="k-overlay-portal" data-k-overlay-portal aria-live="polite">
+
+  <div class="k-ov" id="k-ov-collection" data-k-ov="collection" hidden>
+    <div class="k-ov__scrim" data-k-ov-close></div>
+    <div class="k-ov__panel" role="dialog" aria-modal="true" aria-labelledby="k-ov-collection-t">
+      <header class="k-ov__head">
+        <h2 class="k-ov__title" id="k-ov-collection-t">合集</h2>
+        <button type="button" class="k-ov__x" data-k-ov-close aria-label="关闭">{% include 'kanju/html/widget/icon.twig' with {name: 'close', size: 18} only %}</button>
+      </header>
+      <div class="k-ov__body">
+        <p class="k-ov__desc">该合集共 12 部影片。</p>
+        <div class="k-ov__list">
+          {% for i in 1..6 %}
+          <a class="k-mini" href="/vod">
+            <img class="k-mini__poster" src="{{ asset('images/placeholder/poster-' ~ i ~ '.svg') }}" alt="" loading="lazy">
+            <span class="k-mini__text"><span class="k-mini__title">合集影片 {{ i }}</span><span class="k-mini__sub">更新至第 {{ i * 3 }} 集</span></span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="k-ov" id="k-ov-create-playlist" data-k-ov="create-playlist" hidden>
+    <div class="k-ov__scrim" data-k-ov-close></div>
+    <div class="k-ov__panel k-ov__panel--sm" role="dialog" aria-modal="true" aria-labelledby="k-ov-cp-t">
+      <header class="k-ov__head">
+        <h2 class="k-ov__title" id="k-ov-cp-t">{{ T.t('pl_new_btn', lang) }}</h2>
+        <button type="button" class="k-ov__x" data-k-ov-close aria-label="{{ T.t('close', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'close', size: 18} only %}</button>
+      </header>
+      <div class="k-ov__body">
+        <label class="k-field"><span>{{ T.t('pl_name', lang) }}</span><input type="text" maxlength="40" placeholder="{{ T.t('pl_name_ph', lang) }}"></label>
+        <label class="k-field"><span>{{ T.t('pl_summary', lang) }}</span><textarea rows="2" maxlength="200" placeholder="{{ T.t('pl_optional', lang) }}"></textarea></label>
+        <div class="k-field">
+          <span>{{ T.t('pl_visibility', lang) }}</span>
+          <div class="k-radios">
+            <label><input type="radio" name="k-pl-vis" value="public" checked> {{ T.t('pl_public', lang) }}</label>
+            <label><input type="radio" name="k-pl-vis" value="private"> {{ T.t('pl_private', lang) }}</label>
+          </div>
+        </div>
+      </div>
+      <footer class="k-ov__foot">
+        <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-ov-close>{{ T.t('cancel', lang) }}</button>
+        <button type="button" class="k-btn k-btn--primary k-btn--sm" data-k-local-confirm="create-playlist">{{ T.t('pl_create', lang) }}</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="k-ov" id="k-ov-playlist-picker" data-k-ov="playlist-picker" hidden>
+    <div class="k-ov__scrim" data-k-ov-close></div>
+    <div class="k-ov__panel k-ov__panel--pp" role="dialog" aria-modal="true" aria-labelledby="k-ov-pp-t">
+      <header class="k-pp__head">
+        <div class="k-pp__head-text">
+          <h2 class="k-pp__title" id="k-ov-pp-t">{{ T.t('pl_add', lang) }}</h2>
+          <p class="k-pp__sub" data-k-pp-sub>{{ T.t('pl_pick_sub', lang) }}</p>
+        </div>
+        <button type="button" class="k-pp__x" data-k-ov-close aria-label="{{ T.t('close', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'close', size: 18} only %}</button>
+      </header>
+      <div class="k-ov__body k-pp__body">
+
+        <button type="button" class="k-pp__fav" data-k-pp-fav aria-pressed="false">
+          <span class="k-pp__fav-icon" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'bookmark', size:20} only %}</span>
+          <span class="k-pp__fav-label"><strong>{{ T.t('member_favs', lang) }}</strong></span>
+          <span class="k-pp__fav-state" data-k-pp-fav-state>{{ T.t('watch_fav', lang) }}</span>
+        </button>
+
+        <div class="k-pp__sec-head">
+          <p class="k-pp__sec-label">{{ T.t('pl_custom_sec', lang) }}</p>
+          <button type="button" class="k-pp__new" data-k-open="create-playlist">＋ {{ T.t('pl_new_short', lang) }}</button>
+        </div>
+
+        <form hx-boost="false" class="k-pp__search" role="search" data-k-pp-search onsubmit="return false;">
+          <span class="k-pp__search-ico" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'search', size:18} only %}</span>
+          <input type="search" name="q" maxlength="80" placeholder="{{ T.t('pl_search_ph', lang) }}" aria-label="{{ T.t('pl_search_mine_ph', lang) }}" autocomplete="off">
+          <button type="submit" class="k-pp__search-go">{{ T.t('pl_search', lang) }}</button>
+        </form>
+
+        <ul class="k-pp__list" data-k-pp-list hidden></ul>
+
+        <div class="k-pp__empty" data-k-pp-empty>
+          <p>{{ T.t('pl_empty_created', lang) }}</p>
+          <button type="button" class="k-pp__empty-new" data-k-open="create-playlist">＋ {{ T.t('pl_new_btn', lang) }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="k-ov k-ov--share" id="k-ov-share" data-k-ov="share" hidden>
+    <div class="k-ov__scrim" data-k-ov-close></div>
+    <div class="k-ov__panel k-share" role="dialog" aria-modal="true" aria-labelledby="k-ov-sh-t"
+      data-share-copied="{{ T.t('sh_copied', lang) }}" data-share-error="{{ T.t('sh_error', lang) }}"
+      data-share-empty="{{ T.t('sh_empty', lang) }}" data-share-login="{{ T.t('sh_login', lang) }}"
+      data-share-generate="{{ T.t('sh_generate', lang) }}" data-share-pick="{{ T.t('sh_pick', lang) }}">
+      <button type="button" class="k-ov__x k-share__close" data-k-ov-close aria-label="{{ T.t('close', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'close', size: 18} only %}</button>
+      <h2 id="k-ov-sh-t">{{ T.t('rail_share', lang) }}{{ site.name }}</h2>
+      <p class="k-share__intro">{{ T.t('sh_desc', lang) }}</p>
+      <div class="k-share__content">
+        <div class="k-share__qr" data-k-share-qr role="img" aria-label="{{ T.t('sh_qr', lang) }}"></div>
+        <div class="k-share__details">
+          <div class="k-share__pick" data-k-share-select-wrap hidden>
+            <span class="k-share__pick-label" id="k-share-pick-label">{{ T.t('sh_pick', lang) }}</span>
+            <div class="k-share__pick-ctl">
+              <button type="button" class="k-share__pick-btn" data-k-share-select-btn
+                aria-haspopup="listbox" aria-expanded="false" aria-labelledby="k-share-pick-label k-share-pick-value">
+                <span class="k-share__pick-value" id="k-share-pick-value" data-k-share-select-label>{{ T.t('sh_pick', lang) }}</span>
+                <span class="k-share__pick-chev" aria-hidden="true"></span>
+              </button>
+              <ul class="k-share__pick-menu" data-k-share-select-menu role="listbox" aria-labelledby="k-share-pick-label" hidden></ul>
+            </div>
+          </div>
+          <div class="k-share__field">
+            <span aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'link', size:18} only %}</span>
+            <div><small>{{ T.t('sh_code', lang) }}</small><strong data-k-share-code>—</strong></div>
+            <button type="button" data-k-share-copy="code" disabled aria-label="{{ T.t('sh_copy', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name:'copy', size:16} only %}</button>
+          </div>
+          <button type="button" class="k-btn k-btn--ghost" data-k-share-generate hidden>{{ T.t('sh_generate', lang) }}</button>
+
+          <a class="k-btn k-btn--ghost" data-k-share-create href="/playlists/mine" hidden>{{ T.t('sh_create', lang) }}</a>
+          <button type="button" class="k-btn k-btn--ghost" data-k-share-login data-k-login data-k-auth-open="login" hidden>{{ T.t('sh_login', lang) }}</button>
+          <p class="k-share__status" data-k-share-status role="status" hidden></p>
+          <div class="k-share__field">
+            <span aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'link', size:18} only %}</span>
+            <div><small>{{ T.t('sh_link', lang) }}</small><strong data-k-share-url></strong></div>
+            <button type="button" data-k-share-copy="url" aria-label="{{ T.t('sh_copy', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name:'copy', size:16} only %}</button>
+          </div>
+          <div class="k-share__actions">
+            <button type="button" data-k-share-copy="url">{% include 'kanju/html/widget/icon.twig' with {name:'copy', size:16} only %}{{ T.t('sh_copy_link', lang) }}</button>
+            <button type="button" class="k-share__native" data-k-share-native>{% include 'kanju/html/widget/icon.twig' with {name:'share', size:16} only %}{{ T.t('rail_share', lang) }}</button>
+          </div>
+        </div>
+      </div>
+      <nav class="k-share__nav">
+        <a href="/playlists/explore">{% include 'kanju/html/widget/icon.twig' with {name:'list', size:21} only %}<span><strong>{{ T.t('sh_discover', lang) }}</strong><small>{{ T.t('sh_discover_desc', lang) }}</small></span><span aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name: 'chevronR', size: 16} only %}</span></a>
+        <button type="button" data-k-open="share-code">{% include 'kanju/html/widget/icon.twig' with {name:'link', size:21} only %}<span><strong>{{ T.t('pl_enter_code', lang) }}</strong><small>{{ T.t('sh_enter_desc', lang) }}</small></span><span aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name: 'chevronR', size: 16} only %}</span></button>
+      </nav>
+    </div>
+  </div>
+
+  <div class="k-ov k-ov--side k-ov--notify" id="k-ov-notify" data-k-ov="notify" hidden>
+    <div class="k-ov__scrim" data-k-ov-close></div>
+    <div class="k-ov__panel k-ov__panel--side" role="dialog" aria-modal="true" aria-labelledby="k-ov-nt-t">
+      <header class="k-ov__head">
+        <h2 class="k-ov__title" id="k-ov-nt-t">{{ T.t('notify_title', lang) }}</h2>
+        <button type="button" class="k-ov__x" data-k-ov-close aria-label="{{ T.t('close', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'close', size: 18} only %}</button>
+      </header>
+      <div class="k-ov__body">
+        {% include 'kanju/html/widget/theme_ads.twig' with {slot: 'banner1', limit: 1} only %}
+        <div class="k-notify-list" data-k-notify-list hidden></div>
+        <div class="k-rail-empty" data-k-notify-empty>
+          <p>{{ T.t('notify_empty', lang) }}</p>
+          <small>{{ T.t('notify_empty_d', lang) }}</small>
+        </div>
+        {% include 'kanju/html/widget/theme_ads.twig' with {slot: 'all'} only %}
+      </div>
+      <footer class="k-ov__foot">
+        <a class="k-btn k-btn--ghost k-btn--sm" href="/user/notify" data-k-ov-nav>{{ T.t('notify_view_all', lang) }}</a>
+      </footer>
+    </div>
+  </div>
+
+  <div class="k-ov" id="k-ov-midnight-lists" data-k-ov="midnight-lists" hidden>
+    <div class="k-ov__scrim" data-k-ov-close></div>
+    <div class="k-ov__panel k-ov__panel--ml" role="dialog" aria-modal="true" aria-labelledby="k-ov-ml-t">
+      <header class="k-ov__head k-midnight-ml__head">
+        <div class="k-midnight-ml__head-text">
+          <h2 class="k-ov__title" id="k-ov-ml-t" data-k-ml-title>{{ T.t('mid_hist', lang) }}</h2>
+          <p class="k-ov__desc k-midnight-ml__desc" data-k-ml-desc>{{ T.t('mid_hist_desc', lang) }}</p>
+        </div>
+        <button type="button" class="k-ov__x k-ov__x--box" data-k-ov-close aria-label="{{ T.t('close', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'close', size: 18} only %}</button>
+      </header>
+      <div class="k-ov__body k-midnight-ml__body" data-k-ml-body>
+        <div class="k-midnight-ml__grid" data-k-ml-grid></div>
+        <div class="k-midnight-ml__empty" data-k-ml-empty hidden>
+          <span class="k-midnight-ml__empty-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg>
+          </span>
+          <p data-k-ml-empty-text>{{ T.t('mid_hist_empty', lang) }}</p>
+          <button type="button" class="k-btn k-btn--primary k-btn--sm" data-k-ov-close>{{ T.t('mid_empty_cta', lang) }}</button>
+        </div>
+        <div class="k-midnight-ml__more" data-k-ml-more hidden>{{ T.t('load_more', lang) }}</div>
+      </div>
+    </div>
+  </div>
+
+  {% set _invUid = user.user_id|default(user.id|default(0)) %}
+  <div class="k-ov" id="k-ov-invite" data-k-ov="invite" hidden>
+    <div class="k-ov__scrim" data-k-ov-close></div>
+    <div class="k-ov__panel k-ov__panel--invite" role="dialog" aria-modal="true" aria-labelledby="k-ov-invite-t">
+      <header class="k-ov__head">
+        <div>
+          <h2 class="k-ov__title" id="k-ov-invite-t">{{ T.t('inv_title', lang) }}</h2>
+          <p class="k-ov__desc">{{ T.t('inv_hint', lang) }}</p>
+        </div>
+        <button type="button" class="k-ov__x k-ov__x--box" data-k-ov-close aria-label="{{ T.t('close', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'close', size: 18} only %}</button>
+      </header>
+      <div class="k-ov__body k-invite k-invite--ov" data-k-invite data-k-invite-uid="{{ _invUid > 0 ? _invUid : '' }}">
+        <section class="k-invite__card">
+          <p class="k-invite__kicker">{{ T.t('inv_kicker', lang) }}</p>
+          <div class="k-invite__hero">
+            <div>
+              <p class="k-invite__code-line">
+                <span>{{ T.t('inv_code_label', lang) }}</span>
+                <strong class="k-invite__code" data-k-invite-code>—</strong>
+              </p>
+              <p class="k-invite__hint">{{ T.t('inv_hint', lang) }}</p>
+            </div>
+            <button type="button" class="k-btn k-btn--primary k-btn--sm" data-k-invite-gen>
+              {{ T.t('inv_gen', lang) }}
+            </button>
+          </div>
+          <div class="k-invite__links">
+            <div class="k-invite__linkrow">
+              <span class="k-invite__linklab">{{ T.t('inv_link_uid', lang) }}</span>
+              <div class="k-invite__linkbody">
+                <a class="k-invite__href" data-k-invite-uid-link href="/user/reg" target="_blank" rel="noopener">/user/reg</a>
+                <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-invite-copy="uid">{{ T.t('inv_copy', lang) }}</button>
+              </div>
+            </div>
+            <div class="k-invite__linkrow" data-k-invite-code-block hidden>
+              <span class="k-invite__linklab">{{ T.t('inv_link_code', lang) }}</span>
+              <div class="k-invite__linkbody">
+                <a class="k-invite__href" data-k-invite-code-link href="#">—</a>
+                <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-invite-copy="code">{{ T.t('inv_copy', lang) }}</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="k-invite__rewards" data-k-invite-rewards hidden>
+            <header class="k-invite__rewards-head">
+                <span class="k-invite__rewards-icon" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'gift', size:16} only %}</span>
+                <span>{{ T.t('inv_reward_title', lang) }}</span>
+                <strong data-k-invite-reward-count>0</strong>
+            </header>
+            <p class="k-invite__reward-reg" data-k-invite-reward-reg hidden></p>
+            <div class="k-invite__reward-tiers" data-k-invite-reward-tiers hidden></div>
+        </section>
+        <section class="k-invite__stats">
+          <header class="k-invite__stats-head">
+            <span>{{ T.t('inv_total', lang) }}</span>
+            <strong data-k-invite-total>0</strong>
+          </header>
+          <ul class="k-invite__list" data-k-invite-list hidden></ul>
+          <div class="k-invite__empty" data-k-invite-empty>
+            <p>{{ T.t('inv_empty', lang) }}</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="k-ov" id="k-ov-midnight-notice" data-k-ov="midnight-notice" hidden>
+    <div class="k-ov__scrim" data-k-ov-close></div>
+    <div class="k-ov__panel k-ov__panel--sm k-ov__panel--center" role="dialog" aria-modal="true" aria-labelledby="k-ov-mn-t">
+      <div class="k-ov__body">
+        <p class="k-gate__kicker">{{ T.t('mid_kicker', lang) }}</p>
+        <h2 class="k-ov__title" id="k-ov-mn-t">{{ T.t('mid_age_title', lang) }}</h2>
+        <p class="k-ov__desc">{{ T.t('mid_age_desc', lang) }}</p>
+      </div>
+      <footer class="k-ov__foot k-ov__foot--center">
+        <button type="button" class="k-btn k-btn--primary k-btn--sm" data-k-age-yes>{{ T.t('mid_age_yes', lang) }}</button>
+        <a class="k-gate__exit" href="/">{{ T.t('mid_age_no', lang) }}</a>
+      </footer>
+    </div>
+  </div>
+
+  <div class="k-ov k-ov--side" id="k-ov-midnight-feed-cmt" data-k-ov="midnight-feed-cmt" hidden>
+    <div class="k-ov__scrim" data-k-ov-close></div>
+    <div class="k-ov__panel k-ov__panel--side" role="dialog" aria-modal="true" aria-labelledby="k-ov-mfc-t">
+      <header class="k-ov__head">
+        <h2 class="k-ov__title" id="k-ov-mfc-t" data-k-mfc-title>评论 (0)</h2>
+        <button type="button" class="k-ov__x" data-k-ov-close aria-label="关闭">{% include 'kanju/html/widget/icon.twig' with {name: 'close', size: 18} only %}</button>
+      </header>
+      <div class="k-ov__body" data-k-mfc-list>
+        <div class="k-talk__empty" data-k-mfc-empty>
+          <p class="k-talk__empty-title">还没有评论</p>
+          <p class="k-talk__empty-desc">来说两句，别只偷偷看。</p>
+        </div>
+      </div>
+      <footer class="k-ov__foot">
+        <input class="k-ov__input" type="text" data-k-mfc-input placeholder="写下你的看法" aria-label="评论内容" maxlength="200" autocomplete="off">
+        <button type="button" class="k-btn k-btn--primary k-btn--sm" data-k-mfc-submit>发送</button>
+      </footer>
+    </div>
+  </div>
+
+  {% set _cm_verify = comment_config().verify|default(false) %}
+  <div class="k-ov k-ov--side" id="k-ov-comment" data-k-ov="comment"
+       data-k-cm-mid="1" data-k-cm-rid="0"
+       data-k-cm-verify="{{ _cm_verify ? '1' : '0' }}" hidden>
+    <div class="k-ov__scrim" data-k-ov-close></div>
+    <div class="k-ov__panel k-ov__panel--side" role="dialog" aria-modal="true" aria-labelledby="k-ov-cm-t">
+      <header class="k-ov__head">
+        <h2 class="k-ov__title" id="k-ov-cm-t" data-k-cm-title>讨论 (0)</h2>
+        <button type="button" class="k-ov__x" data-k-ov-close aria-label="关闭">{% include 'kanju/html/widget/icon.twig' with {name: 'close', size: 18} only %}</button>
+      </header>
+
+      <div class="k-ov__body k-talk" data-k-cm-list>
+        <div class="k-talk__empty" data-k-cm-empty>
+          <p class="k-talk__empty-title">还没有公开讨论</p>
+          <p class="k-talk__empty-desc">写下第一句观后感。</p>
+        </div>
+      </div>
+      <footer class="k-ov__foot k-ov__foot--comment">
+        <div class="k-ov__composer">
+          <input class="k-ov__input" type="text" name="k-cm-text" data-k-cm-input placeholder="写下你的看法" aria-label="评论内容" maxlength="300" autocomplete="off">
+          <button type="button" class="k-btn k-btn--primary k-btn--sm" data-k-cm-submit>{{ T.t('watch_send', lang) }}</button>
+        </div>
+        {% if _cm_verify %}
+        <div class="k-talk__captcha" data-k-cm-captcha-row>
+          <img class="k-talk__captcha-img" data-k-cm-captcha-img alt="验证码" width="108" height="40" title="点击刷新">
+          <input type="hidden" name="captcha_id" data-k-cm-captcha-id value="">
+          <input class="k-talk__captcha-input" type="text" name="captcha_code" data-k-cm-captcha-code placeholder="验证码" aria-label="验证码" maxlength="8" autocomplete="off" inputmode="latin">
+        </div>
+        {% endif %}
+      </footer>
+    </div>
+  </div>
+
+  {% set _fb_verify = gbook_config().verify|default(false) %}
+  <div class="k-ov" id="k-ov-feedback" data-k-ov="feedback"
+       data-k-fb-verify="{{ _fb_verify ? '1' : '0' }}" hidden>
+    <div class="k-ov__scrim" data-k-ov-close></div>
+    <div class="k-ov__panel k-ov__panel--sm" role="dialog" aria-modal="true" aria-labelledby="k-ov-fb-t">
+      <header class="k-ov__head">
+        <h2 class="k-ov__title" id="k-ov-fb-t">{{ T.t('watch_feedback', lang) }}</h2>
+        <button type="button" class="k-ov__x" data-k-ov-close aria-label="关闭">{% include 'kanju/html/widget/icon.twig' with {name: 'close', size: 18} only %}</button>
+      </header>
+      <div class="k-ov__body">
+        <div class="k-field">
+          <span>类型</span>
+          <div class="k-radios">
+            <label><input type="radio" name="k-fb-type" value="play" checked> 播放问题</label>
+            <label><input type="radio" name="k-fb-type" value="content"> 内容问题</label>
+            <label><input type="radio" name="k-fb-type" value="other"> 其他</label>
+          </div>
+        </div>
+        <label class="k-field"><span>描述</span><textarea rows="3" name="k-fb-text" data-k-fb-input maxlength="500" placeholder="请描述遇到的问题"></textarea></label>
+        {% if _fb_verify %}
+        <div class="k-talk__captcha" data-k-fb-captcha-row>
+          <img class="k-talk__captcha-img" data-k-fb-captcha-img alt="验证码" width="108" height="40" title="点击刷新">
+          <input type="hidden" name="captcha_id" data-k-fb-captcha-id value="">
+          <input class="k-talk__captcha-input" type="text" name="captcha_code" data-k-fb-captcha-code placeholder="验证码" aria-label="验证码" maxlength="8" autocomplete="off" inputmode="latin">
+        </div>
+        {% endif %}
+      </div>
+      <footer class="k-ov__foot">
+        <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-ov-close>取消</button>
+        <button type="button" class="k-btn k-btn--primary k-btn--sm" data-k-local-submit="feedback">提交</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="k-ov k-ov--side" id="k-ov-episodes" data-k-ov="episodes" hidden>
+    <div class="k-ov__scrim" data-k-ov-close></div>
+    <div class="k-ov__panel k-ov__panel--side" role="dialog" aria-modal="true" aria-labelledby="k-ov-ep-t">
+      <header class="k-ov__head">
+        <h2 class="k-ov__title" id="k-ov-ep-t">选集 (20)</h2>
+        <button type="button" class="k-ov__x" data-k-ov-close aria-label="关闭">{% include 'kanju/html/widget/icon.twig' with {name: 'close', size: 18} only %}</button>
+      </header>
+      <div class="k-ov__body">
+
+        <div class="k-epgrid">
+          {% for ep in 1..20 %}
+          <button type="button" class="k-ep{{ ep == 1 ? ' is-current' : '' }}">第{{ ep }}集</button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="k-ov" id="k-ov-source" data-k-ov="source" hidden>
+    <div class="k-ov__scrim" data-k-ov-close></div>
+    <div class="k-ov__panel k-ov__panel--sm" role="dialog" aria-modal="true" aria-labelledby="k-ov-src-t">
+      <header class="k-ov__head">
+        <h2 class="k-ov__title" id="k-ov-src-t">切换线路</h2>
+        <button type="button" class="k-ov__x" data-k-ov-close aria-label="关闭">{% include 'kanju/html/widget/icon.twig' with {name: 'close', size: 18} only %}</button>
+      </header>
+      <div class="k-ov__body">
+
+        <div class="k-srclist" data-k-srclist></div>
+      </div>
+    </div>
+  </div>
+
+  {% set _scUser = (user.user_id|default(0)) > 0 %}
+  <div class="k-ov k-ov--sc" id="k-ov-share-code" data-k-ov="share-code" hidden>
+    <div class="k-ov__scrim" data-k-ov-close></div>
+    <div class="k-ov__panel k-ov__panel--sc" role="dialog" aria-modal="true" aria-labelledby="k-ov-sc-t">
+      <header class="k-sc__head">
+        <div class="k-sc__title">
+          <span class="k-sc__icon" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'key', size:20} only %}</span>
+          <span class="k-sc__titles">
+            <h2 class="k-sc__h" id="k-ov-sc-t">{{ T.t('sc_title', lang) }}</h2>
+            <p class="k-sc__desc">{{ T.t('sc_desc', lang) }}</p>
+          </span>
+        </div>
+        <button type="button" class="k-sc__x" data-k-ov-close aria-label="{{ T.t('close', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'close', size: 18} only %}</button>
+      </header>
+      <div class="k-sc__body">
+        <label class="k-sc__field">
+          <span class="k-sc__label">{{ T.t('sc_label', lang) }}</span>
+          <span class="k-sc__input-row">
+            <input class="k-ov__input k-sc__input" type="text" name="share_code" data-k-share-code-input
+                   placeholder="{{ T.t('sc_ph', lang) }}" aria-label="{{ T.t('sc_label', lang) }}"
+                   autocomplete="off" spellcheck="false" inputmode="text">
+            <button type="button" class="k-sc__paste" data-k-paste-share>{% include 'kanju/html/widget/icon.twig' with {name:'copy', size:16} only %}<span>{{ T.t('sc_paste', lang) }}</span></button>
+          </span>
+        </label>
+        <p class="k-ov__err k-sc__err" data-k-share-code-err hidden></p>
+        <button type="button" class="k-btn k-btn--primary k-sc__go" data-k-share-code-go>{{ T.t('sc_go', lang) }}</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="k-ov" id="k-ov-address" data-k-ov="address" hidden>
+    <div class="k-ov__scrim" data-k-ov-close></div>
+    <div class="k-ov__panel k-ov__panel--addr" role="dialog" aria-modal="true" aria-labelledby="k-ov-addr-t">
+      <header class="k-ov__head">
+        <span class="k-addr__icon" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'bookmark', size:16} only %}</span>
+        <h2 class="k-ov__title" id="k-ov-addr-t">{{ T.t('addr_title', lang) }}</h2>
+        <button type="button" class="k-ov__x" data-k-ov-close aria-label="{{ T.t('close', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'close', size: 18} only %}</button>
+      </header>
+      <div class="k-ov__body">
+        <p class="k-ov__desc">{{ T.t('addr_desc', lang) }}</p>
+        <p class="k-addr__note">{{ T.t('addr_note', lang) }}</p>
+        <div class="k-addr__field">
+          <span class="k-addr__host" data-k-addr-host>—</span>
+          <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-copy-addr>{{ T.t('addr_copy', lang) }}</button>
+        </div>
+      </div>
+      <footer class="k-ov__foot k-ov__foot--center">
+        <button type="button" class="k-btn k-btn--ghost" data-k-ov-close>{{ T.t('close', lang) }}</button>
+        <button type="button" class="k-btn k-btn--primary" data-k-copy-addr>{{ T.t('addr_copy_go', lang) }}</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="k-ov" id="k-ov-prepare" data-k-ov="prepare" hidden>
+    <div class="k-ov__scrim" data-k-ov-close></div>
+    <div class="k-ov__panel k-ov__panel--prep" role="dialog" aria-modal="true" aria-labelledby="k-ov-prep-t">
+      <div class="k-prep__head">
+        <span class="k-prep__lead">{% include 'kanju/html/widget/icon.twig' with {name:'sparkle', size:14} only %} {{ T.t('prep_lead', lang) }}</span>
+        <span class="k-prep__src" data-k-prep-src>—</span>
+      </div>
+      <h2 class="k-prep__title" id="k-ov-prep-t">{{ T.t('prep_title', lang) }}</h2>
+      <p class="k-prep__line"><i class="k-prep__dot"></i><span data-k-prep-line>{{ T.t('prep_line', lang) }}</span></p>
+      <ul class="k-prep__checks">
+        <li>{% include 'kanju/html/widget/icon.twig' with {name:'chevronD', size:13} only %} {{ T.t('prep_auto', lang) }}</li>
+        <li>{% include 'kanju/html/widget/icon.twig' with {name:'chevronD', size:13} only %} {{ T.t('prep_clear', lang) }}</li>
+      </ul>
+      <div class="k-prep__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i data-k-prep-fill style="width:6%"></i></div>
+      <div class="k-prep__foot">
+        <span class="k-prep__eta" data-k-prep-eta>{{ T.t('prep_eta', lang) }}</span>
+        <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-ov-close>{{ T.t('prep_switch', lang) }}</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="k-ov" id="k-ov-login" data-k-ov="login" hidden>
+    <div class="k-ov__scrim" data-k-ov-close></div>
+    <div class="k-ov__panel k-ov__panel--login" role="dialog" aria-modal="true" aria-labelledby="k-ov-login-t">
+      <header class="k-ov__head k-ov__head--plain">
+        <div>
+          <h2 class="k-ov__title" id="k-ov-login-t">{{ T.t('login_title', lang) }}</h2>
+          <p class="k-ov__desc">{{ T.t('login_desc', lang) }}</p>
+        </div>
+        <button type="button" class="k-ov__x k-ov__x--box" data-k-ov-close aria-label="{{ T.t('close', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'close', size: 18} only %}</button>
+      </header>
+      <form class="k-login" data-k-login-form method="post" action="#" hx-boost="false" onsubmit="return false;"
+            data-k-captcha-reg="{{ user_auth_flags.reg_verify|default(false) ? '1' : '0' }}"
+            data-k-captcha-login="{{ user_auth_flags.login_verify|default(false) ? '1' : '0' }}">
+        <div class="k-login__tabs" role="tablist">
+          <button type="button" role="tab" class="is-active" data-k-mode="login" aria-selected="true">{{ T.t('login_tab', lang) }}</button>
+          <button type="button" role="tab" data-k-mode="register" aria-selected="false">{{ T.t('register_tab', lang) }}</button>
+        </div>
+        <input class="k-login__input" type="text" name="name" autocomplete="username"
+               placeholder="{{ T.t('login_account_ph', lang) }}" aria-label="{{ T.t('login_account_ph', lang) }}">
+        <div class="k-login__pass">
+          <input class="k-login__input" type="password" name="password" autocomplete="current-password" minlength="8"
+                 placeholder="{{ T.t('login_pass_ph', lang) }}" aria-label="{{ T.t('login_pass_ph', lang) }}">
+          <button type="button" class="k-login__eye" data-k-eye aria-label="{{ T.t('login_show', lang) }}" data-k-eye-show="{{ T.t('login_show', lang) }}" data-k-eye-hide="{{ T.t('login_hide', lang) }}">
+
+            <span data-k-eye-icon="masked">{% include 'kanju/html/widget/icon.twig' with {name:'eyeOff', size:15} only %}</span>
+            <span data-k-eye-icon="revealed" hidden>{% include 'kanju/html/widget/icon.twig' with {name:'eye', size:15} only %}</span>
+          </button>
+        </div>
+        <div class="k-login__pass" data-k-reg-only hidden>
+          <input class="k-login__input" type="password" name="password2" autocomplete="new-password" minlength="8"
+                 placeholder="{{ T.t('login_pass2_ph', lang) }}" aria-label="{{ T.t('login_pass2_ph', lang) }}" disabled>
+        </div>
+
+        <details class="k-login__invite" data-k-reg-only data-k-invite-details
+                 {% if invite_code|default('') != '' or inviter_uid|default(0) > 0 %}open{% endif %} hidden>
+          <summary class="k-login__invite-toggle">
+            <span>{{ T.t('login_invite_ph', lang) }}</span>
+            <span class="k-login__invite-chev" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'chevronD', size:14} only %}</span>
+          </summary>
+          <div class="k-login__invite-field">
+            <input class="k-login__input" id="k-login-invite" type="text" name="invite_code" maxlength="20"
+                   value="{{ invite_code|default('') }}"
+                   placeholder="{{ T.t('inv_code_label', lang) }}" aria-label="{{ T.t('inv_code_label', lang) }}"
+                   autocomplete="off" autocapitalize="characters" spellcheck="false" disabled>
+            <input type="hidden" name="uid" data-k-login-invite-uid value="{{ inviter_uid|default(0) }}" disabled>
+          </div>
+        </details>
+
+        <div class="k-login__captcha" data-k-login-captcha hidden>
+          <img class="k-login__captcha-img" data-k-login-captcha-img alt="{{ T.t('captcha_label', lang) }}"
+               width="108" height="40" title="{{ T.t('captcha_refresh', lang) }}" role="button" tabindex="0">
+          <input type="hidden" name="captcha_id" data-k-login-captcha-id value="">
+          <input class="k-login__input k-login__captcha-input" type="text" name="captcha_code" data-k-login-captcha-code
+                 placeholder="{{ T.t('captcha_ph', lang) }}" aria-label="{{ T.t('captcha_ph', lang) }}"
+                 maxlength="20" autocomplete="off" inputmode="latin" disabled>
+        </div>
+        <p class="k-login__err" data-k-login-err hidden></p>
+        <button type="submit" class="k-btn k-btn--primary k-login__submit">{% include 'kanju/html/widget/icon.twig' with {name:'logIn', size:16} only %}<span data-k-login-label>{{ T.t('login_go', lang) }}</span></button>
+      </form>
+    </div>
+  </div>
+
+  {% set _setUser = (user.user_id|default(user.id|default(0))) > 0 %}
+  <div class="k-ov" id="k-ov-settings" data-k-ov="settings" hidden>
+    <div class="k-ov__scrim" data-k-ov-close></div>
+    <div class="k-ov__panel k-ov__panel--settings" role="dialog" aria-modal="true" aria-labelledby="k-ov-settings-t">
+      <header class="k-ov__head k-set__head">
+        <h2 class="k-ov__title" id="k-ov-settings-t">{{ T.t('set_title', lang) }}</h2>
+        <button type="button" class="k-ov__x k-ov__x--box" data-k-ov-close aria-label="{{ T.t('close', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'close', size: 18} only %}</button>
+      </header>
+      <div class="k-set__scroll" data-k-settings>
+        <section class="k-set__sect k-set__sect--account" data-k-set-account aria-labelledby="k-set-sect-account">
+          <h3 class="k-set__sect-title" id="k-set-sect-account">
+            <span class="k-set__sect-ico" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'user', size:16} only %}</span>
+            {{ T.t('set_sec_account', lang) }}
+          </h3>
+          <div class="k-set__group">
+            <button type="button" class="k-set__row" data-k-set-go="edit-profile" data-k-set-tab="basic" data-k-set-requires-auth="1">
+              <span class="k-set__row-text">
+                <strong>{{ T.t('set_profile', lang) }}</strong>
+                <em>{{ T.t('set_profile_d', lang) }}</em>
+              </span>
+              <span class="k-set__chev" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'chevronR', size:16} only %}</span>
+            </button>
+            <button type="button" class="k-set__row" data-k-set-go="edit-profile" data-k-set-tab="security" data-k-set-requires-auth="1">
+              <span class="k-set__row-text">
+                <strong>{{ T.t('set_security', lang) }}</strong>
+                <em>{{ T.t('set_security_d', lang) }}</em>
+              </span>
+              <span class="k-set__chev" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'chevronR', size:16} only %}</span>
+            </button>
+            {% if _setUser %}
+            <button type="button" class="k-set__row" data-k-pay-open="points">
+              <span class="k-set__row-text">
+                <strong>{{ T.t('set_recharge', lang) }}</strong>
+                <em>{{ T.t('set_recharge_d', lang) }}</em>
+              </span>
+              <span class="k-set__chev" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'chevronR', size:16} only %}</span>
+            </button>
+            {% endif %}
+            <button type="button" class="k-set__row" data-k-pay-open="membership">
+              <span class="k-set__row-text">
+                <strong>{{ T.t('set_membership', lang) }}</strong>
+                <em data-k-pay-membership-summary>{{ T.t('set_membership_d', lang) }}</em>
+              </span>
+              <span class="k-set__chev" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'chevronR', size:16} only %}</span>
+            </button>
+          </div>
+        </section>
+        <section class="k-set__sect" aria-labelledby="k-set-sect-theme">
+          <h3 class="k-set__sect-title" id="k-set-sect-theme">
+            <span class="k-set__sect-ico" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'sun', size:16} only %}</span>
+            {{ T.t('set_sec_appearance', lang) }}
+          </h3>
+          <div class="k-set__group">
+            <div class="k-set__row k-set__row--static">
+              <span class="k-set__row-text">
+                <strong>{{ T.t('set_theme', lang) }}</strong>
+              </span>
+              <div class="k-set__theme" role="group" aria-label="{{ T.t('set_theme', lang) }}">
+                <button type="button" class="k-set__theme-btn" data-k-set-theme="light">{{ T.t('set_theme_light', lang) }}</button>
+                <button type="button" class="k-set__theme-btn" data-k-set-theme="dark">{{ T.t('set_theme_dark', lang) }}</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {% set _setLangs = front_langs() %}
+        {% if _setLangs|length > 1 %}
+        <section class="k-set__sect" aria-labelledby="k-set-sect-lang">
+          <h3 class="k-set__sect-title" id="k-set-sect-lang">
+            <span class="k-set__sect-ico" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'globe', size:16} only %}</span>
+            {{ T.t('set_sec_lang', lang) }}
+          </h3>
+          <div class="k-set__group">
+            <div class="k-set__row k-set__row--static k-set__row--lang">
+              <span class="k-set__row-text">
+                <strong>{{ T.t('set_lang', lang) }}</strong>
+                <em>{{ T.t('set_lang_d', lang) }}</em>
+              </span>
+              <div class="k-set__lang" role="group" aria-label="{{ T.t('set_lang', lang) }}" data-k-set-lang>
+                {% for _l in _setLangs %}
+                <button type="button"
+                        class="k-set__lang-btn{% if _l.code == lang %} is-active{% endif %}"
+                        data-k-lang-code="{{ _l.code }}"
+                        aria-pressed="{{ _l.code == lang ? 'true' : 'false' }}"
+                        lang="{{ _l.code }}">{{ _l.label }}</button>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </section>
+        {% endif %}
+        <section class="k-set__sect" aria-labelledby="k-set-sect-prefs">
+          <h3 class="k-set__sect-title" id="k-set-sect-prefs">
+            <span class="k-set__sect-ico" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'slidersH', size:16} only %}</span>
+            {{ T.t('set_sec_prefs', lang) }}
+          </h3>
+          <div class="k-set__group">
+            <button type="button" class="k-set__row" data-k-set-go="edit-profile" data-k-set-tab="prefs">
+              <span class="k-set__row-text">
+                <strong>{{ T.t('ep_tab_prefs', lang) }}</strong>
+                <em>{{ T.t('set_prefs_d', lang) }}</em>
+              </span>
+              <span class="k-set__chev" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'chevronR', size:16} only %}</span>
+            </button>
+          </div>
+        </section>
+      </div>
+      <footer class="k-set__foot" data-k-set-logout-foot{% if not _setUser %} hidden{% endif %}>
+        <a class="k-set__logout" href="/user/logout">{{ T.t('set_logout', lang) }}</a>
+      </footer>
+    </div>
+  </div>
+
+  <div class="k-ov" id="k-ov-edit-profile" data-k-ov="edit-profile" hidden>
+    <div class="k-ov__scrim" data-k-ov-close></div>
+    <div class="k-ov__panel k-ov__panel--profile" role="dialog" aria-modal="true" aria-labelledby="k-ov-edit-profile-t">
+      <header class="k-ov__head">
+        <h2 class="k-ov__title" id="k-ov-edit-profile-t">{{ T.t('rail_edit_profile', lang) }}</h2>
+        <button type="button" class="k-ov__x k-ov__x--box" data-k-ov-close aria-label="{{ T.t('close', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'close', size: 18} only %}</button>
+      </header>
+      <div class="k-ep__tabs" role="tablist">
+        <button type="button" role="tab" class="is-active" data-k-ep-tab="basic" aria-selected="true">{{ T.t('ep_tab_basic', lang) }}</button>
+        <button type="button" role="tab" data-k-ep-tab="security" aria-selected="false">{{ T.t('ep_tab_security', lang) }}</button>
+        <button type="button" role="tab" data-k-ep-tab="prefs" aria-selected="false">{{ T.t('ep_tab_prefs', lang) }}</button>
+      </div>
+      <div class="k-ep__scroll">
+      <div class="k-ep__pane" data-k-ep-pane="basic">
+        <form class="k-epf" data-k-edit-profile-form hx-boost="false" onsubmit="return false;">
+          <div class="k-ep__avatar" data-k-ep-avatar>
+            <span class="k-ep__avatar-preview" data-k-ep-avatar-preview role="img" aria-label="{{ T.t('member_portrait', lang) }}"></span>
+            <div class="k-ep__avatar-actions">
+              <label class="k-btn k-btn--ghost k-btn--sm">
+                {{ T.t('member_portrait_upload', lang) }}
+                <input type="file" accept="image/*" data-k-ep-file hidden>
+              </label>
+              <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-ep-avatar-reset>{{ T.t('member_portrait_reset', lang) }}</button>
+            </div>
+            <p class="k-ep__hint">{{ T.t('member_portrait_d', lang) }}</p>
+          </div>
+          <label class="k-ep__field">
+            <span>{{ T.t('member_nick', lang) }}</span>
+            <input class="k-login__input" type="text" name="nick_name" maxlength="40" placeholder="{{ T.t('member_nick_ph', lang) }}" autocomplete="nickname">
+          </label>
+          <p class="k-login__err" data-k-ep-err hidden></p>
+          <p class="k-ep__ok" data-k-ep-ok hidden></p>
+          <button type="submit" class="k-btn k-btn--primary k-ep__save" data-k-ep-save>{{ T.t('ep_save_profile', lang) }}</button>
+        </form>
+      </div>
+      <div class="k-ep__pane" data-k-ep-pane="security" hidden>
+        <form class="k-epf" data-k-ep-security-form hx-boost="false" onsubmit="return false;">
+          <label class="k-ep__field">
+            <span>{{ T.t('member_pwd_old', lang) }}</span>
+            <input class="k-login__input" type="password" name="user_pwd" autocomplete="current-password" placeholder="{{ T.t('member_pwd_old_ph', lang) }}">
+          </label>
+          <label class="k-ep__field">
+            <span>{{ T.t('member_pwd_new', lang) }}</span>
+            <input class="k-login__input" type="password" name="user_pwd1" autocomplete="new-password" minlength="8" placeholder="{{ T.t('member_pwd_new_ph', lang) }}">
+          </label>
+          <label class="k-ep__field">
+            <span>{{ T.t('member_pwd_new2', lang) }}</span>
+            <input class="k-login__input" type="password" name="user_pwd2" autocomplete="new-password" minlength="8" placeholder="{{ T.t('member_pwd_new2_ph', lang) }}">
+          </label>
+          <p class="k-login__err" data-k-ep-sec-err hidden></p>
+          <p class="k-ep__ok" data-k-ep-sec-ok hidden></p>
+          <button type="submit" class="k-btn k-btn--primary k-ep__save">{{ T.t('member_pwd_toggle', lang) }}</button>
+        </form>
+      </div>
+      <div class="k-ep__pane" data-k-ep-pane="prefs" hidden>
+        <div class="k-epf" data-k-ep-prefs>
+          <label class="k-ep__switch">
+            <span>{{ T.t('ep_pref_autoplay', lang) }}</span>
+            <input type="checkbox" data-k-ep-pref="autoplay">
+          </label>
+          <p class="k-ep__hint">{{ T.t('ep_pref_hint', lang) }}</p>
+        </div>
+      </div>
+      </div>
+
+      <div class="k-ep-bind" data-k-ep-bind-sheet hidden>
+        <header class="k-ep-bind__head">
+          <button type="button" class="k-ep-bind__back" data-k-ep-bind-back aria-label="{{ T.t('page_back', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'chevronL', size: 18} only %}</button>
+          <h3 class="k-ep-bind__title" data-k-ep-bind-title
+              data-title-email="{{ T.t('member_bind_email', lang) }}"
+              data-title-phone="{{ T.t('member_bind_phone', lang) }}">{{ T.t('member_bind_email', lang) }}</h3>
+        </header>
+        <p class="k-ep-bind__intro" data-k-ep-bind-intro>{{ T.t('member_bind_intro', lang) }}</p>
+        <div class="k-ep-bind__readonly" data-k-ep-bind-readonly hidden>
+          <p class="k-ep-bind__already" data-k-ep-bind-already
+             data-msg-email="{{ T.t('member_bind_already_email', lang) }}"
+             data-msg-phone="{{ T.t('member_bind_already_phone', lang) }}"></p>
+          <label class="k-ep__field">
+            <span data-k-ep-bind-ro-label>{{ T.t('member_email', lang) }}</span>
+            <input class="k-login__input" type="text" readonly data-k-ep-bind-ro-value>
+          </label>
+          <button type="button" class="k-btn k-btn--primary k-ep__save" data-k-ep-bind-back>{{ T.t('page_back', lang) }}</button>
+        </div>
+        <form class="k-epf k-ep-bind__form" data-k-ep-bind-form hx-boost="false" onsubmit="return false;">
+          <input type="hidden" name="channel" value="email" data-k-ep-bind-channel>
+          <label class="k-ep__field">
+            <span data-k-ep-bind-target-label
+                  data-label-email="{{ T.t('member_email', lang) }}"
+                  data-label-phone="{{ T.t('member_phone', lang) }}">{{ T.t('member_email', lang) }}</span>
+            <div class="k-ep-bind__coderow">
+              <input class="k-login__input" type="text" name="target" autocomplete="off"
+                     data-k-ep-bind-target
+                     data-ph-email="{{ T.t('member_email_ph', lang) }}"
+                     data-ph-phone="{{ T.t('member_phone_ph', lang) }}"
+                     placeholder="{{ T.t('member_email_ph', lang) }}">
+              <button type="button" class="k-btn k-btn--ghost k-ep-bind__send" data-k-ep-bind-send>{{ T.t('member_send_code', lang) }}</button>
+            </div>
+          </label>
+          <label class="k-ep__field">
+            <span>{{ T.t('member_code', lang) }}</span>
+            <input class="k-login__input" type="text" name="code" autocomplete="one-time-code" placeholder="{{ T.t('member_code_ph', lang) }}" data-k-ep-bind-code>
+          </label>
+          <label class="k-ep__field">
+            <span>{{ T.t('member_pwd_current', lang) }}</span>
+            <input class="k-login__input" type="password" name="password" autocomplete="current-password" placeholder="{{ T.t('member_pwd_current_ph', lang) }}" data-k-ep-bind-pwd>
+          </label>
+          <p class="k-login__err" data-k-ep-bind-err hidden></p>
+          <p class="k-ep__ok" data-k-ep-bind-ok hidden></p>
+          <button type="submit" class="k-btn k-btn--primary k-ep__save" data-k-ep-bind-submit>{{ T.t('member_bind_confirm', lang) }}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="k-ov k-ov--smore" id="k-ov-see-more" data-k-ov="see-more" hidden>
+    <div class="k-ov__scrim" data-k-ov-close></div>
+    <div class="k-ov__panel k-ov__panel--smore" role="dialog" aria-modal="true" aria-labelledby="k-ov-see-more-t">
+      <header class="k-sm__head">
+        <button type="button" class="k-sm__x" data-k-ov-close aria-label="{{ T.t('close', lang) }}">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+        <div class="k-sm__titles">
+          <h2 class="k-sm__title" id="k-ov-see-more-t">{{ T.t('trend_title', lang) }}</h2>
+          <p class="k-sm__sub" data-k-sm-sub>{{ T.t('sm_sub_loading', lang) }}</p>
+        </div>
+        <span class="k-sm__head-spacer" aria-hidden="true"></span>
+      </header>
+
+      <div class="k-sm__filters" data-k-sm-filters>
+        <div class="k-sm__row">
+          <span class="k-sm__row-label">{{ T.t('sm_rank', lang) }}</span>
+          <div class="k-sm__chips" role="tablist" aria-label="{{ T.t('sm_rank', lang) }}" data-k-sm-ranks>
+            <button type="button" class="k-sm__chip is-active" role="tab" aria-selected="true" data-k-sm-order="hits_day">{{ T.t('sm_day', lang) }}</button>
+            <button type="button" class="k-sm__chip" role="tab" aria-selected="false" data-k-sm-order="hits_week">{{ T.t('trend_week', lang) }}</button>
+            <button type="button" class="k-sm__chip" role="tab" aria-selected="false" data-k-sm-order="hits_month">{{ T.t('trend_month', lang) }}</button>
+            <button type="button" class="k-sm__chip" role="tab" aria-selected="false" data-k-sm-order="hits">{{ T.t('trend_all', lang) }}</button>
+          </div>
+        </div>
+        <div class="k-sm__row">
+          <span class="k-sm__row-label">{{ T.t('sm_content', lang) }}</span>
+          <div class="k-sm__chips" role="tablist" aria-label="{{ T.t('sm_content', lang) }}" data-k-sm-types>
+            <button type="button" class="k-sm__chip is-active" role="tab" aria-selected="true" data-k-sm-type="">{{ T.t('sm_all', lang) }}</button>
+            <button type="button" class="k-sm__chip" role="tab" aria-selected="false" data-k-sm-type="movie">{{ T.t('sm_movie', lang) }}</button>
+            <button type="button" class="k-sm__chip" role="tab" aria-selected="false" data-k-sm-type="tv">{{ T.t('sm_tv', lang) }}</button>
+            <button type="button" class="k-sm__chip" role="tab" aria-selected="false" data-k-sm-type="short">{{ T.t('sm_short', lang) }}</button>
+            <button type="button" class="k-sm__chip" role="tab" aria-selected="false" data-k-sm-type="anime">{{ T.t('sm_anime', lang) }}</button>
+            <button type="button" class="k-sm__chip" role="tab" aria-selected="false" data-k-sm-type="variety">{{ T.t('sm_variety', lang) }}</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="k-sm__sorts" data-k-sm-sorts hidden>
+        <span class="k-sm__row-label">{{ T.t('sm_sort', lang) }}</span>
+        <div class="k-sm__chips" role="tablist" aria-label="{{ T.t('sm_sort', lang) }}">
+          <button type="button" class="k-sm__chip" role="tab" aria-selected="false" data-k-sm-order="time">{{ T.t('sort_new', lang) }}</button>
+          <button type="button" class="k-sm__chip" role="tab" aria-selected="false" data-k-sm-order="hits">{{ T.t('sort_hot', lang) }}</button>
+          <button type="button" class="k-sm__chip" role="tab" aria-selected="false" data-k-sm-order="score">{{ T.t('sm_score', lang) }}</button>
+        </div>
+      </div>
+      <div class="k-sm__body" data-k-sm-scroll>
+        <div class="k-sm__grid" data-k-sm-grid></div>
+        <div class="k-sm__empty" data-k-sm-empty hidden>{{ T.t('trend_empty', lang) }}</div>
+        <div class="k-sm__more" data-k-sm-more hidden>{{ T.t('sm_loading', lang) }}</div>
+        <div class="k-sm__sentinel" data-k-sm-sentinel aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="k-cmenu" id="k-cmenu" hidden role="menu" aria-label="{{ T.t('ais_more', lang) }}">
+  <div class="k-cmenu__group" data-k-cmenu-group="scope">
+    <p class="k-cmenu__label">{{ T.t('cmenu_scope', lang) }}</p>
+    <button type="button" role="menuitemradio" class="k-cmenu__item" data-k-scope="all" aria-checked="true">
+      <span class="k-cmenu__ico" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'search', size:16} %}</span>
+      <span class="k-cmenu__copy">
+        <span class="k-cmenu__title">{{ T.t('cmenu_all', lang) }}</span>
+        <span class="k-cmenu__desc">{{ T.t('cmenu_all_desc', lang) }}</span>
+      </span>
+      <span class="k-cmenu__check" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </span>
+    </button>
+    <button type="button" role="menuitemradio" class="k-cmenu__item" data-k-scope="title" aria-checked="false">
+      <span class="k-cmenu__ico" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'search', size:16} %}</span>
+      <span class="k-cmenu__copy">
+        <span class="k-cmenu__title">{{ T.t('cmenu_title', lang) }}</span>
+        <span class="k-cmenu__desc">{{ T.t('cmenu_title_desc', lang) }}</span>
+      </span>
+      <span class="k-cmenu__check" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </span>
+    </button>
+    <button type="button" role="menuitemradio" class="k-cmenu__item" data-k-scope="cast" aria-checked="false">
+      <span class="k-cmenu__ico" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 19a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="17.5" r="3.2"/><path d="m19.7 19.7 1.6 1.6"/></svg>
+      </span>
+      <span class="k-cmenu__copy">
+        <span class="k-cmenu__title">{{ T.t('cmenu_cast', lang) }}</span>
+        <span class="k-cmenu__desc">{{ T.t('cmenu_cast_desc', lang) }}</span>
+      </span>
+      <span class="k-cmenu__check" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </span>
+    </button>
+  </div>
+  <div class="k-cmenu__group" data-k-cmenu-group="mode">
+    <p class="k-cmenu__label">{{ T.t('cmenu_mode', lang) }}</p>
+    <div class="k-cmenu__modes" role="group" aria-label="{{ T.t('cmenu_mode', lang) }}">
+      <button type="button" role="menuitemradio" class="k-cmenu__mode-btn" data-k-mode-opt="quick" aria-checked="true">
+        <span class="k-cmenu__mode-ico" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'search', size:14} %}</span>
+        <span>{{ T.t('mode_fast', lang) }}</span>
+      </button>
+      <button type="button" role="menuitemradio" class="k-cmenu__mode-btn" data-k-mode-opt="smart" aria-checked="false">
+        <span class="k-cmenu__mode-ico" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'sparkle', size:14} %}</span>
+        <span>{{ T.t('mode_smart', lang) }}</span>
+      </button>
+    </div>
+    <p class="k-cmenu__mode-hint" data-k-cmenu-mode-hint>{{ T.t('mode_hint_fast', lang) }}</p>
+  </div>
+  <div class="k-cmenu__group k-cmenu__group--extra">
+    <button type="button" role="menuitem" class="k-cmenu__item" data-k-cmenu-img>
+      <span class="k-cmenu__ico" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+      </span>
+      <span class="k-cmenu__copy">
+        <span class="k-cmenu__title">{{ T.t('cmenu_img', lang) }}</span>
+        <span class="k-cmenu__desc">{{ T.t('cmenu_img_desc', lang) }}</span>
+      </span>
+    </button>
+    <a role="menuitem" class="k-cmenu__item" href="/midnight-theater" data-k-cmenu-midnight>
+      <span class="k-cmenu__ico" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </span>
+      <span class="k-cmenu__copy">
+        <span class="k-cmenu__title">{{ T.t('cmenu_midnight', lang) }}</span>
+        <span class="k-cmenu__desc">{{ T.t('cmenu_midnight_desc', lang) }}</span>
+      </span>
+    </a>
+  </div>
+</div>
+
+<div class="k-voice-pad" id="k-voice-pad" data-k-voice-pad hidden data-state="idle" role="button" tabindex="0" aria-label="按住说话">
+  <span class="k-voice-pad__progress" data-k-voice-progress aria-hidden="true"></span>
+  <span class="k-voice-pad__pulse" data-k-voice-pulse hidden aria-hidden="true"></span>
+  <span class="k-voice-pad__inner">
+    <span class="k-voice-pad__orb" data-k-voice-orb aria-hidden="true">
+      <span class="k-voice-pad__orb-ring"></span>
+      <span class="k-voice-pad__orb-core">
+        <svg class="k-voice-pad__ico k-voice-pad__ico--mic" data-k-voice-ico="mic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="6" height="11" x="9" y="2" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/></svg>
+        <svg class="k-voice-pad__ico k-voice-pad__ico--err" data-k-voice-ico="err" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+      </span>
+    </span>
+    <span class="k-voice-pad__text">
+      <span class="k-voice-pad__title" data-k-voice-title>按住后说话</span>
+      <span class="k-voice-pad__hint" data-k-voice-hint>鼠标按住，说完松开</span>
+    </span>
+    <span class="k-voice-pad__meta">
+      <span class="k-voice-pad__wave" data-k-voice-wave hidden aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </span>
+      <span class="k-voice-pad__timer" data-k-voice-timer>15s</span>
+      <span class="k-voice-pad__spin" data-k-voice-spin hidden aria-hidden="true"></span>
+    </span>
+  </span>
+</div>
+
+<div class="k-ov k-ov--pay" id="k-ov-pay" data-k-ov="pay" hidden>
+  <div class="k-ov__scrim" data-k-ov-close></div>
+  <div class="k-ov__panel k-ov__panel--pay k-pay" role="dialog" aria-modal="true" aria-labelledby="k-ov-pay-t"
+       data-k-pay-root
+       data-k-pay-config-url="/api/trade/pay-config"
+       data-k-pay-order-url="/api/trade/orders"
+       data-k-pay-order-query-url="/api/trade/orders/"
+       data-k-pay-content-unlock-url="/api/trade/content/unlock"
+       data-k-pay-group-upgrade-url="/api/trade/groups/upgrade">
+    <header class="k-pay__head">
+      <div>
+        <h2 class="k-ov__title" id="k-ov-pay-t" data-k-pay-title>{{ T.t('set_recharge', lang) }}</h2>
+        <p class="k-pay__sub" data-k-pay-sub>{{ T.t('pay_sub', lang) }}</p>
+      </div>
+      <button type="button" class="k-ov__x k-ov__x--box" data-k-ov-close aria-label="{{ T.t('close', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'close', size: 18} only %}</button>
+    </header>
+
+    <div class="k-pay__body">
+      <div class="k-pay__tabs" role="tablist" aria-label="{{ T.t('pay_tabs', lang) }}">
+        <button type="button" class="k-pay__tab is-active" role="tab" aria-selected="true" data-k-pay-tab="points">{{ T.t('pay_tab_points', lang) }}</button>
+        <button type="button" class="k-pay__tab" role="tab" aria-selected="false" data-k-pay-tab="membership">{{ T.t('pay_tab_membership', lang) }}</button>
+      </div>
+
+      <section class="k-pay__pane is-active" data-k-pay-pane="points">
+        <p class="k-pay__tip" data-k-pay-min-tip hidden></p>
+        <div class="k-pay__amounts" data-k-pay-amounts data-k-section-label="{{ T.t('pay_amount', lang) }}" role="radiogroup" aria-label="{{ T.t('pay_amount', lang) }}"></div>
+        <div class="k-pay__custom">
+          <label for="k-pay-custom-amount">{{ T.t('pay_custom_amount', lang) }}</label>
+          <span class="k-pay__amount-field">
+            <input id="k-pay-custom-amount" type="number" min="1" step="1" inputmode="numeric" data-k-pay-amount placeholder="{{ T.t('pay_custom_amount_ph', lang) }}">
+            <span class="k-pay__step-group" aria-hidden="false">
+              <button type="button" class="k-pay__step k-pay__step--up" data-k-pay-step="up" aria-label="+"><span aria-hidden="true"></span></button>
+              <button type="button" class="k-pay__step k-pay__step--down" data-k-pay-step="down" aria-label="−"><span aria-hidden="true"></span></button>
+            </span>
+          </span>
+        </div>
+        <div class="k-pay__methods" data-k-pay-methods data-k-section-label="{{ T.t('pay_method', lang) }}" role="radiogroup" aria-label="{{ T.t('pay_method', lang) }}"></div>
+        <div class="k-pay__submethods" data-k-pay-submethods role="radiogroup" aria-label="{{ T.t('pay_submethod', lang) }}" hidden></div>
+        <p class="k-pay__err" data-k-pay-error hidden></p>
+        <button type="button" class="k-pay__submit" data-k-pay-submit>{{ T.t('pay_submit', lang) }}</button>
+        <p class="k-pay__note" data-k-pay-note hidden></p>
+      </section>
+
+      <section class="k-pay__pane" data-k-pay-pane="membership" hidden>
+        <div class="k-pay__plans" data-k-pay-plans></div>
+        <p class="k-pay__err" data-k-pay-plan-error hidden></p>
+        <button type="button" class="k-pay__submit" data-k-pay-plan-submit>{{ T.t('pay_submit', lang) }}</button>
+        <p class="k-pay__note">{{ T.t('pay_membership_note', lang) }}</p>
+      </section>
+    </div>
+  </div>
+</div>

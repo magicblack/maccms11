@@ -1,0 +1,46 @@
+{
+  "title": "캐시 예열",
+  "types": "대상 페이지 유형",
+  "types_": {
+    "home": "홈",
+    "type": "분류",
+    "vod": "영상 상세",
+    "art": "글 상세",
+    "manga": "만화 상세",
+    "actor": "배우 상세",
+    "role": "배역 상세",
+    "topic": "특집 상세",
+    "website": "사이트 상세",
+    "live": "라이브 상세"
+  },
+  "forceRefresh": "강제 새로 고침",
+  "forceRefreshTip": "기존 캐시를 덮어쓸지 여부. 미지정 시 설정의 기본값(현재 {def})을 사용합니다.",
+  "start": "지금 예열",
+  "started": "예열을 시작했습니다",
+  "startFailed": "예열 시작 실패",
+  "staticDisabled": "정적 생성이 꺼져 있습니다. 이 페이지에서 「정적 생성 사용」을 켠 뒤 실행하세요.",
+  "status": "상태",
+  "statuses": {
+    "queued": "대기 중",
+    "running": "예열 중",
+    "done": "완료",
+    "failed": "실패"
+  },
+  "planned": "예정 수",
+  "success": "성공",
+  "failed": "실패",
+  "createdAt": "요청 시각",
+  "startedAt": "시작",
+  "finishedAt": "완료",
+  "siteScope": "대상 사이트",
+  "siteScopePlaceholder": "선택 안 함 = 전체 사이트",
+  "siteScopeTip": "사이트별로 워밍합니다(기본 사이트와 도메인이 연결된 각 사이트). 비우면 전체.",
+  "siteScopeAll": "전체 사이트",
+  "siteScopeDefault": "기본 사이트",
+  "wapSkipReason": "모바일 생략 사유",
+  "wapSkip_": {
+    "no_mobile_presentation": "모바일 표현이 없는 사이트(WAP 도메인·모바일 템플릿 모두 미설정)"
+  },
+  "typesRun": "이번 워밍 페이지 유형",
+  "typesRunTip": "이번 워밍에만 적용됩니다. 기본값은 위의 \"워밍 페이지 유형\"에서 변경하세요."
+}

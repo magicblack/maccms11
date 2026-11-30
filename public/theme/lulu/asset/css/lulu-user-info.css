@@ -1,0 +1,470 @@
+/* ==========================================================================
+ * lulu-user-info.css — 资料设置 / 头像 / 绑定（/user/info, /user/portrait, /user/bind）
+ *
+ * 只由上述专页 page_css 引入。不改 pages.css / tokens / 壳层 / top_nav，
+ * 也不动 lulu-mine 外圈留白（#app-main:has(> .mine-shell-header) 取消边距仍生效）。
+ *
+ * 源站静态镜像无独立「资料设置」页。对照：
+ *   - pages-static/13-mine_wallet、14-mine_history、16-mine_recharge：
+ *     site-header__compact-bar（返回 + 居中标题 + 主题），无频道顶栏，无底栏
+ *   - pages-static/12-mine「登录信息」弹层 .account-access__form：
+ *     --site-surface 卡片、--site-border、--vv-color-text；标签 11/700；输入 46px / 12px 圆角
+ *   - 钱包/充值卡片：20px 内边距（窄屏）、16px 圆角、1px 描边、无重阴影；主按钮 48px / 10px 圆角
+ * ========================================================================== */
+
+.lulu-user-info {
+  --site-accent: var(--k-primary, #ff5d79);
+  --site-accent-strong: var(--k-primary-strong, #e64166);
+  --site-accent-soft: var(--k-accent-soft, rgb(255 93 121 / 14%));
+  --site-border: var(--k-border, rgb(40 20 36 / 10%));
+  --site-surface: var(--k-surface, #fff);
+  --site-surface-muted: var(--k-tint, #f4f5f8);
+  --vv-color-text: var(--k-text, #1a1d28);
+  --vv-color-muted: var(--k-text-muted, #6b7280);
+  --vv-page-layout-max-width: 1040px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--vv-page-layout-max-width);
+  margin-inline: auto;
+  padding: 16px var(--vv-layout-page-gutter, clamp(16px, 4vw, 32px)) 36px;
+  color: var(--vv-color-text);
+}
+
+.lulu-user-info .k-formpage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---- 上半：金币 / 会员组 / 到期（对照钱包余额卡语言，不是默认栅格卡）---- */
+.lulu-user-info .k-formstats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.lulu-user-info .k-formstats__card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--site-border);
+  border-radius: 16px;
+  background: var(--site-surface);
+  box-shadow: none;
+}
+
+.lulu-user-info .k-formstats__icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--site-accent-soft);
+  color: var(--site-accent-strong);
+}
+
+.lulu-user-info .k-formstats__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lulu-user-info .k-formstats__label {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--vv-color-muted);
+}
+
+.lulu-user-info .k-formstats__val {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--site-accent-strong);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .lulu-user-info .k-formstats {
+    gap: 8px;
+  }
+  .lulu-user-info .k-formstats__card {
+    padding: 12px;
+    gap: 8px;
+  }
+  .lulu-user-info .k-formstats__icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+  .lulu-user-info .k-formstats__val {
+    font-size: 14px;
+  }
+}
+
+/* ---- 登录信息卡：对齐钱包卡 + account-access 表单 ---- */
+.lulu-user-info .k-formcard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 20px;
+  border: 1px solid var(--site-border);
+  border-radius: 16px;
+  background: var(--site-surface);
+  box-shadow: none;
+  color: var(--vv-color-text);
+}
+
+.lulu-user-info .k-formcard__head {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--site-border);
+}
+
+.lulu-user-info .k-formcard__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--vv-color-text);
+}
+
+.lulu-user-info .k-formcard__desc,
+.lulu-user-info .k-form__hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--vv-color-muted);
+}
+
+.lulu-user-info .k-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+}
+
+.lulu-user-info .k-form__row {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lulu-user-info .k-form__label {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--vv-color-muted);
+}
+
+.lulu-user-info .k-form__static {
+  color: var(--vv-color-text);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.lulu-user-info .k-form__control {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lulu-user-info .k-form__control input,
+.lulu-user-info .k-form__control textarea,
+.lulu-user-info .k-form__control select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--site-border);
+  border-radius: 12px;
+  background: var(--site-surface);
+  color: var(--vv-color-text);
+  font: inherit;
+  font-size: 13px;
+  box-shadow: none;
+  outline: none;
+}
+
+.lulu-user-info .k-form__control textarea {
+  height: auto;
+  min-height: 92px;
+  padding: 12px;
+  resize: vertical;
+}
+
+.lulu-user-info .k-form__control input:focus,
+.lulu-user-info .k-form__control textarea:focus,
+.lulu-user-info .k-form__control select:focus {
+  border-color: var(--site-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--site-accent) 28%, transparent);
+}
+
+.lulu-user-info .k-form__control input::placeholder,
+.lulu-user-info .k-form__control textarea::placeholder {
+  color: var(--vv-color-muted);
+  opacity: 0.85;
+}
+
+/* 用户名 / 邮箱 / 手机：只读行做成与输入同高的描边行，绑定链靠右 */
+.lulu-user-info .k-form__row:not(.k-form__row--stack) {
+  gap: 6px;
+}
+
+.lulu-user-info .k-form__bind,
+.lulu-user-info .k-form__row > .k-form__static {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--site-border);
+  border-radius: 12px;
+  background: var(--site-surface);
+}
+
+.lulu-user-info .k-form__bind .k-form__static {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.lulu-user-info .k-form__bind a {
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--site-accent-strong);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.lulu-user-info .k-form__bind a:hover,
+.lulu-user-info .k-form__bind a:focus-visible {
+  text-decoration: underline;
+  outline: none;
+}
+
+/* 操作区：次要动作并排描边钮，保存为全宽主按钮（对照充值主按钮） */
+.lulu-user-info .k-form__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 4px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--site-border);
+}
+
+.lulu-user-info .k-form__actions .k-btn,
+.lulu-user-info .k-form__actions a.k-btn {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lulu-user-info .k-form__actions .k-btn--ghost,
+.lulu-user-info .k-form__actions a.k-btn--ghost {
+  border: 1px solid var(--site-border);
+  background: var(--site-surface);
+  color: var(--vv-color-text);
+  box-shadow: none;
+}
+
+.lulu-user-info .k-form__actions .k-btn--ghost:hover,
+.lulu-user-info .k-form__actions a.k-btn--ghost:hover {
+  background: var(--site-accent-soft);
+  border-color: color-mix(in srgb, var(--site-accent) 35%, var(--site-border));
+  color: var(--site-accent-strong);
+}
+
+.lulu-user-info .k-form__actions .k-btn--primary {
+  grid-column: 1 / -1;
+  min-height: 48px;
+  border: 0;
+  background: var(--k-accent-gradient, var(--site-accent-strong));
+  color: #fff !important;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--site-accent) 28%, transparent);
+}
+
+.lulu-user-info .k-form__actions .k-btn--primary:hover {
+  filter: brightness(1.04);
+}
+
+.lulu-user-info .k-form__pwdbox {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--site-border);
+  border-radius: 12px;
+  background: var(--site-surface-muted);
+}
+
+.lulu-user-info .k-form__pwdbox[hidden] {
+  display: none;
+}
+
+.lulu-user-info .k-form__err,
+.lulu-user-info .k-form__ok {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.lulu-user-info .k-form__ok {
+  color: var(--site-accent-strong);
+}
+
+.lulu-user-info .k-form__err {
+  color: #c44764;
+}
+
+/* 头像页：预览 + 自定义选文件 + 两钮同行 */
+.lulu-user-info .k-portrait {
+  gap: 20px;
+  padding-top: 8px;
+}
+
+.lulu-user-info .k-portrait .k-form {
+  width: 100%;
+  max-width: 420px;
+  gap: 16px;
+}
+
+.lulu-user-info .k-portrait__preview {
+  width: 120px;
+  height: 120px;
+  border: 3px solid color-mix(in srgb, var(--site-accent) 45%, transparent);
+  background: var(--site-surface-muted);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--site-accent) 16%, transparent);
+}
+
+.lulu-user-info .k-portrait__file {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 12px 6px 6px;
+  border: 1px dashed var(--site-border);
+  border-radius: 12px;
+  background: var(--site-surface-muted);
+  cursor: pointer;
+}
+
+.lulu-user-info .k-portrait__file:hover {
+  border-color: color-mix(in srgb, var(--site-accent) 35%, var(--site-border));
+}
+
+.lulu-user-info .k-portrait__file input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+  opacity: 0;
+}
+
+.lulu-user-info .k-portrait__pick {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--site-border);
+  border-radius: 8px;
+  background: var(--site-surface);
+  color: var(--vv-color-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.lulu-user-info .k-portrait__fname {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--vv-color-muted);
+}
+
+.lulu-user-info .k-portrait .k-form__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+}
+
+.lulu-user-info .k-portrait .k-form__actions .k-btn {
+  white-space: nowrap;
+}
+
+.lulu-user-info .k-portrait .k-form__actions .k-btn--primary {
+  grid-column: auto;
+  min-height: 44px;
+}
+
+.lulu-user-info .k-portrait .k-form__actions .k-btn:only-child {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 360px) {
+  .lulu-user-info .k-formcard,
+  .lulu-user-info .k-formstats__card {
+    padding: 16px;
+  }
+}

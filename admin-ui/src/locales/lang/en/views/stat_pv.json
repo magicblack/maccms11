@@ -1,0 +1,18 @@
+{
+  "title": "PV Records",
+  "memberId": "Member ID",
+  "visitorId": "Visitor ID",
+  "route": "Route",
+  "columnRoute": "Route",
+  "columnContent": "Content",
+  "columnVisitor": "Visitor ID",
+  "columnUserId": "Member ID",
+  "columnStay": "Stay (ms)",
+  "columnPrevPath": "Previous Path",
+  "columnReferer": "Referer",
+  "columnTime": "Time",
+  "totalCount": "{n} records in total",
+  "rangeRequired": "Please select a time range",
+  "rangeInvalid": "Invalid time range",
+  "rangeTooLong": "Time range cannot exceed {n} days"
+}

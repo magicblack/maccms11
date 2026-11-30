@@ -1,0 +1,74 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set nav_active = 'history' %}
+{% set show_topnav = false %}
+{% set hide_tabbar = true %}
+{% set hide_site_ads = true %}
+{% set hide_site_footer = true %}
+{% set tab_active = 'history' %}
+{% set _title = T.t('member_portrait', lang) %}
+
+{% block title %}{{ _title }} - {{ _doc_site }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-mine.css') }}?v=1794762903">
+<link rel="stylesheet" href="{{ asset('css/lulu-user-info.css') }}?v=1794763130">
+{% endblock %}
+
+{% block fragment %}
+<header class="mine-shell-header" data-mine-compact-bar>
+  <div class="mine-shell-header__inner">
+    <div class="site-header__compact-bar">
+      <a class="site-header__compact-button is-back is-previous" href="/user/info" aria-label="返回上一层" title="返回上一层">
+        {% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size: 20} only %}
+      </a>
+      <strong class="site-header__compact-title">{{ _title }}</strong>
+      <div class="site-header__compact-actions">
+        <button class="site-header__compact-button" type="button" data-k-theme-toggle aria-label="切换主题" title="切换主题">
+          {% include 'lulu/html/widget/icon.twig' with {name: 'moon', size: 20} only %}
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="vv-page-layout lulu-user-info" data-size="content">
+  <div class="k-formpage">
+    <section class="k-formcard">
+      <header class="k-formcard__head">
+        <h1 class="k-formcard__title">{{ _title }}</h1>
+        <p class="k-formcard__desc">{{ T.t('member_portrait_d', lang) }}</p>
+      </header>
+
+      <div class="k-portrait" data-k-portrait-page>
+        <img class="k-portrait__preview" id="macPortraitPreview"
+             src="{{ user.portrait|default('') ?: '/theme/default/images/member/touxiang.png' }}"
+             data-default="/theme/default/images/member/touxiang.png"
+             alt="" width="120" height="120" decoding="async">
+        {% if portrait_status %}
+        <form id="macPortraitForm" class="k-form" data-portrait-upload enctype="multipart/form-data" onsubmit="return false;">
+          <label class="k-portrait__file" for="macPortraitFile">
+            <input type="file" id="macPortraitFile" name="file" accept="image/*">
+            <span class="k-portrait__pick">{{ T.t('member_portrait_pick', lang) }}</span>
+            <span class="k-portrait__fname" data-k-portrait-fname data-empty="{{ T.t('member_portrait_empty', lang) }}">{{ T.t('member_portrait_empty', lang) }}</span>
+          </label>
+          <div class="k-form__actions k-portrait__actions">
+            <button type="button" class="k-btn k-btn--primary" id="macPortraitSubmit">{{ T.t('member_portrait_upload', lang) }}</button>
+            {% if user.portrait|default('') != '' %}
+            <button type="button" class="k-btn k-btn--ghost" id="macPortraitRemove">{{ T.t('member_portrait_reset', lang) }}</button>
+            {% endif %}
+          </div>
+          <p class="k-form__err" id="macPortraitTip" hidden></p>
+        </form>
+        {% else %}
+        <p class="k-formcard__desc">{{ T.t('member_portrait_off', lang) }}</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset('js/forms.js') }}?v=1794763140" defer></script>
+{% endblock %}

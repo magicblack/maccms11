@@ -1,0 +1,103 @@
+{% set _name = it.name|default(it.name_fallback|default(it.vod_name|default(''))) %}
+{% set _pic = it.pic|default(it.pic_thumb|default('')) %}
+{% set _id = it.id|default(it.vod_id|default(0)) %}
+{% set _series_ids = lulu_series_type_ids|default([]) %}
+{% set _item_tid = it.type_id|default(0) %}
+{% if it.url|default('') != '' %}
+  {% set _href = it.url %}
+{% elseif _id and _item_tid and _item_tid in _series_ids %}
+  {% set _href = '/series/' ~ _id %}
+{% elseif _id %}
+  {% set _href = url_play(_id, 1, 1) %}
+{% else %}
+  {% set _href = '#' %}
+{% endif %}
+
+{% set _type_raw = cat|default(it.type_label|default(it.type_name|default(it.type.name|default('')))) %}
+{% set _tid = it.type_id|default(0) + 0 %}
+{% set _cat = '黑料' %}
+{% if _tid == 40 or '欧美' in _type_raw %}
+  {% set _cat = '欧美' %}
+{% elseif _tid == 30 or '黑料' in _type_raw or '吃瓜' in _type_raw %}
+  {% set _cat = '黑料' %}
+{% elseif _type_raw == '欧美' %}
+  {% set _cat = '欧美' %}
+{% endif %}
+
+{% set _tags = [] %}
+{% set _raw = it.class|default('') %}
+{% if _raw == '' and it.tag is defined %}
+  {% set _raw = it.tag|default('') %}
+{% endif %}
+{% if _raw != '' %}
+  {% set _sep = {',': ' ', '，': ' ', '/': ' ', '|': ' ', '、': ' ', ';': ' ', '；': ' '} %}
+  {% for _t in _raw|replace(_sep)|split(' ') %}
+    {% set _tt = _t|trim %}
+    {% if _tt != '' and _tt not in _tags %}
+      {% set _tags = _tags|merge([_tt]) %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+{% if _tags|length == 0 and it.tags is defined and it.tags|length > 0 %}
+  {% for _t in it.tags %}
+    {% set _tt = attribute(_t, 'name')|default(_t)|trim %}
+    {% if _tt != '' and _tt not in _tags %}
+      {% set _tags = _tags|merge([_tt]) %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+{% if _tags|length == 0 and it.classes is defined and it.classes|length > 0 %}
+  {% for _t in it.classes %}
+    {% set _tt = attribute(_t, 'name')|default(_t)|trim %}
+    {% if _tt != '' and _tt not in _tags %}
+      {% set _tags = _tags|merge([_tt]) %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+
+{% set _deny = {
+  '西班牙':1,'美国':1,'荷兰':1,'日本':1,'中国大陆':1,'中国':1,'大陆':1,'英国':1,'意大利':1,
+  '法国':1,'韩国':1,'德国':1,'泰国':1,'印度':1,'俄罗斯':1,'香港':1,'台湾':1,'预览':1,
+  '电影片':1,'电影':1,'连续剧':1,'综艺':1,'动漫':1,'短剧':1,'纪录片':1,
+  'HD':1,'TS':1,'CAM':1,'完结':1
+} %}
+{% set _clean = [] %}
+{% for _t in _tags %}
+  {% if _deny[_t] is not defined and _t|length <= 12 %}
+    {% set _clean = _clean|merge([_t]) %}
+  {% endif %}
+{% endfor %}
+{% set _tags = _clean %}
+
+{% if _tags|length == 0 %}
+
+  {% set _tags = ['网曝黑料', '吃瓜'] %}
+{% endif %}
+
+{% set _title = _name %}
+{% set _remarks = it.remarks|default('')|trim %}
+{% set _blurb = it.blurb|default('')|trim %}
+{% if _blurb != '' and _blurb != _name and _blurb|length >= 10 %}
+  {% set _title = _blurb %}
+{% elseif _remarks != '' and _remarks != _name and _remarks|length >= 10 and _deny[_remarks] is not defined %}
+  {% set _title = _name != '' ? (_name ~ ' ' ~ _remarks) : _remarks %}
+{% endif %}
+
+<a class="lulu-rank-card" href="{{ _href }}" aria-label="{{ _title }}">
+  <span class="lulu-rank-card__cover">
+    {% set _ph = asset('images/placeholder/poster-1.svg') %}
+    {% set _src = _pic != '' ? (_pic|img_url) : _ph %}
+    <img class="lulu-rank-card__img" src="{{ _src }}" alt="{{ _title }}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='{{ _ph }}';">
+    <span class="lulu-rank-card__category">{{ _cat }}</span>
+  </span>
+  <span class="lulu-rank-card__body">
+    <span class="lulu-rank-card__title">{{ _title }}</span>
+    <span class="lulu-rank-card__meta">
+      <span class="lulu-rank-card__tags">
+        {% for _t in _tags|slice(0, 3) %}
+        <span class="lulu-rank-card__tag">{{ _t }}</span>
+        {% endfor %}
+      </span>
+    </span>
+  </span>
+</a>

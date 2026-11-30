@@ -1,0 +1,49 @@
+/*
+ * 横版定槽 + 竖图完整显示：mac-theme-runtime 写 data-cover-fit=contain 时虚化底 + object-fit contain。
+ * 用于排行榜单页等 legacy 列表 thumb。
+ */
+
+#rankpage .ranklist_img {
+  flex: 0 0 120px;
+  width: 120px;
+}
+
+#rankpage .ranklist_thumb[data-cover-auto="fit"] {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 69 / 40;
+  height: auto;
+  padding-top: 0;
+  overflow: hidden;
+  border-radius: var(--tpl-radius-cover, 6px);
+  background-color: var(--tpl-bg-muted, #e8eaed);
+  background-image: none !important;
+}
+
+#rankpage .ranklist_thumb[data-cover-auto="fit"] img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+#rankpage .ranklist_thumb__backdrop {
+  display: none;
+}
+
+#rankpage .ranklist_thumb[data-cover-auto="fit"][data-cover-fit="contain"] .ranklist_thumb__backdrop {
+  display: block;
+  position: absolute;
+  inset: -12px;
+  background-position: center;
+  background-size: cover;
+  filter: blur(14px) brightness(0.75);
+  pointer-events: none;
+}
+
+#rankpage .ranklist_thumb[data-cover-auto="fit"][data-cover-fit="contain"] img {
+  position: relative;
+  object-fit: contain;
+}

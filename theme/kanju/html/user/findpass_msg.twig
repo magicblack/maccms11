@@ -1,0 +1,16 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+{% set nav_active = 'home' %}
+{% set hide_site_ads = true %}
+{% set tab_active = 'home' %}
+{% block title %}{{ T.t('findpass_title', lang) }} - {{ site.name }}{% endblock %}
+{% block body_attrs %} data-boost data-k-auth-gate="findpass-msg"{% endblock %}
+{% block fragment %}
+<div class="k-auth-gate k-auth-gate--panel" data-k-auth-gate="findpass-msg">
+  <div class="k-auth-panel" role="status">
+    <h1 class="k-auth-panel__title">{{ T.t('findpass_title', lang) }}</h1>
+    <p class="k-auth-panel__desc">{{ msg|default(T.t('findpass_msg_ok', lang)) }}</p>
+    <a class="k-btn k-btn--primary" href="/user/login">{{ T.t('findpass_to_login', lang) }}</a>
+  </div>
+</div>
+{% endblock %}

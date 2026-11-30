@@ -1,0 +1,141 @@
+{% set _slot = slot|default('') %}
+{% set _rows = cfg_rows|default([]) %}
+
+{% if _slot == 'grid_h' and _rows|length > 0 %}
+  <section class="lulu-ad-slot lulu-ad-slot--grid-h" data-slot-code="首页_宫格" data-size-preset="square" aria-label="首页_宫格">
+    <div class="lulu-ad-hscroll" role="list" aria-label="横滑广告列表">
+      {% for _row in _rows %}
+      {% set _href = _row.url|default(_row.link|default('')) %}
+      {% set _label = _row.text|default(_row.note|default('广告')) %}
+      <article class="lulu-ad-card" role="listitem">
+        <a class="lulu-ad-card__action" href="{{ _href != '' ? _href : '#' }}"{% if _href != '' %} target="_blank" rel="nofollow noopener sponsored"{% endif %} aria-label="{{ _label }}">
+          <span class="lulu-ad-card__media" style="aspect-ratio:1/1">
+            <span class="lulu-ad-card__badge">广告</span>
+            {{ ad_pic_html(_row.image|default(''), _row.image_mobile|default(''), '', _label)|raw }}
+          </span>
+          <strong class="lulu-ad-card__title">{{ _label }}</strong>
+        </a>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+{% elseif _slot == 'carousel' and _rows|length > 0 %}
+  <section class="lulu-ad-slot lulu-ad-slot--carousel home-catalog-slideshow" data-lulu-ad-carousel aria-roledescription="carousel" aria-label="首页轮播广告">
+    <div class="lulu-ad-carousel__viewport">
+      <div class="lulu-ad-carousel__track">
+        {% for _row in _rows %}
+        {% set _href = _row.url|default(_row.link|default('')) %}
+        {% set _label = _row.text|default(_row.note|default('广告')) %}
+        <div class="lulu-ad-carousel__slide{% if loop.first %} is-active{% endif %}" data-carousel-index="{{ loop.index0 }}">
+          <article class="lulu-ad-card lulu-ad-card--banner">
+            <a class="lulu-ad-card__action" href="{{ _href != '' ? _href : '#' }}"{% if _href != '' %} target="_blank" rel="nofollow noopener sponsored"{% endif %} aria-label="{{ _label }}">
+              <span class="lulu-ad-card__media" style="aspect-ratio:2.33333/1">
+                <span class="lulu-ad-card__badge">广告</span>
+                {{ ad_pic_html(_row.image|default(''), _row.image_mobile|default(''), '', _label, _row.height|default(''))|raw }}
+              </span>
+              <strong class="lulu-ad-card__title">{{ _label }}</strong>
+            </a>
+          </article>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="lulu-ad-carousel__indicators" aria-hidden="true">
+      {% for i in 1.._rows|length %}
+      <span class="lulu-ad-carousel__dot{% if loop.first %} is-active{% endif %}"></span>
+      {% endfor %}
+    </div>
+  </section>
+
+{% elseif _slot == 'vip_grid' and _rows|length > 0 %}
+  <section class="lulu-ad-slot lulu-ad-slot--vip-grid" data-slot-code="首页_VIP下宫格" data-size-preset="square" aria-label="首页_VIP下宫格">
+    <div class="lulu-ad-grid" role="list" aria-label="宫格广告">
+      {% for _row in _rows %}
+      {% set _href = _row.url|default(_row.link|default('')) %}
+      {% set _label = _row.text|default(_row.note|default('广告')) %}
+      <article class="lulu-ad-card" role="listitem">
+        <a class="lulu-ad-card__action" href="{{ _href != '' ? _href : '#' }}"{% if _href != '' %} target="_blank" rel="nofollow noopener sponsored"{% endif %} aria-label="{{ _label }}">
+          <span class="lulu-ad-card__media" style="aspect-ratio:1/1">
+            <span class="lulu-ad-card__badge">广告</span>
+            {{ ad_pic_html(_row.image|default(''), _row.image_mobile|default(''), '', _label)|raw }}
+          </span>
+          <strong class="lulu-ad-card__title">{{ _label }}</strong>
+        </a>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+{% elseif _slot == 'cat_banner' and _rows|length > 0 %}
+
+  {% for _row in _rows %}
+  {% set _href = _row.url|default(_row.link|default('')) %}
+  {% set _label = _row.text|default(_row.note|default('广告')) %}
+  <div class="lulu-ad-slot lulu-ad-slot--cat-banner v3-home__category-banner">
+    <section class="lulu-ad-banner" data-slot-code="首页_分类横幅" aria-label="首页_分类横幅">
+      <article class="lulu-ad-card lulu-ad-card--banner">
+        <a class="lulu-ad-card__action" href="{{ _href != '' ? _href : '#' }}"{% if _href != '' %} target="_blank" rel="nofollow noopener sponsored"{% endif %} aria-label="{{ _label }}">
+          <span class="lulu-ad-card__media" style="aspect-ratio:4/1">
+            <span class="lulu-ad-card__badge">广告</span>
+            {{ ad_pic_html(_row.image|default(''), _row.image_mobile|default(''), '', _label, _row.height|default(''))|raw }}
+          </span>
+          <strong class="lulu-ad-card__title">{{ _label }}</strong>
+        </a>
+      </article>
+    </section>
+  </div>
+  {% endfor %}
+
+{% elseif _slot == 'floating' %}
+
+  {% set _cfg = cfg_rows|default([]) %}
+  {% if _cfg|length > 0 %}
+    {% set _limg = _cfg[0].image|default('') %}
+    {% set _llink = _cfg[0].url|default(_cfg[0].link|default('')) %}
+    {% set _rimg = _cfg[1] is defined ? (_cfg[1].image|default('')) : '' %}
+    {% set _rlink = _cfg[1] is defined ? (_cfg[1].url|default(_cfg[1].link|default(''))) : '' %}
+    {% set _limg_ok = _limg != '' %}
+    {% set _rimg_ok = _rimg != '' %}
+    {% if _limg_ok or _rimg_ok %}
+  <aside class="floating-ad-pair floating-ad-pair--fixed" aria-label="漂浮广告" data-lulu-floating-ad>
+    {% if _limg_ok %}
+    <article class="floating-ad-pair__item is-left">
+      <button class="floating-ad-pair__close" type="button" data-lulu-float-close="left" aria-label="关闭左侧广告">
+        {% include 'lulu/html/widget/icon.twig' with {name:'close', size:13} only %}
+      </button>
+      <a class="vv-ad-card" href="{{ _llink != '' ? _llink : '#' }}" aria-label="左侧广告"{% if _llink != '' %} rel="nofollow noopener" target="_blank"{% endif %}>
+        <span class="vv-ad-card__media floating-ad-pair__media">
+          <img src="{{ _limg }}" alt="" loading="lazy" decoding="async" data-lulu-float-img>
+        </span>
+      </a>
+    </article>
+    {% endif %}
+    {% if _rimg_ok %}
+    <article class="floating-ad-pair__item is-right">
+      <button class="floating-ad-pair__close" type="button" data-lulu-float-close="right" aria-label="关闭右侧广告">
+        {% include 'lulu/html/widget/icon.twig' with {name:'close', size:13} only %}
+      </button>
+      <a class="vv-ad-card" href="{{ _rlink != '' ? _rlink : '#' }}" aria-label="右侧广告"{% if _rlink != '' %} rel="nofollow noopener" target="_blank"{% endif %}>
+        <span class="vv-ad-card__media floating-ad-pair__media">
+          <img src="{{ _rimg }}" alt="" loading="lazy" decoding="async" data-lulu-float-img>
+        </span>
+      </a>
+    </article>
+    {% endif %}
+  </aside>
+  <script>
+  (function(){
+    document.querySelectorAll('[data-lulu-float-img]').forEach(function(img){
+      img.addEventListener('error', function(){
+        var item = img.closest('.floating-ad-pair__item');
+        if (item) item.classList.add('is-dismissed');
+        var pair = img.closest('[data-lulu-floating-ad]');
+        if (pair && !pair.querySelector('.floating-ad-pair__item:not(.is-dismissed)')) pair.remove();
+      });
+    });
+  })();
+  </script>
+    {% endif %}
+  {% endif %}
+{% endif %}

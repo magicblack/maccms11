@@ -1,0 +1,51 @@
+{
+  "excel": {
+    "exportModalTitle": "導出數據",
+    "fileType": "文件類型",
+    "fileName": "文件名"
+  },
+  "form": {
+    "putAway": "收起",
+    "unfold": "展開",
+    "maxTip": "字符數應小於{0}位",
+    "apiSelectNotFound": "請等待數據載入完成..."
+  },
+  "table": {
+    "settingDens": "密度",
+    "settingDensDefault": "預設",
+    "settingDensMiddle": "中等",
+    "settingDensSmall": "緊湊",
+    "settingColumn": "列設置",
+    "settingColumnShow": "列展示",
+    "settingIndexColumnShow": "序號列",
+    "settingFixedLeft": "固定到左側",
+    "settingFixedRight": "固定到右側",
+    "settingFullScreen": "全屏",
+    "settingBordered": "邊框",
+    "index": "序號",
+    "total": "共 {total} 條數據",
+    "noPermission": "抱歉，您沒有此操作權限！",
+    "exitFullScreen": "結束全螢幕",
+    "hideSearch": "隱藏搜尋",
+    "showSearch": "顯示搜尋",
+    "export": "匯出",
+    "onlyOneLineEdit": "一次只能編輯一列"
+  },
+  "locale": {
+    "saveLangFailed": "語言已本地切換，但保存到賬號失敗，下次登入會恢復賬號語言"
+  },
+  "request": {
+    "loginRequired": "請先登入",
+    "failed": "請求失敗",
+    "invalidResponse": "回應格式異常"
+  },
+  "importTemplate": {
+    "examplePlayer": "範例播放器",
+    "exampleServerGroup": "範例伺服器組",
+    "exampleDownloader": "範例下載器",
+    "codeHint": "匯入前請把 code 改成唯一編碼",
+    "exampleSite": "範例站點",
+    "exampleKeywords": "關鍵字1,關鍵字2",
+    "exampleDescription": "站點描述"
+  }
+}

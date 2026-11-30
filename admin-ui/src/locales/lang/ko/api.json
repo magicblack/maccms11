@@ -1,0 +1,394 @@
+{
+  "actor": {
+    "female": "여성",
+    "male": "남성"
+  },
+  "admin": {
+    "passwordRule": "8~72자, 영문과 숫자를 모두 포함해야 합니다"
+  },
+  "annex": {
+    "refNo": "참조 안 됨",
+    "refYes": "참조됨"
+  },
+  "art": {
+    "author": "작성자",
+    "from": "출처"
+  },
+  "card": {
+    "csv": "CSV(바로 다운로드)",
+    "json": "JSON(대화 상자에 표시)",
+    "latest": "최신",
+    "letter": "영문만",
+    "mixed": "영문+숫자",
+    "month": "이번 달",
+    "number": "숫자만",
+    "today": "오늘",
+    "week": "이번 주"
+  },
+  "cash": {
+    "paid": "지급 완료"
+  },
+  "cj": {
+    "fetchQueued": "본문 수집 작업 {n}건을 대기열에 넣었습니다. 큐 워커가 실행된 뒤 게시 페이지를 새로 고쳐 진행 상황을 확인하세요.",
+    "missingNode": "노드 ID가 없습니다",
+    "noPending": "본문 수집을 기다리는 임시 행이 없습니다.",
+    "nothingToPublish": "게시할 항목이 없습니다",
+    "publishQueued": "게시 작업 {n}건을 대기열에 넣었습니다",
+    "urlList": "본문 수집 대기"
+  },
+  "collect": {
+    "addOnly": "신규만",
+    "both": "신규+업데이트",
+    "followGlobal": "전역 설정 따르기",
+    "noFilter": "필터 없음",
+    "updateOnly": "업데이트만"
+  },
+  "common": {
+    "audit": {
+      "done": "검토 완료",
+      "pending": "미검토",
+      "rejected": "반려됨",
+      "waiting": "검토 대기"
+    },
+    "batch": {
+      "matchedUpdated": "{matched}건 일치, {updated}건 업데이트",
+      "skipped": ", {skipped}건 건너뜀"
+    },
+    "err": {
+      "deleteFailed": "삭제 실패",
+      "deleteFailedN": "{n}건 삭제 실패: {reason}",
+      "fieldUnsupported": "v11에서는 아직 이 필드를 수정할 수 없습니다",
+      "notInt": "{label}은(는) 정수여야 합니다",
+      "requestFailed": "요청에 실패했습니다. 잠시 후 다시 시도하세요",
+      "setFailed": "설정 실패"
+    },
+    "field": {
+      "actor": "출연진",
+      "blurb": "소개",
+      "content": "내용",
+      "en": "영문명",
+      "name": "이름",
+      "remarks": "비고",
+      "sub": "부제목"
+    },
+    "job": {
+      "done": "완료",
+      "failed": "실패",
+      "queued": "대기 중",
+      "running": "실행 중"
+    },
+    "level": {
+      "n": "추천{n}",
+      "select": "추천 등급 선택",
+      "slide": "추천9-슬라이드"
+    },
+    "lock": {
+      "locked": "잠김",
+      "unlocked": "잠금 해제"
+    },
+    "mod": {
+      "actor": "배우",
+      "all": "전체 모듈",
+      "art": "기사",
+      "manga": "만화",
+      "n": "모듈 {mid}",
+      "role": "캐릭터",
+      "topic": "특집",
+      "vod": "영상",
+      "website": "웹사이트"
+    },
+    "pic": {
+      "noCover": "표지 없음",
+      "none": "이미지 없음",
+      "remote": "원격 이미지",
+      "remoteCover": "원격 표지",
+      "syncFailed": "동기화 실패"
+    },
+    "report": {
+      "no": "신고 없음",
+      "yes": "신고됨"
+    },
+    "secretTip": "설정된 경우 별표로 표시되며, 그대로 저장하면 바뀌지 않습니다",
+    "sentOk": "발송 성공",
+    "sort": {
+      "hits": "총 인기",
+      "hitsDay": "일간 인기",
+      "hitsMonth": "월간 인기",
+      "hitsWeek": "주간 인기",
+      "time": "업데이트 시간"
+    },
+    "status": {
+      "disabled": "사용 안 함",
+      "enabled": "사용",
+      "none": "사용 안 함",
+      "normal": "정상",
+      "off": "꺼짐",
+      "on": "켜짐",
+      "stopped": "중지됨"
+    }
+  },
+  "config": {
+    "adminAssistant": "관리자 어시스턴트 설정",
+    "aiCover": "AI 표지 설정",
+    "aiSearch": "AI 검색 설정",
+    "aiSeo": "AI SEO 설정",
+    "meili": "Meilisearch 설정",
+    "system": "사이트 매개변수 설정",
+    "themeAi": "테마 AI 설정",
+    "userAccess": "접근 위험 관리 설정"
+  },
+  "coupon": {
+    "active": "만료 전",
+    "amount": "금액 할인",
+    "discount": "할인율",
+    "expired": "만료됨",
+    "scopeAll": "전체 사용 가능",
+    "scopeRecharge": "충전에 사용 가능",
+    "scopeVip": "VIP 업그레이드",
+    "yuan": "{amount}위안",
+    "zhe": "{off}% 할인"
+  },
+  "danmaku": {
+    "bottom": "하단",
+    "scroll": "스크롤",
+    "top": "상단"
+  },
+  "dataReplace": {
+    "contains": "포함",
+    "exact": "전체 일치",
+    "image": "이미지",
+    "jumpUrl": "이동 주소",
+    "link": "친구 링크",
+    "pic": "표지",
+    "picOriginal": "원본 이미지",
+    "picSlide": "슬라이드 이미지",
+    "picThumb": "썸네일",
+    "replaced": "치환됨",
+    "skipped": "건너뜀",
+    "url": "링크 주소",
+    "vodDown": "영상 다운로드 주소",
+    "vodPlay": "영상 재생 주소",
+    "website": "URL 디렉터리"
+  },
+  "database": {
+    "analyze": "분석",
+    "backup": "백업",
+    "optimize": "최적화",
+    "restore": "복원"
+  },
+  "feed": {
+    "chat": "채팅",
+    "comment": "댓글",
+    "danmaku": "탄막",
+    "fav": "즐겨찾기",
+    "follow": "팔로우",
+    "reply": "답글",
+    "share": "공유"
+  },
+  "gbook": {
+    "message": "방명록",
+    "replied": "답변 완료",
+    "report": "신고",
+    "unreplied": "답변 전"
+  },
+  "link": {
+    "text": "텍스트 링크",
+    "image": "이미지 링크"
+  },
+  "mail": {
+    "clientError": "클라이언트 오류(계정/발신 주소 등)",
+    "connectionFailed": "연결할 수 없음",
+    "findPass": "비밀번호 찾기",
+    "hostBlocked": "호스트가 SSRF 검사로 차단되었습니다(사설/루프백 주소)",
+    "notConfigured": "메일이 비활성화되어 있습니다(드라이버가 '사용 안 함')",
+    "pendingOrFailed": "발송 대기/실패",
+    "register": "가입",
+    "secureAuto": "자동(서버가 지원하면 STARTTLS 사용)",
+    "securePlain": "평문(암호화 없음)",
+    "secureSsl": "SSL(암시적 TLS)",
+    "sent": "발송됨",
+    "serverError": "서버 오류",
+    "testEnvBlocked": "테스트 환경에서는 실제 발송이 금지됩니다",
+    "timeout": "연결 시간 초과",
+    "typeMail": "이메일",
+    "typeSms": "문자 메시지"
+  },
+  "mall": {
+    "assign": "카드 번호 지정",
+    "canceled": "취소됨",
+    "generate": "새 카드 생성",
+    "offline": "판매 중지",
+    "online": "판매 중",
+    "pending": "지급 대기",
+    "typeCard": "충전 카드",
+    "typeEntity": "실물 / 기타",
+    "typeQuota": "다운로드 할당량",
+    "typeVip": "가상 상품(회원 그룹)"
+  },
+  "openapp": {
+    "ingest": "콘텐츠 쓰기",
+    "read": "콘텐츠 읽기"
+  },
+  "options": {
+    "actorArea": "배우 지역",
+    "artClass": "기사 확장 분류",
+    "vodArea": "영상 지역",
+    "vodClass": "영상 확장 분류",
+    "vodLang": "영상 언어",
+    "vodState": "영상 자원 유형",
+    "vodVersion": "영상 버전",
+    "vodWeekday": "영상 업데이트 요일",
+    "vodYear": "영상 연도"
+  },
+  "pageCache": {
+    "ttlCategory": "분류 페이지 유효 시간",
+    "ttlDetail": "상세 페이지 유효 시간",
+    "ttlHome": "홈 유효 시간"
+  },
+  "schedules": {
+    "dailyAt": "매일 {time}",
+    "everyTick": "매 회차 실행",
+    "everyTickSec": "매 회차 실행(약 {sec}초마다)",
+    "hourly": "매시간",
+    "hourlyAt": "매시 {m}분",
+    "success": "성공"
+  },
+  "seckill": {
+    "day": "일",
+    "month": "월",
+    "week": "주",
+    "year": "년"
+  },
+  "seoPush": {
+    "all": "전체",
+    "badUrl": "콘텐츠 주소 형식이 올바르지 않습니다. 전체 http(s) 주소를 입력하세요",
+    "createFailed": "등록 실패",
+    "done": "푸시 완료",
+    "failed": "푸시 실패",
+    "forbidden": "현재 계정에는 푸시 권한이 없습니다",
+    "quotaExceeded": "오늘 푸시 할당량을 모두 사용했습니다. 내일 다시 시도하세요",
+    "reason": {
+      "blocked": "대상 주소에 대한 접근이 허용되지 않습니다",
+      "clientError": "대상 엔드포인트가 이번 푸시를 거부했습니다. 자격 증명을 확인하세요",
+      "connectionFailed": "대상 엔드포인트에 연결할 수 없습니다",
+      "invalidResponse": "대상 엔드포인트의 응답을 인식할 수 없습니다",
+      "notAccepted": "대상 엔드포인트가 이번 푸시를 받아들이지 않았습니다",
+      "rejected": "대상 엔드포인트가 거부함: {detail}",
+      "serverError": "대상 엔드포인트를 일시적으로 사용할 수 없습니다",
+      "timeout": "대상 엔드포인트 응답 시간 초과"
+    }
+  },
+  "signMilestone": {
+    "notFound": "업데이트할 마일스톤을 찾을 수 없습니다"
+  },
+  "sitemap": {
+    "chunkByteLimit": "분할당 바이트 상한",
+    "chunkUrlLimit": "분할당 URL 상한"
+  },
+  "smsConfig": {
+    "aliyun": "알리바바 클라우드",
+    "appId": "앱 AppId",
+    "clientError": "서비스 제공업체가 이번 발송을 거부했습니다. 자격 증명, 템플릿 번호, 휴대폰 번호를 확인하세요",
+    "connectionFailed": "서비스 제공업체에 연결할 수 없습니다",
+    "driver": "서비스 제공업체",
+    "driverInvalid": "현재 서비스 제공업체 설정이 더 이상 유효하지 않습니다. 다시 선택하고 저장하세요",
+    "forbidden": "현재 계정에는 이 작업 권한이 없습니다",
+    "hostBlocked": "서비스 제공업체 주소에 대한 접근이 허용되지 않습니다",
+    "hourlyLimit": "사이트 전체 시간당 발송 상한",
+    "maxAttempts": "최대 시도 횟수",
+    "notConfigured": "문자가 비활성화되어 있습니다(서비스 제공업체가 '사용 안 함')",
+    "rateMax": "인증 코드 발송 횟수 제한(회)",
+    "rateWindow": "인증 코드 제한 시간 창(초)",
+    "serverError": "서비스 제공업체를 일시적으로 사용할 수 없습니다",
+    "signName": "문자 서명",
+    "tencent": "텐센트 클라우드",
+    "testFailed": "테스트 실패",
+    "timeout": "서비스 제공업체 응답 시간 초과",
+    "tooFrequent": "테스트가 너무 잦습니다. 잠시 후 다시 시도하세요",
+    "tplBind": "연동 템플릿 번호",
+    "tplFindPass": "비밀번호 찾기 템플릿 번호",
+    "tplRegister": "가입 템플릿 번호",
+    "ttl": "인증 코드 유효 기간(초)"
+  },
+  "task": {
+    "claimed": "수령 완료",
+    "daily": "일일 작업",
+    "doing": "진행 중",
+    "notFound": "업데이트할 작업을 찾을 수 없습니다",
+    "novice": "초보자 작업"
+  },
+  "urlRule": {
+    "actor": "배우 상세",
+    "art": "기사 상세",
+    "down": "다운로드 페이지",
+    "live": "라이브 상세",
+    "manga": "만화 상세",
+    "mangaChapter": "만화 챕터",
+    "play": "재생 페이지",
+    "role": "캐릭터 상세",
+    "topic": "특집 상세",
+    "type": "분류 페이지",
+    "vod": "영상 상세",
+    "website": "웹사이트 상세"
+  },
+  "user": {
+    "banned": "차단됨",
+    "pending": "활성화 대기"
+  },
+  "vod": {
+    "batchPlayerFlag": "플레이어 식별자",
+    "batchPlayerServer": "재생 서버 그룹",
+    "copyrightOff": "저작권 처리 끄기",
+    "copyrightOn": "저작권 처리 켜기",
+    "director": "감독",
+    "draft": "초안",
+    "finished": "완결",
+    "hasRole": "캐릭터 있음",
+    "nameRequired": "이름을 입력하세요",
+    "popularityInvalid": "인기 값은 0~{max} 사이의 십진 정수여야 합니다(선행 0, 부호, 소수점, 16진수, 지수 표기 사용 불가).",
+    "noRole": "캐릭터 없음",
+    "ongoing": "연재 중",
+    "purged": "{matched}건 일치, {updated}건 영구 삭제",
+    "scheduled": "예약 게시",
+    "trashed": "{matched}건 일치, {updated}건 휴지통으로 이동",
+    "unknown": "알 수 없음"
+  },
+  "vodAuditRule": {
+    "autoPass": "자동 승인",
+    "autoReject": "자동 반려",
+    "picEmpty": "표지 없음",
+    "picInvalid": "잘못된 표지",
+    "titleKeyword": "제목 키워드",
+    "toReview": "검토 대기로 전환"
+  },
+  "vodConfig": {
+    "importEmpty": "가져올 내용이 없습니다",
+    "importOk": "가져오기 완료"
+  },
+  "vodplayfail": {
+    "handled": "처리됨",
+    "unhandled": "미처리"
+  },
+  "webpush": {
+    "batchSize": "배치당 구독 수",
+    "enabled": "푸시 전체 스위치",
+    "enabledTip": "끄면 프런트에서 구독을 받지 않고 푸시도 보내지 않습니다(v10 push.enable과 동일). 켠 뒤에도 공개 키를 설정해야 적용됩니다",
+    "privateKey": "VAPID 개인 키",
+    "privateKeyTip": "PEM 개인 키를 base64로 한 줄로 만든 값입니다. 설정된 경우 별표로 표시되며, 그대로 저장하면 바뀌지 않습니다",
+    "publicKey": "VAPID 공개 키",
+    "publicKeyTip": "원시 EC 점(65바이트)의 base64url 인코딩",
+    "queued": "푸시 대기",
+    "rateLimit": "구독 빈도 제한(초)",
+    "rateLimitTip": "같은 IP는 이 시간(초) 안에 한 번만 구독할 수 있습니다. 0 = 제한 없음",
+    "running": "푸시 중",
+    "stuckTimeout": "멈춘 작업 재설정 임계값(초)",
+    "subject": "연락처 이메일 / 사이트",
+    "subjectTip": "VAPID sub 클레임(예: mailto:admin{'@'}example.com)"
+  },
+  "website": {
+    "dedupUnsupported": "v11에서는 아직 웹사이트 일괄 중복 제거를 지원하지 않습니다. v10 관리자 또는 이후 버전을 사용하세요",
+    "deleted": "{n}건 삭제됨",
+    "noField": "일괄 수정할 필드를 하나 이상 선택하세요",
+    "updated": "{n}건 업데이트됨"
+  }
+}

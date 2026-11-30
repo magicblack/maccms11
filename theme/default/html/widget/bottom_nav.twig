@@ -1,0 +1,169 @@
+{% macro icon(src) %}
+  {%- set s = src|default('')|trim -%}
+  {%- if s starts with 'http' or s starts with '//' -%}{{ s }}
+  {%- elseif s starts with 'template/' -%}/theme/{{ s|slice(9) }}
+  {%- elseif s starts with '/' -%}{{ s }}
+  {%- elseif s == '' -%}
+  {%- else -%}/{{ s }}
+  {%- endif -%}
+{% endmacro %}
+{% import _self as nav %}
+
+{# bnav 为空时的回退槽：固定文案，链接按 mid 取公开树中第一个分类 #}
+{% set _factory = [
+  {mid: 1,  label: '电影', label_lang: 'string_actor_dy',
+            light_nor: '/theme/default/images/nav/nav2_nor.png',
+            light_sel: '/theme/default/images/new/home_ic_teleplay_nor_ative.png',
+            dark_nor:  '/theme/default/images/new/home_ic_teleplay_nor.png',
+            dark_sel:  '/theme/default/images/new/home_ic_teleplay_nor_ative.png'},
+  {mid: 2,  label: '小说', label_lang: 'string_art',
+            light_nor: '/theme/default/images/la/home-icon8.png',
+            light_sel: '/theme/default/images/new/home_ic_message_nor_ative.png',
+            dark_nor:  '/theme/default/images/new/home_ic_message_nor.png',
+            dark_sel:  '/theme/default/images/new/home_ic_message_nor_ative.png'},
+  {mid: 12, label: '漫画', label_lang: 'ui_fe14807693',
+            light_nor: '/theme/default/images/nav/nav4_nor.png',
+            light_sel: '/theme/default/images/new/home_ic_animation_nor_ative.png',
+            dark_nor:  '/theme/default/images/new/home_ic_animation_nor.png',
+            dark_sel:  '/theme/default/images/new/home_ic_animation_nor_ative.png'}
+] %}
+
+{% set _home_icons = {
+  light_nor: '/theme/default/images/new_light/bot_ic_home_nor@2x.png',
+  light_sel: '/theme/default/images/new_light/bot_ic_home_sel@2x.png',
+  dark_nor:  '/theme/default/images/new/bot_ic_home_sel.png',
+  dark_sel:  '/theme/default/images/new/bot_ic_home_sel_ative.png'
+} %}
+{% set _user_icons = {
+  light_nor: '/theme/default/images/new_light/bot_ic_vip_nor@2x.png',
+  light_sel: '/theme/default/images/new_light/bot_ic_vip_sel@2x.png',
+  dark_nor:  '/theme/default/images/new/bot_ic_vip_nor.png',
+  dark_sel:  '/theme/default/images/new/bot_ic_vip_nor_ative.png'
+} %}
+
+{% set _cats = [] %}
+{% for _top in categories|default([]) %}
+  {% set _cats = _cats|merge([_top]) %}
+  {% for _child in _top.children|default([]) %}
+    {% set _cats = _cats|merge([_child]) %}
+  {% endfor %}
+{% endfor %}
+
+{% set _has_path = page is defined and page.canonical is defined and page.canonical|trim != '' %}
+{% set _path = _has_path ? page.canonical|trim : '' %}
+{% set _lang_code = lang|default('') %}
+{% if _has_path and _lang_code != '' and _lang_code != (site.default_lang|default('')) and _path starts with '/' ~ _lang_code ~ '/' %}
+  {% set _path = '/' ~ _path|slice(_lang_code|length + 1) %}
+{% endif %}
+{# 无 canonical（会员中心等）时勿默认成「首页」——交给 JS setActive 按 location 纠正 #}
+{% set _is_home = _has_path and (_path == '/' or _path == '') %}
+{% set _is_user = (_has_path and (_path starts with '/user')) or (_bnav_force_user|default(false)) %}
+{% set _cur_tid = (type is defined and type.id is defined) ? (type.id ~ '') : '' %}
+{% set _mod_keys = {1: 'vod', 2: 'art', 12: 'manga'} %}
+{% set _channel_homes = {1: '/vod', 2: '/art', 12: '/manga'} %}
+{% set _cur_mod = module|default('') %}
+{% if _cur_mod == '' and type is defined and type.mid is defined %}
+  {% set _cur_mod = _mod_keys[type.mid]|default('') %}
+{% endif %}
+{% if _cur_mod == '' %}
+  {% set _cur_mod = vod is defined ? 'vod' : (art is defined ? 'art' : (manga is defined ? 'manga' : '')) %}
+{% endif %}
+{# 频道首页（/art、/manga）或同 mid 详情也应高亮对应底栏 #}
+{% set _path_mod = '' %}
+{% if _has_path %}
+  {% if _path == '/art' or _path starts with '/art/' %}{% set _path_mod = 'art' %}
+  {% elseif _path == '/manga' or _path starts with '/manga/' %}{% set _path_mod = 'manga' %}
+  {% endif %}
+{% endif %}
+{% if _cur_mod == '' and _path_mod != '' %}
+  {% set _cur_mod = _path_mod %}
+{% endif %}
+
+{% set _type_items = [] %}
+{% set _bnav_cfg = (_bnav is defined and _bnav is iterable) ? _bnav : theme('bnav') %}
+{% if _bnav_cfg is iterable and _bnav_cfg|length > 0 %}
+  {% for _row in _bnav_cfg %}
+    {% set _slot = _factory[loop.index0]|default(_factory|last) %}
+    {% set _cat = null %}
+    {% for _c in _cats %}
+      {% if _cat is null and (_c.id ~ '') == (_row.id ~ '') %}
+        {% set _cat = _c %}
+      {% endif %}
+    {% endfor %}
+    {% set _name = _row.name|default('') %}
+    {% set _link = _row.link|default('') %}
+    {% set _mid = _cat is not null ? _cat.mid : 0 %}
+    {% set _default_href = _channel_homes[_mid]|default(_cat is not null ? url_type({en: _cat.en}) : '#') %}
+    {% set _type_items = _type_items|merge([{
+      id:        _row.id ~ '',
+      mid:       _mid,
+      mod:       (_mid and _mod_keys[_mid] is defined) ? _mod_keys[_mid] : '',
+      label:     _name != '' ? _name : (_cat is not null ? _cat.name : ''),
+      href:      _link != '' ? _link : _default_href,
+      light_nor: _row.icon_light_nor|default('') != '' ? _row.icon_light_nor : _slot.light_nor,
+      light_sel: _row.icon_light_sel|default('') != '' ? _row.icon_light_sel : _slot.light_sel,
+      dark_nor:  _row.icon_dark_nor|default('')  != '' ? _row.icon_dark_nor  : _slot.dark_nor,
+      dark_sel:  _row.icon_dark_sel|default('')  != '' ? _row.icon_dark_sel  : _slot.dark_sel
+    }]) %}
+  {% endfor %}
+{% else %}
+  {# 无主题 bnav 配置：文案固定为 电影/小说/漫画；小说/漫画进频道首页 #}
+  {% set _used_ids = [] %}
+  {% for _slot in _factory %}
+    {% set _pick = null %}
+    {% for _c in _cats %}
+      {% if _pick is null and _c.mid == _slot.mid and (_c.id ~ '') not in _used_ids %}
+        {% set _pick = _c %}
+      {% endif %}
+    {% endfor %}
+    {% if _pick is not null %}
+      {% set _used_ids = _used_ids|merge([_pick.id ~ '']) %}
+      {% set _type_items = _type_items|merge([{
+        id:         _pick.id ~ '',
+        mid:        _pick.mid,
+        mod:        _mod_keys[_pick.mid]|default(''),
+        label:      _slot.label|default(_pick.name),
+        label_lang: _slot.label_lang|default(''),
+        href:       _channel_homes[_pick.mid]|default(url_type({en: _pick.en})),
+        light_nor:  _slot.light_nor,
+        light_sel:  _slot.light_sel,
+        dark_nor:   _slot.dark_nor,
+        dark_sel:   _slot.dark_sel
+      }]) %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+
+{% set _has_exact = false %}
+{% for _it in _type_items %}
+  {% if _cur_tid != '' and _it.id == _cur_tid %}
+    {% set _has_exact = true %}
+  {% endif %}
+{% endfor %}
+
+{% set _type_active = false %}
+{% if _has_path and not _is_home and not _is_user %}
+  {% for _it in _type_items %}
+    {% if (_cur_tid != '' and _it.id == _cur_tid) or (not _has_exact and _cur_mod != '' and _it.mod == _cur_mod) %}
+      {% set _type_active = true %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+{% set _home_active = _has_path and (_is_home or (not _type_active and not _is_user)) %}
+
+<div class="hidden_mb" id="bottomNav">
+  <a class="bottom-nav-item{% if _home_active %} active{% endif %}" href="/" data-bnav-home="1"><img class="bottom-nav-icon nor light" src="{{ nav.icon(_home_icons.light_nor) }}" alt=""><img class="bottom-nav-icon sel light" src="{{ nav.icon(_home_icons.light_sel) }}" alt=""><img class="bottom-nav-icon nor dark" src="{{ nav.icon(_home_icons.dark_nor) }}" alt=""><img class="bottom-nav-icon sel dark" src="{{ nav.icon(_home_icons.dark_sel) }}" alt=""><span class="bottom-nav-text" data-lang="string_home">首页</span></a>
+  {% for _it in _type_items %}
+    {% set _active = false %}
+    {% if not _is_home and not _is_user %}
+      {% if _cur_tid != '' and _it.id == _cur_tid %}
+        {% set _active = true %}
+      {% elseif not _has_exact and _cur_mod != '' and _it.mod == _cur_mod %}
+        {% set _active = true %}
+      {% endif %}
+    {% endif %}
+  <a class="bottom-nav-item{% if _active %} active{% endif %}" href="{{ _it.href }}" data-bnav-type-id="{{ _it.id }}"{% if _it.mid %} data-bnav-mid="{{ _it.mid }}"{% endif %}><img class="bottom-nav-icon nor light" src="{{ nav.icon(_it.light_nor) }}" alt=""><img class="bottom-nav-icon sel light" src="{{ nav.icon(_it.light_sel) }}" alt=""><img class="bottom-nav-icon nor dark" src="{{ nav.icon(_it.dark_nor) }}" alt=""><img class="bottom-nav-icon sel dark" src="{{ nav.icon(_it.dark_sel) }}" alt=""><span class="bottom-nav-text"{% if _it.label_lang|default('') != '' %} data-lang="{{ _it.label_lang }}"{% endif %}>{{ _it.label }}</span></a>
+  {% endfor %}
+  <a class="bottom-nav-item{% if _is_user %} active{% endif %}" href="/user/index" data-bnav-user="1"><img class="bottom-nav-icon nor light" src="{{ nav.icon(_user_icons.light_nor) }}" alt=""><img class="bottom-nav-icon sel light" src="{{ nav.icon(_user_icons.light_sel) }}" alt=""><img class="bottom-nav-icon nor dark" src="{{ nav.icon(_user_icons.dark_nor) }}" alt=""><img class="bottom-nav-icon sel dark" src="{{ nav.icon(_user_icons.dark_sel) }}" alt=""><span class="bottom-nav-text" data-lang="string_hy">会员</span></a>
+</div>
+<script type="text/javascript" src="/theme/default/js/bottom-nav.js"></script>

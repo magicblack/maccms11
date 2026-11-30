@@ -1,0 +1,17 @@
+{
+  "title": "Retours sur la recherche IA",
+  "kind": "Catégorie",
+  "rating": "Évaluation",
+  "feedback": "Évaluation",
+  "bugReport": "Signalement",
+  "up": "Utile",
+  "down": "Pas utile",
+  "reason": "Motif",
+  "answer": "Réponse",
+  "detail": "Détails",
+  "user": "Membre",
+  "guest": "Invité",
+  "responseId": "ID de réponse",
+  "updatedAt": "Mis à jour",
+  "totalCount": "{n} au total"
+}

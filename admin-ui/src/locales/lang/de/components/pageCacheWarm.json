@@ -1,0 +1,46 @@
+{
+  "title": "Cache-Vorwärmung",
+  "types": "Seitentypen",
+  "types_": {
+    "home": "Startseite",
+    "type": "Kategorie",
+    "vod": "Video-Detail",
+    "art": "Artikel-Detail",
+    "manga": "Manga-Detail",
+    "actor": "Darsteller-Detail",
+    "role": "Rollen-Detail",
+    "topic": "Themen-Detail",
+    "website": "Website-Detail",
+    "live": "Live-Detail"
+  },
+  "forceRefresh": "Erzwingen",
+  "forceRefreshTip": "Ob vorhandener Cache überschrieben wird; ohne Angabe gilt der konfigurierte Standard (aktuell {def}).",
+  "start": "Jetzt vorwärmen",
+  "started": "Vorwärmung gestartet",
+  "startFailed": "Vorwärmung konnte nicht gestartet werden",
+  "staticDisabled": "Die statische Generierung ist aus – bitte zuerst auf dieser Seite „Statische Generierung aktivieren“ einschalten.",
+  "status": "Status",
+  "statuses": {
+    "queued": "In Warteschlange",
+    "running": "Wärmt vor",
+    "done": "Fertig",
+    "failed": "Fehlgeschlagen"
+  },
+  "planned": "Geplant",
+  "success": "Erfolgreich",
+  "failed": "Fehlgeschlagen",
+  "createdAt": "Angefordert",
+  "startedAt": "Begonnen",
+  "finishedAt": "Beendet",
+  "siteScope": "Websites",
+  "siteScopePlaceholder": "Leer = alle Sites",
+  "siteScopeTip": "Wärmt jede Site einzeln: die Standard-Site plus jede Site mit gebundener Domain. Leer = alle.",
+  "siteScopeAll": "Alle Sites",
+  "siteScopeDefault": "Standard-Site",
+  "wapSkipReason": "Grund (mobil übersprungen)",
+  "wapSkip_": {
+    "no_mobile_presentation": "Die Site hat keine Mobil-Darstellung (kein WAP-Domain, kein Mobil-Template)"
+  },
+  "typesRun": "Seitenarten dieses Durchlaufs",
+  "typesRunTip": "Gilt nur für diesen Durchlauf; den dauerhaften Standard oben unter „Warm-up-Seitenarten“ ändern."
+}

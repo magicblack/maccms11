@@ -1,0 +1,46 @@
+{
+  "title": "缓存预热",
+  "types": "预热页型",
+  "types_": {
+    "home": "首页",
+    "type": "分类页",
+    "vod": "视频详情",
+    "art": "文章详情",
+    "manga": "漫画详情",
+    "actor": "演员详情",
+    "role": "角色详情",
+    "topic": "专题详情",
+    "website": "网址详情",
+    "live": "直播详情"
+  },
+  "forceRefresh": "强制刷新",
+  "forceRefreshTip": "本次预热是否覆盖已有缓存；不选时按设置里的默认值（当前默认：{def}）。",
+  "start": "立即预热",
+  "started": "已开始预热",
+  "startFailed": "预热发起失败",
+  "staticDisabled": "静态生成功能已被关闭，请先在本页打开“启用静态生成”再预热。",
+  "status": "状态",
+  "statuses": {
+    "queued": "排队中",
+    "running": "预热中",
+    "done": "已完成",
+    "failed": "失败"
+  },
+  "planned": "计划页数",
+  "success": "成功",
+  "failed": "失败",
+  "createdAt": "发起时间",
+  "startedAt": "开始时间",
+  "finishedAt": "完成时间",
+  "siteScope": "站点范围",
+  "siteScopePlaceholder": "不选 = 全部站点",
+  "siteScopeTip": "按站点逐站预热：默认站点与每个已绑域名的站点各跑一遍；不选就是全部站点。",
+  "siteScopeAll": "全部站点",
+  "siteScopeDefault": "默认站点",
+  "wapSkipReason": "手机端跳过原因",
+  "wapSkip_": {
+    "no_mobile_presentation": "站点没有手机呈现能力（未绑定 WAP 域名且未配置手机模板）"
+  },
+  "typesRun": "本次预热页型",
+  "typesRunTip": "只对这一次预热生效；要改长期默认值，用上面的「预热页型」。"
+}

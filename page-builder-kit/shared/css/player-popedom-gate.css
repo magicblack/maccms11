@@ -1,0 +1,179 @@
+/* 播放/阅读积分与会员门闸（vod_player、novel_player、manga_player、player_popedom_gate.twig） */
+
+.pb-player-gate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.pb-player-gate__scrim {
+  /* 不再整块铺主色光晕：阅读页高度不一，光晕会在内容区留下「一半黑一半红」的断面。
+     门闸只保留卡片本身，直接落在阅读纸面上。 */
+  display: none;
+}
+
+.pb-player-gate__panel {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 420px);
+  margin: 0 auto;
+  padding: 28px 24px 24px;
+  border-radius: var(--radius-surface, 12px);
+  /* 用继承的文字色做半透明底与描边：深色阅读器上不会出现亮块，浅色纸面上也不会突然变黑。 */
+  color: inherit;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.18),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+}
+
+.pb-player-gate__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 14px;
+  border-radius: 14px;
+  background: var(--c-accent-soft, rgba(251, 114, 153, 0.12));
+  color: var(--c-accent, #fb7299);
+}
+
+.pb-player-gate__icon svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.pb-player-gate__title {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: inherit;
+  letter-spacing: 0.01em;
+}
+
+.pb-player-gate__kicker {
+  margin: 0 0 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: inherit;
+  opacity: 0.66;
+}
+
+.pb-player-gate__msg {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: inherit;
+  opacity: 0.8;
+}
+
+.pb-player-gate__price {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: inherit;
+  background: var(--c-accent-soft, rgba(251, 114, 153, 0.12));
+  border: 1px solid var(--c-accent-border, rgba(251, 114, 153, 0.18));
+}
+
+.pb-player-gate__price-val {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-accent, #fb7299);
+}
+
+.pb-player-gate__hint {
+  margin: 0 0 20px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: inherit;
+  opacity: 0.62;
+}
+
+.pb-player-gate__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.pb-player-gate__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.pb-player-gate__btn:hover {
+  border-color: var(--c-accent-border-strong, rgba(251, 114, 153, 0.35));
+  background: var(--c-accent-soft, rgba(251, 114, 153, 0.08));
+}
+
+.pb-player-gate__btn:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus, 0 0 0 3px var(--c-accent-soft));
+}
+
+.pb-player-gate__btn:active {
+  transform: scale(0.98);
+}
+
+.pb-player-gate__btn--primary {
+  border-color: transparent;
+  background: var(--gradient-brand, linear-gradient(135deg, var(--c-accent), var(--c-accent-hover)));
+  color: var(--c-accent-ink, #fff);
+  box-shadow: var(--shadow-interactive, 0 8px 20px var(--c-accent-glow));
+}
+
+.pb-player-gate__btn--primary:hover {
+  filter: brightness(1.05);
+  background: var(--gradient-brand, linear-gradient(135deg, var(--c-accent-hover), var(--c-accent)));
+  color: var(--c-accent-ink, #fff);
+}
+
+.pb-player-gate__btn--accent {
+  border-color: var(--c-accent-border-strong, rgba(251, 114, 153, 0.35));
+  color: var(--c-accent, #fb7299);
+  background: transparent;
+}
+
+.pb-player-gate__btn--accent:hover {
+  background: var(--c-accent-soft, rgba(251, 114, 153, 0.12));
+}
+
+.pb-player-gate__btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-player-gate__btn {
+    transition: none;
+  }
+}

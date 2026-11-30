@@ -1,0 +1,17 @@
+{
+  "title": "AI 找片回饋",
+  "kind": "類型",
+  "rating": "評價",
+  "feedback": "評價",
+  "bugReport": "回報錯誤",
+  "up": "有用",
+  "down": "沒用",
+  "reason": "原因",
+  "answer": "被回饋的回答",
+  "detail": "附加資訊",
+  "user": "會員",
+  "guest": "訪客",
+  "responseId": "回應 ID",
+  "updatedAt": "更新時間",
+  "totalCount": "共 {n} 筆"
+}

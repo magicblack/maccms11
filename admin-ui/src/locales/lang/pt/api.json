@@ -1,0 +1,394 @@
+{
+  "actor": {
+    "female": "Feminino",
+    "male": "Masculino"
+  },
+  "admin": {
+    "passwordRule": "8–72 caracteres, com letras e números"
+  },
+  "annex": {
+    "refNo": "Não referenciado",
+    "refYes": "Referenciado"
+  },
+  "art": {
+    "author": "Autor",
+    "from": "Fonte"
+  },
+  "card": {
+    "csv": "CSV (transferência direta)",
+    "json": "JSON (mostrado numa janela)",
+    "latest": "Recentes",
+    "letter": "Só letras",
+    "mixed": "Letras + números",
+    "month": "Este mês",
+    "number": "Só números",
+    "today": "Hoje",
+    "week": "Esta semana"
+  },
+  "cash": {
+    "paid": "Pago"
+  },
+  "cj": {
+    "fetchQueued": "Foram enfileiradas {n} tarefas de obtenção de conteúdo. Atualize a página de publicação depois de o worker da fila correr para ver o progresso.",
+    "missingNode": "Falta o ID do nó",
+    "noPending": "Não há linhas temporárias a aguardar a obtenção de conteúdo.",
+    "nothingToPublish": "Não há itens para publicar",
+    "publishQueued": "Foram enfileiradas {n} tarefas de publicação",
+    "urlList": "A aguardar conteúdo"
+  },
+  "collect": {
+    "addOnly": "Só novos",
+    "both": "Novos + atualizados",
+    "followGlobal": "Seguir a definição global",
+    "noFilter": "Sem filtro",
+    "updateOnly": "Só atualizar"
+  },
+  "common": {
+    "audit": {
+      "done": "Revisado",
+      "pending": "Não revisado",
+      "rejected": "Rejeitado",
+      "waiting": "A aguardar revisão"
+    },
+    "batch": {
+      "matchedUpdated": "{matched} correspondências, {updated} atualizados",
+      "skipped": ", {skipped} ignorados"
+    },
+    "err": {
+      "deleteFailed": "Falha ao eliminar",
+      "deleteFailedN": "Falha ao eliminar {n} itens: {reason}",
+      "fieldUnsupported": "O v11 ainda não permite alterar este campo",
+      "notInt": "{label} deve ser um número inteiro",
+      "requestFailed": "O pedido falhou, tente novamente mais tarde",
+      "setFailed": "Falha ao configurar"
+    },
+    "field": {
+      "actor": "Elenco",
+      "blurb": "Resumo",
+      "content": "Conteúdo",
+      "en": "Nome em inglês",
+      "name": "Nome",
+      "remarks": "Observação",
+      "sub": "Subtítulo"
+    },
+    "job": {
+      "done": "Concluído",
+      "failed": "Falhou",
+      "queued": "Em fila",
+      "running": "Em execução"
+    },
+    "level": {
+      "n": "Destaque {n}",
+      "select": "Escolher nível de destaque",
+      "slide": "Destaque 9 - Carrossel"
+    },
+    "lock": {
+      "locked": "Bloqueado",
+      "unlocked": "Desbloqueado"
+    },
+    "mod": {
+      "actor": "Atores",
+      "all": "Todos os módulos",
+      "art": "Artigos",
+      "manga": "Quadrinhos",
+      "n": "Módulo {mid}",
+      "role": "Personagens",
+      "topic": "Especiais",
+      "vod": "Vídeos",
+      "website": "Sites"
+    },
+    "pic": {
+      "noCover": "Sem capa",
+      "none": "Sem imagem",
+      "remote": "Imagem remota",
+      "remoteCover": "Capa remota",
+      "syncFailed": "Falha na sincronização"
+    },
+    "report": {
+      "no": "Não denunciado",
+      "yes": "Denunciado"
+    },
+    "secretTip": "Depois de configurado aparece com asteriscos; guardar sem alterar mantém o valor",
+    "sentOk": "Enviado com sucesso",
+    "sort": {
+      "hits": "Popularidade total",
+      "hitsDay": "Popularidade diária",
+      "hitsMonth": "Popularidade mensal",
+      "hitsWeek": "Popularidade semanal",
+      "time": "Data de atualização"
+    },
+    "status": {
+      "disabled": "Desativado",
+      "enabled": "Ativado",
+      "none": "Nenhum",
+      "normal": "Ativo",
+      "off": "Desligado",
+      "on": "Ligado",
+      "stopped": "Suspenso"
+    }
+  },
+  "config": {
+    "adminAssistant": "Definições do assistente de administração",
+    "aiCover": "Definições de capas com IA",
+    "aiSearch": "Definições da pesquisa com IA",
+    "aiSeo": "Definições de SEO com IA",
+    "meili": "Definições do Meilisearch",
+    "system": "Parâmetros do site",
+    "themeAi": "Definições de IA do tema",
+    "userAccess": "Definições de controlo de risco de acesso"
+  },
+  "coupon": {
+    "active": "Válido",
+    "amount": "Desconto em valor",
+    "discount": "Desconto percentual",
+    "expired": "Expirado",
+    "scopeAll": "Todas as compras",
+    "scopeRecharge": "Para carregamentos",
+    "scopeVip": "Upgrade para VIP",
+    "yuan": "{amount} yuan",
+    "zhe": "{off}% de desconto"
+  },
+  "danmaku": {
+    "bottom": "No fundo",
+    "scroll": "Deslizante",
+    "top": "No topo"
+  },
+  "dataReplace": {
+    "contains": "Contém",
+    "exact": "Correspondência exata",
+    "image": "Imagem",
+    "jumpUrl": "URL de redirecionamento",
+    "link": "Links de parceiros",
+    "pic": "Capa",
+    "picOriginal": "Imagem original",
+    "picSlide": "Imagem do carrossel",
+    "picThumb": "Miniatura",
+    "replaced": "Substituído",
+    "skipped": "Ignorado",
+    "url": "URL do link",
+    "vodDown": "URLs de transferência de vídeos",
+    "vodPlay": "URLs de reprodução de vídeos",
+    "website": "Diretório de URLs"
+  },
+  "database": {
+    "analyze": "Analisar",
+    "backup": "Cópia de segurança",
+    "optimize": "Otimizar",
+    "restore": "Restauro"
+  },
+  "feed": {
+    "chat": "Conversa",
+    "comment": "Comentário",
+    "danmaku": "Comentário flutuante",
+    "fav": "Favorito",
+    "follow": "Seguir",
+    "reply": "Resposta",
+    "share": "Partilha"
+  },
+  "gbook": {
+    "message": "Mensagem",
+    "replied": "Respondido",
+    "report": "Denúncia",
+    "unreplied": "Sem resposta"
+  },
+  "link": {
+    "text": "Link de texto",
+    "image": "Link de imagem"
+  },
+  "mail": {
+    "clientError": "Erro do cliente (conta, endereço do remetente, etc.)",
+    "connectionFailed": "Não foi possível ligar",
+    "findPass": "Recuperação da palavra-passe",
+    "hostBlocked": "Anfitrião bloqueado pela verificação SSRF (endereço privado ou de loopback)",
+    "notConfigured": "O e-mail está desativado (controlador “Nenhum”)",
+    "pendingOrFailed": "Pendente / falha",
+    "register": "Registo",
+    "secureAuto": "Automático (STARTTLS se o servidor suportar)",
+    "securePlain": "Texto simples (sem encriptação)",
+    "secureSsl": "SSL (TLS implícito)",
+    "sent": "Enviado",
+    "serverError": "Erro do servidor",
+    "testEnvBlocked": "O envio real está proibido no ambiente de testes",
+    "timeout": "Tempo de ligação esgotado",
+    "typeMail": "E-mail",
+    "typeSms": "SMS"
+  },
+  "mall": {
+    "assign": "Indicar números de cartão",
+    "canceled": "Cancelado",
+    "generate": "Gerar cartões novos",
+    "offline": "Retirado",
+    "online": "À venda",
+    "pending": "A aguardar entrega",
+    "typeCard": "Cartão de carregamento",
+    "typeEntity": "Físico / outro",
+    "typeQuota": "Quota de transferências",
+    "typeVip": "Produto virtual (grupo de membros)"
+  },
+  "openapp": {
+    "ingest": "Gravar conteúdo",
+    "read": "Ler conteúdo"
+  },
+  "options": {
+    "actorArea": "Regiões dos atores",
+    "artClass": "Categorias estendidas dos artigos",
+    "vodArea": "Regiões de vídeo",
+    "vodClass": "Categorias estendidas dos vídeos",
+    "vodLang": "Idiomas de vídeo",
+    "vodState": "Tipos de recurso de vídeo",
+    "vodVersion": "Versões de vídeo",
+    "vodWeekday": "Dias de emissão de vídeo",
+    "vodYear": "Anos de vídeo"
+  },
+  "pageCache": {
+    "ttlCategory": "Validade das páginas de categoria",
+    "ttlDetail": "Validade das páginas de detalhe",
+    "ttlHome": "Validade da página inicial"
+  },
+  "schedules": {
+    "dailyAt": "Todos os dias às {time}",
+    "everyTick": "Em cada ciclo",
+    "everyTickSec": "Em cada ciclo (cerca de {sec} em {sec} segundos)",
+    "hourly": "De hora a hora",
+    "hourlyAt": "De hora a hora no minuto {m}",
+    "success": "Sucesso"
+  },
+  "seckill": {
+    "day": "Dia",
+    "month": "Mês",
+    "week": "Semana",
+    "year": "Ano"
+  },
+  "seoPush": {
+    "all": "Todos",
+    "badUrl": "URL de conteúdo inválido, introduza um endereço http(s) completo",
+    "createFailed": "Falha no registo",
+    "done": "Enviado",
+    "failed": "Falha no envio",
+    "forbidden": "Esta conta não tem permissão para enviar",
+    "quotaExceeded": "A quota de envios de hoje esgotou-se, tente novamente amanhã",
+    "reason": {
+      "blocked": "O acesso ao endereço de destino não é permitido",
+      "clientError": "O ponto de destino recusou este envio, verifique as credenciais",
+      "connectionFailed": "Não foi possível ligar ao ponto de destino",
+      "invalidResponse": "Não foi possível interpretar a resposta do ponto de destino",
+      "notAccepted": "O ponto de destino não aceitou este envio",
+      "rejected": "Recusado pelo ponto de destino: {detail}",
+      "serverError": "O ponto de destino está temporariamente indisponível",
+      "timeout": "O ponto de destino não respondeu a tempo"
+    }
+  },
+  "signMilestone": {
+    "notFound": "Não foi encontrado o marco a atualizar"
+  },
+  "sitemap": {
+    "chunkByteLimit": "Limite de bytes por fragmento",
+    "chunkUrlLimit": "Limite de URLs por fragmento"
+  },
+  "smsConfig": {
+    "aliyun": "Alibaba Cloud (Aliyun)",
+    "appId": "AppId da aplicação",
+    "clientError": "O fornecedor recusou este envio, verifique as credenciais, o código do modelo e o número de telemóvel",
+    "connectionFailed": "Não foi possível ligar ao fornecedor",
+    "driver": "Fornecedor",
+    "driverInvalid": "A definição do fornecedor deixou de ser válida, escolha-o novamente e guarde",
+    "forbidden": "Esta conta não tem permissão para esta operação",
+    "hostBlocked": "O acesso ao endereço do fornecedor não é permitido",
+    "hourlyLimit": "Limite de envios por hora em todo o site",
+    "maxAttempts": "Máximo de tentativas",
+    "notConfigured": "O SMS está desativado (fornecedor “Nenhum”)",
+    "rateMax": "Limite de envios do código (vezes)",
+    "rateWindow": "Janela do limite do código (segundos)",
+    "serverError": "O fornecedor está temporariamente indisponível",
+    "signName": "Assinatura do SMS",
+    "tencent": "Tencent Cloud (QCloud)",
+    "testFailed": "O teste falhou",
+    "timeout": "O fornecedor não respondeu a tempo",
+    "tooFrequent": "Demasiados testes, tente novamente mais tarde",
+    "tplBind": "Código do modelo de associação",
+    "tplFindPass": "Código do modelo de recuperação da palavra-passe",
+    "tplRegister": "Código do modelo de registo",
+    "ttl": "Validade do código (segundos)"
+  },
+  "task": {
+    "claimed": "Resgatado",
+    "daily": "Tarefa diária",
+    "doing": "Em curso",
+    "notFound": "Não foi encontrada a tarefa a atualizar",
+    "novice": "Tarefa de iniciante"
+  },
+  "urlRule": {
+    "actor": "Detalhe do ator",
+    "art": "Detalhe do artigo",
+    "down": "Página de transferência",
+    "live": "Detalhe da transmissão",
+    "manga": "Detalhe da banda desenhada",
+    "mangaChapter": "Capítulo de banda desenhada",
+    "play": "Página de reprodução",
+    "role": "Detalhe da personagem",
+    "topic": "Detalhe do especial",
+    "type": "Página de categoria",
+    "vod": "Detalhe do vídeo",
+    "website": "Detalhe do site"
+  },
+  "user": {
+    "banned": "Banido",
+    "pending": "A aguardar ativação"
+  },
+  "vod": {
+    "batchPlayerFlag": "Identificador do leitor",
+    "batchPlayerServer": "Grupo de servidores de reprodução",
+    "copyrightOff": "Gestão de direitos desligada",
+    "copyrightOn": "Gestão de direitos ligada",
+    "director": "Realização",
+    "draft": "Rascunho",
+    "finished": "Concluído",
+    "hasRole": "Com personagens",
+    "nameRequired": "Introduza um nome",
+    "popularityInvalid": "A popularidade deve ser um inteiro decimal entre 0 e {max} (sem zeros à esquerda, sinal, ponto decimal, hexadecimal ou notação científica).",
+    "noRole": "Sem personagens",
+    "ongoing": "Em curso",
+    "purged": "{matched} correspondências, {updated} eliminados definitivamente",
+    "scheduled": "Agendado",
+    "trashed": "{matched} correspondências, {updated} movidos para a reciclagem",
+    "unknown": "Desconhecido"
+  },
+  "vodAuditRule": {
+    "autoPass": "Aprovar automaticamente",
+    "autoReject": "Rejeitar automaticamente",
+    "picEmpty": "Capa vazia",
+    "picInvalid": "Capa inválida",
+    "titleKeyword": "Palavra-chave do título",
+    "toReview": "Enviar para revisão"
+  },
+  "vodConfig": {
+    "importEmpty": "Não há nada para importar",
+    "importOk": "Importado com sucesso"
+  },
+  "vodplayfail": {
+    "handled": "Tratado",
+    "unhandled": "Por tratar"
+  },
+  "webpush": {
+    "batchSize": "Subscrições por lote",
+    "enabled": "Interruptor geral das notificações",
+    "enabledTip": "Desligado: o site não aceita subscrições nem envia notificações (igual a push.enable do v10); ligado: também é preciso configurar a chave pública",
+    "privateKey": "Chave privada VAPID",
+    "privateKeyTip": "A chave privada PEM codificada em base64 numa só linha; depois de configurada aparece com asteriscos e guardar sem alterar mantém o valor",
+    "publicKey": "Chave pública VAPID",
+    "publicKeyTip": "Codificação base64url do ponto EC bruto (65 bytes)",
+    "queued": "A aguardar envio",
+    "rateLimit": "Limite de frequência de subscrição (segundos)",
+    "rateLimitTip": "Cada IP só pode subscrever uma vez neste número de segundos; 0 = sem limite",
+    "running": "A enviar",
+    "stuckTimeout": "Limite para repor tarefas bloqueadas (segundos)",
+    "subject": "E-mail / site de contacto",
+    "subjectTip": "A declaração sub do VAPID, p. ex. mailto:admin{'@'}example.com"
+  },
+  "website": {
+    "dedupUnsupported": "O v11 ainda não permite remover duplicados de sites em lote; use a administração do v10 ou uma versão posterior",
+    "deleted": "{n} eliminados",
+    "noField": "Selecione pelo menos um campo para editar em lote",
+    "updated": "{n} atualizados"
+  }
+}

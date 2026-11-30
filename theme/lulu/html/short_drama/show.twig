@@ -1,0 +1,102 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+
+{% set shell_layout = 'immersive' %}
+{% set show_topnav = false %}
+{% set tab_active = 'shorts' %}
+
+{% set short_id = short_id|default('1') %}
+{% set items = items|default([]) %}
+{% set idx = short_index|default(0) %}
+{% set _ph = asset('images/placeholder/poster-1.svg') %}
+
+{% block title %}短视频 - {{ _doc_site }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-shorts.css') }}?v=1794762800">
+{% endblock %}
+
+{% block fragment %}
+{% if items|length == 0 %}
+<div class="k-sd"><p class="k-rail-empty">暂无内容</p><a class="k-sd__back" href="/short-drama">返回</a></div>
+{% else %}
+<div class="k-sd" data-k-sd data-k-short data-short-id="{{ short_id }}" data-index="{{ idx }}"
+     data-k-asset-base="{{ asset('images/placeholder/') }}">
+    <a class="k-sd__back" href="/short-drama" aria-label="返回短剧">
+        {% include 'lulu/html/widget/icon.twig' with {name:'chevronL', size:20} only %}
+    </a>
+
+    <div class="k-short__pager k-sd__pager" data-k-short-pager>
+        {% for it in items %}
+        {% set _pic = it.pic|default('') %}
+        {% set _src = _pic != '' ? _pic : _ph %}
+        {% set _active = loop.index0 == idx %}
+        <section class="k-short__slide k-sd__slide{% if _active %} is-active{% endif %}"
+                 data-k-short-slide
+                 data-vod-id="{{ it.id|default(0) }}"
+                 data-index="{{ loop.index0 }}"
+                 data-title="{{ it.title|default('')|e('html_attr') }}"
+                 data-ep="{{ it.ep|default('')|e('html_attr') }}"
+                 data-heat="{{ it.heat|default(0) }}"
+                 data-comment-count="{{ it.comment_count|default(0) }}">
+            <div class="k-sd__bg" style="background-image:url('{{ _src }}')" aria-hidden="true"></div>
+            <div class="k-sd__inner">
+                <div class="k-sd__frame k-short__stage">
+                    <img class="k-sd__media k-short__media" src="{{ _src }}" alt="{{ it.title|default('') }}" decoding="async" draggable="false">
+                    <video class="k-sd__video k-short__video short-drama-video"
+                           playsinline webkit-playsinline
+                           preload="metadata"
+                           poster="{{ _src }}"
+                           aria-label="短剧视频"></video>
+                    <button type="button" class="k-sd__play k-short__play" data-k-short-play aria-label="播放">
+                        {% include 'lulu/html/widget/icon.twig' with {name:'play', size:18} only %}
+                    </button>
+                    <button type="button" class="k-sd__fullscreen" data-k-short-fullscreen>
+                        {% include 'lulu/html/widget/icon.twig' with {name:'expand', size:13} only %} 全屏
+                    </button>
+                </div>
+                <div class="k-sd__meta">
+                    <h1 class="k-sd__title">{{ it.title|default('') }}</h1>
+                    <p class="k-sd__ep">{{ it.ep|default('') }}</p>
+                    <span class="k-sd__heat">热度 <span>{{ it.heat|default(0) }}</span></span>
+                </div>
+                <div class="k-sd__progress k-short__progress" role="progressbar" aria-label="播放进度" aria-valuenow="0">
+                    <span class="k-sd__progress-fill k-short__progress-fill"></span>
+                </div>
+            </div>
+        </section>
+        {% endfor %}
+    </div>
+
+    <div class="k-sd__switch k-short__switch" aria-label="上下切换">
+        <button type="button" data-k-short-prev aria-label="上一条">{% include 'lulu/html/widget/icon.twig' with {name:'chevronU', size:20} only %}</button>
+        <span class="k-sd__count" data-k-short-count>{{ idx + 1 }} / {{ items|length }}</span>
+        <button type="button" data-k-short-next aria-label="下一条">{% include 'lulu/html/widget/icon.twig' with {name:'chevronD', size:20} only %}</button>
+    </div>
+
+    {% set it0 = items[idx]|default(items[0]|default({})) %}
+    {% set _cc = it0.comment_count|default(0) %}
+    <aside class="k-sd__tools" aria-label="播放工具">
+        <button type="button" class="k-sd__tool" data-k-toggle="playlist" data-k-open="playlist-picker" aria-pressed="false" aria-label="片单">
+            {% include 'lulu/html/widget/icon.twig' with {name:'list', size:20} only %}<span>片单</span>
+        </button>
+        <button type="button" class="k-sd__tool" data-k-open="comment"
+                aria-label="评论 · {{ _cc }} 条" title="评论 · {{ _cc }} 条"
+                data-k-sd-comment-count="{{ _cc }}">
+            {% include 'lulu/html/widget/icon.twig' with {name:'chat', size:20} only %}
+            <span class="k-sd__badge" data-k-sd-badge aria-hidden="true"{% if _cc <= 0 %} hidden{% endif %}>{{ _cc }}</span>
+            <span>评论</span>
+        </button>
+        <button type="button" class="k-sd__tool" data-k-open="episodes" aria-label="选集" aria-expanded="false">
+            {% include 'lulu/html/widget/icon.twig' with {name:'listPlus', size:20} only %}
+            <span>选集</span>
+        </button>
+        <button type="button" class="k-sd__tool" data-k-open="source" aria-label="换源">
+            {% include 'lulu/html/widget/icon.twig' with {name:'refresh', size:20} only %}<span>换源</span>
+        </button>
+        <button type="button" class="k-sd__tool" data-k-sd-rate aria-label="倍数">
+            {% include 'lulu/html/widget/icon.twig' with {name:'gauge', size:20} only %}<span data-k-sd-rate-label>1.0X</span>
+        </button>
+    </aside>
+</div>
+{% endif %}
+{% endblock %}

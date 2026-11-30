@@ -1,0 +1,250 @@
+.mac-workspace {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: var(--mac-admin-header, #fff);
+  border: none;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.mac-workspace__hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  flex: 0 0 auto;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--mac-admin-line, #e8edf3);
+}
+
+.mac-workspace__hero-main {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  flex: 1 0 240px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.mac-workspace__hero-text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+/** 头部右侧区：分组标签 + 页面级次要动作 */
+.mac-workspace__hero-side {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
+}
+
+.mac-workspace__hero-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--mac-admin-brand-soft, #e4f8f0);
+  color: var(--mac-admin-brand-deep, #2db87d);
+  font-size: 18px;
+}
+
+.mac-workspace__hero-title {
+  margin: 0;
+  color: var(--mac-admin-ink, #1a2233);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.mac-workspace__hero-desc {
+  margin: 2px 0 0;
+  color: var(--mac-admin-muted, #64748b);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.mac-workspace__body {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.mac-workspace__sections {
+  flex: 0 0 152px;
+  min-width: 0;
+  padding: 12px 8px;
+  border-right: 1px solid var(--mac-admin-line, #e8edf3);
+  background: #fafbfc;
+  overflow: auto;
+}
+
+.mac-workspace__section-btn {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 36px;
+  margin: 0 0 2px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mac-admin-muted, #64748b);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color var(--mac-admin-duration-fast, 150ms) var(--mac-admin-ease),
+    background-color var(--mac-admin-duration-fast, 150ms) var(--mac-admin-ease);
+}
+
+.mac-workspace__section-btn:hover {
+  color: var(--mac-admin-ink, #1a2233);
+  background: #f0f3f7;
+}
+
+.mac-workspace__section-btn.is-active {
+  color: var(--mac-admin-brand-deep, #2db87d);
+  font-weight: 600;
+  background: var(--mac-admin-brand-soft, #e4f8f0);
+}
+
+.mac-workspace__form {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 20px 24px;
+  overflow: auto;
+  overflow-anchor: none;
+  background: #fff;
+  overscroll-behavior: contain;
+}
+
+.mac-workspace__aside {
+  flex: 0 0 260px;
+  min-width: 0;
+  padding: 20px 16px;
+  border-left: 1px solid var(--mac-admin-line, #e8edf3);
+  background: #fafbfc;
+  overflow: auto;
+}
+
+.mac-workspace__panel {
+  padding: 14px 16px;
+  border: 1px solid var(--mac-admin-line, #e8edf3);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.mac-workspace__panel--tips {
+  border-color: rgba(64, 204, 146, 0.22);
+  background: linear-gradient(180deg, #f6fdf9 0%, #fff 100%);
+}
+
+.mac-workspace__panel-title {
+  margin: 0 0 10px;
+  color: var(--mac-admin-ink, #1a2233);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mac-workspace__tips {
+  margin: 0;
+  padding: 0 0 0 16px;
+  color: var(--mac-admin-muted, #64748b);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.mac-workspace__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+  padding: 10px 20px;
+  border-top: 1px solid var(--mac-admin-line, #e8edf3);
+  background: #fff;
+}
+
+.mac-workspace__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mac-admin-muted, #64748b);
+  font-size: 12px;
+}
+
+.mac-workspace__status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--mac-admin-brand, #40cc92);
+}
+
+@media (max-width: 1100px) {
+  .mac-workspace__aside {
+    display: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .mac-workspace__hero {
+    gap: 10px 16px;
+  }
+
+  /*
+   * 分组标签现在包在 __hero-side 里（与页面级次要动作同排），窄屏下让这个「右侧区」
+   * 作为一个整体换到第二行；不能再对内部的 .mac-segment-tabs 设 order——那样会把
+   * headerExtra 里的按钮排到标签前面。
+   */
+  .mac-workspace__hero-side {
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+
+  .mac-workspace__hero-side :deep(.mac-segment-tabs) {
+    flex: 1 1 auto;
+    width: auto;
+    max-width: 100%;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .mac-workspace__sections {
+    display: none;
+  }
+
+  .mac-workspace__form {
+    padding: 16px;
+  }
+
+  .mac-workspace__bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mac-workspace__hero {
+    padding: 12px 16px;
+  }
+}

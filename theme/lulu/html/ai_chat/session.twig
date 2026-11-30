@@ -1,0 +1,82 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set nav_active = '' %}
+{% set tab_active = '' %}
+{% set show_topnav = false %}
+{% set hide_tabbar = true %}
+{% set page_title = site.name %}
+{% set _ok = session_ok|default(false) %}
+{% set _msgs = messages|default([]) %}
+{% set _sess = session|default({}) %}
+{% set _bar_title = _ok and _sess.title|default('') != '' ? _sess.title : site.name %}
+{% set _autoboot = _ok and _msgs|length == 1 and (_msgs[0].role|default('') == 'user') %}
+{% set _seed_q = _autoboot ? (_msgs[0].content|default('')|trim) : '' %}
+
+{% block title %}{{ _ok and _sess.title|default('') != '' ? _sess.title : T.t('ses_title', lang) }} - {{ _doc_site }}{% endblock %}
+
+{% block body_attrs %} data-boost data-k-no-modal-history{% endblock %}
+
+{% block head_extra %}{% if not _ok %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
+
+{% block fragment %}
+{% if _ok %}
+<div class="k-page k-ais k-ais--chat k-chat k-ais--session" data-k-chat data-k-chat-endpoint="/api/ai/chat" data-k-session-id="{{ session_id }}" data-k-chat-autoboot="{{ _autoboot ? '1' : '0' }}"{% if _seed_q != '' %} data-k-chat-seed-question="{{ _seed_q|e('html_attr') }}"{% endif %}>
+    <header class="k-page__bar k-ais__bar">
+        <div class="k-ais__bar-left">
+            <a class="k-ais__ctrl k-page__back k-ais__back" href="/" aria-label="{{ T.t('ais_home', lang) }}" title="{{ T.t('ais_home', lang) }}">
+                {% include 'lulu/html/widget/icon.twig' with {name:'chevronL', size:16} only %}
+            </a>
+        </div>
+        <h1 class="k-page__bar-title k-chat__brand">{{ _bar_title }}</h1>
+        <button type="button" class="k-ais__ctrl k-ais__edit" data-k-chat-new aria-label="{{ T.t('ais_new_chat', lang) }}" title="{{ T.t('ais_new_chat', lang) }}">{% include 'lulu/html/widget/icon.twig' with {name:'pen', size:15} only %}</button>
+    </header>
+
+    <section class="k-ais__page-body">
+        <div class="k-ais__thread k-chat__log" data-k-chat-log role="log" aria-live="polite">
+            {% if _msgs is empty %}
+            <div class="k-chat__empty" data-k-chat-empty>
+                <p class="k-chat__empty-title">{{ T.t('ses_empty', lang)|default('还没有消息') }}</p>
+                <p class="k-chat__empty-desc">{{ T.t('ses_empty_desc', lang)|default('在下方输入，继续这段对话') }}</p>
+            </div>
+            {% endif %}
+
+            {% if _msgs is not empty %}
+            <p class="k-chat__hydrate-hint" data-k-chat-hydrate-hint aria-live="polite">加载对话…</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <div class="k-ais__dock">
+        {% include 'lulu/html/widget/composer.twig' with {
+            as_form: true,
+            chat: true,
+            extra_class: 'k-ais__composer k-chat__form',
+            send_type: 'submit'
+        } %}
+    </div>
+
+    {% include 'lulu/html/ai_search/_overlays.twig' %}
+</div>
+{% else %}
+<div class="k-page k-ais k-ais--chat k-ais--session">
+    <header class="k-page__bar k-ais__bar">
+        <div class="k-ais__bar-left">
+            <a class="k-ais__ctrl k-page__back k-ais__back" href="/" aria-label="{{ T.t('ais_home', lang) }}" title="{{ T.t('ais_home', lang) }}">
+                {% include 'lulu/html/widget/icon.twig' with {name:'chevronL', size:16} only %}
+            </a>
+        </div>
+        <h1 class="k-page__bar-title">{{ site.name }}</h1>
+        <a class="k-ais__ctrl k-ais__edit k-ais__edit--link" href="/ai-chat" aria-label="{{ T.t('ais_new_chat', lang) }}" title="{{ T.t('ais_new_chat', lang) }}">{% include 'lulu/html/widget/icon.twig' with {name:'pen', size:15} only %}</a>
+    </header>
+    <section class="k-ais__page-body k-ais__page-body--center">
+        <div class="k-ses" role="status">
+            <span class="k-ses__icon" aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name:'alertTriangle', size:28} only %}</span>
+            <h2 class="k-ses__title">{{ T.t('ses_title', lang) }}</h2>
+            <p class="k-ses__desc">{{ T.t('ses_desc', lang) }}</p>
+            <a class="k-btn k-btn--ghost k-ses__back" href="/">{{ T.t('ses_back', lang) }}</a>
+        </div>
+    </section>
+</div>
+{% endif %}
+{% endblock %}

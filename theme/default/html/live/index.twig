@@ -1,0 +1,93 @@
+{% extends htmx_request ? 'default/html/layout/fragment.twig' : 'default/html/layout/base.twig' %}
+
+{% block title %}{{ theme_lang('title_live', '直播') }} - {{ site.name }}{% endblock %}
+
+{#- ：v10 `widget/seos.html` aid 131（「直播,电视直播,」+ 站点关键词） -#}
+{% block meta %}
+<meta name="keywords" content="{{ theme_lang('seo_live_keywords', '直播,电视直播') ~ (site_config().keywords|default('') != '' ? ',' ~ site_config().keywords|default('') : '') }}">
+<meta name="description" content="{{ site_config().description|default('') }}">
+{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/live-show.css') }}">
+{% endblock %}
+
+{% block body_attrs %} id="liveShowPage" class="live-show-body"{% endblock %}
+
+{% block content %}
+
+<div id="live_show_page" class="live-show">
+  <main class="live-show__main">
+    <div class="member-wrap">
+      <div class="container">
+        {% include 'default/html/widget/ads.twig' with {slot: 'all'} %}
+
+        {% set live_base = (lang == site.default_lang ? '' : '/' ~ lang) ~ '/live' %}
+        <header class="live-show__head">
+          <h1 data-lang="live/show_title" class="live-show__title">直播</h1>
+          {# ：分类标签（v10 live-show.js，默认选中第一个分类） #}
+          {% if live_categories|default([])|length > 0 %}
+          <div class="live-show__tabs" role="tablist" aria-label="直播分类" data-aria-label="ui_23744ac940">
+            {% for cate in live_categories %}
+            <a class="live-show__tab{% if cate.id == cate_id %} is-active{% endif %}" role="tab" aria-selected="{{ cate.id == cate_id ? 'true' : 'false' }}" data-cate-id="{{ cate.id }}" href="{{ live_base }}?cate_id={{ cate.id }}">{{ cate.name }}</a>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </header>
+
+        <div class="live-show__panel" data-state="grid">
+          {% if items|length > 0 %}
+          {#- 直播频道不在 type 表，没有 TypeCover；方向照旧读 theme.list_cover.live_default（v10 迁来的值） -#}
+          <ul class="live-show__grid {{ (theme('list_cover').live_default|default('v')) == 'h' ? 'mac-poster--h' : 'mac-poster--v' }}" role="list">
+            {% for item in items %}
+            <li class="live-show__item">
+              <a class="live-show__card" href="{{ url_live(item.id) }}" title="{{ item.name|e }}">
+                <span class="live-show__card-logo">
+                  {% if item.pic %}
+                  <img src="{{ item.pic|img_url }}" alt="{{ item.name|e }}" loading="lazy" decoding="async">
+                  {% else %}
+                  
+                  <span class="live-show__card-placeholder">{{ item.name|slice(0, 1) }}</span>
+                  {% endif %}
+                </span>
+                <p class="live-show__card-name">{{ item.name }}</p>
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <div class="live-show__status live-show__empty" role="status">
+            <div class="no-data">
+              <div class="nodata-img"></div>
+              <p data-lang="live/empty" class="nodata-txt">暂无直播频道</p>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        {% if pagination.total_pages > 1 %}
+        {% set paging = {
+          page_total: pagination.total_pages,
+          page_current: pagination.page,
+          page_prev: pagination.page > 1 ? pagination.page - 1 : 1,
+          page_next: pagination.page < pagination.total_pages ? pagination.page + 1 : pagination.total_pages,
+          page_url: live_base ~ '?' ~ (cate_id > 0 ? 'cate_id=' ~ cate_id ~ '&' : '') ~ 'page=__PAGE__',
+          pages: []
+        } %}
+        {% include 'default/html/widget/pagination.twig' %}
+        {% endif %}
+      </div>
+    </div>
+  </main>
+</div>
+
+{% endblock %}
+
+{#- ：首页「直播」以 HX-Request 抓本页卡片（home-sections.js 取 ul.vodlist li.vodlist_item），片段输出首页卡片形态、链接到频道详情 -#}
+{% block fragment %}
+<ul class="vodlist">
+  {% for item in items|default([]) %}
+  {% include 'default/html/widget/vod_box.twig' with {item: item, num: loop.index0, mid: 0, href: url_live(item.id)} %}
+  {% endfor %}
+</ul>
+{% endblock %}

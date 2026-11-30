@@ -1,0 +1,52 @@
+{
+    "template": "vod/detail",
+    "layout": "base",
+    "page_type": "detail",
+    "layout_mod": "detail",
+    "regions": {
+        "site_header": [
+            {
+                "component": "site_nav",
+                "props": {
+                    "max": 8,
+                    "show_search": true,
+                    "type_ids": []
+                }
+            }
+        ],
+        "hero": [],
+        "channel": [],
+        "content": [
+            {
+                "component": "vod_detail",
+                "props": {
+                    "show_intro": true
+                }
+            },
+            {
+                "component": "media_related_panel",
+                "props": {
+                    "title": "相关推荐",
+                    "title_lang": "string_xgtj",
+                    "num": 10,
+                    "by": "hits",
+                    "relation": true,
+                    "context": "detail"
+                }
+            }
+        ],
+        "sidebar": [],
+        "footer": [
+            {
+                "component": "site_footer",
+                "props": {
+                    "variant": "default",
+                    "copyright": "",
+                    "show_nav": true,
+                    "show_friends": true,
+                    "logo": ""
+                }
+            }
+        ]
+    }
+}

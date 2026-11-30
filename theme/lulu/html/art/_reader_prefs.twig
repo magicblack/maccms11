@@ -1,0 +1,186 @@
+<div class="lulu-reader-paper" id="lulu-reader-paper" data-lulu-reader-paper hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lulu-reader-paper-title">
+  <button type="button" class="lulu-reader-paper__mask" data-lulu-paper-mask tabindex="-1" aria-label="关闭"></button>
+  <div class="lulu-reader-paper__sheet">
+    <header class="lulu-reader-paper__head">
+      <h2 id="lulu-reader-paper-title" class="lulu-reader-paper__title">纸张</h2>
+      <button type="button" class="lulu-reader-paper__close" data-lulu-paper-close>关闭</button>
+    </header>
+    <div class="lulu-reader-paper__options" role="list">
+      <button type="button" class="lulu-reader-paper__option" data-lulu-paper-theme="day" role="listitem">
+        <span class="lulu-reader-paper__swatch" data-paper="day"></span>
+        <span>浅色</span>
+      </button>
+      <button type="button" class="lulu-reader-paper__option" data-lulu-paper-theme="paper" role="listitem">
+        <span class="lulu-reader-paper__swatch" data-paper="paper"></span>
+        <span>米色</span>
+      </button>
+      <button type="button" class="lulu-reader-paper__option" data-lulu-paper-theme="green" role="listitem">
+        <span class="lulu-reader-paper__swatch" data-paper="green"></span>
+        <span>护眼</span>
+      </button>
+      <button type="button" class="lulu-reader-paper__option" data-lulu-paper-theme="night" role="listitem">
+        <span class="lulu-reader-paper__swatch" data-paper="night"></span>
+        <span>夜间</span>
+      </button>
+    </div>
+  </div>
+</div>
+<script data-lulu-reader-prefs-script>
+(function () {
+  var THEME_KEY = 'lulu-reader-theme';
+  var FONT_KEY = 'lulu-reader-font';
+  var FONTS = [14, 16, 18, 20, 22, 24];
+  var THEMES = { day: 1, paper: 1, green: 1, night: 1 };
+  function rootEl() { return document.querySelector('.novel-reader-page'); }
+  function mount(el) {
+    if (!el) return el;
+    document.querySelectorAll('body > [data-lulu-reader-paper]').forEach(function (n) { if (n !== el) n.remove(); });
+    if (el.parentElement !== document.body) document.body.appendChild(el);
+    return el;
+  }
+  function sheet(root) {
+    return (root && root.querySelector('[data-lulu-reader-paper]')) || document.querySelector('body > [data-lulu-reader-paper]');
+  }
+  function applyTheme(root, theme) {
+    if (!root || !THEMES[theme]) return;
+    root.setAttribute('data-lulu-reader-theme', theme);
+    var opts = root.querySelectorAll('[data-lulu-paper-theme]');
+    for (var i = 0; i < opts.length; i++) {
+      var on = opts[i].getAttribute('data-lulu-paper-theme') === theme;
+      opts[i].classList.toggle('is-active', on);
+      opts[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+  function applyFont(root, size) {
+    if (!root) return;
+    if (FONTS.indexOf(size) < 0) size = 18;
+    root.style.setProperty('--lulu-reader-font', size + 'px');
+    root.setAttribute('data-lulu-reader-font', String(size));
+    var dec = root.querySelector('[data-lulu-font-step="-1"]');
+    var inc = root.querySelector('[data-lulu-font-step="1"]');
+    if (dec) {
+      if (size <= FONTS[0]) dec.setAttribute('aria-disabled', 'true');
+      else dec.removeAttribute('aria-disabled');
+      dec.classList.toggle('is-disabled', size <= FONTS[0]);
+    }
+    if (inc) {
+      if (size >= FONTS[FONTS.length - 1]) inc.setAttribute('aria-disabled', 'true');
+      else inc.removeAttribute('aria-disabled');
+      inc.classList.toggle('is-disabled', size >= FONTS[FONTS.length - 1]);
+    }
+  }
+  function currentFont(root) {
+    var n = parseInt(root && root.getAttribute('data-lulu-reader-font'), 10);
+    return FONTS.indexOf(n) >= 0 ? n : 18;
+  }
+  function setPaperOpen(root, open) {
+    if (!root) return;
+    var d = mount(sheet(root));
+    if (!d) return;
+    if (open) {
+      if (window.__luluTocSetOpen) window.__luluTocSetOpen(root, false);
+      d.hidden = false;
+      void d.offsetWidth;
+      d.classList.add('is-open');
+      d.setAttribute('aria-hidden', 'false');
+      d.removeAttribute('inert');
+    } else {
+      d.classList.remove('is-open');
+      d.setAttribute('aria-hidden', 'true');
+      d.setAttribute('inert', '');
+      window.setTimeout(function () {
+        if (!d.classList.contains('is-open')) d.hidden = true;
+      }, 300);
+    }
+    var btn = root.querySelector('[data-lulu-paper-open]');
+    if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  window.__luluPaperSetOpen = setPaperOpen;
+  function updateProgress() {
+    var root = rootEl();
+    if (!root) return;
+    var label = root.querySelector('[data-lulu-reader-progress]');
+    var body = root.querySelector('.novel-reader-page__body');
+    if (!label || !body) return;
+    var header = root.querySelector('.lulu-novel-compact');
+    var bar = root.querySelector('.lulu-novel-reader__bar');
+    var headerH = header ? header.getBoundingClientRect().height : 0;
+    var barH = bar ? bar.getBoundingClientRect().height : 0;
+    var rect = body.getBoundingClientRect();
+    var readable = body.offsetHeight - (window.innerHeight - headerH - barH);
+    var pct;
+    if (readable <= 0) pct = 100;
+    else pct = Math.round(100 * Math.min(1, Math.max(0, (headerH - rect.top) / readable)));
+    label.textContent = pct + '%';
+  }
+  function init() {
+    var root = rootEl();
+    if (!root) return;
+    var theme = 'paper';
+    var font = 18;
+    try {
+      var saved = localStorage.getItem(THEME_KEY);
+      if (saved && THEMES[saved]) theme = saved;
+      var fs = parseInt(localStorage.getItem(FONT_KEY), 10);
+      if (FONTS.indexOf(fs) >= 0) font = fs;
+    } catch (e) {}
+    mount(sheet(root));
+    applyTheme(root, theme);
+    applyFont(root, font);
+    updateProgress();
+  }
+  function onClick(e) {
+    var t = e.target && e.target.closest ? e.target : null;
+    if (!t || !t.closest) return;
+    var root = rootEl();
+    if (!root) return;
+    var openBtn = t.closest('[data-lulu-paper-open]');
+    if (openBtn && root.contains(openBtn)) {
+      e.preventDefault();
+      e.stopPropagation();
+      var d = sheet(root);
+      setPaperOpen(root, !(d && d.classList.contains('is-open')));
+      return;
+    }
+    var closeBtn = t.closest('[data-lulu-paper-close]');
+    var mask = t.closest('[data-lulu-paper-mask]');
+    if (closeBtn || mask) {
+      e.preventDefault();
+      setPaperOpen(root, false);
+      return;
+    }
+    var opt = t.closest('[data-lulu-paper-theme]');
+    if (opt) {
+      var theme = opt.getAttribute('data-lulu-paper-theme');
+      applyTheme(root, theme);
+      try { localStorage.setItem(THEME_KEY, theme); } catch (e2) {}
+      setPaperOpen(root, false);
+      return;
+    }
+    var stepBtn = t.closest('[data-lulu-font-step]');
+    if (stepBtn && root.contains(stepBtn) && stepBtn.getAttribute('aria-disabled') !== 'true') {
+      e.preventDefault();
+      var step = parseInt(stepBtn.getAttribute('data-lulu-font-step'), 10) || 0;
+      var next = currentFont(root) + (step * 2);
+      if (FONTS.indexOf(next) < 0) return;
+      applyFont(root, next);
+      try { localStorage.setItem(FONT_KEY, String(next)); } catch (e3) {}
+    }
+  }
+  function onKey(e) {
+    if (e.key !== 'Escape') return;
+    var root = rootEl();
+    if (root) setPaperOpen(root, false);
+  }
+  init();
+  if (!window.__luluReaderPrefsBound) {
+    window.__luluReaderPrefsBound = 1;
+    document.addEventListener('click', onClick, true);
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('scroll', updateProgress, { capture: true, passive: true });
+    window.addEventListener('resize', updateProgress);
+  } else {
+    updateProgress();
+  }
+})();
+</script>

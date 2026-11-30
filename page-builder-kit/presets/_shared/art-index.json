@@ -1,0 +1,44 @@
+{
+    "template": "art/index",
+    "layout": "base",
+    "page_type": "list",
+    "layout_mod": "novel-home",
+    "regions": {
+        "site_header": [
+            {
+                "component": "site_nav",
+                "props": {
+                    "max": 8,
+                    "show_search": true,
+                    "type_ids": []
+                }
+            }
+        ],
+        "hero": [],
+        "channel": [],
+        "content": [
+            {
+                "component": "novel_catalog",
+                "props": {
+                    "num": 20,
+                    "default_by": "time",
+                    "show_search": true,
+                    "show_count": true
+                }
+            }
+        ],
+        "sidebar": [],
+        "footer": [
+            {
+                "component": "site_footer",
+                "props": {
+                    "variant": "default",
+                    "copyright": "",
+                    "show_nav": true,
+                    "show_friends": true,
+                    "logo": ""
+                }
+            }
+        ]
+    }
+}

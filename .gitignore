@@ -1,0 +1,64 @@
+*.log
+.env
+/VERSION
+composer.phar
+.DS_Store
+Thumbs.db
+/.idea
+/.vscode
+/vendor
+/.settings
+/.buildpath
+/.project
+/runtime
+/.php-cs-fixer.cache
+# 发布包自带的文件完整性清单（docker/release/release.sh 构建期生成，issue #838），不进库
+/integrity-manifest.json
+/admin-ui/node_modules
+/admin-ui/dist
+/admin-ui/scripts/
+
+# admin-ui 本地对接/计划文档，不进库
+/admin-ui/docs/
+
+# admin-ui build 产物（构建与发布分离，不进库）
+/public/admin-ui/
+
+# 后台界面入口目录（阶段 18O：后台界面入口改为 /admin/，服务端从
+# public/admin/index.html 读取），构建产物，同上不进库
+/public/admin/
+
+# 部署编排与发布脚本的真实配置与密钥（#79）：仓库只带 *.example
+/docker/.env
+/docker/.env.worktree
+/docker/release/release.env
+/docker/release/kanju/release.env
+/docker/release/official/release.env
+/docker/secrets/*.env
+
+# Pi / 本机 Telegram 通知凭据（仓库只带 telegram.env.example）
+/scripts/telegram.env
+
+# issue #840：发布构建复制进来的契约（见 app/common/util/ContractFiles.php），不入库
+/app/common/resource/contracts/
+
+# 本地造数/ republish 等一次性脚本，仅容器或本机执行，不进库
+/_scratch/
+
+# 从前台 asset 挪出的未挂载素材（本地归档，不进库）
+/_unused-lulu-assets/
+
+# issue #1120：内建主题包 Twig 预编译产物（php think theme:compile 构建期生成，随发布包分发），不进库
+/app/common/resource/twig-cache/
+
+
+
+# Pi 任务状态巡查：本地任务清单与缓存不入库（模板见 manifest.example.json）
+/scripts/pi-task-status/manifest.json
+/scripts/pi-task-status/__pycache__/
+
+# 本地素材归档（不进主题运行态，不入库）
+/_materials/
+
+# Playwright CLI 本地快照/控制台日志，不入库
+.playwright-cli/

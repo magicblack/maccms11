@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="{{ lang|default(site.default_lang) }}"{% if lang is defined and lang %} data-lang-routed="1"{% endif %}>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=EmulateIE10">
+<meta name="renderer" content="webkit|ie-comp|ie-stand">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}{{ site.name }}{% endblock %}</title>
+{{ theme_lang_meta() }}
+{% block meta %}{% endblock %}
+{% if page is defined and page.canonical is defined %}
+<link rel="canonical" href="{{ page.canonical }}">
+{% endif %}
+{% if page is defined and page.alternates is defined %}
+{% for alt in page.alternates %}
+<link rel="alternate" hreflang="{{ alt.lang }}" href="{{ alt.href }}">
+{% endfor %}
+{% endif %}
+{% block head_extra %}{% endblock %}
+{% include 'default/html/widget/webapp_head.twig' %}
+<link rel="stylesheet" href="/theme/default/asset/css/iconfont-alicdn.css">
+{% block head_early_css %}
+<link rel="stylesheet" href="/theme/default/asset/css/public-head-early.css">
+{% endblock %}
+<link rel="stylesheet" href="/theme/default/asset/css/black.css" id="macThemeDarkSheet" disabled>
+<link rel="stylesheet" href="/theme/default/asset/css/notify-bell.css">
+<link rel="stylesheet" href="/theme/default/asset/css/user-profile-card.css">
+{% block head_main_css %}
+<link rel="stylesheet" href="/theme/default/asset/css/public-head-main.css">
+{% endblock %}
+<link rel="stylesheet" href="/theme/default/asset/css/mac-pop-sheets.css">
+<link rel="stylesheet" href="/theme/default/asset/css/auth-ui.css">
+<link rel="stylesheet" href="/theme/default/asset/css/head.css">
+<link rel="stylesheet" href="/theme/default/asset/css/foot.css">
+<link rel="stylesheet" href="/theme/default/asset/css/paging.css">
+{% block page_css %}{% endblock %}
+<link rel="stylesheet" href="/theme/default/asset/css/cover-direction.css">
+
+{% include 'default/html/widget/poster_cover_vars.twig' %}
+
+<style>@media (max-width:819.98px){html{font-size:40px!important}}@media (min-width:820px){.extra-fab,.am-share{display:none!important}}</style>
+<script src="/theme/default/js/jquery.js"></script>
+{% include 'default/html/widget/maccms_global.twig' %}
+{% include 'default/html/widget/theme_override.twig' %}
+{#- v10 `public/include.html:79-80`：后台「自定义头部代码」原样输出（仅管理员可配置） -#}
+{% if theme('head').text|default('') != '' %}
+{{ theme('head').text|raw }}
+{% endif %}
+</head>
+<body{% block body_attrs %}{% endblock %}>
+{% include 'default/html/widget/global_iframe.twig' %}
+<script>
+(function(){
+    function readCookie(n){var m=document.cookie.match(new RegExp('(?:^|;\\s*)'+n+'=([^;]*)'));return m?decodeURIComponent(m[1].replace(/\+/g,' ')):'';}
+    function macThemeIsDark(v){
+        if(v==='black')return true;
+        if(v==='white')return false;
+        return {{ (theme('color') is defined and theme('color')['ms'] is defined ? theme('color')['ms'] : 'white')|json_encode|raw }}==='black';
+    }
+    function apply(){
+        var v=String(readCookie('mystyle')||'').trim();
+        var dark=macThemeIsDark(v);
+        document.body.classList.toggle('bstem',dark);
+        var sheet=document.getElementById('macThemeDarkSheet');
+        if(sheet)sheet.disabled=!dark;
+        
+        var i,ws=document.querySelectorAll('.white_logo'),bs=document.querySelectorAll('.black_logo');
+        for(i=0;i<ws.length;i++)ws[i].style.display=dark?'none':'';
+        for(i=0;i<bs.length;i++)bs[i].style.display=dark?'':'none';
+    }
+    apply();
+    window.macSyncThemeUi=apply;
+})();
+</script>
+<div id="topnav" class="site-head-wrap" data-mac-url-plays="/user/plays">
+{% block header %}
+{% include 'default/html/widget/header.twig' %}
+{% endblock %}
+</div>
+
+<script src="/theme/default/js/module-head.js"></script>
+<main class="site-main">
+{% block content %}{% endblock %}
+</main>
+
+{% block friend_link %}<div class="show-pc" style="width:30rem;max-width:100%;margin:0 auto;">{% include 'default/html/widget/friend_link.twig' %}</div>{% endblock %}
+
+<div class="foot foot_nav clearfix">
+{% block footer %}
+{% include 'default/html/widget/footer.twig' %}
+{% endblock %}
+</div>
+{#- v10 `public/foot.html`：底部浮动、对联、站点统计代码三处全站广告 -#}
+{% include 'default/html/widget/ads.twig' with {slot: 'bottom'} %}
+{% include 'default/html/widget/ads.twig' with {slot: 'double'} %}
+{% include 'default/html/widget/ads.twig' with {slot: 'sitejs'} %}
+<script src="/theme/default/js/jquery.cookie.js"></script>
+<script src="/theme/default/js/jquery.i18n.properties-1.0.9.js"></script>
+<script src="/theme/default/js/lang-switch.js"></script>
+
+<script src="/theme/default/js/lazy-vanilla.js"></script>
+<script defer src="/theme/default/js/vendor-lottie.js"></script>
+<script defer src="/theme/default/js/mac-logo-lottie.js"></script>
+<script defer src="/theme/default/js/foot-hlstem.js"></script>
+
+{# 防连点公共模块（window.MacDebounce）：上传 / 提交 / 支付脚本依赖它，须同步、先于它们加载 #}
+<script src="/static/js/mac-debounce.js"></script>
+<script src="/theme/default/js/mac-user-auth.js"></script>
+<script defer src="/theme/default/js/mac-user-head.js"></script>
+<script src="/theme/default/js/mac-confirm.js"></script>
+
+<script defer src="/theme/default/js/notify-bell-api.js"></script>
+<script defer src="/theme/default/js/mac-social-realtime.js"></script>
+<script defer src="/theme/default/js/popedom-unlock.js"></script>
+<script>jQuery(function(){if(typeof window.macSyncThemeUi==='function'){window.macSyncThemeUi();}});</script>
+<script src="/theme/default/js/foot-expand.js"></script>
+<script defer src="/theme/default/js/pwa-register.js"></script>
+<script defer src="/theme/default/js/pc-search-drop.js"></script>
+<script defer src="/theme/default/js/search-history.js"></script>
+
+<script defer src="/theme/default/js/digg.js"></script>
+<script defer src="/theme/default/js/mac-counter.js"></script>
+
+<script defer src="/theme/default/js/mac-ulog-fav.js?v=2026100603"></script>
+
+<script defer src="/theme/default/js/mac-ulog-set.js"></script>
+
+<script defer src="/theme/default/js/rating-score.js"></script>
+<script>
+if(typeof window.waitForMAC==='undefined'){
+    window.waitForMAC=function(cb){
+        if(typeof window.MAC!=='undefined'){cb();}
+        else{setTimeout(function(){window.waitForMAC(cb);},50);}
+    };
+}
+</script>
+<script>
+jQuery(function(){
+    function setThemeCookie(v){document.cookie='mystyle='+v+';path=/;max-age=31536000';}
+    jQuery('#black').on('click',function(){
+        setThemeCookie('black');
+        jQuery('#black').addClass('hide');
+        jQuery('#white').removeClass('hide');
+        if(typeof window.macSyncThemeUi==='function')window.macSyncThemeUi();
+    });
+    jQuery('#white').on('click',function(){
+        setThemeCookie('white');
+        jQuery('#white').addClass('hide');
+        jQuery('#black').removeClass('hide');
+        if(typeof window.macSyncThemeUi==='function')window.macSyncThemeUi();
+    });
+    var isDark=document.body.classList.contains('bstem');
+    if(isDark){jQuery('#black').addClass('hide');jQuery('#white').removeClass('hide');}
+    jQuery('.head_menu_b .menu').on('click',function(){
+        var m=document.getElementById('allMenu');
+        if(m)m.style.display=m.style.display==='none'?'':'none';
+    });
+});
+</script>
+{% block scripts %}{% endblock %}
+
+{% include 'default/html/widget/chrome.twig' %}
+
+<script>
+jQuery(function(){
+    jQuery(document).on('click','[data-href]',function(e){
+        if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+        if(jQuery(e.target).closest('a[href]').length)return;
+        var u=this.getAttribute('data-href');
+        if(u)location.href=(window.macPath || String)(u);
+    });
+
+        // sort（控制器不传），所以在这里按地址栏的 order 参数回写高亮，刷新/直达
+    // 带 order 的链接时排序条也是对的。
+    var order=(location.search.match(/[?&]order=([^&]*)/)||[])[1]||'time';
+    jQuery('.mac-catalog-filter-head__sort li').each(function(){
+        var o=jQuery(this).find('[data-order]').attr('data-order');
+        jQuery(this).toggleClass('hl_fl',o===order);
+    });
+
+    // 翻页链接带上当前 order，避免翻到第二页就掉回默认排序；btns_disad 的链接
+    // （首页的上一页、末页的下一页）不响应。
+    jQuery(document).on('click','[data-page-nav]',function(e){
+        if(this.classList.contains('btns_disad'))return;
+        if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+        e.preventDefault();
+        var u=new URL(location.href);
+        u.searchParams.set('page',String((parseInt(u.searchParams.get('page')||'1',10)||1)+parseInt(this.getAttribute('data-page-nav'),10)));
+        location.href=(window.macPath || String)(u.toString());
+    });
+});
+</script>
+{# ：站点统计代码。写入时已按统计片段文法校验（AnalyticsCode），所以可以 raw。 #}
+{% set _analytics = site_config()['analytics_code']|default('') %}{% if _analytics %}{{ _analytics|raw }}{% endif %}
+</body>
+</html>

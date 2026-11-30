@@ -1,0 +1,33 @@
+{% set _cms_icons = ads_visible() ? ad_slot_rows('icon1') : [] %}
+{% set _icon_ads = _cms_icons|filter(a => a.image|default('') != '') %}
+{% if _icon_ads|length > 0 %}
+<section class="vv-ad-slot video-player-page__icon-ads lulu-play__icon-ads" data-slot-code="播放_图标轮播" data-size-preset="square" data-aspect-ratio="1" aria-label="播放_图标轮播" data-lulu-play-icons>
+  <div class="vv-horizontal-scroller vv-ad-horizontal lulu-play__icon-scroller" data-play-ad-scroller tabindex="0" role="region" aria-label="横滑广告列表，聚焦或悬停暂停轮播" onpointerdown="this.focus()">
+    <div class="lulu-play-icon-loop">
+      {% for segment in 0..1 %}
+      <div class="lulu-play-icon-loop__group"{% if segment == 0 %} role="list"{% else %} aria-hidden="true" inert{% endif %}>
+        {% for ad in _icon_ads %}
+        {% set _href = ad.url|default('') %}
+        {% set _raw = ad.text|default(ad.note|default('')) %}
+        {% set _label = (_raw != '' and '推广位' not in _raw and '横幅' not in _raw) ? _raw : '广告' %}
+        {% set _img = ad.image|img_url %}
+        <div class="vv-horizontal-scroller__item vv-ad-horizontal__item lulu-play__icon-item"{% if segment == 0 %} role="listitem"{% endif %}>
+          <article class="vv-ad-card vv-ad-card--ratio lulu-ad-card lulu-ad-card--square" data-aspect-ratio="1">
+            <a class="vv-ad-card__action lulu-ad-card__action" href="{{ _href != '' ? _href : '#' }}"{% if _href != '' %} target="_blank" rel="noopener noreferrer sponsored" data-external-browser-link{% endif %} aria-label="{{ _label }}">
+              <span class="vv-ad-card__media lulu-ad-card__media" style="aspect-ratio:1/1">
+                <span class="vv-image vv-image--loaded vv-ad-card__image" data-state="loaded">
+                  <img class="vv-image__element lulu-ad-card__img" src="{{ _img }}" alt="{{ _label }}" width="200" height="200" loading="eager" decoding="async">
+                </span>
+                <span class="vv-ad-card__badge lulu-ad-card__badge">广告</span>
+              </span>
+              <strong class="vv-ad-card__title lulu-ad-card__title">{{ _label }}</strong>
+            </a>
+          </article>
+        </div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

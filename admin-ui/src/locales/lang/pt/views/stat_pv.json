@@ -1,0 +1,18 @@
+{
+  "title": "Registros de PV",
+  "memberId": "ID de membro",
+  "visitorId": "ID de visitante",
+  "route": "Rota",
+  "columnRoute": "Rota",
+  "columnContent": "Conteúdo",
+  "columnVisitor": "ID de visitante",
+  "columnUserId": "ID de membro",
+  "columnStay": "Permanência (ms)",
+  "columnPrevPath": "Caminho anterior",
+  "columnReferer": "Referente",
+  "columnTime": "Hora",
+  "totalCount": "{n} registros no total",
+  "rangeRequired": "Selecione um intervalo de tempo",
+  "rangeInvalid": "Intervalo de tempo inválido",
+  "rangeTooLong": "O intervalo não pode exceder {n} dias"
+}

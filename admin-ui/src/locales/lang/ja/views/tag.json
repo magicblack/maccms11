@@ -1,0 +1,13 @@
+{
+  "tagManage": "タグ管理",
+  "searchTagName": "タグ名を検索",
+  "deleteCheck": "選択者を削除",
+  "tagName": "タグ名",
+  "k373f31": "参照数",
+  "pleaseFillTagName": "タグ名を入力してください",
+  "confirmDeleteSelectedTag": "選択したタグを削除しますか？",
+  "editTag": "タグ編集",
+  "addTag": "タグ追加",
+  "total": "合計 {n} 件",
+  "confirmDeleteTag": "タグ「{name}」を削除しますか？"
+}

@@ -1,0 +1,13 @@
+{% set _logo = theme('logo')|default({}) %}
+{% set _w = _logo.wpic|default('')|trim %}
+{% set _b = _logo.bpic|default('')|trim %}
+{% set _src_dark = _w != '' ? (_w|img_url) : asset('images/brand/logo-white.png') %}
+{% set _src_light = _b != '' ? (_b|img_url) : asset('images/brand/logo-black.png') %}
+{% set _sz = size|default(28) %}
+{% set _extra = class|default('')|trim %}
+{% if only_dark|default(false) %}
+<img{% if _extra != '' %} class="{{ _extra }}"{% endif %} src="{{ _src_dark }}" alt="" width="{{ _sz }}" height="{{ _sz }}" decoding="async">
+{% else %}
+<img class="k-brand__mark k-brand__mark--dark{% if _extra != '' %} {{ _extra }}{% endif %}" src="{{ _src_dark }}" alt="" width="{{ _sz }}" height="{{ _sz }}" decoding="async">
+<img class="k-brand__mark k-brand__mark--light{% if _extra != '' %} {{ _extra }}{% endif %}" src="{{ _src_light }}" alt="" width="{{ _sz }}" height="{{ _sz }}" decoding="async">
+{% endif %}

@@ -1,0 +1,164 @@
+{#- PB theme_ads：镜像 default widget/ads.twig，读 ThemeDisplay ads/ad_slots。
+    props.slot ∈ all/vod_w/vod_r/art_w/art_r/double/play/search_v/banner1/icon1/bottom/sitejs
+    props.marquee（icon1）跑马灯；样式见同目录 style.css，勿链 default asset。
+    读路径：theme('ads') / ads_visible() / ad_slot_rows() / ad_code_html() / ad_double_html() / ad_slot_html()，
+    禁止自解析 JSON。广告位支持「代码或图片」：代码优先、图片兜底（见 ThemeAdsService::codeOrPicHtml）。 -#}
+{% set p = props|default({}) %}
+{% set _slot = p.slot|default(slot|default('')) %}
+{% set _marquee = p.marquee|default(marquee|default(false)) %}
+{% set _ads = theme('ads') %}
+{% set _on = ads_visible() %}
+{% set _all_html = _slot == 'all' ? ad_code_html('all') : '' %}
+{% set _vod_w_html = _slot == 'vod_w' ? ad_code_html('vod_w') : '' %}
+{% set _vod_r_html = _slot == 'vod_r' ? ad_code_html('vod_r') : '' %}
+{% set _art_w_html = _slot == 'art_w' ? ad_code_html('art_w') : '' %}
+{% set _art_r_html = _slot == 'art_r' ? ad_code_html('art_r') : '' %}
+
+{% if _slot == 'all' %}
+  {#- 与 default 一致：全站开关 + VIP 隐藏 -#}
+  {% if _on and _ads.all.btn|default(false) and _all_html != '' %}
+<div class="pannel ads_all clearfix" data-component="theme_ads" data-slot="all">
+  <div class="ads ads_w">{{ _all_html|raw }}</div>
+</div>
+  {% endif %}
+{% elseif _slot == 'vod_w' %}
+  {% if _on and _ads.vod_w.btn|default(false) and _vod_w_html != '' %}
+<div class="pannel ads_box clearfix" data-component="theme_ads" data-slot="vod_w">
+  <div class="ads ads_w">{{ _vod_w_html|raw }}</div>
+</div>
+  {% endif %}
+{% elseif _slot == 'art_w' %}
+  {% if _on and _ads.art_w.btn|default(false) and _art_w_html != '' %}
+<div class="ads_art clearfix" style="margin: 0.2rem 0;" data-component="theme_ads" data-slot="art_w">
+  <div class="ads ads_w">{{ _art_w_html|raw }}</div>
+</div>
+  {% endif %}
+{% elseif _slot == 'vod_r' %}
+  {% if _on and _ads.vod_r.btn|default(false) and _vod_r_html != '' %}
+<div class="pannel clearfix" data-component="theme_ads" data-slot="vod_r">
+  <div class="ads right_ads">{{ _vod_r_html|raw }}</div>
+</div>
+  {% endif %}
+{% elseif _slot == 'art_r' %}
+  {% if _on and _ads.art_r.btn|default(false) and _art_r_html != '' %}
+<div class="ads_rbox hidden_xs hidden_mi" data-component="theme_ads" data-slot="art_r">
+  <div class="pannel ads_rmk clearfix">
+    <div class="ads_rmkc"><div class="ads right_ads">{{ _art_r_html|raw }}</div></div>
+  </div>
+</div>
+  {% endif %}
+{% elseif _slot == 'double' %}
+  {#- 对联左右各一张图（`ad_double_html()`：代码优先 → 本侧图片 → 公共图片） -#}
+  {% set _double_left = _slot == 'double' ? ad_double_html('left') : '' %}
+  {% set _double_right = _slot == 'double' ? ad_double_html('right') : '' %}
+  {% if _on and _ads.double.btn|default(false) and (_double_left != '' or _double_right != '') %}
+{% if _double_left != '' %}
+<div id="LeftDiv" class="hl_ads_double" data-component="theme_ads" data-slot="double" style="width: {{ _ads.double.w|default('') ?: '100px' }};height: {{ _ads.double.h|default('') ?: '300px' }};">
+<a class="close_ads_lbtn" href="javascript:void(0)" aria-label="关闭" data-lang-aria-label="string_close"><span aria-hidden="true">&times;</span></a>
+{{ _double_left|raw }}
+</div>
+{% endif %}
+{% if _double_right != '' %}
+<div id="RightDiv" class="hl_ads_double" style="width: {{ _ads.double.w|default('') ?: '100px' }};height: {{ _ads.double.h|default('') ?: '300px' }};">
+<a class="close_ads_rbtn" href="javascript:void(0)" aria-label="关闭" data-lang-aria-label="string_close"><span aria-hidden="true">&times;</span></a>
+{{ _double_right|raw }}
+</div>
+{% endif %}
+  {% endif %}
+{% elseif _slot == 'play' %}
+  {% if _on and _ads.play.btn|default(false) %}
+{#- PB：PC/移动双图走 ad_pic_html；样式在同目录 style.css -#}
+{% set _play_pic_html = ad_pic_html(_ads.play.pic|default(''), _ads.play.pic_mobile|default(''), '', _ads.play.title|default('')) %}
+<div class="pb-theme-ads-play" data-component="theme_ads" data-slot="play">
+  <a target="_blank" rel="nofollow" href="{{ _ads.play.link|default('') }}" title="{{ _ads.play.title|default('') }}">
+    <span class="pb-theme-ads-play__pic">{{ _play_pic_html|raw }}{% if _ads.play.tbtn|default(false) %}<span class="pb-theme-ads-play__tip" data-lang="string_ads_gg">广告</span>{% endif %}</span>
+    <span class="pb-theme-ads-play__text">
+      <strong>{{ _ads.play.title|default('') }}</strong>
+      <em data-lang="string_ads_sbkk">随便看看</em>
+    </span>
+  </a>
+</div>
+  {% endif %}
+{% elseif _slot == 'banner1' %}
+  {#- #1484：default 根字号 40px，30rem 正好是 1200px 主栏；PB 根字号 16px，照搬 30rem 只有 480px。PB 用主栏变量封顶并居中（挂在主栏外时也不超出主栏） -#}
+  {% if _on %}
+  {% for _row in ad_slot_rows('banner1') %}
+{% set _banner_h = _row.height|default('')|trim %}
+{% set _banner_pic = ad_pic_html(_row.image|default(''), _row.image_mobile|default(''), '', _row.note ?: theme_lang('string_ads_gg', '广告'), _banner_h) %}
+<div class="pannel ads_all clearfix pb-theme-ads-banner1" data-component="theme_ads" data-slot="banner1" style="width:100%;max-width:var(--wrap, 1400px);margin:0 auto;">
+  <div class="ads ads_w">
+    <a class="pb-theme-ads-banner1__link" href="{{ _row.url }}" target="_blank" rel="nofollow" title="{{ _row.note ?: '广告' }}"{% if not _row.note %} data-title="string_ads_gg"{% endif %}>
+      <span class="pb-theme-ads-banner1__img">{{ _banner_pic|raw }}</span>
+    </a>
+  </div>
+</div>
+  {% endfor %}
+  {% endif %}
+{% elseif _slot == 'icon1' %}
+  {% set _icons = _on ? ad_slot_rows('icon1') : [] %}
+  {% set _inline = p.variant|default('') == 'inline' %}
+  {#- 播放条内联：最多露出 4 个；超过 4 个才跑马灯。首页 / 地图仍走静态格。 -#}
+  {% if _icons|length > 0 %}
+    {% if _marquee or (_inline and _icons|length > 4) %}
+<div class="ads_icon1-marquee{% if _inline %} ads_icon1-marquee--inline{% endif %}" data-component="theme_ads" data-slot="icon1" role="region" aria-label="推广" data-aria-label="ui_9a8e917dfa">
+  <div class="ads_icon1-marquee-viewport">
+    <div class="ads_icon1-marquee-track">
+      {% for _copy in [false, true] %}
+      <div class="ads_icon1-marquee-group"{% if _copy %} aria-hidden="true"{% endif %}>
+        {% for _row in _icons %}
+        <div class="ads_icon1-marquee-item">
+          <a href="{{ _row.url }}" target="_blank" rel="nofollow noopener"{% if _copy %} tabindex="-1"{% endif %}>
+            <span class="ads_icon1__pic">{{ ad_pic_html(_row.image|default(''), _row.image_mobile|default(''), '', _copy ? '' : (_row.note ?: (_row.text ?: theme_lang('string_ads_gg', '广告'))))|raw }}</span>
+            <span>{{ _row.text ?: _row.note }}</span>
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+    {% else %}
+<div class="ads_icon1_grid{% if _inline %} ads_icon1_grid--inline{% elseif p.variant|default('') == 'grid' %} ads_icon1_grid--grid4{% else %} ads_icon1_grid--channel{% endif %}" data-component="theme_ads" data-slot="icon1">
+  {% for _row in _icons %}
+  <div class="ads_icon1_grid__item">
+    <a href="{{ _row.url }}" target="_blank" rel="nofollow">
+      <span class="ads_icon1__pic">{{ ad_pic_html(_row.image|default(''), _row.image_mobile|default(''), '', _row.note ?: (_row.text ?: theme_lang('string_ads_gg', '广告')))|raw }}</span>
+    </a>
+    <span>{{ _row.text ?: _row.note }}</span>
+  </div>
+  {% endfor %}
+</div>
+    {% endif %}
+  {% endif %}
+{% elseif _slot == 'search_v' %}
+  {#- 视频搜索页列表栏广告：ads.search_v（图 + 标题/副标题/角标）。搜索页顶部横幅用图。 -#}
+  {% set _sv = _ads.search_v|default({}) %}
+  {% set _sv_pic_html = ad_pic_html(_sv.pic|default(''), _sv.pic_mobile|default(''), '', _sv.title|default(theme_lang('string_ads_gg', '广告'))) %}
+  {% if _on and _sv.btn|default(false) and (_sv_pic_html != '' or _sv.title|default('') != '') %}
+<a class="pb-search-v-ad" data-component="theme_ads" data-slot="search_v" href="{{ _sv.link|default('#') }}"{% if _sv.link|default('') %} target="_blank" rel="nofollow noopener"{% endif %} title="{{ _sv.title|default('广告') }}"{% if not _sv.title|default('') %} data-title="string_ads_gg"{% endif %}>
+  {% if _sv_pic_html != '' %}
+  {{ _sv_pic_html|raw }}
+  {% else %}
+  <span class="pb-search-v-ad__title">{% if _sv.tbtn|default(false) %}<em data-lang="string_ads_gg">广告</em>{% endif %}{{ _sv.title }}</span>
+  {% if _sv.sub|default('') %}<span class="pb-search-v-ad__sub">{{ _sv.sub }}</span>{% endif %}
+  {% endif %}
+</a>
+  {% endif %}
+{% elseif _slot == 'bottom' %}
+  {% set _bottoms = _on ? ad_slot_rows('bottom') : [] %}
+  {% set _bottom_html = _on ? ad_slot_html('bottom') : [] %}
+  {% set _bottom_pick = _bottoms|length > 0 ? random(_bottoms|keys) : null %}
+  {% if _bottom_pick is not null %}
+<div id="bottom_ads" class="hl_bottom_ads" data-component="theme_ads" data-slot="bottom" style="min-height:1px;">
+<a class="close_ads_btn" href="javascript:void(0)" aria-label="关闭" data-lang-aria-label="string_close"><span aria-hidden="true">&times;</span></a>
+{{ _bottoms[_bottom_pick].code ? _bottoms[_bottom_pick].code|raw : (_bottom_html[_bottom_pick]|default(''))|raw }}
+</div>
+  {% endif %}
+{% elseif _slot == 'sitejs' %}
+  {% set _sitejs = _on ? ad_slot_rows('sitejs') : [] %}
+  {% set _sitejs_html = _on ? ad_slot_html('sitejs') : [] %}
+  {% for _row in _sitejs %}
+{{ _row.code ? _row.code|raw : (_sitejs_html[loop.index0]|default(''))|raw }}
+  {% endfor %}
+{% endif %}

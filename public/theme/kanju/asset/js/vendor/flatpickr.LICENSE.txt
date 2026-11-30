@@ -1,0 +1,3 @@
+flatpickr is licensed under the MIT License.
+https://github.com/flatpickr/flatpickr
+Copyright (c) 2017 Gregory Petrosyan

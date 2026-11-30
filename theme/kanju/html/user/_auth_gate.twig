@@ -1,0 +1,18 @@
+{% import 'kanju/html/widget/i18n.twig' as T %}
+{% set _isUser = (user.user_id|default(0)) > 0 %}
+{% set auth_mode = auth_mode|default('login') %}
+
+<div class="k-auth-gate" data-k-auth-gate="{{ auth_mode }}">
+  {% if _isUser %}
+  <div class="k-auth-panel" role="status">
+    <h1 class="k-auth-panel__title">{{ T.t('login_title', lang) }}</h1>
+    <p class="k-auth-panel__desc">{{ T.t('rail_acc_active', lang) }}</p>
+    <a class="k-btn k-btn--primary" href="/">{{ T.t('nav_home', lang)|default('首页') }}</a>
+  </div>
+  {% else %}
+  <div class="k-auth-gate__fallback">
+    <p class="k-auth-gate__hint">{{ T.t('auth_gate_hint', lang) }}</p>
+    <button type="button" class="k-btn k-btn--primary" data-k-login data-k-auth-open="{{ auth_mode }}">{{ T.t('auth_open_login', lang) }}</button>
+  </div>
+  {% endif %}
+</div>

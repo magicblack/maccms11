@@ -1,0 +1,72 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/ai/_icons.twig' as I %}
+
+{% set tab_active = '' %}
+{% set show_topnav = false %}
+{% set hide_tabbar = true %}
+{% set hide_site_ads = true %}
+{% set hide_bottom_ads = true %}
+{% set hide_site_footer = true %}
+{% set _tool = tool|default({name: 'AI 生图', id: '43'}) %}
+{% set _tool_id = tool_id|default(_tool.id|default('')) %}
+{% set _online = tool_online|default(true) %}
+{% set _name = _tool.name|default('AI 生图') %}
+{% set _cases_heading = _name ends with '案例' ? _name : (_name ~ '案例') %}
+{% set _cases = cases|default([]) %}
+
+{% block title %}AI案例 - {{ _doc_site }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-ai.css') }}?v=1795202100">
+{% endblock %}
+
+{% block fragment %}
+
+<div class="vv-page-layout ai-cases-page" data-lulu-ai="cases" data-tool-id="{{ _tool_id|e('html_attr') }}">
+
+  <header class="ai-compact-bar" data-lulu-ai-compact>
+    <a class="ai-compact-bar__back" href="/ai?tool={{ _tool_id }}" aria-label="返回上一层">{{ I.back() }}</a>
+    <strong class="ai-compact-bar__title">AI案例</strong>
+    <div class="ai-compact-bar__actions">
+      <button class="ai-compact-bar__action" type="button" aria-label="系统分享" data-lulu-ai-share>{{ I.share() }}</button>
+    </div>
+  </header>
+
+  {% if not _online %}
+  <div class="ai-cases-page__state" role="status">
+    <p>这个工具不存在或已下线</p>
+  </div>
+  {% else %}
+  <section class="ai-cases-page__tool">
+    <h1>{{ _cases_heading }}</h1>
+    <p>选择一个案例进行创作</p>
+  </section>
+
+  <div class="ai-cases-page__grid">
+    {% for case in _cases %}
+      {% include 'lulu/html/ai/_case_card.twig' with { case: case } only %}
+    {% else %}
+      <div class="ai-cases-page__state" style="grid-column:1/-1">暂无案例</div>
+    {% endfor %}
+  </div>
+
+  <a class="ai-cases-page__custom" href="/ai/create/{{ _tool_id }}">自定义创建</a>
+  {% endif %}
+
+  <dialog class="case-preview" aria-label="案例媒体预览" data-lulu-ai-case-preview>
+    <button class="case-preview__close" type="button" aria-label="关闭预览" data-lulu-ai-preview-close>&times;</button>
+    <div class="case-preview__content">
+      <div class="case-preview__media">
+        <div class="case-preview__image">
+          <img src="" alt="" data-lulu-ai-preview-img>
+        </div>
+      </div>
+      <p class="case-preview__title" data-lulu-ai-preview-title></p>
+    </div>
+  </dialog>
+
+  <section class="vv-ad-slot" aria-label="弹窗广告" data-aspect-ratio="0.75" data-size-preset="popup" data-slot-code="弹窗广告"></section>
+</div>
+
+<script src="{{ asset('js/lulu-ai.js') }}?v=1795202300" defer></script>
+{% endblock %}

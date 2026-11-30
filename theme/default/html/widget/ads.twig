@@ -1,0 +1,152 @@
+{#- ：广告位，照 v10 `template/default/html/ads/ads_*.html`。`slot` 是模板配置的键：
+    `all/vod_w/vod_r/art_w/art_r/double/play`（`theme.ads.<slot>`）与 `banner1/icon1/bottom/sitejs`（`theme.ad_slots.<slot>`）。
+    全站开关三态与 VIP 判断在 `ads_visible()`（ThemeAdsService）；结构化广告位的过滤排序在 `ad_slot_rows()`。 -#}
+{% set _slot = slot|default('') %}
+{% set _ads = theme('ads') %}
+{% set _on = ads_visible() %}
+{#- 代码位「代码优先、图片兜底」：`content` 非空时原样输出代码（老配置/联盟 JS 不变），为空才用 `pic`+`link` 拼图片。
+    组装在 `ad_code_html()`（ThemeAdsService），这里只决定「有没有内容可渲染」；缺组时该函数返回空串。 -#}
+{% set _all_html = _slot == 'all' ? ad_code_html('all') : '' %}
+{% set _vod_w_html = _slot == 'vod_w' ? ad_code_html('vod_w') : '' %}
+{% set _vod_r_html = _slot == 'vod_r' ? ad_code_html('vod_r') : '' %}
+{% set _art_w_html = _slot == 'art_w' ? ad_code_html('art_w') : '' %}
+{% set _art_r_html = _slot == 'art_r' ? ad_code_html('art_r') : '' %}
+
+{% if _slot == 'all' %}
+  {#- v10 `ads_all.html` 只判全站开关非 0、不判 VIP；这里与其它位一样按「VIP 会员隐藏」处理 -#}
+  {% if _on and _ads.all.btn|default(false) and _all_html != '' %}
+<div class="pannel ads_all clearfix">
+  <div class="ads ads_w">{{ _all_html|raw }}</div>
+</div>
+  {% endif %}
+{% elseif _slot == 'vod_w' %}
+  {% if _on and _ads.vod_w.btn|default(false) and _vod_w_html != '' %}
+<div class="pannel ads_box clearfix">
+  <div class="ads ads_w">{{ _vod_w_html|raw }}</div>
+</div>
+  {% endif %}
+{% elseif _slot == 'art_w' %}
+  {% if _on and _ads.art_w.btn|default(false) and _art_w_html != '' %}
+<div class="ads_art clearfix" style="margin: 0.2rem 0;">
+  <div class="ads ads_w">{{ _art_w_html|raw }}</div>
+</div>
+  {% endif %}
+{% elseif _slot == 'vod_r' %}
+  {% if _on and _ads.vod_r.btn|default(false) and _vod_r_html != '' %}
+<div class="pannel clearfix">
+  <div class="ads right_ads">{{ _vod_r_html|raw }}</div>
+</div>
+  {% endif %}
+{% elseif _slot == 'art_r' %}
+  {% if _on and _ads.art_r.btn|default(false) and _art_r_html != '' %}
+<div class="ads_rbox hidden_xs hidden_mi">
+  <div class="pannel ads_rmk clearfix">
+    <div class="ads_rmkc"><div class="ads right_ads">{{ _art_r_html|raw }}</div></div>
+  </div>
+</div>
+  {% endif %}
+{% elseif _slot == 'double' %}
+  {#- 对联左右各一张图（`ad_double_html()`：代码优先 → 本侧图片 → 公共图片）。
+      容器是固定宽高的窄高条（默认 100×280），图片必须 cover 填满，否则比例不符就被拉伸。 #}
+  {% set _double_left = _slot == 'double' ? ad_double_html('left') : '' %}
+  {% set _double_right = _slot == 'double' ? ad_double_html('right') : '' %}
+  {% if _on and _ads.double.btn|default(false) and (_double_left != '' or _double_right != '') %}
+<style>.hl_ads_double img{width:100%;height:100%;object-fit:cover;display:block;}
+.hl_ads_double{top:50%;transform:translateY(-50%);max-height:calc(100vh - 160px);}</style>
+{% if _double_left != '' %}
+<div id="LeftDiv" class="hl_ads_double" style="width: {{ _ads.double.w|default('') ?: '100px' }};height: {{ _ads.double.h|default('') ?: '300px' }};">
+<a class="close_ads_lbtn" href="javascript:void(0)"><i class="iconfont">&#xe616;</i></a>
+{{ _double_left|raw }}
+</div>
+{% endif %}
+{% if _double_right != '' %}
+<div id="RightDiv" class="hl_ads_double" style="width: {{ _ads.double.w|default('') ?: '100px' }};height: {{ _ads.double.h|default('') ?: '300px' }};">
+<a class="close_ads_rbtn" href="javascript:void(0)"><i class="iconfont">&#xe616;</i></a>
+{{ _double_right|raw }}
+</div>
+{% endif %}
+<script>$(".close_ads_lbtn").click(function(){$("#LeftDiv").remove();});$(".close_ads_rbtn").click(function(){$("#RightDiv").remove();});</script>
+  {% endif %}
+{% elseif _slot == 'play' %}
+  {#- v10 `widget/play_list_con.html:1-2` + `ads_playlist.html`；VIP 判断同 `all`；#1794 双图走 ad_pic_html -#}
+  {% if _on and _ads.play.btn|default(false) %}
+{% set _play_pc = _ads.play.pic|default('') %}
+{% set _play_m = _ads.play.pic_mobile|default('') %}
+<div class="play_vlist cblock">
+  <a target="_blank" rel="nofollow" href="{{ _ads.play.link|default('') }}" title="{{ _ads.play.title|default('') }}">
+    {#- 不再用 `data-original` 背景：双图由 `ad_pic_html` 输出，背景会重复下载同一张图；尺寸由 vod-play.css 的 `.play_vlist_thumb>img` 规则铺满。 -#}
+    <div class="play_vlist_thumb zboad">{% if _ads.play.tbtn|default(false) %}<span class="ad_tips" data-lang="string_ads_gg">广告</span>{% endif %}{{ ad_pic_html(_play_pc, _play_m, '', _ads.play.title|default(''))|raw }}</div>
+    <div class="play_vlist_text">
+      <p class="play_vlist_title">{{ _ads.play.title|default('') }}</p>
+      <p class="play_vlist_now" data-lang="string_ads_sbkk">随便看看</p>
+    </div>
+  </a>
+</div>
+  {% endif %}
+{% elseif _slot == 'banner1' %}
+  {% if _on %}
+  {% for _row in ad_slot_rows('banner1') %}
+<div class="pannel ads_all clearfix" style="margin-top:0;max-width: 30rem;margin:0 auto;">
+  <div class="ads ads_w">
+    <a href="{{ _row.url }}" target="_blank" rel="nofollow" title="{{ _row.note ?: '广告' }}"{% if not _row.note %} data-title="string_ads_gg"{% endif %}>
+      <span style="display:block;width:100%;">{{ ad_pic_html(_row.image|default(''), _row.image_mobile|default(''), '', _row.note ?: theme_lang('string_ads_gg', '广告'), _row.height|default(''))|raw }}</span>
+    </a>
+  </div>
+</div>
+  {% endfor %}
+  {% endif %}
+{% elseif _slot == 'icon1' %}
+  {% set _icons = _on ? ad_slot_rows('icon1') : [] %}
+  {% if _icons|length > 0 %}
+<link rel="stylesheet" href="{{ asset('css/ads-ads_icon1.css') }}">
+    {% if marquee|default(false) %}
+<div class="ads_icon1-marquee" role="region" aria-label="推广" data-aria-label="ui_9a8e917dfa">
+  <div class="ads_icon1-marquee-viewport">
+    <div class="ads_icon1-marquee-track">
+      {% for _copy in [false, true] %}
+      <div class="ads_icon1-marquee-group"{% if _copy %} aria-hidden="true"{% endif %}>
+        {% for _row in _icons %}
+        <div class="ads_icon1-marquee-item">
+          <a href="{{ _row.url }}" target="_blank" rel="nofollow noopener"{% if _copy %} tabindex="-1"{% endif %}>
+            <span class="ads_icon1__pic">{{ ad_pic_html(_row.image|default(''), _row.image_mobile|default(''), '', _copy ? '' : (_row.note ?: (_row.text ?: theme_lang('string_ads_gg', '广告'))))|raw }}</span>
+            <span>{{ _row.text ?: _row.note }}</span>
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+    {% else %}
+<div class="ads_icon1_grid" style="display:flex;flex-wrap:wrap;justify-content:space-between;padding:10px;margin-top:8px;max-width: 30rem;margin:0 auto;">
+  {% for _row in _icons %}
+  <div style="width:16%;margin-bottom:10px;box-sizing:border-box;">
+    <a href="{{ _row.url }}" target="_blank" rel="nofollow" style="display:block; text-align:center;">
+      <span style="display:block;width:80%;margin:0 auto;border-radius:6px;overflow:hidden;">{{ ad_pic_html(_row.image|default(''), _row.image_mobile|default(''), '', _row.note ?: (_row.text ?: theme_lang('string_ads_gg', '广告')))|raw }}</span>
+    </a>
+    <span style="display:block;text-align:center;font-size:10.5px;color:#666;margin-top:4px;">{{ _row.text ?: _row.note }}</span>
+  </div>
+  {% endfor %}
+</div>
+    {% endif %}
+  {% endif %}
+{% elseif _slot == 'bottom' %}
+  {#- 每行「代码优先、图片兜底」（见 ThemeAdsService::rowHtml）：运营可直接贴代码，也可只上传图片 + 跳转。 -#}
+  {% set _bottoms = _on ? ad_slot_rows('bottom') : [] %}
+  {% set _bottom_html = _on ? ad_slot_html('bottom') : [] %}
+  {% set _bottom_pick = _bottoms|length > 0 ? random(_bottoms|keys) : null %}
+  {% if _bottom_pick is not null %}
+<div id="bottom_ads" class="hl_bottom_ads" style="min-height:1px;">
+<a class="close_ads_btn" href="javascript:void(0)"><i class="iconfont">&#xe616;</i></a>
+{{ _bottoms[_bottom_pick].code ? _bottoms[_bottom_pick].code|raw : (_bottom_html[_bottom_pick]|default(''))|raw }}
+</div>
+<script>$(function(){var o=document.getElementById("bottom_ads");if(o&&o.offsetHeight>0){$(".foot").addClass("foot_stem");}});</script>
+  {% endif %}
+{% elseif _slot == 'sitejs' %}
+  {% set _sitejs = _on ? ad_slot_rows('sitejs') : [] %}
+  {% set _sitejs_html = _on ? ad_slot_html('sitejs') : [] %}
+  {% for _row in _sitejs %}
+{{ _row.code ? _row.code|raw : (_sitejs_html[loop.index0]|default(''))|raw }}
+  {% endfor %}
+{% endif %}

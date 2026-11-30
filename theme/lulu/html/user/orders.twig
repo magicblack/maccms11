@@ -1,0 +1,128 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set hide_tabbar = true %}
+{% set show_topnav = false %}
+{% set hide_site_ads = true %}
+{% set hide_site_footer = true %}
+{% set _title = '充值记录' %}
+{% set _logged = (user.user_id|default(user.id|default(0))) > 0 %}
+{% set _items = orders.items|default([]) %}
+{% set _total = orders.total|default(0) %}
+{% set _page = orders.page|default(1) %}
+{% set _per = orders.per_page|default(20) %}
+{% if _per <= 0 %}{% set _per = 20 %}{% endif %}
+{% set _pages = ((_total / _per)|round(0, 'ceil')) %}
+{% if _pages < 1 %}{% set _pages = 1 %}{% endif %}
+
+{% block title %}{{ _title }} - {{ _doc_site }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-mine.css') }}?v=1794762903">
+<link rel="stylesheet" href="{{ asset('css/lulu-user-orders.css') }}?v=1794744000">
+{% endblock %}
+
+{% block fragment %}
+<header class="mine-shell-header" data-mine-compact-bar>
+  <div class="mine-shell-header__inner">
+    <div class="site-header__compact-bar">
+      <a class="site-header__compact-button is-back is-previous" href="/user" aria-label="返回上一层" title="返回上一层">
+        {% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size: 20} only %}
+      </a>
+      <strong class="site-header__compact-title">充值记录</strong>
+      <div class="site-header__compact-actions">
+        <button class="site-header__compact-button" type="button" data-k-theme-toggle aria-label="切换主题" title="切换主题">
+          {% include 'lulu/html/widget/icon.twig' with {name: 'moon', size: 20} only %}
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="vv-page-layout orders-page" data-size="content" data-user-orders>
+  <header class="orders-page__header">
+    <div>
+      <h1>充值记录</h1>
+      <p>已支付与待支付的订单都会列在这里</p>
+    </div>
+    <a href="/user/plog" class="orders-page__wallet-link">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 0 0-2.25-2.25H15a3 3 0 1 1-6 0H5.25A2.25 2.25 0 0 0 3 12m18 0v6a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 9m18 0V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v3"/></svg>
+      我的钱包
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+    </a>
+  </header>
+
+  <section class="orders-page__card" aria-labelledby="orders-records-title">
+    <header class="orders-page__records">
+      <h2 id="orders-records-title">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+        充值记录
+      </h2>
+      <div class="orders-page__records-meta">
+        <small>共 {{ _total }} 条</small>
+        <button type="button" onclick="location.reload()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+          刷新
+        </button>
+      </div>
+    </header>
+
+    {% if _items|length %}
+    <ul class="orders-page__list" aria-label="充值订单列表">
+      {% for order in _items %}
+      {% set _st = order.status|default(0) %}
+      {% set _code = order.code|default('') %}
+      <li class="orders-page__item" data-status="{{ _st }}">
+        <span class="orders-page__item-copy">
+          <strong>单号：{{ _code }}</strong>
+          {% if _st == 1 %}
+          <span class="orders-page__status is-paid">已支付</span>
+          {% elseif _st == 0 %}
+          <span class="orders-page__status is-pending">待支付</span>
+          {% else %}
+          <span class="orders-page__status">未支付</span>
+          {% endif %}
+          <small>
+            {% if _st == 1 %}
+            已支付：¥{{ order.price|default(0) }}
+            · 金币 +{{ order.points|default(0) }}
+            {% else %}
+            待支付：¥{{ order.price|default(0) }}
+            {% endif %}
+          </small>
+          {% if order.created_at|default('') %}
+          <time>{{ order.created_at }}</time>
+          {% endif %}
+        </span>
+        {% if _code %}
+          {% if _st == 1 %}
+          <a class="orders-page__item-action" href="/user/order-info?code={{ _code|url_encode }}">详情</a>
+          {% else %}
+          <a class="orders-page__item-action is-pay" href="/user/pay?order_code={{ _code|url_encode }}">支付</a>
+          {% endif %}
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% if _pages > 1 %}
+    <nav class="orders-page__pagination" aria-label="充值记录分页">
+      {% if _page > 1 %}
+      <a href="/user/orders?page={{ _page - 1 }}">上一页</a>
+      {% endif %}
+      <span>{{ _page }} / {{ _pages }}</span>
+      {% if _page < _pages %}
+      <a href="/user/orders?page={{ _page + 1 }}">下一页</a>
+      {% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <section class="vv-page-state vv-page-state--neutral vv-data-state">
+      <h2 class="vv-page-state__title">还没有充值记录</h2>
+      <p class="vv-page-state__description">创建的订单会显示在这里</p>
+    </section>
+    {% endif %}
+  </section>
+</div>
+
+<section class="vv-ad-slot" data-slot-code="弹窗广告" data-size-preset="popup" data-aspect-ratio="0.75" aria-label="弹窗广告"></section>
+{% endblock %}

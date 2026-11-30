@@ -1,0 +1,38 @@
+{# 独立聊天页，没有 htmx 片段形态（与 art/detail 等不用 hx 的页面一致）：任何请求都出整页。#}
+{% extends 'default/html/layout/base.twig' %}
+
+{% block title %}{{ ai_chat.i18n.nav_brand }} - {{ site.name }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/ai-chat.css') }}">
+{% endblock %}
+
+{% block body_attrs %} class="ai-chat-page"{% endblock %}
+
+{% block header %}<div class="show-pc">{% include 'default/html/widget/header.twig' %}</div>{% endblock %}
+
+{% block friend_link %}{% endblock %}
+
+{% block content %}
+<div class="ai-chat" id="aiChat">
+  <header class="ai-chat__head">
+    <img class="ai-chat__icon" src="/theme/default/images/ai-chat/ask-ai-icon.gif" width="30" height="30" alt="" decoding="async">
+    <h1 class="ai-chat__title">{{ ai_chat.i18n.nav_brand }}</h1>
+    <a class="ai-chat__all" id="aiChatAll" href="{{ ai_chat.search_url }}">{{ ai_chat.i18n.nav_all }}</a>
+    <button type="button" class="ai-chat__cancel" id="aiChatCancel">{{ ai_chat.i18n.nav_cancel }}</button>
+  </header>
+
+  <main class="ai-chat__log" id="aiChatLog" role="log" aria-live="polite">
+    <div class="ai-chat__empty" id="aiChatEmpty">{{ ai_chat.i18n.prompt_empty }}</div>
+  </main>
+
+  <form class="ai-chat__form" id="aiChatForm" autocomplete="off">
+    <input type="text" id="aiChatInput" name="question" maxlength="{{ ai_chat.max_chars }}" placeholder="{{ ai_chat.i18n.input_placeholder }}" enterkeyhint="send">
+    <button type="submit" class="ai-chat__send" id="aiChatSend">{{ ai_chat.i18n.send }}</button>
+  </form>
+</div>
+
+{# 前端配置：json_encode 的选项 15 = HEX_TAG|HEX_AMP|HEX_APOS|HEX_QUOT，文案里的任何字符都不会提前闭合 script。 #}
+<script type="application/json" id="aiChatBoot">{{ ai_chat|json_encode(15)|raw }}</script>
+<script src="/theme/default/js/ai-chat.js"></script>
+{% endblock %}

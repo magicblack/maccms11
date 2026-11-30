@@ -1,0 +1,23 @@
+{
+  "orderStatus": "주문 상태",
+  "searchOrderNo": "주문번호 검색",
+  "memberId": "회원 ID",
+  "memberOrder": "회원 주문",
+  "orderNo": "주문번호",
+  "amount": "금액",
+  "points": "포인트",
+  "payType": "결제 수단",
+  "payTime": "결제 시간",
+  "downListTime": "주문 시간",
+  "member": "회원",
+  "statusPending": "미결제",
+  "statusPaid": "결제 완료",
+  "statusCanceled": "취소됨",
+  "detailTitle": "주문 상세 · {code}",
+  "total": "총 {n}건",
+  "deleteSelected": "선택 삭제",
+  "clearAll": "주문 모두 삭제",
+  "deleteConfirm": "선택한 주문 {n}건을 삭제합니다(주문 기록만 삭제되며 회원 포인트는 변하지 않음). 계속할까요?",
+  "clearConfirm": "모든 주문을 삭제합니다(주문 기록만 삭제되며 회원 포인트는 변하지 않음). 계속할까요?",
+  "codeFuzzyHint": "주문 번호는 부분 일치로 검색되며 번호 일부만 입력해도 됩니다."
+}

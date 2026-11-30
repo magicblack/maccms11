@@ -1,0 +1,15 @@
+{
+  "kef1990": "Consola de superutilizador",
+  "adminAccount": "Conta de administrador",
+  "password": "Senha",
+  "k402d19": "Entrar",
+  "kd118ef": "A conta e a senha não podem estar vazias",
+  "k04c8f7": "A entrar...",
+  "kb6076a": "Falha ao entrar",
+  "k71fa3b": "Sessão iniciada",
+  "mockHint": "Mock de desenvolvimento: {account} / {password}",
+  "captchaPlaceholder": "Introduza o código",
+  "captchaRequired": "A verificação de acesso está ativa — introduza os caracteres",
+  "captchaInvalid": "Código incorreto — foi carregada uma nova imagem",
+  "captchaRefresh": "Clique para renovar"
+}

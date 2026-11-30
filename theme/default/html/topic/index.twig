@@ -1,0 +1,102 @@
+{% extends htmx_request ? 'default/html/layout/fragment.twig' : 'default/html/layout/base.twig' %}
+
+{% set _seos = theme('seos') %}
+{% set _tn = _seos.topic_name|default('') %}
+{% block title %}{{ (_tn != '' ? _tn : theme_lang('title_topic', '专题')) ~ ' - ' ~ site.name }}{% endblock %}
+
+{% block meta %}
+{% if _seos.topic_key|default('') %}<meta name="keywords" content="{{ _seos.topic_key }}">{% endif %}
+{% if _seos.topic_des|default('') %}<meta name="description" content="{{ _seos.topic_des }}">{% endif %}
+{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/topic-index.css') }}">
+{% endblock %}
+
+{% block body_attrs %} id="topicIndexPage" class="topic-index-body"{% endblock %}
+
+{% block content %}
+
+<div class="topic-index-app">
+  <header class="topic-index-appbar" role="banner">
+    <button type="button" class="topic-index-appbar-back" title="返回" data-title="auth_back" aria-label="返回" data-aria-label="auth_back" onclick="history.back();return false;">
+      <i class="iconfont" aria-hidden="true">&#xe625;</i>
+    </button>
+    <div class="topic-index-appbar-title topic-index-appbar-title--mb" aria-hidden="true"><span data-lang="string_topic">专题</span></div>
+    <span class="topic-index-appbar-spacer" aria-hidden="true"></span>
+  </header>
+
+  <main class="topic-index-main" id="topicIndexMain">
+    <div class="topic-index-inner">
+      <h1 data-lang="string_topic" class="topic-index-page-h1">专题</h1>
+
+      {% if items|length > 0 %}
+      <ul class="topic-feed-list" id="topicFeedList" aria-label="专题列表" data-aria-label="ui_efda9c2f94">
+        {% for item in items %}
+        <li class="topic-feed-card">
+          <a class="topic-feed-card-link" href="{{ url_topic(item.id) }}" title="{{ item.name|e }}">
+            <div class="topic-feed-cover-wrap">
+              {% if item.pic %}
+              <img class="topic-feed-cover" src="{{ item.pic|img_url }}" alt="{{ item.name|e }}" loading="lazy" decoding="async">
+              {% endif %}
+              <span data-lang="string_topic_feed_badge" class="topic-feed-badge">合集</span>
+            </div>
+            <div class="topic-feed-body">
+              <p class="topic-feed-title">{{ item.name }}</p>
+              {% if item.sub or item.blurb %}
+              <p class="topic-feed-sub">{{ item.sub ?: item.blurb }}</p>
+              {% endif %}
+              <div class="topic-feed-stats">
+                <span class="topic-feed-stat">
+                  <span class="topic-feed-stat-ico topic-feed-stat-ico--eye" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M12 5C7 5 2.73 8.11 1 12c1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7zm0 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+                  </span>
+                  <span class="topic-feed-stat-val">{{ item.hits }}</span>
+                </span>
+                {% if item.up is defined or item.fav is defined %}
+                <span class="topic-feed-stat">
+                  <span class="topic-feed-stat-ico topic-feed-stat-ico--dashed topic-feed-stat-ico--like" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                  </span>
+                  <span class="topic-feed-stat-val">{{ item.up|default(0) }}</span>
+                </span>
+                <span class="topic-feed-stat">
+                  <span class="topic-feed-stat-ico topic-feed-stat-ico--dashed topic-feed-stat-ico--fav" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                  </span>
+                  <span class="topic-feed-stat-val">{{ item.fav|default(0) }}</span>
+                </span>
+                {% endif %}
+              </div>
+            </div>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="topic-index-status topic-index-status--empty" role="status">
+        <div class="no-data">
+          <div class="nodata-img"></div>
+          <p data-lang="string_topic_feed_empty" class="nodata-txt">暂无专题</p>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if pagination.total_pages > 1 %}
+      {% set paging = {
+        page_total: pagination.total_pages,
+        page_current: pagination.page,
+        page_prev: pagination.page > 1 ? pagination.page - 1 : 1,
+        page_next: pagination.page < pagination.total_pages ? pagination.page + 1 : pagination.total_pages,
+        page_url: (lang == site.default_lang ? '' : '/' ~ lang) ~ '/topic?page=__PAGE__',
+        pages: []
+      } %}
+      {% include 'default/html/widget/pagination.twig' %}
+      {% endif %}
+    </div>
+  </main>
+</div>
+
+{% endblock %}
+
+{% block fragment %}{% endblock %}

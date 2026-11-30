@@ -1,0 +1,14 @@
+{
+  "title": "Assistant admin",
+  "open": "Ouvrir l’assistant admin",
+  "placeholder": "Demandez comment utiliser l’admin…",
+  "send": "Envoyer",
+  "thinking": "Réflexion…",
+  "close": "Fermer",
+  "roleUser": "Vous",
+  "roleAssistant": "Assistant",
+  "disabled": "L’assistant est désactivé ou sans clé API. Activez-le dans Système → Assistant admin.",
+  "networkError": "Erreur réseau. Réessayez plus tard.",
+  "subtitle": "Aide à l’administration",
+  "emptyHint": "Posez une question, ex. : Comment ajouter un admin ?"
+}

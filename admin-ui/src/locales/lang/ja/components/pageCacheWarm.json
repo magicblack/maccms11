@@ -1,0 +1,46 @@
+{
+  "title": "キャッシュ先読み",
+  "types": "対象ページ種別",
+  "types_": {
+    "home": "ホーム",
+    "type": "カテゴリ",
+    "vod": "動画詳細",
+    "art": "記事詳細",
+    "manga": "漫画詳細",
+    "actor": "出演者詳細",
+    "role": "役柄詳細",
+    "topic": "特集詳細",
+    "website": "サイト詳細",
+    "live": "ライブ詳細"
+  },
+  "forceRefresh": "強制更新",
+  "forceRefreshTip": "既存キャッシュを上書きするか。未指定なら設定の既定値（現在 {def}）を使用します。",
+  "start": "今すぐ先読み",
+  "started": "先読みを開始しました",
+  "startFailed": "先読みの開始に失敗",
+  "staticDisabled": "静的生成が無効です。このページで「静的生成を有効化」をオンにしてから実行してください。",
+  "status": "状態",
+  "statuses": {
+    "queued": "待機中",
+    "running": "先読み中",
+    "done": "完了",
+    "failed": "失敗"
+  },
+  "planned": "予定件数",
+  "success": "成功",
+  "failed": "失敗",
+  "createdAt": "開始要求",
+  "startedAt": "開始",
+  "finishedAt": "完了",
+  "siteScope": "対象サイト",
+  "siteScopePlaceholder": "未選択 = 全サイト",
+  "siteScopeTip": "サイトごとに予熱します（既定サイトとドメインを紐付けた各サイト）。空なら全サイト。",
+  "siteScopeAll": "全サイト",
+  "siteScopeDefault": "既定サイト",
+  "wapSkipReason": "モバイル側スキップ理由",
+  "wapSkip_": {
+    "no_mobile_presentation": "モバイル表示がないサイト（WAP ドメインもモバイルテンプレートも未設定）"
+  },
+  "typesRun": "今回の予熱ページ種別",
+  "typesRunTip": "この予熱にのみ適用。長期の既定値は上の「予熱ページ種別」で変更します。"
+}

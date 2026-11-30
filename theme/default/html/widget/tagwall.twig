@@ -1,0 +1,19 @@
+{% set _hot = hot|default('') %}
+{% set _tags = tags|default([]) %}
+{% set _classes = classes|default([]) %}
+{% set _type_name = type_name|default('') %}
+{% set _vod_type_name = vod_type_name|default(_type_name) %}
+{% if _hot or _tags|length > 0 or _classes|length > 0 or _type_name or _vod_type_name %}
+<section class="vod-play-tagwall pannel clearfix js-vod-tagwall"
+         data-search-url="{{ url_search() }}"
+         data-hot="{{ _hot }}"
+         data-vod-tag="{{ _tags|join(',') }}"
+         data-vod-class="{{ _classes|join(',') }}"
+         data-type-name="{{ _type_name }}"
+         data-vod-type-name="{{ _vod_type_name }}">
+  <div class="vod-play-tagwall__body">
+    <div class="vod-play-tagwall__lane vod-play-tagwall__lane--hot" data-tagwall-lane="hot"></div>
+    <div class="vod-play-tagwall__lane vod-play-tagwall__lane--local" data-tagwall-lane="local"></div>
+  </div>
+</section>
+{% endif %}

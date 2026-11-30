@@ -1,0 +1,105 @@
+{% extends htmx_request ? 'default/html/layout/fragment.twig' : 'default/html/layout/base.twig' %}
+
+{% block title %}{{ live.name }} - {{ site.name }}{% endblock %}
+
+{% block meta %}
+{% if live.blurb %}<meta name="description" content="{{ live.blurb|striptags|slice(0, 150) }}">{% endif %}
+{% endblock %}
+
+{% block body_attrs %} id="livePlayPage" class="live-play-body"{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/live-play.css') }}">
+<link rel="stylesheet" href="/static/player/dplayer/DPlayer.min.css">
+{% endblock %}
+
+{% block content %}
+
+<div id="live_play_page" class="live-play" data-live-id="{{ live.id|default(0) }}" data-cate-id="{{ live.cate_id|default(0) }}" data-play-url-pattern="{{ lang == site.default_lang ? '' : '/' ~ lang }}/live/__ID__">
+  <main class="live-play__layout">
+
+    <section class="live-play__main" aria-label="直播播放器" data-aria-label="ui_b208658f70">
+      <div class="live-play__player-wrap embed-responsive embed-responsive-16by9">
+        <div id="live_dplayer_cnt" class="live-play__dplayer embed-responsive-item"></div>
+        <div class="live-play__player-fail mac-hide" role="alert">
+          <p data-lang="live/refresh_hint">如加载失败请刷新</p>
+          <button data-lang="string_play_sx" type="button" class="live-play__btn live-play__btn--primary js-live-refresh">刷新</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="live-play__sidebar" aria-label="选台与线路" data-aria-label="ui_437ce5e30d">
+      <header class="live-play__meta">
+        <h1 class="live-play__title">{{ live.name }}</h1>
+        {% if live.sub %}
+        <p class="live-play__title" style="font-size:14px;font-weight:400;color:var(--live-panel-text-muted,#999)">{{ live.sub }}</p>
+        {% endif %}
+
+        <div class="live-play__lines-bar">
+          <span data-lang="live/play_lines" class="live-play__lines-label">播放线路</span>
+          <button type="button" class="live-play__refresh-hint js-live-refresh">
+            
+            <img class="live-play__refresh-hint-icon" src="/theme/default/images/live-tis-ic@2x.png" alt="" width="14" height="14" decoding="async" />
+            <span data-lang="live/refresh_hint" class="live-play__refresh-hint-text">如加载失败请刷新</span>
+          </button>
+        </div>
+
+        {% if live.urls|default([])|length > 0 %}
+        <div class="live-play__lines" role="group" aria-label="播放线路" data-aria-label="live/play_lines">
+          {% for u in live.urls %}
+          <button type="button" class="live-play__line{% if loop.first %} is-active{% endif %}" data-live-url="{{ u.url }}" data-live-protocol="{{ u.protocol }}">
+            {% if u.quality|default('') %}{{ u.quality }}{% else %}<span data-lang="string_line_n" data-lang-vars="{{ {n: loop.index}|json_encode }}">线路{{ loop.index }}</span>{% endif %}
+          </button>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </header>
+
+      <div class="live-play__picker">
+        <h2 data-lang="live/picker_title" class="live-play__picker-title">选台器</h2>
+        {# ：选台器（v10 live-play.js：频道所在分类的标签 + 该分类频道 100 条，点别的频道跳转播放页） #}
+        <div class="live-play__tabs" role="tablist">
+          {% for cate in live_categories|default([]) %}
+          <button type="button" class="live-play__tab{% if cate.id == live.cate_id %} is-active{% endif %}" role="tab" data-cate-id="{{ cate.id }}">{{ cate.name }}</button>
+          {% endfor %}
+        </div>
+        <ul class="live-play__channel-list" role="list">
+          {% for ch in channels|default([]) %}
+          <li class="live-play__channel{% if ch.id == live.id %} is-active{% endif %}">
+            <a class="live-play__channel-btn" href="{{ url_live(ch.id) }}" data-live-id="{{ ch.id }}">
+              <span class="live-play__channel-logo">{% if ch.pic %}<img src="{{ ch.pic|img_url }}" alt="" loading="lazy">{% endif %}</span>
+              <span class="live-play__channel-name">{{ ch.name }}</span>
+              {% if ch.id == live.id %}<span data-lang="live/now_playing" class="live-play__channel-badge">正在播放</span>{% endif %}
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </aside>
+
+  </main>
+
+  {% if live.blurb or live.content %}
+  <div style="max-width:800px;margin:0 auto;padding:16px">
+    {% if live.blurb %}
+    <p style="color:#999;font-size:14px;margin-bottom:12px">{{ live.blurb|em_replace }}</p>
+    {% endif %}
+    {% if live.content %}
+    <div class="content_desc context clearfix" style="color:#ccc">
+      {{ live.content|content_img_url|raw }}
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <script src="/static/player/dplayer/flv.min.js"></script>
+  <script src="/static/player/dplayer/hls.min.js"></script>
+  <script src="/static/player/dplayer/dash.all.min.js"></script>
+  <script src="/static/player/dplayer/webtorrent.min.js"></script>
+  <script src="/static/player/dplayer/DPlayer.min.js"></script>
+  <script src="/theme/default/js/live-play.js"></script>
+</div>
+
+{% endblock %}
+
+{% block fragment %}{% endblock %}

@@ -1,0 +1,41 @@
+{% include 'default/html/widget/webapp_head.twig' %}
+<link rel="stylesheet" href="{{ asset('css/user-head-early.css') }}">
+<link rel="stylesheet" href="{{ asset('css/user-portrait-remove.css') }}">
+<link rel="stylesheet" href="{{ asset('css/black.css') }}" id="macThemeDarkSheet" disabled>
+<link rel="stylesheet" href="{{ asset('css/notify-bell.css') }}">
+<link rel="stylesheet" href="{{ asset('css/social-unread.css') }}">
+<link rel="stylesheet" href="{{ asset('css/user-profile-card.css') }}">
+<link rel="stylesheet" href="{{ asset('css/user-head-main.css') }}">
+<link rel="stylesheet" href="{{ asset('css/auth-ui.css') }}">
+<link rel="stylesheet" href="{{ asset('css/mac-pop-sheets.css') }}">
+{# 与 layout/base.twig 一致：H5 rem 根为 40px；auth 页不走 base，缺此条则 .m-nav 等 rem 按 16px 塌缩 #}
+<style>@media (max-width:819.98px){html{font-size:40px!important}}</style>
+<script src="/theme/default/js/jquery.js"></script>
+<script src="/theme/default/js/jquery.cookie.js"></script>
+{#- ：站内 /api 请求带当前页面语言（登录/注册页不走 base.twig） -#}
+<script src="/theme/default/js/mac-api-lang.js"></script>
+<script src="/theme/default/js/mac-user-auth.js"></script>
+{#- ：登录/注册/找回密码页原先不加载语言包脚本，页面上的 data-lang 文案从不替换 -#}
+<script src="/theme/default/js/jquery.i18n.properties-1.0.9.js"></script>
+<script src="/theme/default/js/lang-switch.js"></script>
+
+<script src="/theme/default/js/vendor-lottie.js"></script>
+<script src="/theme/default/js/mac-logo-lottie.js"></script>
+<script>
+window.macSyncThemeUi=function(){
+    function readCookie(n){var m=document.cookie.match(new RegExp('(?:^|;\\s*)'+n+'=([^;]*)'));return m?decodeURIComponent(m[1].replace(/\+/g,' ')):'';}
+    function isDark(v){
+        if(v==='black')return true;
+        if(v==='white')return false;
+        return {{ (theme('color') is defined and theme('color')['ms'] is defined ? theme('color')['ms'] : 'white')|json_encode|raw }}==='black';
+    }
+    function apply(){
+        var dark=isDark(String(readCookie('mystyle')||'').trim());
+        document.body.classList.toggle('bstem',dark);
+        var sheet=document.getElementById('macThemeDarkSheet');
+        if(sheet)sheet.disabled=!dark;
+    }
+    if(document.body){apply();}else{document.addEventListener('DOMContentLoaded',apply);}
+};
+window.macSyncThemeUi();
+</script>

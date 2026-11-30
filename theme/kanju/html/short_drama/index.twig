@@ -1,0 +1,98 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+
+{% set nav_active = 'short' %}
+{% set tab_active = 'short' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+{% set hide_site_ads = true %}
+{#- 右侧浮层对联宽度（ads.double.w，与 base 的 RightDiv 同源）：广告块据此让位 -#}
+{% set _dbl_w = theme('ads').double.w|default('160px') %}
+{% set items = items|default([]) %}
+{% set _ph = asset('images/placeholder/poster-1.svg') %}
+
+{% block title %}短剧 - {{ site.name }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/short.css') }}?v=1797500000">
+<link rel="stylesheet" href="{{ asset('css/player.css') }}?v=1796400016">
+{% endblock %}
+
+{% block fragment %}
+{% if items|length == 0 %}
+<div class="k-page"><p class="k-rail-empty">暂无短剧内容，请先在后台采集影片。</p></div>
+{% else %}
+<div class="k-short" data-k-short data-index="0" data-total="{{ items|length }}" style="--sd-dbl-w: {{ _dbl_w|e('html_attr') }}"
+     data-k-asset-base="{{ asset('images/placeholder/') }}"
+     data-feed-url="/api/plugins/kanjutheme/short-drama/feed"
+     data-feed-cursor="{{ next_cursor|default('')|e('html_attr') }}">
+    <div class="k-short__pager" data-k-short-pager>
+        {% for it in items %}
+        {% set _pic = it.poster_url|default(it.pic|default('')) %}
+        {% set _src = _pic != '' ? _pic : _ph %}
+        <section class="k-short__slide{% if loop.first %} is-active{% endif %}"
+                 data-k-short-slide
+                 data-vod-id="{{ it.vod_id|default(it.id|default(0)) }}"
+                 data-index="{{ loop.index0 }}"
+                 data-title="{{ it.title|default('')|e('html_attr') }}"
+                 data-ep="{{ it.ep|default('')|e('html_attr') }}"
+                 data-heat="{{ it.heat|default(0) }}"
+                 data-comment-count="{{ it.comment_count|default(0) }}"
+                 data-href="{{ it.href|default('/short-drama/' ~ (it.id|default(0)))|e('html_attr') }}">
+            <div class="k-short__bg" style="background-image:url('{{ _src }}')" aria-hidden="true"></div>
+            <div class="k-short__stage">
+                <img class="k-short__media" src="{{ _src }}" alt="{{ it.title|default('') }}" decoding="async" draggable="false">
+                <video class="k-short__video short-drama-video"
+                       playsinline webkit-playsinline
+                       preload="metadata"
+                       poster="{{ _src }}"
+                       aria-label="短剧视频"></video>
+
+                <button type="button" class="k-short__play" data-k-short-play aria-label="播放">{% include 'kanju/html/widget/icon.twig' with {name:'play', size:36} only %}</button>
+                <button type="button" class="k-short__fullscreen" data-k-short-fullscreen>{% include 'kanju/html/widget/icon.twig' with {name:'expand', size:14} only %} 全屏</button>
+
+                <div class="k-short__info">
+                    <h1 class="k-short__title">{{ it.title|default('') }}</h1>
+                    <p class="k-short__ep">{{ it.ep|default('') }}</p>
+                    <span class="k-short__heat">热度 <span>{{ it.heat|default(0) }}</span></span>
+                </div>
+
+                <div class="k-short__actions">
+                    <button type="button" class="k-short__btn" data-k-toggle="playlist" data-k-open="playlist-picker" data-k-vod-id="{{ it.vod_id|default(it.id|default(0)) }}" data-k-vod-title="{{ it.title|default('')|e('html_attr') }}" aria-pressed="false">{% include 'kanju/html/widget/icon.twig' with {name:'list', size:14} only %} 片单</button>
+                    <a class="k-short__btn k-short__btn--primary" href="{{ it.href|default('/short-drama/' ~ (it.id|default(1))) }}">查看更多</a>
+                </div>
+
+                <div class="k-short__progress" role="progressbar" aria-label="播放进度" aria-valuenow="0">
+                    <span class="k-short__progress-fill"></span>
+                </div>
+            </div>
+        </section>
+        {% endfor %}
+    </div>
+
+    {#- PC：舞台左侧「接下来」后续 3 条封面（JS 随当前条刷新）；右侧广告块（≥1280） -#}
+    {% set _next = items|slice(1, 8) %}
+    <aside class="k-sd__next" data-k-sd-next aria-label="{{ T.t('short_next_up', lang) }}"{% if _next|length == 0 %} hidden{% endif %}>
+        <h2 class="k-sd__next-h">{{ T.t('short_next_up', lang) }}</h2>
+        <div class="k-sd__next-list" data-k-sd-next-list>
+            {% for n in _next %}
+            {% set _np = n.poster_url|default(n.pic|default('')) != '' ? n.poster_url|default(n.pic|default('')) : _ph %}
+            <button type="button" class="k-sd__next-item" data-k-short-goto="{{ loop.index }}" title="{{ n.title|default('')|e('html_attr') }}" aria-label="{{ n.title|default('')|e('html_attr') }}">
+                <img src="{{ _np }}" alt="" loading="lazy" decoding="async" draggable="false">
+                <span>{{ n.title|default('') }}</span>
+            </button>
+            {% endfor %}
+        </div>
+    </aside>
+    {#- 视频页侧边栏广告（ads.vod_r，theme_ads slot=vod_r） -#}
+    {% set _sd_ad %}{% include 'kanju/html/widget/theme_ads.twig' with {slot: 'vod_r'} only %}{% endset %}
+    {% if _sd_ad|trim != '' %}
+    <aside class="k-sd__ad" data-k-sd-ad>{{ _sd_ad|raw }}</aside>
+    {% endif %}
+
+    <div class="k-short__switch" aria-hidden="true">
+        <button type="button" data-k-short-prev aria-label="上一条">{% include 'kanju/html/widget/icon.twig' with {name:'chevronU', size:20} only %}</button>
+        <span class="k-short__count" data-k-short-count>1 / {{ items|length }}</span>
+        <button type="button" data-k-short-next aria-label="下一条">{% include 'kanju/html/widget/icon.twig' with {name:'chevronD', size:20} only %}</button>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

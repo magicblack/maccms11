@@ -1,0 +1,515 @@
+@media screen and (min-width:821px){#artcon_page .container:not(.foot-wrap){padding-top:130px}#artcon_page #pinglun{width:100%}#artcon_page .art_list_row>#pinglun.pannel,#artcon_page .art_list_row>.pannel~.pannel{margin-top:40px}}@media screen and (max-width:820px){#artcon_page .container{margin-bottom:0}#art_page .art_nav_strip,.art_list_row{padding:0}#artcon_page .art_list_row>#pinglun.pannel,#artcon_page .art_list_row>.pannel~.pannel{margin-top:30px}}#artcon_page .art_pren_list{align-items:stretch;display:flex;flex-direction:row;flex-wrap:nowrap;gap:16px;justify-content:flex-start}#artcon_page .art_pren_list .art_next,#artcon_page .art_pren_list .art_prev{box-sizing:border-box;float:none;max-width:100%;width:auto}#artcon_page .art_pren_list a{background:color-mix(in srgb,var(--tpl-accent) 10%,var(--tpl-bg-base));border:1px solid color-mix(in srgb,var(--tpl-accent) 26%,var(--tpl-bg-base));border-radius:var(--tpl-radius-cover);box-sizing:border-box;display:flex;flex:1 1 0;flex-direction:column;font-size:var(--tpl-font-body);gap:6px;justify-content:center;line-height:1.4;min-height:68px;min-width:0;padding:12px 14px;transition:transform .2s ease,background-color .2s ease}#artcon_page .art_pren_list a:hover{background:color-mix(in srgb,var(--tpl-accent) 18%,var(--tpl-bg-base));transform:translateY(-2px)}body.bstem #artcon_page .art_pren_list a{color:var(--tpl-text)}#artcon_page .art_pren_list a:focus-visible{border-radius:var(--tpl-radius-cover);outline:2px solid var(--tpl-accent);outline-offset:2px}@media (prefers-reduced-motion:reduce){#artcon_page .art_pren_list a{transition:none}#artcon_page .art_pren_list a:hover{transform:none}}#artcon_page .art_pren_list .art_prev{align-items:flex-start;text-align:left}#artcon_page .art_pren_list .art_next{align-items:flex-end;text-align:right}#artcon_page .art_pren_list .art_name_next,#artcon_page .art_pren_list .art_name_prev{font-size:var(--tpl-font-heading);font-weight:600;line-height:1.35;margin-top:0;width:100%;word-break:break-word}#artcon_page .content-detail-btns .cdb-share{--btn-radius:24px;align-items:center;background:var(--tpl-bg-base);border:1px solid var(--tpl-border-soft);border-radius:var(--btn-radius);box-sizing:border-box;color:var(--tpl-text)!important;display:none;font-size:var(--tpl-font-heading);font-weight:400;gap:8px;justify-content:center;min-height:50px;padding:0 18px;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease,border-color .2s ease,color .2s ease}#artcon_page .content-detail-btns .cdb-share .iconfont{background:none;border-radius:0;color:inherit;font-size:16px;line-height:1;padding:0}#artcon_page .content-detail-btns .cdb-share:hover{background:color-mix(in srgb,var(--tpl-accent) 8%,var(--tpl-bg-base));border-color:color-mix(in srgb,var(--tpl-accent) 45%,var(--tpl-border-soft));color:var(--tpl-accent)!important;transform:translateY(-1px)}#artcon_page .content-detail-btns .cdb-share:active{opacity:.92}#artcon_page .content-detail-btns .cdb-share:focus-visible{outline:2px solid var(--tpl-accent);outline-offset:2px}body.bstem #artcon_page .content-detail-btns .cdb-share{background:var(--tpl-bg-muted);border-color:var(--tpl-border-soft);color:var(--tpl-text)!important}body.bstem #artcon_page .content-detail-btns .cdb-share:hover{background:color-mix(in srgb,var(--tpl-accent) 14%,var(--tpl-bg-base));color:var(--tpl-accent)!important}#artcon_page .art-detail-share-mb{display:none}#artcon_page .art-detail-share-mb .cdb-share{--btn-radius:24px;align-items:center;background:var(--tpl-bg-base);border:1px solid var(--tpl-border-soft);border-radius:var(--btn-radius);box-sizing:border-box;color:var(--tpl-text)!important;display:inline-flex;font-size:var(--tpl-font-heading);font-weight:600;gap:6px;justify-content:center;min-height:44px;padding:0 16px;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background-color .2s ease,border-color .2s ease,color .2s ease}#artcon_page .art-detail-share-mb .cdb-share .iconfont{background:none;border-radius:0;color:inherit;font-size:17px;line-height:1;padding:0}#artcon_page .art-detail-share-mb .cdb-share:active{opacity:.9}#artcon_page .art-detail-share-mb .cdb-share:focus-visible{outline:2px solid var(--tpl-accent);outline-offset:2px}body.bstem #artcon_page .art-detail-share-mb .cdb-share{background:var(--tpl-bg-muted)}@media (min-width:821px){#artcon_page .content-detail-btns .cdb-share.art-detail-share-pc{display:inline-flex}#artcon_page .content-detail-btns{align-items:stretch;flex-wrap:nowrap;gap:10px;max-width:100%;width:-webkit-fit-content;width:-moz-fit-content;width:fit-content}#artcon_page .content-detail-btns .cdb-fav,#artcon_page .content-detail-btns .cdb-fav--disabled,#artcon_page .content-detail-btns .cdb-primary,#artcon_page .content-detail-btns .cdb-share{flex:0 0 120px;max-width:min(120px,30vw);min-height:38px;min-width:0;width:120px}}@media (max-width:820px){#artcon_page .art-detail-share-mb{display:block}#artcon_page .art-detail-zan-row{align-items:center;display:flex;justify-content:flex-end;margin-top:4px;width:100%}#artcon_page .art_zan_box{align-items:center;display:flex;flex-wrap:wrap;gap:10px 12px;justify-content:space-between}#artcon_page .art_zan_box .digg_zan{flex:0 0 auto}#artcon_page .art-detail-zan-row{flex:0 0 auto;margin-top:0}}@media (prefers-reduced-motion:reduce){#artcon_page .content-detail-btns .cdb-share:hover{transform:none}}#artcon_page .js-art-digg-link.is_click{background:#bcbcbc;box-shadow:none;-webkit-box-shadow:none;color:#f5f5f5;pointer-events:none}
+
+/* === art novel detail v3: reading-app editorial (no fake cover) === */
+@media (max-width:820px){
+  /* mobile-head ≈90px；勿用 type-show 的 140px，否则顶栏下空一大截像 padding 撑开 */
+  body.art-detail-csr-body{
+    padding-top:100px!important;
+    background:var(--tpl-bg-muted,#f2f3f5);
+  }
+  /* 勿让 site-main 把尾部撑满视口，猜你喜欢下方会空一大截 */
+  body.art-detail-csr-body .site-main{
+    flex-grow:0;
+  }
+  /* 底栏勿用 margin-top:auto 顶开；占位别撑太高 */
+  body.art-detail-csr-body .foot.foot_nav{
+    margin-top:0!important;
+    padding-top:8px!important;
+    padding-bottom:56px!important;
+  }
+}
+#artcon_page.content-detail-app--novel{
+  background:var(--tpl-bg-muted,#f2f3f5);
+}
+#artcon_page.content-detail-app--novel .content-detail-hero-wrap{display:none!important}
+/* 原 content-detail-app-main 是横排 flex（封面+正文），无封面时 sheet 会被挤成内容宽 */
+#artcon_page.content-detail-app--novel .content-detail-app-main{
+  display:block!important;
+  width:100%;
+  max-width:100%;
+  gap:0;
+}
+#artcon_page.content-detail-app--novel .art-novel-panel{
+  background:transparent!important;
+  box-shadow:none!important;
+  margin:0 0 8px!important;
+  padding:0!important;
+  width:100%;
+  max-width:100%;
+}
+#artcon_page.content-detail-app--novel .art-novel-sheet{
+  display:block;
+  width:100%;
+  max-width:100%;
+  box-sizing:border-box;
+  background:var(--tpl-bg-base,#fff);
+  border-radius:14px;
+  overflow:hidden;
+  box-shadow:0 1px 2px rgba(0,0,0,.04);
+}
+#artcon_page.content-detail-app--novel .art-novel-hero{
+  display:flex;
+  gap:14px;
+  align-items:flex-start;
+  padding:18px 16px 8px;
+  background:var(--tpl-bg-base,#fff);
+  border-bottom:1px solid var(--tpl-border-soft,#eee);
+}
+#artcon_page.content-detail-app--novel .art-novel-hero--text{
+  display:block;
+  padding:20px 16px 8px;
+}
+#artcon_page.content-detail-app--novel .art-novel-cover{
+  flex:0 0 72px;
+  width:72px;
+  height:96px;
+  border-radius:6px;
+  overflow:hidden;
+  background:var(--tpl-bg-muted,#eee);
+  box-shadow:0 4px 12px rgba(0,0,0,.1);
+}
+#artcon_page.content-detail-app--novel .art-novel-cover__img{
+  display:block;width:100%;height:100%;object-fit:cover;
+}
+#artcon_page.content-detail-app--novel .art-novel-hero__main{min-width:0}
+#artcon_page.content-detail-app--novel .art-novel-kicker{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px 10px;
+  margin:0 0 8px;
+  font-size:12px;
+  line-height:1.3;
+  color:var(--tpl-text-muted,#666);
+}
+#artcon_page.content-detail-app--novel .art-novel-kicker > span{
+  display:inline-flex;
+  align-items:center;
+}
+#artcon_page.content-detail-app--novel .art-novel-kicker__status.is-ongoing{
+  color:#0f7a55;
+  font-weight:600;
+}
+#artcon_page.content-detail-app--novel .art-novel-kicker__status.is-end{
+  color:var(--tpl-text-muted,#666);
+}
+#artcon_page.content-detail-app--novel .content-detail-title{
+  margin:0 0 8px!important;
+  font-size:22px!important;
+  font-weight:700!important;
+  line-height:1.35!important;
+  letter-spacing:-.02em;
+  color:var(--tpl-text-strong,#111)!important;
+  word-break:break-word;
+}
+#artcon_page.content-detail-app--novel .content-detail-title small{
+  display:block;
+  margin-top:4px;
+  font-size:13px;
+  font-weight:400;
+  color:var(--tpl-text-muted,#666);
+  letter-spacing:0;
+}
+#artcon_page.content-detail-app--novel .art-novel-byline{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:4px 2px;
+  margin:0 0 8px;
+  font-size:13px;
+  line-height:1.5;
+  color:var(--tpl-text-muted,#666);
+}
+#artcon_page.content-detail-app--novel .art-novel-byline strong{
+  font-weight:600;
+  color:var(--tpl-text-strong,#222);
+}
+#artcon_page.content-detail-app--novel .art-novel-byline__dot{
+  margin:0 6px;
+  color:var(--tpl-text-subtle,#bbb);
+}
+#artcon_page.content-detail-app--novel .content-detail-tags{
+  margin:0 0 4px;
+}
+#artcon_page.content-detail-app--novel .content-detail-tags:empty,
+#artcon_page.content-detail-app--novel .art-detail-rating-mount:empty{
+  display:none!important;
+  margin:0!important;
+  padding:0!important;
+  min-height:0!important;
+}
+#artcon_page.content-detail-app--novel .art-novel-cta{
+  padding:10px 16px 2px;
+}
+#artcon_page.content-detail-app--novel .art-novel-read{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:100%;
+  min-height:44px;
+  border-radius:22px;
+  background:var(--tpl-accent,#40cc92);
+  color:var(--tpl-text-on-inverse,#fff)!important;
+  font-size:15px;
+  font-weight:700;
+  text-decoration:none;
+  box-shadow:0 6px 16px color-mix(in srgb, var(--tpl-accent,#40cc92) 30%, transparent);
+  transition:transform .15s ease, background-color .2s ease, box-shadow .2s ease;
+  -webkit-tap-highlight-color:transparent;
+  cursor:pointer;
+}
+#artcon_page.content-detail-app--novel .art-novel-read:hover{
+  background:var(--tpl-accent-hover,#36b67e);
+}
+#artcon_page.content-detail-app--novel .art-novel-read:active{transform:scale(.985)}
+#artcon_page.content-detail-app--novel .art-novel-read:focus-visible{
+  outline:2px solid var(--tpl-accent,#40cc92);
+  outline-offset:3px;
+}
+#artcon_page.content-detail-app--novel .art-novel-tools{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:2px;
+  margin:6px 0 2px;
+}
+#artcon_page.content-detail-app--novel .art-novel-tool{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  min-height:44px;
+  padding:4px;
+  border-radius:10px;
+  border:none!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:var(--tpl-text-muted,#666)!important;
+  text-decoration:none;
+  font-size:12px;
+  font-weight:500;
+  transition:background-color .2s ease,color .2s ease;
+  -webkit-tap-highlight-color:transparent;
+  cursor:pointer;
+}
+#artcon_page.content-detail-app--novel .art-novel-tool:hover,
+#artcon_page.content-detail-app--novel .art-novel-tool:active,
+#artcon_page.content-detail-app--novel .art-novel-tool.is_fav,
+#artcon_page.content-detail-app--novel .art-novel-tool.is_click{
+  background:color-mix(in srgb, var(--tpl-accent,#40cc92) 10%, transparent)!important;
+  color:var(--tpl-accent,#40cc92)!important;
+}
+#artcon_page.content-detail-app--novel .art-novel-tool:focus-visible{
+  outline:2px solid var(--tpl-accent,#40cc92);
+  outline-offset:2px;
+}
+#artcon_page.content-detail-app--novel .art-novel-tool .cdb-btn-ico,
+#artcon_page.content-detail-app--novel .art-novel-tool .iconfont{
+  width:18px;height:18px;font-size:18px;line-height:1;
+}
+#artcon_page.content-detail-app--novel .art-novel-tool .digg_num{
+  font-style:normal;
+  font-variant-numeric:tabular-nums;
+  margin-left:2px;
+}
+#artcon_page.content-detail-app--novel .art-novel-blurb{
+  margin:4px 16px 0!important;
+  padding:12px 0 2px!important;
+  border-top:1px solid var(--tpl-border-soft,#eee);
+  background:transparent!important;
+  border-radius:0!important;
+}
+#artcon_page.content-detail-app--novel .art-novel-blurb>h2{
+  margin:0 0 6px!important;
+  font-size:15px!important;
+  font-weight:700!important;
+  color:var(--tpl-text-strong,#111)!important;
+}
+#artcon_page.content-detail-app--novel .art-novel-blurb .content_desc{
+  color:var(--tpl-text,#333)!important;
+  font-size:14px!important;
+  line-height:1.65!important;
+}
+#artcon_page.content-detail-app--novel .art-novel-latest{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:6px 12px 10px;
+  padding:10px 12px;
+  border-radius:10px;
+  background:var(--tpl-bg-muted,#f5f6f7);
+  color:inherit;
+  text-decoration:none;
+  min-height:40px;
+  transition:background-color .2s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+#artcon_page.content-detail-app--novel .art-novel-latest:hover,
+#artcon_page.content-detail-app--novel .art-novel-latest:active{
+  background:color-mix(in srgb, var(--tpl-accent,#40cc92) 10%, var(--tpl-bg-muted,#f5f6f7));
+}
+#artcon_page.content-detail-app--novel .art-novel-latest__label{
+  flex:0 0 auto;
+  font-size:13px;
+  font-weight:600;
+  color:var(--tpl-text-strong,#222);
+}
+#artcon_page.content-detail-app--novel .art-novel-latest__chapter{
+  flex:1 1 auto;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:13px;
+  color:var(--tpl-text-muted,#666);
+}
+#artcon_page.content-detail-app--novel .art-novel-latest__date{
+  flex:0 0 auto;
+  font-size:12px;
+  color:var(--tpl-text-subtle,#999);
+}
+#artcon_page.content-detail-app--novel .art-novel-latest__chev{
+  flex:0 0 auto;
+  font-size:12px;
+  color:var(--tpl-text-subtle,#bbb);
+}
+#artcon_page.content-detail-app--novel .js-art-playlist-panel,
+#artcon_page.content-detail-app--novel .art_sider_row.content-detail-guess .content-detail-panel{
+  background:var(--tpl-bg-base,#fff);
+  border-radius:14px;
+  padding:12px 14px 10px;
+  margin-bottom:8px;
+  box-sizing:border-box;
+}
+#artcon_page.content-detail-app--novel .art_sider_row.content-detail-guess{
+  margin-top:8px!important;
+}
+#artcon_page.content-detail-app--novel .content-detail-guess-head{
+  margin-bottom:4px;
+}
+#artcon_page.content-detail-app--novel .content-detail-guess-head .title,
+#artcon_page.content-detail-app--novel .js-art-playlist-panel .title{
+  margin:0!important;
+  font-size:15px!important;
+  font-weight:700!important;
+  color:var(--tpl-text-strong,#111)!important;
+}
+
+/* 猜你喜欢文字列表 */
+#artcon_page .content-detail-guess--text .content-detail-guess-scroll{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:0!important;
+  overflow:visible!important;
+  margin:0!important;
+  padding:0!important;
+  min-height:0!important;
+  grid-template-columns:none!important;
+}
+#artcon_page .content-detail-guess--text .guess-card{display:none!important}
+#artcon_page .content-detail-guess--text .art-guess-text-item{
+  display:block;
+  padding:10px 2px;
+  border-top:1px solid var(--tpl-border-soft,#eee);
+  text-decoration:none;
+  color:inherit;
+  min-height:0;
+  box-sizing:border-box;
+  transition:background-color .2s ease;
+  touch-action:manipulation;
+  cursor:pointer;
+}
+#artcon_page .content-detail-guess--text .art-guess-text-item:first-child{border-top:none;padding-top:6px}
+#artcon_page .content-detail-guess--text .art-guess-text-item:active{
+  background:var(--tpl-bg-muted,#f6f7f8);
+}
+#artcon_page .content-detail-guess--text .art-guess-text-item:focus-visible{
+  outline:2px solid var(--tpl-accent,#40cc92);
+  outline-offset:2px;
+}
+#artcon_page .content-detail-guess--text .art-guess-text-item__title{
+  display:block!important;
+  font-size:15px;
+  font-weight:600;
+  line-height:1.4;
+  color:var(--tpl-text-strong,#111);
+}
+#artcon_page .content-detail-guess--text .art-guess-text-item__blurb{
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+  margin-top:3px;
+  font-size:13px;
+  line-height:1.45;
+  color:var(--tpl-text-muted,#666);
+}
+#artcon_page .content-detail-guess--text .art-guess-text-item__meta{
+  display:flex!important;
+  flex-wrap:wrap;
+  gap:6px 10px;
+  margin-top:4px;
+  font-size:12px;
+  color:var(--tpl-text-subtle,#999);
+}
+#artcon_page .content-detail-guess--text .art-guess-text-empty{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  margin:8px 0 4px;
+  padding:28px 16px 24px;
+  border-radius:12px;
+  background:var(--tpl-bg-muted,#f6f7f8);
+  text-align:center;
+  box-sizing:border-box;
+}
+#artcon_page .content-detail-guess--text .art-guess-text-empty__ico{
+  display:block;
+  width:40px;
+  height:40px;
+  margin-bottom:2px;
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--tpl-accent,#40cc92) 28%, transparent) 0 38%, transparent 39%),
+    linear-gradient(135deg, color-mix(in srgb, var(--tpl-accent,#40cc92) 18%, #fff), var(--tpl-bg-muted,#eee));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--tpl-accent,#40cc92) 22%, transparent);
+}
+#artcon_page .content-detail-guess--text .art-guess-text-empty__title{
+  margin:0;
+  font-size:14px;
+  font-weight:600;
+  line-height:1.4;
+  color:var(--tpl-text-muted,#666);
+}
+#artcon_page .content-detail-guess--text .art-guess-text-empty__hint{
+  margin:0;
+  font-size:12px;
+  line-height:1.4;
+  color:var(--tpl-text-subtle,#999);
+}
+.content-detail-guess-empty{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  margin:4px 0;
+  padding:28px 16px 24px;
+  border-radius:12px;
+  background:var(--tpl-bg-muted,#f6f7f8);
+  text-align:center;
+  box-sizing:border-box;
+}
+.content-detail-guess-empty__ico{
+  display:block;
+  width:40px;
+  height:40px;
+  margin-bottom:2px;
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--tpl-accent,#40cc92) 28%, transparent) 0 38%, transparent 39%),
+    linear-gradient(135deg, color-mix(in srgb, var(--tpl-accent,#40cc92) 18%, #fff), var(--tpl-bg-muted,#eee));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--tpl-accent,#40cc92) 22%, transparent);
+}
+.content-detail-guess-empty__title{
+  margin:0;
+  font-size:14px;
+  font-weight:600;
+  line-height:1.4;
+  color:var(--tpl-text-muted,#666);
+}
+.content-detail-guess-empty__hint{
+  margin:0;
+  font-size:12px;
+  line-height:1.4;
+  color:var(--tpl-text-subtle,#999);
+}
+/* PC：通栏纸面（对齐 spike 阅读详情主栏宽度感），按钮左对齐不拉满 */
+@media screen and (min-width:821px){
+  #artcon_page.content-detail-app--novel .container:not(.foot-wrap){
+    padding-top:110px;
+  }
+  #artcon_page.content-detail-app--novel .art-novel-sheet{
+    border-radius:16px;
+    box-shadow:0 1px 3px rgba(0,0,0,.05);
+  }
+  #artcon_page.content-detail-app--novel .art-novel-hero{
+    padding:28px 32px 12px;
+  }
+  #artcon_page.content-detail-app--novel .art-novel-hero--text{
+    padding:32px 36px 14px;
+  }
+  #artcon_page.content-detail-app--novel .art-novel-kicker{
+    margin:0 0 10px;
+    font-size:13px;
+  }
+  #artcon_page.content-detail-app--novel .content-detail-title{
+    font-size:30px!important;
+    margin:0 0 12px!important;
+  }
+  #artcon_page.content-detail-app--novel .art-novel-byline{
+    margin:0 0 10px;
+    font-size:14px;
+  }
+  #artcon_page.content-detail-app--novel .art-novel-cta{
+    padding:14px 36px 8px;
+  }
+  #artcon_page.content-detail-app--novel .art-novel-read{
+    display:inline-flex;
+    width:auto;
+    min-width:200px;
+    max-width:none;
+    min-height:46px;
+    padding:0 28px;
+    font-size:15px;
+    border-radius:23px;
+  }
+  #artcon_page.content-detail-app--novel .art-novel-tools{
+    display:inline-flex;
+    flex-wrap:wrap;
+    justify-content:flex-start;
+    gap:4px 8px;
+    max-width:none;
+    width:auto;
+    margin:10px 0 4px;
+  }
+  #artcon_page.content-detail-app--novel .art-novel-tool{
+    flex-direction:row;
+    gap:6px;
+    min-height:40px;
+    padding:8px 14px;
+    border-radius:20px;
+    font-size:13px;
+  }
+  #artcon_page.content-detail-app--novel .art-novel-blurb{
+    margin-left:36px!important;
+    margin-right:36px!important;
+    padding-top:16px!important;
+  }
+  #artcon_page.content-detail-app--novel .art-novel-latest{
+    margin:10px 28px 18px;
+    padding:12px 16px;
+  }
+  #artcon_page.content-detail-app--novel .art-novel-cover{
+    flex-basis:112px;width:112px;height:150px;border-radius:8px;
+  }
+  #artcon_page.content-detail-app--novel .js-art-playlist-panel,
+  #artcon_page.content-detail-app--novel .art_sider_row.content-detail-guess .content-detail-panel{
+    padding:16px 20px 14px;
+    border-radius:16px;
+    margin-bottom:16px;
+  }
+  #artcon_page.content-detail-app--novel .art_sider_row.content-detail-guess{
+    margin-top:16px!important;
+  }
+  #artcon_page .content-detail-guess--text .art-guess-text-item{
+    padding:12px 4px;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  #artcon_page.content-detail-app--novel .art-novel-read,
+  #artcon_page.content-detail-app--novel .art-novel-tool,
+  #artcon_page .content-detail-guess--text .art-guess-text-item{transition:none}
+}

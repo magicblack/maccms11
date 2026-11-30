@@ -1,0 +1,41 @@
+{# 小说横排书封卡片（novel_catalog 书库页与 /search?module=art 搜索结果页共用） #}
+{% import "page-builder-components/_shared/macros.twig" as pb %}
+{% set _loading = _loading|default('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="48" height="48"%3E%3C/svg%3E') %}
+{% set _pic = a.art_pic|default('')|trim %}
+{% set _blurb = a.art_blurb|default('')|trim %}
+{% set _author = a.art_author|default('')|trim %}
+{% set _tname = a.type_name|default('')|trim %}
+{% set _top_tname = a.type_name_1|default(_tname)|trim %}
+{% set _remarks = a.art_remarks|default('')|trim %}
+{% set _pts = a.art_points|default(0) %}
+{% set _vip = a.type_is_vip_exclusive|default(0) %}
+{% set _hits = a.art_hits|default(0) %}
+<a class="nv-cat-card{% if not _pic %} is-no-cover{% endif %}" href="{{ mac_url_art_detail(a) }}" title="{{ a.art_name }}">
+  {% if _pic %}
+  <span class="nv-cat-card__cover">
+    {{ pb.lazy_img(_pic, a.art_name, {class: 'nv-cat-card__img', placeholder: _loading, broken_class: 'is-empty'}) }}
+  </span>
+  {% endif %}
+  <span class="nv-cat-card__main">
+    <span class="nv-cat-card__head">
+      <strong class="nv-cat-card__title">{{ a.art_name }}</strong>
+      {% if _top_tname %}
+        <i class="nv-cat-card__badge">{{ _top_tname|slice(0, 4) }}</i>
+      {% endif %}
+    </span>
+    {% if _blurb %}<span class="nv-cat-card__blurb">{{ _blurb }}</span>{% else %}<span class="nv-cat-card__blurb" data-lang="pb_no_blurb">暂无简介</span>{% endif %}
+    <span class="nv-cat-card__tags">
+      {% if _tname %}<i class="nv-cat-card__tag">{{ _tname }}</i>{% endif %}
+      {% if _remarks %}<i class="nv-cat-card__tag">{{ _remarks|slice(0, 8) }}</i>{% endif %}
+      {% if _vip %}<i class="nv-cat-card__tag nv-cat-card__tag--vip" data-lang="user_vip_badge">VIP</i>
+      {% elseif _pts > 0 %}<i class="nv-cat-card__tag nv-cat-card__tag--pay" data-lang="pb_novel_points" data-lang-arg="{{ _pts }}">{{ _pts }}积分</i>{% endif %}
+    </span>
+    <span class="nv-cat-card__meta">
+      {%- if _author %}<span class="nv-cat-card__author">{{ _author }}</span>{% endif -%}
+      {%- if _vip %}<span data-lang="pb_novel_vip_only">VIP专享</span>
+      {%- elseif _pts > 0 %}<span data-lang="pb_novel_points" data-lang-arg="{{ _pts }}">{{ _pts }}积分</span>{% endif -%}
+      {%- if _hits >= 10000 %}{% set _wan = (_hits / 10000)|number_format(1, '.', '') %}<span data-lang="pb_novel_hits_wan" data-lang-vars='{"w": {{ _wan|json_encode }}, "k": {{ (_hits / 1000)|number_format(1, '.', '')|json_encode }}}'>{{ _wan }}万热度</span>
+      {%- elseif _hits > 0 %}<span data-lang="pb_novel_hits" data-lang-arg="{{ _hits }}">{{ _hits }}热度</span>{% endif -%}
+    </span>
+  </span>
+</a>

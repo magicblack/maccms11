@@ -1,0 +1,271 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+
+{% set nav_active = '' %}
+{% set tab_active = 'history' %}
+{% set show_topnav = false %}
+
+{% set _today = "now"|date("Y-m-d") %}
+
+{% set _weekKeys = ['week_mon', 'week_tue', 'week_wed', 'week_thu', 'week_fri', 'week_sat', 'week_sun'] %}
+{% set _dayUnitLangs = ['zh-Hans', 'zh-Hant', 'ja', 'ko'] %}
+{% set _counts = cal_counts|default([0,0,0,0,0,0,0]) %}
+{% set groups = groups|default([]) %}
+{% set _day_total = day_total|default(0) %}
+{% set _ph = asset('images/placeholder/poster-1.svg') %}
+{% set _week_start = cal_week_start|default(_today) %}
+{% set _monday = _week_start %}
+{% set _sunday_ts = _week_start %}
+{% set _sel = cal_selected|default(_today) %}
+{% set _prev = cal_prev_week|default('') %}
+{% set _next = cal_next_week|default('') %}
+{% set _sel_i = 0 %}
+{% for i in 0..6 %}
+{% set _d0 = _week_start|date_modify('+' ~ i ~ ' days') %}
+{% if _d0|date('Y-m-d') == _sel %}{% set _sel_i = i %}{% endif %}
+{% endfor %}
+{% set _sel_label = T.t(_weekKeys[_sel_i], lang) %}
+{% set _sel_md = _sel|date('n月j日') %}
+{% set _cat = 0 %}
+{% set _range_end = _week_start|date_modify('+6 days') %}
+
+{% block title %}{{ T.t('cal_page_title', lang) }} - {{ site.name }}{% endblock %}
+
+{% block page_css %}
+
+<link rel="stylesheet" href="{{ asset('css/vendor/flatpickr.min.css') }}?v=4.6.13">
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset('js/vendor/flatpickr.min.js') }}?v=4.6.13" defer></script>
+<script src="{{ asset('js/vendor/flatpickr-zh.js') }}?v=4.6.13" defer></script>
+{% endblock %}
+
+{% block fragment %}
+{% set _sort = cal_sort|default('heat') %}
+<div class="k-page k-upd"
+     data-k-upd-week="{{ _week_start|e('html_attr') }}"
+     data-k-upd-date="{{ _sel|e('html_attr') }}"
+     data-k-ph="{{ _ph|e('html_attr') }}"
+     data-k-fp-js="{{ asset('js/vendor/flatpickr.min.js')|e('html_attr') }}"
+     data-k-fp-zh="{{ asset('js/vendor/flatpickr-zh.js')|e('html_attr') }}"
+     data-k-fp-css="{{ asset('css/vendor/flatpickr.min.css')|e('html_attr') }}">
+    <header class="k-page__bar">
+        <a class="k-page__back" href="/" aria-label="{{ T.t('page_back', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'chevronL', size: 18} only %}</a>
+        <span class="k-page__bar-title">{{ T.t('cal_page_title', lang) }}</span>
+    </header>
+
+    <div class="k-upd__content">
+        <header class="k-upd__header">
+            <div class="k-upd__meta">
+                <span>{{ _week_start|date('n月j日') }} - {{ _range_end|date('n月j日') }}</span>
+            </div>
+        </header>
+
+        <div class="k-upd__controls">
+            <div class="k-upd__actions">
+                <a class="k-upd__navbtn" href="/updates?week={{ _prev|url_encode }}&date={{ _prev|url_encode }}" aria-label="上一周">上一周</a>
+                <label class="k-upd__datewrap">
+
+                    <input class="k-upd__date" type="text" inputmode="none" autocomplete="off"
+                           aria-label="选择历史日期"
+                           value="{{ _sel }}"
+                           data-k-upd-week-picker
+                           data-min="2024-01-01"
+                           readonly>
+                    <span class="k-upd__date-ico" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'calendar', size:15} only %}</span>
+                </label>
+                <a class="k-upd__navbtn" href="/updates?week={{ _next|url_encode }}&date={{ _next|url_encode }}" aria-label="下一周">下一周</a>
+                <a class="k-upd__navbtn" href="/updates">本周</a>
+                <div class="k-eth-select k-upd__sort" data-k-eth-select data-k-upd-sort data-value="{{ _sort|e('html_attr') }}" hidden>
+                    <button type="button" class="k-eth-select__btn" aria-haspopup="listbox" aria-expanded="false" aria-label="电影排序">
+                        <span data-k-eth-select-label>{% if _sort == 'year' %}年份从新到旧{% else %}热度优先{% endif %}</span>
+                        {% include 'kanju/html/widget/icon.twig' with {name:'chevronD', size:16} only %}
+                    </button>
+                    <div class="k-eth-select__menu" role="listbox" hidden>
+                        <button type="button" role="option" data-value="heat" class="{{ _sort == 'heat' ? 'is-selected' : '' }}" aria-selected="{{ _sort == 'heat' ? 'true' : 'false' }}">热度优先</button>
+                        <button type="button" role="option" data-value="year" class="{{ _sort == 'year' ? 'is-selected' : '' }}" aria-selected="{{ _sort == 'year' ? 'true' : 'false' }}">年份从新到旧</button>
+                    </div>
+                </div>
+            </div>
+            <p class="k-upd__hint" data-k-upd-hint>按常规更新周期展示，实际更新可能延迟。</p>
+        </div>
+
+        <div class="k-upd__days" role="tablist" aria-label="选择日期" data-k-upd-days>
+            {% for i in 0..6 %}
+            {% set _d = _week_start|date_modify("+" ~ i ~ " days") %}
+            {% set _ds = _d|date('Y-m-d') %}
+            <a class="k-upd__day"
+               role="tab"
+               href="/updates?date={{ _ds }}&week={{ _week_start|url_encode }}"
+               aria-selected="{{ _ds == _sel ? 'true' : 'false' }}"
+               {% if _ds == _sel %}data-selected="true"{% endif %}
+               {% if _ds == _today %}data-today{% endif %}>
+                <span>{{ T.t(_weekKeys[i], lang) }}</span>
+                <strong>{{ _d|date('j') }}{% if lang|default('zh-Hans') in _dayUnitLangs %}<i>{{ T.t('unit_day', lang) }}</i>{% endif %}</strong>
+                <em>{{ _counts[i]|default(0) }}{{ T.t('unit_ep', lang) }}</em>
+            </a>
+            {% endfor %}
+        </div>
+
+        <div class="k-upd__selected">
+            <div>
+                <strong>{{ _sel_label }}</strong>
+                <span>{{ _sel_md }}</span>
+            </div>
+            <span>{{ _day_total }} {{ T.t('unit_ep', lang) }}</span>
+        </div>
+
+        <nav class="k-upd__kinds" role="tablist" aria-label="选择频道" data-k-upd-tabs>
+            {% for g in groups %}
+            <a href="?date={{ _sel|url_encode }}&week={{ _week_start|url_encode }}&cat={{ loop.index0 }}"
+               role="tab"
+               data-k-upd-tab="{{ loop.index0 }}"
+               aria-selected="{{ loop.index0 == _cat ? 'true' : 'false' }}"
+               {% if loop.index0 == _cat %}data-selected="true" aria-current="page"{% endif %}>{{ g.name }}</a>
+            {% endfor %}
+        </nav>
+
+        <div class="k-upd__groups">
+            {% for g in groups %}
+            <section class="k-upd__group" data-k-upd-panel="{{ loop.index0 }}" data-k-upd-kind="{{ g.kind }}"{% if loop.index0 != _cat %} hidden{% endif %}>
+                <div class="k-upd__ghead">
+                    <div>
+                        <h2 id="k-upd-g-{{ loop.index0 }}">{{ g.name }}</h2>
+                        <span>{{ g.shown }} / {{ g.total }} {{ T.t('unit_ep', lang) }}</span>
+                    </div>
+                    {% if g.shown < g.total %}<span class="k-upd__more-hint">可继续加载</span>{% endif %}
+                </div>
+                {% if g.items|length > 0 %}
+                <div class="k-upd__grid">
+                    {% for it in g.items %}
+                    {% set _pic = it.pic|default('') %}
+                    {% set _href = it.href|default(it.id ? url_play(it.id, 1, 1) : '#') %}
+                    {% set _kind = it.kind|default('series') %}
+                    {% set _kind_key = _kind == 'movie' ? 'cal_col_movie' : (_kind == 'anime' ? 'cal_col_anime' : (_kind == 'variety' ? 'cal_col_variety' : 'cal_col_series')) %}
+                    {% set _sched_key = _kind == 'movie' ? 'cal_schedule_day' : 'cal_schedule_week' %}
+                    {% set _act_key = _kind == 'movie' ? 'cal_action_movie' : 'cal_action_series' %}
+                    <a class="k-upd__item" href="{{ _href }}">
+                        <article class="k-upd__card">
+                            <span class="k-upd__poster">
+                                <img src="{{ _pic != '' ? _pic : _ph }}" alt="" loading="lazy" decoding="async">
+                            </span>
+                            <div class="k-upd__copy">
+                                <h3>{{ it.title|default(it.name|default('')) }}</h3>
+                                <div class="k-upd__card-meta"><span>{{ T.t(_kind_key, lang) }}</span></div>
+                                {% if it.update|default('') != '' %}
+                                <div class="k-upd__card-update">{{ it.update }}</div>
+                                {% endif %}
+                                <div class="k-upd__card-footer">
+                                    <span class="k-upd__card-schedule">
+                                        {% include 'kanju/html/widget/icon.twig' with {name:'clock', size:12} only %}
+                                        <span>{{ T.t(_sched_key, lang) }}</span>
+                                    </span>
+                                    <span class="k-upd__card-action">{{ T.t(_act_key, lang) }}{% include 'kanju/html/widget/icon.twig' with {name:'chevronR', size:13} only %}</span>
+                                </div>
+                            </div>
+                        </article>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% if g.shown < g.total %}
+                <div class="k-upd__loadmore">
+                    <button type="button" data-k-upd-more data-k-cal-cursor="{{ g.cursor|default('') }}">
+                        {{ T.t('cal_load_more', lang) }}<span aria-hidden="true"> · {{ g.shown }} / {{ g.total }} {{ T.t('unit_ep', lang) }}</span>
+                    </button>
+                </div>
+                {% else %}
+                <div class="k-upd__loadmore k-upd__loadmore--done">{{ T.t('cal_channel_done', lang)|replace({'{n}': g.shown}) }}</div>
+                {% endif %}
+                {% else %}
+                <div class="k-upd__empty">{{ T.t('cal_empty_day', lang) }}</div>
+                {% endif %}
+            </section>
+            {% else %}
+            <p class="k-upd__empty">{{ T.t('cal_empty_week', lang) }}</p>
+            {% endfor %}
+        </div>
+    </div>
+
+<script>
+(function () {
+  var tabsRoot = document.querySelector('[data-k-upd-tabs]');
+  var panels = document.querySelectorAll('[data-k-upd-panel]');
+  var sortEl = document.querySelector('[data-k-upd-sort]');
+  var hintEl = document.querySelector('[data-k-upd-hint]');
+  var daysEl = document.querySelector('[data-k-upd-days]');
+
+  function toast(msg) {
+    try {
+      if (typeof window.kanjuToast === 'function') { window.kanjuToast(msg); return; }
+    } catch (e) {}
+  }
+
+  function show(key) {
+    key = String(key);
+    if (!tabsRoot) return;
+    var tabs = tabsRoot.querySelectorAll('[data-k-upd-tab]');
+    var kindName = '';
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-k-upd-tab') === key;
+      if (on) {
+        t.setAttribute('aria-current', 'page');
+        t.setAttribute('aria-selected', 'true');
+        t.setAttribute('data-selected', 'true');
+        kindName = (t.textContent || '').trim();
+      } else {
+        t.removeAttribute('aria-current');
+        t.setAttribute('aria-selected', 'false');
+        t.removeAttribute('data-selected');
+      }
+    });
+    panels.forEach(function (p) {
+      p.hidden = p.getAttribute('data-k-upd-panel') !== key;
+    });
+    if (sortEl) {
+      var isMovie = kindName === '电影' || kindName.toLowerCase() === 'movie';
+      sortEl.hidden = !isMovie;
+    }
+    if (hintEl) {
+      hintEl.textContent = (kindName === '电影')
+        ? '按当日新增可播放资源收录，同一电影当天只展示一次。'
+        : '按常规更新周期展示，实际更新可能延迟。';
+    }
+  }
+
+  if (tabsRoot && !tabsRoot.getAttribute('data-k-bound')) {
+    tabsRoot.setAttribute('data-k-bound', '1');
+    tabsRoot.querySelectorAll('[data-k-upd-tab]').forEach(function (tab) {
+      tab.addEventListener('click', function (e) {
+        e.preventDefault();
+        show(tab.getAttribute('data-k-upd-tab'));
+        try {
+          var u = new URL(window.location.href);
+          u.searchParams.set('cat', tab.getAttribute('data-k-upd-tab'));
+          history.replaceState(null, '', u.pathname + u.search);
+        } catch (err) {}
+      });
+    });
+    try {
+      var boot = new URLSearchParams(window.location.search).get('cat');
+      if (boot !== null && boot !== '') show(boot);
+      else show('0');
+    } catch (err) { show('0'); }
+  }
+
+  /* 日期 / 排序绑定在 calendar.js initUpdatesPage（flatpickr + k-eth-select） */
+
+  if (daysEl) {
+    try {
+      var sel = daysEl.querySelector('[data-selected="true"]');
+      if (sel && window.matchMedia('(max-width: 639px)').matches) {
+        var max = Math.max(0, daysEl.scrollWidth - daysEl.clientWidth);
+        var left = sel.offsetLeft - (daysEl.clientWidth - sel.offsetWidth) / 2;
+        daysEl.scrollLeft = Math.min(max, Math.max(0, left));
+      }
+    } catch (err) {}
+  }
+})();
+</script>
+</div>
+{% endblock %}

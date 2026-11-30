@@ -1,0 +1,77 @@
+{# 积分记录 — 消费控制器 assign 的 list / __PAGING__ / param #}
+{% import "@shared/components.twig" as c %}
+{% set _filter = param.filter|default('')|trim %}
+{% set rows = list|default([]) %}
+{# 收支按 plog_points 正负号判（/user/plog 给的是有符号值，）；0 分的行（里程碑赠送会员）再按类型码判 #}
+{% set _income_types = [1, 2, 3, 4, 5, 6, 10, 11, 14, 15, 16] %}
+{% set _type_labels = {
+  1: theme_lang('user_plog_type_1', '金币充值'),
+  2: theme_lang('user_plog_type_2', '注册推广'),
+  3: theme_lang('user_plog_type_3', '访问推广'),
+  4: theme_lang('user_plog_type_4', '一级分销'),
+  5: theme_lang('user_plog_type_5', '二级分销'),
+  6: theme_lang('user_plog_type_6', '三级分销'),
+  7: theme_lang('user_plog_type_7', '金币开通会员'),
+  8: theme_lang('user_plog_type_8', '金币购买内容'),
+  9: theme_lang('user_plog_type_9', '金币提现'),
+  10: theme_lang('user_plog_type_10', '签到里程碑奖励'),
+  11: theme_lang('user_plog_type_11', '任务/签到奖励'),
+  12: theme_lang('user_plog_type_12', '商城兑换'),
+  13: theme_lang('user_plog_type_13', '秒杀'),
+  14: theme_lang('user_plog_type_14', '注册赠送积分'),
+  15: theme_lang('user_plog_type_15', '邀请里程碑奖励'),
+  16: theme_lang('user_plog_type_16', '秒杀到账')
+} %}
+
+<div class="pb-plog" data-component="user_plog_panel">
+  <nav class="member-tabs member-tabs--plog" data-lang-aria-label="str_shaixuan" aria-label="筛选">
+    <a href="{{ mac_url('user/plog') }}"
+       class="member-tabs__link{% if _filter == '' %} is-on{% endif %}"
+       {% if _filter == '' %}aria-current="page"{% endif %}
+       data-lang="string_all">全部</a>
+    <a href="{{ mac_url('user/plog', {filter: 'income'}) }}"
+       class="member-tabs__link{% if _filter == 'income' %} is-on{% endif %}"
+       {% if _filter == 'income' %}aria-current="page"{% endif %}
+       data-lang="user_plog_income">收入</a>
+    <a href="{{ mac_url('user/plog', {filter: 'expense'}) }}"
+       class="member-tabs__link{% if _filter == 'expense' %} is-on{% endif %}"
+       {% if _filter == 'expense' %}aria-current="page"{% endif %}
+       data-lang="user_plog_expense">支出</a>
+  </nav>
+
+  <ul class="member-rows pb-plog__rows">
+    {% for p in rows %}
+    {% set _ptype = p.plog_type|default(0) + 0 %}
+    {% set _pts = p.plog_points|default(0) + 0 %}
+    {% set _income = _pts > 0 or (_pts == 0 and _ptype in _income_types) %}
+    <li class="member-row pb-plog__row">
+      <div class="member-row__body">
+        {% set _remarks = p.plog_remarks|default('')|trim %}
+        {% if _remarks != '' %}
+        <h3 class="member-row__title">{{ _remarks }}</h3>
+        {% elseif _type_labels[_ptype] is defined %}
+        <h3 class="member-row__title" data-lang="user_plog_type_{{ _ptype }}">{{ _type_labels[_ptype] }}</h3>
+        {% else %}
+        <h3 class="member-row__title"></h3>
+        {% endif %}
+        <p class="member-row__meta">
+          <span class="pb-plog__points{% if _income %} pb-plog__points--income{% else %} pb-plog__points--expense{% endif %}">
+            {% if _pts > 0 %}+{% elseif _pts < 0 %}-{% endif %}{{ _pts|abs }} <span class="pb-plog__unit" data-lang="user_plog_points_unit">积分</span>
+          </span>
+          <span class="pb-plog__sep" aria-hidden="true">·</span>
+          <time datetime="{{ p.plog_time|date('c') }}">{{ mac_day(p.plog_time)|raw }}</time>
+        </p>
+      </div>
+    </li>
+    {% else %}
+    <li class="member-empty pb-empty-state" style="list-style:none">
+      <p class="pb-empty-state__title" data-lang="user_plog_empty">暂无金币记录</p>
+      <p class="pb-empty-state__hint" data-lang="user_plog_empty_hint">签到、充值或兑换后会显示在这里</p>
+    </li>
+    {% endfor %}
+  </ul>
+
+  {% if rows|length %}
+  {{ c.paging(__PAGING__|default({}), {class: 'pg member-pg member-pg--plog', item_class: 'member-pg__nav', num_class: 'member-pg__num', active_class: 'on'}) }}
+  {% endif %}
+</div>

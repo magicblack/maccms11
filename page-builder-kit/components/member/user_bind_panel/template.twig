@@ -1,0 +1,60 @@
+{# 账号绑定 #}
+{% set bind_ac = ac|default('email') %}
+{% set msg_ch = msg_channels() %}
+{% set _ch_off = (bind_ac == 'phone' and not msg_ch.phone) or (bind_ac != 'phone' and not msg_ch.email) %}
+<header class="member-card__head">
+  <h2 class="member-card__title" data-lang="user_zhbd">账号绑定</h2>
+</header>
+<div class="bind-page-card" data-component="user_bind_panel" id="userBindRoot"
+     data-url-info="{{ mac_url('user/info') }}"
+     data-readonly="{{ bind_readonly|default(0) }}">
+  {% if _ch_off %}
+  <p class="bind-page-desc" data-lang="user_bind_channel_off">该验证方式暂未开放</p>
+  {% elseif bind_readonly|default(0) %}
+  <p class="bind-tip">
+    {% if bind_ac == 'phone' %}
+    <span data-lang="user_bind_already_phone">当前账号已绑定手机。如需更换，请先在「我的资料」中解绑后再绑定新手机号。</span>
+    {% else %}
+    <span data-lang="user_bind_already_email">当前账号已绑定邮箱。如需更换，请先在「我的资料」中解绑后再绑定新邮箱。</span>
+    {% endif %}
+  </p>
+  <div class="bind-readonly-row">
+    <span class="bind-readonly-row__label">{% if bind_ac == 'phone' %}<span data-lang="user_phone">手机</span>{% else %}<span data-lang="user_place_email1">邮箱</span>{% endif %}</span>
+    <div class="bind-readonly-row__value">
+      {% if bind_ac == 'phone' %}
+      <input type="text" class="member-form__static" readonly aria-readonly="true" value="{{ user.user_phone|default('') }}">
+      {% else %}
+      <input type="text" class="member-form__static" readonly aria-readonly="true" value="{{ user.user_email|default('') }}">
+      {% endif %}
+    </div>
+  </div>
+  <div class="member-form__actions bind-readonly-actions">
+    <a href="{{ mac_url('user/info') }}" class="member-form__submit bind-back-btn" data-lang="user_bind_go_info">返回我的资料</a>
+  </div>
+  {% else %}
+  <p class="bind-page-desc" data-lang="user_bind_intro">请填写需要绑定的账号并完成验证</p>
+  <form class="member-form member-form--bind" id="fm" method="post" action="{{ mac_url('user/bind') }}">
+    <input type="hidden" name="__token__" value="{{ csrf_token|default('') }}">
+    <input type="hidden" name="ac" value="{{ bind_ac }}">
+    <label class="member-form__field member-form__field--bind-to">
+      <span class="member-form__label">{% if bind_ac == 'phone' %}<span data-lang="user_phone">手机</span>{% else %}<span data-lang="user_place_email1">邮箱</span>{% endif %}</span>
+      <div class="bind-inline">
+        <input type="text" name="to" autocomplete="off"
+               {% if bind_ac == 'phone' %}placeholder="请输入手机号码" data-lang-placeholder="user_place_shouji"{% else %}placeholder="请输入邮箱" data-lang-placeholder="user_place_email"{% endif %}>
+        <button type="button" class="bind-send" id="btn_bind_send" data-lang="string_login_yzm">获取验证码</button>
+      </div>
+    </label>
+    <label class="member-form__field">
+      <span class="member-form__label" data-lang="user_yanzhengma">验证码</span>
+      <input type="text" name="code" placeholder="请输入您的验证码" data-placeholder="user_place_yanzm" autocomplete="one-time-code">
+    </label>
+    <label class="member-form__field">
+      <span class="member-form__label" data-lang="user_current_pwd">当前密码</span>
+      <input type="password" name="user_pwd" placeholder="请输入当前密码" data-placeholder="user_place_current_pwd" autocomplete="current-password">
+    </label>
+    <div class="member-form__actions">
+      <button type="button" id="btn_submit" class="member-form__submit" data-lang="confirm_binding">确认绑定</button>
+    </div>
+  </form>
+  {% endif %}
+</div>

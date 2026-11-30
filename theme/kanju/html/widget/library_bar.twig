@@ -1,0 +1,9 @@
+{% import 'kanju/html/widget/i18n.twig' as T %}
+{% set _bar_title = lib_title|default(T.t('member_plays', lang)) %}
+<header class="k-page__bar k-page__bar--lib k-ais__bar k-lib__bar">
+    <a class="k-ais__ctrl k-page__back k-ais__back k-lib__bar-back" href="/" aria-label="{{ T.t('ais_home', lang) }}" title="{{ T.t('ais_home', lang) }}">
+        {% include 'kanju/html/widget/icon.twig' with {name: 'chevronL', size: 16} only %}
+    </a>
+    <h1 class="k-lib__bar-title">{{ _bar_title }}</h1>
+    <span class="k-lib__bar-trail" aria-hidden="true"></span>
+</header>

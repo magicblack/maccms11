@@ -1,0 +1,7 @@
+{# ：v10 `user/ajax_upgrade` 片段（权限门「升级会员」弹窗，`index.php/user/ajax_upgrade`），游客可取；控制器把渲染结果作 JSON 字符串返回。 #}
+<link rel="stylesheet" href="{{ asset('css/user-buy.css') }}">
+<link rel="stylesheet" href="{{ asset('css/user-upgrade.css') }}">
+<div class="ajax-upgrade-pop" data-is-login="{% if user is defined and user.id is defined %}1{% else %}0{% endif %}">
+  {% include 'default/html/user/_upgrade_panel.twig' %}
+</div>
+<script src="/theme/default/js/trade-upgrade-api.js"></script>

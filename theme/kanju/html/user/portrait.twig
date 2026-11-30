@@ -1,0 +1,53 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+
+{% set nav_active = 'history' %}
+{% set hide_site_ads = true %}
+{% set tab_active = 'history' %}
+{% set _title = T.t('member_portrait', lang) %}
+
+{% block title %}{{ _title }} - {{ site.name }}{% endblock %}
+
+{% block fragment %}
+<div class="k-page">
+  <header class="k-page__bar">
+    <a class="k-page__back" href="/user/info" aria-label="{{ T.t('page_back', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'chevronL', size: 18} only %}</a>
+    <span class="k-page__bar-title">{{ _title }}</span>
+  </header>
+
+  <div class="k-formpage">
+    <section class="k-formcard">
+      <header class="k-formcard__head">
+        <h1 class="k-formcard__title">{{ _title }}</h1>
+        <p class="k-formcard__desc">{{ T.t('member_portrait_d', lang) }}</p>
+      </header>
+
+      <div class="k-portrait" data-k-portrait-page>
+        <img class="k-portrait__preview" id="macPortraitPreview"
+             src="{{ user.portrait|default('') ?: '/theme/default/images/member/touxiang.png' }}"
+             alt="" width="104" height="104" decoding="async">
+        {% if portrait_status %}
+        <form hx-boost="false" id="macPortraitForm" class="k-form" data-portrait-upload enctype="multipart/form-data" onsubmit="return false;">
+          <label class="k-portrait__file">
+            <input type="file" id="macPortraitFile" name="file" accept="image/*">
+          </label>
+          <div class="k-form__actions" style="justify-content:center">
+            <button type="button" class="k-btn k-btn--primary" id="macPortraitSubmit">{{ T.t('member_portrait_upload', lang) }}</button>
+            {% if user.portrait|default('') != '' %}
+            <button type="button" class="k-btn k-btn--ghost" id="macPortraitRemove">{{ T.t('member_portrait_reset', lang) }}</button>
+            {% endif %}
+          </div>
+          <p class="k-form__err" id="macPortraitTip" hidden></p>
+        </form>
+        {% else %}
+        <p class="k-formcard__desc">{{ T.t('member_portrait_off', lang) }}</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset('js/forms.js') }}?v=1794642007" defer></script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% set _id = item.id|default(0) %}
+{% set _name = item.name|default('') %}
+{% set _pic = item.pic_thumb|default(item.pic|default('')) %}
+{% set _remarks = item.remarks|default('') %}
+{% set _chapter = item.latest_chapter|default('') %}
+{% set _classes = item.classes|default([]) %}
+{% set _mod = card_module|default('art') %}
+{% set _href = _id ? (_mod == 'manga' ? url_manga(_id) : url_art(_id)) : '#' %}
+{% set _ph = asset('images/placeholder/poster-1.svg') %}
+{% set _src = _pic != '' ? (_pic|img_url) : _ph %}
+{% set _meta = '' %}
+{% if show_meta|default(false) %}
+  {% if _classes|length > 0 %}
+    {% set _meta = _classes[0] %}
+  {% elseif item.class|default('') != '' %}
+    {% set _meta = item.class %}
+  {% endif %}
+{% endif %}
+<a class="novel-card" href="{{ _href }}" aria-label="查看{{ _name }}详情">
+  <div class="novel-card__cover">
+    <span class="vv-image vv-image--loaded" data-state="loaded">
+      <img class="vv-image__element" src="{{ _src }}" alt="{{ _name }}" loading="{{ loading|default('lazy') }}" decoding="async" style="object-fit: cover;">
+    </span>
+    {% if _remarks != '' %}
+    <span class="novel-card__status">{{ _remarks }}</span>
+    {% endif %}
+  </div>
+  <div class="novel-card__body">
+    <strong>{{ _name != '' ? _name : (_mod == 'manga' ? '未命名漫画' : '未命名小说') }}</strong>
+    {% if _meta != '' %}
+    <p class="novel-card__meta"><span>{{ _meta }}</span></p>
+    {% endif %}
+    {% if _chapter != '' %}
+    <p class="novel-card__chapter">{{ _chapter }}</p>
+    {% endif %}
+  </div>
+</a>

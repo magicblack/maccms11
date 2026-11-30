@@ -1,0 +1,18 @@
+{
+  "title": "PV记录",
+  "memberId": "会员ID",
+  "visitorId": "访客标识",
+  "route": "路由",
+  "columnRoute": "路由",
+  "columnContent": "内容",
+  "columnVisitor": "访客标识",
+  "columnUserId": "会员ID",
+  "columnStay": "停留(ms)",
+  "columnPrevPath": "上一路径",
+  "columnReferer": "来源",
+  "columnTime": "时间",
+  "totalCount": "共 {n} 条",
+  "rangeRequired": "请选择时间范围",
+  "rangeInvalid": "时间范围无效",
+  "rangeTooLong": "时间跨度不能超过 {n} 天"
+}

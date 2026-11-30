@@ -1,0 +1,23 @@
+{% extends 'kanju/html/_generic/detail.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+{% set page_title = T.t('art_detail', lang) %}
+{% set page_mod = 'art' %}
+{% set card_module = 'art' %}
+{% set back_href = '/art' %}
+
+{% block detail_extra %}
+{% set _pages = art.pages|default([]) %}
+{% if _pages|length %}
+<div class="k-reader__start">
+    <a class="k-btn k-btn--primary" href="/art/{{ art.id }}/{{ (_pages|first).page }}">{{ T.t('read_start', lang) }}</a>
+</div>
+<section class="k-sec k-toc">
+    <div class="k-sec__head"><div><h2 class="k-sec__title">{{ T.t('read_toc', lang) }}</h2></div></div>
+    <ol class="k-toc__list">
+        {% for p in _pages %}
+        <li><a class="k-toc__item" href="/art/{{ art.id }}/{{ p.page }}">{{ p.title|default('') != '' ? p.title : T.t('read_chapter_n', lang)|replace({'{n}': p.page}) }}</a></li>
+        {% endfor %}
+    </ol>
+</section>
+{% endif %}
+{% endblock %}

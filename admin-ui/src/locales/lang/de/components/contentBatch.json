@@ -1,0 +1,18 @@
+{
+  "status_queued": "In Warteschlange",
+  "status_running": "Läuft",
+  "status_done": "Fertig",
+  "status_failed": "Fehlgeschlagen",
+  "status_partial": "Teilweise abgeschlossen (übersprungen)",
+  "skipped": "{skipped} Videos übersprungen",
+  "skippedSample": " (Beispiel: {ids})",
+  "progress": "Verarbeitet {processed} / {matched}, geändert {updated}",
+  "confirmPurge": "Alle {n} Treffer (innerhalb und außerhalb des Papierkorbs) endgültig löschen? Dies kann nicht rückgängig gemacht werden.",
+  "renamePlay": "Wiedergabequelle umschreiben",
+  "playFrom": "Ursprüngliche Quelle",
+  "playTo": "Ändern in",
+  "playRequired": "Bitte zwei verschiedene Wiedergabequellen wählen",
+  "generateTags": "Tags erzeugen",
+  "confirmGenerateTags": "Tags für die {n} ausgewählten Einträge per Clouddienst neu erzeugen (bestehende Tags werden ersetzt)?",
+  "generateTagsResult": "Fertig: {success} erfolgreich, {failed} fehlgeschlagen"
+}

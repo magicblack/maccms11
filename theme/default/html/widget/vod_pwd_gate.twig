@@ -1,0 +1,67 @@
+{# 访问密码表单（ 播放/下载，v10 `vod/player_pwd.html`； 详情，v10 `vod/detail_pwd.html`、`art/detail_pwd.html`）：
+   提交到 POST /api/vods/{id}/{play|down}-password、/api/vods/{id}/password（dimension=view）或 /api/arts/{id}/password（mid=art），
+   成功后刷新本页。有获取密码的地址时给链接，没有时直接显示密码（照 v10）。 #}
+{% set _mid = mid|default('vod') %}
+{% set _item = _mid == 'art' ? art : vod %}
+{% set _action = '/api/' ~ _mid ~ 's/' ~ _item.id ~ '/' ~ (dimension == 'view' ? 'password' : dimension ~ '-password') %}
+<!DOCTYPE html>
+<html lang="{{ lang }}"{% if lang is defined and lang %} data-lang-routed="1"{% endif %}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>{{ theme_lang('title_notice', '系统提示') }} - {{ _item.name }} - {{ site.name }}</title>
+{{ theme_lang_meta() }}
+<style>
+  body { margin: 0; padding: 40px 16px; font: 14px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: #333; background: #f5f5f5; text-align: center; }
+  .pwd-box { max-width: 360px; margin: 0 auto; padding: 24px; background: #fff; border-radius: 6px; }
+  .pwd-box input { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+  .pwd-box button { margin-top: 12px; padding: 8px 24px; border: 0; border-radius: 4px; background: #f60; color: #fff; cursor: pointer; }
+  .pwd-tip { margin-top: 12px; color: #999; }
+  .pwd-err { margin-top: 8px; color: #e33; min-height: 1.6em; }
+</style>
+</head>
+<body>
+{% include 'default/html/widget/global_iframe.twig' %}
+<div class="pwd-box" id="vod-pwd-gate" data-action="{{ _action }}" data-dimension="{{ dimension }}">
+  <p data-lang="ui_e03ff03f51">亲爱的，访问此数据需要密码哦</p>
+  <form id="vod-pwd-form">
+    <input type="password" name="pwd" placeholder="请在此输入访问密码" data-placeholder="password_here" autocomplete="off">
+    <button data-lang="string_submit" type="submit">确认</button>
+    <div class="pwd-err" id="vod-pwd-err"></div>
+  </form>
+  <div class="pwd-tip">
+    {# 「有获取地址时不给密码」由控制器决定（password.text 此时为空），模板只照字段输出。 #}
+    {% if password.url %}
+    <a data-lang="click_to_get_password" href="{{ password.url }}" target="_blank" rel="nofollow noopener">点击获取密码</a>
+    {% endif %}
+    {% if password.text %}
+    <span><span data-lang="ui_9b55a266cc">密码：</span>{{ password.text }}</span>
+    {% endif %}
+  </div>
+</div>
+{#- ：本页不走 base.twig，自带语言包脚本 -#}
+<script src="/theme/default/js/jquery.js"></script>
+<script src="/theme/default/js/jquery.cookie.js"></script>
+<script src="/theme/default/js/jquery.i18n.properties-1.0.9.js"></script>
+<script src="/theme/default/js/lang-switch.js"></script>
+<script>
+(function () {
+  var gate = document.getElementById('vod-pwd-gate');
+  var form = document.getElementById('vod-pwd-form');
+  var err = document.getElementById('vod-pwd-err');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var body = new URLSearchParams();
+    body.set('pwd', form.elements.pwd.value);
+    fetch(gate.getAttribute('data-action'), {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body
+    }).then(function (res) {
+      if (res.ok) { window.location.reload(); return; }
+      err.textContent = res.status === 429 ? '操作太频繁，请稍后再试' : '密码错误';
+    }).catch(function () { err.textContent = '网络错误，请稍后再试'; });
+  });
+})();
+</script>
+</body>
+</html>

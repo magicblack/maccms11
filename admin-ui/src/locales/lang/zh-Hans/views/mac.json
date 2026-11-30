@@ -1,0 +1,10 @@
+{
+  "pending": {
+    "k9fd1a0": "该功能暂未开放。",
+    "param": "参数",
+    "pageTitleFallback": "功能开发中"
+  },
+  "legacy": {
+    "pageTitleFallback": "功能页"
+  }
+}

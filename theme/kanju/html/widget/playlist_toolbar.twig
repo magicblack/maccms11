@@ -1,0 +1,20 @@
+{% import 'kanju/html/widget/i18n.twig' as T %}
+{% set _pl_sort = pl_sort|default('hot') %}
+{% if _pl_sort != 'new' %}{% set _pl_sort = 'hot' %}{% endif %}
+<div class="k-pltoolbar">
+    <div class="k-pltoolbar__row">
+        <div class="k-tabs__group" role="tablist" aria-label="片单排序">
+            <button type="button" role="tab" class="{% if _pl_sort == 'hot' %}is-active{% endif %}" data-k-pl-sort="hot" aria-selected="{{ _pl_sort == 'hot' ? 'true' : 'false' }}">{{ T.t('sort_hot', lang) }}</button>
+            <button type="button" role="tab" class="{% if _pl_sort == 'new' %}is-active{% endif %}" data-k-pl-sort="new" aria-selected="{{ _pl_sort == 'new' ? 'true' : 'false' }}">{{ T.t('sort_new', lang) }}</button>
+        </div>
+        <button type="button" class="k-pltoolbar__code" data-k-open="share-code">
+            {{ T.t('pl_enter_code', lang) }}
+        </button>
+    </div>
+
+    <form class="k-plsearch" action="/search" method="get" role="search">
+        <span class="k-plsearch__icon" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'search', size:16} only %}</span>
+        <input class="k-plsearch__input" type="search" name="wd" placeholder="{{ T.t('pl_search_ph', lang) }}" aria-label="{{ T.t('pl_search_ph', lang) }}">
+        <button type="submit" class="k-plsearch__submit">{{ T.t('pl_search', lang) }}</button>
+    </form>
+</div>

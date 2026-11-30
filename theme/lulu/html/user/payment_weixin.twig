@@ -1,0 +1,126 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set hide_tabbar = true %}
+{% set show_topnav = false %}
+{% set hide_site_ads = true %}
+{% set hide_site_footer = true %}
+{% set _title = '微信支付' %}
+{% set _pay = payment|default({}) %}
+
+{% block title %}{{ _title }} - {{ _doc_site }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-mine.css') }}?v=1794762903">
+<link rel="stylesheet" href="{{ asset('css/lulu-user-pay.css') }}?v=1794743000">
+{% endblock %}
+
+{% block fragment %}
+<header class="mine-shell-header" data-mine-compact-bar>
+  <div class="mine-shell-header__inner">
+    <div class="site-header__compact-bar">
+      <a class="site-header__compact-button is-back is-previous" href="/user/buy" aria-label="返回上一层" title="返回上一层">
+        {% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size: 20} only %}
+      </a>
+      <strong class="site-header__compact-title">微信支付</strong>
+      <div class="site-header__compact-actions">
+        <button class="site-header__compact-button" type="button" data-k-theme-toggle aria-label="切换主题" title="切换主题">
+          {% include 'lulu/html/widget/icon.twig' with {name: 'moon', size: 20} only %}
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="vv-page-layout recharge-page weixin-pay" data-size="content" data-mac-payment-weixin data-code-url="{{ _pay.code_url|default('') }}">
+  <header class="recharge-page__header">
+    <div>
+      <h1>打开微信，扫码支付</h1>
+      <p>请使用微信扫描下方二维码完成支付</p>
+    </div>
+  </header>
+  <section class="recharge-page__card">
+    <div class="pay-page__summary">
+      <div class="pay-page__row"><span>订单编号</span><strong>{{ _pay.out_trade_no }}</strong></div>
+      <div class="pay-page__row"><span>订单金额</span><strong class="is-price">{{ _pay.total_fee }} 元</strong></div>
+    </div>
+    <div id="weixin_qrcode" class="weixin-pay__qr" aria-label="微信支付二维码"></div>
+    <p class="recharge-page__hint">支付完成后，金币将记入钱包。可在充值记录中核对订单状态。</p>
+    <a class="recharge-page__primary" href="/user/orders" style="margin-top:16px">查看充值记录</a>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var TIMEOUT = 8000;
+  var started = Date.now();
+  var timer = null;
+
+  function nodes() {
+    return {
+      host: document.querySelector('[data-mac-payment-weixin]'),
+      box: document.getElementById('weixin_qrcode')
+    };
+  }
+
+  function draw() {
+    var n = nodes();
+    if (!n.host || !n.box) return true;
+    if (n.box.getAttribute('data-qr-drawn')) return true;
+    var url = n.host.getAttribute('data-code-url') || '';
+    if (!url) {
+      n.box.textContent = '缺少支付二维码';
+      n.box.setAttribute('data-qr-drawn', 'missing');
+      return true;
+    }
+    if (typeof window.qrcode !== 'function') return false;
+    try {
+      var qr = window.qrcode(0, 'M');
+      qr.addData(url);
+      qr.make();
+      n.box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
+      n.box.setAttribute('data-qr-drawn', '1');
+    } catch (err) {
+      n.box.textContent = '二维码生成失败，请返回重试';
+      n.box.setAttribute('data-qr-drawn', 'error');
+    }
+    return true;
+  }
+
+  function fail() {
+    var n = nodes();
+    if (!n.box || n.box.getAttribute('data-qr-drawn')) return;
+    var url = (n.host && n.host.getAttribute('data-code-url')) || '';
+    n.box.textContent = url ? ('请复制链接在微信中打开：' + url) : '二维码脚本未能加载';
+    n.box.setAttribute('data-qr-drawn', 'lib-missing');
+  }
+
+  function tick() {
+    if (draw()) {
+      if (timer) { clearInterval(timer); timer = null; }
+      return;
+    }
+    if (Date.now() - started > TIMEOUT) {
+      if (timer) { clearInterval(timer); timer = null; }
+      fail();
+    }
+  }
+
+  function start() {
+    tick();
+    if (timer) return;
+    var n = nodes();
+    if (!n.box || n.box.getAttribute('data-qr-drawn')) return;
+    timer = setInterval(tick, 50);
+  }
+
+  start();
+  if (document.readyState !== 'complete') {
+    document.addEventListener('DOMContentLoaded', start);
+    window.addEventListener('load', start);
+  }
+})();
+</script>
+{% endblock %}

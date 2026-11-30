@@ -1,0 +1,154 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block body_attrs %} id="uindex" class="user-index-body"{% endblock %}
+
+{# 与 v10 index.html 一致：仅首页左栏 dl-bl、右栏 dr-no，供窄屏显菜单藏内容 #}
+{% block user_left_attrs %} class="dl-bl"{% endblock %}
+{% block user_right_attrs %} class="dr-no"{% endblock %}
+
+{#- v10 `user/index.html:4`：`{$tplconfig.theme.user.title|default='会员'}中心` -#}
+{% block user_title %}{{ (theme('user').title|default('')) not in ['', '会员'] ? theme_lang('title_center_of', '{name}中心', {name: theme('user').title}) : theme_lang('title_user_center', '会员中心') }}{#- i18n-ignore：'会员' 是 theme.user.title 的出厂值，出厂值时用整句译文 -#}{% endblock %}
+
+{% block user_nav_title %}<span data-lang="string_user_center">个人中心</span>{% endblock %}
+
+{% block user_css %}
+<link rel="stylesheet" href="{{ asset('css/user-index.css') }}">
+<link rel="stylesheet" href="{{ asset('css/user-info.css') }}">
+{% endblock %}
+
+{% block user_content %}
+<div class="m-nav">
+  <a href="/user/index" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+  <span data-lang="string_user_center" class="mb-title">个人中心</span>
+</div>
+<div class="co-right co-right-bg">
+  {% if user is defined and user.id is defined %}
+  <div id="tab">
+    <div id="listCon">
+      <div class="user-info-stats" aria-label="账户概览" data-aria-label="ui_03259bc3b7">
+        <div class="user-info-stats__deck">
+          <div class="user-info-stats__card">
+            <div class="user-info-stats__head">
+              <span class="user-info-stats__ico user-info-stats__ico--points" role="img" aria-hidden="true"></span>
+              <span data-lang="string_jf" class="user-info-stats__label">金币</span>
+            </div>
+            <span class="user-info-stats__val user-info-stats__val--metric member-profile-form__metric">{{ user.points|default(0) }}</span>
+          </div>
+          <div class="user-info-stats__card">
+            <div class="user-info-stats__head">
+              <span class="user-info-stats__ico user-info-stats__ico--time" role="img" aria-hidden="true"></span>
+              <span data-lang="user_expire" class="user-info-stats__label">到期</span>
+            </div>
+            {% if user.group_id is defined and user.group_id < 3 %}
+            <span data-lang="user_valid" class="user-info-stats__val user-info-stats__val--accent">永久有效</span>
+            {% else %}
+            <span class="user-info-stats__val user-info-stats__val--metric member-profile-form__metric">{{ user.end_time|default('') }}</span>
+            {% endif %}
+          </div>
+          <div class="user-info-stats__card">
+            <div class="user-info-stats__head">
+              <span class="user-info-stats__ico user-info-stats__ico--group" role="img" aria-hidden="true"></span>
+              <span data-lang="mall_vip_group" class="user-info-stats__label">会员组</span>
+            </div>
+            <span class="user-info-stats__val user-info-stats__val--group">
+              {% if user.group_id is defined and user.group_id < 3 %}{{ user.group_name|default('') }}{% else %}<i class="iconfont user_vip member-profile-form__vip-ico" aria-hidden="true">&#xe638;</i> {{ user.group_name|default('') }}{% endif %}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <section class="guest-vip-section">
+    <h3 class="guest-vip-title" data-lang="user_index_guest_vip_title">会员专享权益</h3>
+    <div class="guest-vip-benefits">
+      <div class="guest-vip-benefit" data-lang="user_index_guest_benefit_1"><span data-lang="user_index_guest_benefit_1">免广告打扰</span></div>
+      <div class="guest-vip-benefit" data-lang="user_index_guest_benefit_2"><span data-lang="user_index_guest_benefit_2">热门内容优先看</span></div>
+      <div class="guest-vip-benefit" data-lang="user_index_guest_benefit_3"><span data-lang="user_index_guest_benefit_3">更高清更流畅</span></div>
+      <div class="guest-vip-benefit" data-lang="user_index_guest_benefit_4"><span data-lang="user_index_guest_benefit_4">专属会员标识</span></div>
+    </div>
+    <div class="guest-vip-pricing">
+      <div class="guest-vip-plan">
+        <div class="name" data-lang="user_index_guest_plan_daily_name"><span data-lang="user_index_guest_plan_daily_name">日卡体验</span></div>
+        <div class="price" data-lang="user_index_guest_plan_daily_tag"><span data-lang="user_index_guest_plan_daily_tag">低门槛</span></div>
+      </div>
+      <div class="guest-vip-plan hot">
+        <div class="name" data-lang="user_index_guest_plan_month_name"><span data-lang="user_index_guest_plan_month_name">月卡推荐</span></div>
+        <div class="price" data-lang="user_index_guest_plan_month_tag"><span data-lang="user_index_guest_plan_month_tag">高性价比</span></div>
+      </div>
+      <div class="guest-vip-plan">
+        <div class="name" data-lang="user_index_guest_plan_year_name"><span data-lang="user_index_guest_plan_year_name">年卡省心</span></div>
+        <div class="price" data-lang="user_index_guest_plan_year_tag"><span data-lang="user_index_guest_plan_year_tag">长期省钱</span></div>
+      </div>
+    </div>
+    <button type="button" class="guest-vip-cta" id="guestOpenRecharge" data-lang="user_index_guest_cta">查看套餐并开通会员</button>
+  </section>
+  {% endif %}
+  
+  <section id="cooperation" class="business-coop-section">
+    <h3 class="coop-title">{% include 'default/html/widget/coop_icon_handshake.twig' %}<span data-lang="user_business_coop">商务合作</span></h3>
+    <p class="coop-desc" data-lang="user_business_coop_desc">诚邀各类商务合作，包括但不限于：广告投放、内容合作、品牌推广等。欢迎与我们联系。</p>
+    {% set _coop_email = site_config()['email']|default('') %}
+    {% set _coop_im = site_config()['qq']|default('') %}
+    <div class="coop-contacts">
+      {% if _coop_email is not empty %}
+      <a class="coop-item" href="javascript:void(0)" data-copy="{{ _coop_email }}" title="{{ _coop_email }}">
+        {% include 'default/html/widget/coop_icon_mail.twig' %}
+        <span class="coop-label" data-lang="user_place_email1">邮箱</span>
+        <span class="coop-val">{{ _coop_email }}</span>
+      </a>
+      {% endif %}
+      {% if _coop_im is not empty %}
+      <a class="coop-item" href="javascript:void(0)" data-copy="{{ _coop_im }}" title="Telegram: {{ _coop_im }}">
+        {% include 'default/html/widget/coop_icon_message.twig' %}
+        <span class="coop-label">telegram</span>
+        <span class="coop-val">{{ _coop_im }}</span>
+      </a>
+      {% endif %}
+      
+      {% if gbook_config().status %}
+      <a class="coop-item coop-cta" href="/gbook">
+        {% include 'default/html/widget/coop_icon_chat.twig' %}
+        <span data-lang="user_contact_us">联系我们</span>
+      </a>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block user_scripts %}
+{% if user is defined and user.id is defined %}
+<script src="/theme/default/js/user-info-profile.js"></script>
+{% endif %}
+<script>
+(function () {
+  function copyTip() {
+    var msg = (typeof MAC !== 'undefined' && MAC.GetLang && MAC.GetLang('copy_success')) ? MAC.GetLang('copy_success')
+      : (localStorage.getItem('lang') == 1 ? 'Copy succeeded' : '复制成功');
+    if (typeof MAC !== 'undefined' && typeof MAC.alert === 'function') { MAC.alert(msg, 'success'); }
+  }
+  jQuery(document).on('click', '.coop-item[data-copy]', function (e) {
+    e.preventDefault();
+    var text = jQuery(this).attr('data-copy');
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(String(text)).then(copyTip);
+      return;
+    }
+    var ta = document.createElement('textarea');
+    ta.value = String(text);
+    ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    copyTip();
+  });
+})();
+</script>
+{% endblock %}
+
+{% block friend_link %}
+<div class="show-pc user-index-friendlink-wrap">{% include 'default/html/widget/friend_link.twig' %}</div>
+{% endblock %}

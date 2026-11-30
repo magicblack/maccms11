@@ -1,0 +1,27 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+{% set nav_active = 'playlist' %}
+{% set tab_active = 'playlist' %}
+{% set show_topnav = false %}
+{% set page_title = T.t('pt_playlist_share', lang) %}
+{% set items = items|default([]) %}
+{% set _ph = asset('images/placeholder/poster-1.svg') %}
+
+{% block title %}片单分享 - {{ site.name }}{% endblock %}
+
+{% block fragment %}
+<div class="k-page" data-k-auto-ov="share-code">
+    {% include 'kanju/html/widget/playlist_toolbar.twig' %}
+
+    <div class="k-plgrid" aria-hidden="true">
+        {% for it in items %}
+        {% set _pic = it.pic|default('') %}
+        <a class="k-plcard" href="/playlists/{{ it.id }}" tabindex="-1">
+            <span class="k-plcard__cover"><img src="{{ _pic != '' ? _pic : _ph }}" alt="" loading="lazy" decoding="async"></span>
+            <span class="k-plcard__title">{{ it.title }}</span>
+            <span class="k-plcard__meta">{{ it.sub|default('') }} · {{ it.num|default(0) }} 部影片</span>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

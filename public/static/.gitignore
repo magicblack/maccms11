@@ -1,0 +1,53 @@
+*
+!.gitignore
+
+# 阶段 18L「前台默认主题」：htmx 与主题样式表随发布走（git archive，没有
+# npm/node 构建环节），必须提交进仓库，不能像这个目录里其它内容一样一律
+# 忽略。
+!js/
+!js/htmx.min.js
+!js/htmx.LICENSE.txt
+# MacPlayer 内核：播放页 template 直接 <script src>，不入库则线上 404、无法起播。
+!js/player.js
+# 前台防连点公共模块（window.MacDebounce）：default / kanju / PB 三套前台共用，
+# 各 layout 直接 <script src="/static/js/mac-debounce.js">，不入库则线上 404、上传/提交/支付的防连点全部失效。
+!js/mac-debounce.js
+!css/
+!css/site.css
+
+# 播放器页面：issue #303 的 canPlayType 垫片改在这里，与 htmx/site.css 同属
+# 随发布走的交付资产，必须进版本管理。dplayer.html 依赖同目录第三方库，
+# 不入库则线上 404、内核空壳无法起播（#303 当时把库分发另开，现一并白名单）。
+!player/
+!player/loading.html
+!player/dplayer.html
+!player/dplayer/
+!player/dplayer/DPlayer.min.css
+!player/dplayer/DPlayer.min.js
+!player/dplayer/hls.min.js
+!player/dplayer/flv.min.js
+!player/dplayer/dash.all.min.js
+!player/dplayer/webtorrent.min.js
+# issue #546：v10 `static/player/` 其余播放器文件原样随发布走（v10 迁移过来的播放器
+# 用 videojs、iva、iframe、link、parse、swf、flv 时，播放页按这些路径取文件）。
+!player/dplayer.js
+!player/videojs.js
+!player/videojs.html
+!player/videojs/
+!player/videojs/video.min.js
+!player/videojs/video-js.min.css
+!player/videojs/CommentCoreLibrary.min.js
+!player/videojs/comment-core-library.min.css
+!player/videojs/videojs-danmaku.js
+!player/iva.js
+!player/iva.html
+!player/iframe.js
+!player/link.js
+!player/parse.js
+!player/swf.js
+!player/flv.js
+!player/play.swf
+!player/index.html
+!player/prestrain.html
+!player/video.gif
+!player/mac-play-child-bridge.js

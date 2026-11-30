@@ -1,0 +1,188 @@
+{% extends htmx_request ? 'default/html/layout/fragment.twig' : 'default/html/layout/base.twig' %}
+
+{% block title %}{{ website.name }} - {{ site.name }}{% endblock %}
+
+{% block meta %}
+<meta name="description" content="{{ website.remarks|default(website.name) }}">
+{% if website.tags|default([])|length > 0 %}<meta name="keywords" content="{{ website.tags|join(',') }}">{% endif %}
+{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/website-detail.css') }}">
+<link rel="stylesheet" href="{{ asset('css/rating-svg.css') }}">
+{% endblock %}
+
+{% block content %}
+
+{% set breadcrumbs = [{label: website.name}] %}
+{% include 'default/html/widget/breadcrumb.twig' %}
+
+<div class="hot_banner">
+  <div class="detail_list_box">
+    <div class="detail_list">
+      <div class="content_box clearfix">
+
+        <div class="content_thumb fl">
+          <a class="vodlist_thumb lazyload" href="javascript:;" title="{{ website.name }}">
+            {% if website.logo %}
+            <img src="{{ website.logo|img_url }}" alt="{{ website.name }}" loading="lazy">
+            {% endif %}
+            <span class="play hidden_xs"></span>
+          </a>
+        </div>
+
+        <div class="content_detail content_top fl">
+          <div class="pannel_head clearfix">
+            <h2 class="title">{{ website.name }}</h2>
+          </div>
+          <div id="detail_rating" class="fn-clear show-mobile">
+            
+            {% include 'default/html/widget/rating.twig' with {mid: 11, item_id: website.id|default(0), score: website.score|default(0), people: website.score_num|default(0)} %}
+          </div>
+        </div>
+
+        <div class="content_detail content_min fl">
+          <ul>
+            <li class="data">
+              {% set meta_parts = [] %}
+              {% if website.area %}{% set meta_parts = meta_parts|merge([{v: website.area}]) %}{% endif %}
+              {% if website.lang %}{% set meta_parts = meta_parts|merge([{v: website.lang}]) %}{% endif %}
+              {% if website.score %}{% set meta_parts = meta_parts|merge([{l: '评分', k: 'string_vod_rating_label', v: website.score}]) %}{% endif %}
+              {% if website.remarks %}{% set meta_parts = meta_parts|merge([{v: website.remarks}]) %}{% endif %}
+              {% for _m in meta_parts %}{% if not loop.first %} / {% endif %}{% if _m.k is defined %}<span data-lang="{{ _m.k }}">{{ _m.l }}</span> {% endif %}{{ _m.v }}{% endfor %}
+            </li>
+            <li class="data">
+              {% if website.hits %}<span data-lang="string_topic_feed_views">浏览</span> <span data-mac-hits="hits">{{ website.hits }}</span>{% endif %}
+            </li>
+            <li class="data">
+              <span data-lang="string_fav2">收藏：</span>
+              <a data-lang="string_wysc" href="javascript:void(0);" class="mac_ulog" data-type="2" data-mid="11" data-id="{{ website.id|default('') }}">我要收藏</a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="content_progress show-pc">
+          <div class="js-website-rating-pc">
+            {% include 'default/html/widget/rating.twig' with {mid: 11, item_id: website.id|default(0), score: website.score|default(0), people: website.score_num|default(0), show_people: true, show_word_hint: true} %}
+          </div>
+        </div>
+
+        <div class="content_detail content_min content_btn fl">
+          {% if website.jump_url %}
+          <div class="playbtn">
+            <a class="btn js-website-visit" href="{{ website.jump_url }}" target="_blank" rel="noopener nofollow" data-website-id="{{ website.id|default(0) }}">
+              <i class="iconfont">&#xe635;</i>&nbsp; <span data-lang="ui_c7b3e4b0c8">访问网站</span>
+            </a>
+          </div>
+          {% endif %}
+          <div class="playbtn o_share">
+            <a class="btn btn_share open-share" href="javascript:;" data-share-mid="11" data-share-rid="{{ website.id|default(0) }}">
+              <i class="iconfont">&#xe615;</i>&nbsp; <span data-lang="string_vod_share">分享</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="member-wrap">
+  <div class="container">
+
+    <div class="left_row">
+
+      {% if website.tags|default([])|length > 0 %}
+      <div class="pannel clearfix">
+        <div class="pannel_head clearfix">
+          <h3 data-lang="website_bq" class="title">标签</h3>
+        </div>
+        <div class="content_box">
+          <div class="tag_wall">
+            {% for t in website.tags %}
+            
+            <a href="{{ url_search({wd: t}) }}" class="tag_item">{{ t }}</a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if website.content %}
+      <div class="pannel clearfix">
+        <div class="pannel_head clearfix">
+          <h3 data-lang="ui_9ed7097031" class="title">站点介绍</h3>
+        </div>
+        <div class="content_box">
+          <div class="content_desc context clearfix">
+            {{ website.content|content_img_url|raw }}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if website.pic_screenshot|default([])|length > 0 %}
+      <div class="pannel clearfix">
+        <div class="pannel_head clearfix">
+          <h3 data-lang="ui_6ffb623d9a" class="title">网站快照</h3>
+        </div>
+        <div class="content_box">
+          <div class="vodlist_sh">
+            {% for pic in website.pic_screenshot %}
+            <div class="vodlist_item">
+              <div class="vodlist_thumb">
+                <img src="{{ pic|img_url }}" alt="{{ website.name }} 截图" data-alt="website_screenshot_of" data-lang-vars="{{ {name: website.name}|json_encode }}" loading="lazy">
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      {% include 'default/html/widget/comments_section.twig' with {mid: 11, item_id: website.id|default(0)} %}
+
+    </div>
+
+    
+
+  </div>
+</div>
+
+{# 照 v10 website/detail.html:102：详情页浏览记录（type=1）；由 mac-ulog-set.js 写入 #}
+<span style="display:none" class="mac_ulog_set" data-type="1" data-mid="11" data-id="{{ website.id|default('0') }}"
+    data-sid="" data-nid=""></span>
+
+{# ：点击计数标记，mac-counter.js 读取（照 v10 home.js 的 .mac_hits） #}
+<span style="display:none" class="mac_hits hits" data-mid="11" data-id="{{ website.id }}" data-type="hits"></span>
+<span style="display:none" class="mac_hits hits_day" data-mid="11" data-id="{{ website.id }}" data-type="hits_day"></span>
+<span style="display:none" class="mac_hits hits_week" data-mid="11" data-id="{{ website.id }}" data-type="hits_week"></span>
+<span style="display:none" class="mac_hits hits_month" data-mid="11" data-id="{{ website.id }}" data-type="hits_month"></span>
+{% endblock %}
+
+{% block friend_link %}
+<div style="width:30rem;max-width:100%;margin:2.5rem auto;" class="show-pc">{% include 'default/html/widget/friend_link.twig' %}</div>
+{% endblock %}
+
+{% block fragment %}{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a.js-website-visit') : null;
+    if (!a) return;
+    var id = parseInt(a.getAttribute('data-website-id'), 10) || 0;
+    if (id <= 0) return;
+    try {
+      fetch('/api/websites/' + encodeURIComponent(id) + '/visit', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+        keepalive: true
+      }).catch(function () {});
+    } catch (err) { /* ignore */ }
+  }, true);
+})();
+</script>
+{% endblock %}

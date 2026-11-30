@@ -1,0 +1,18 @@
+{
+  "status_queued": "待機中",
+  "status_running": "実行中",
+  "status_done": "完了",
+  "status_failed": "失敗",
+  "status_partial": "一部完了（スキップあり）",
+  "skipped": "{skipped} 本をスキップ",
+  "skippedSample": "（サンプル：{ids}）",
+  "progress": "処理済み {processed} / {matched} 件、変更 {updated} 件",
+  "confirmPurge": "一致した {n} 件（ごみ箱の内外を含む）を完全に削除します。元に戻せません。よろしいですか？",
+  "renamePlay": "再生ソースの書き換え",
+  "playFrom": "元の再生ソース",
+  "playTo": "変更先",
+  "playRequired": "異なる再生ソースを 2 つ選択してください",
+  "generateTags": "タグを生成",
+  "confirmGenerateTags": "選択した {n} 件のタグをクラウドサービスで再生成します（既存のタグは置き換えられます）。よろしいですか？",
+  "generateTagsResult": "完了：成功 {success} 件、失敗 {failed} 件"
+}

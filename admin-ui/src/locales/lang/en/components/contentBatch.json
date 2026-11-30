@@ -1,0 +1,18 @@
+{
+  "status_queued": "Queued",
+  "status_running": "Running",
+  "status_done": "Done",
+  "status_failed": "Failed",
+  "status_partial": "Partially done (skipped)",
+  "skipped": "{skipped} videos skipped",
+  "skippedSample": " (sample: {ids})",
+  "progress": "Processed {processed} / {matched}, changed {updated}",
+  "confirmPurge": "Permanently delete all {n} matched items (in and out of the recycle bin)? This cannot be undone.",
+  "renamePlay": "Rewrite play source",
+  "playFrom": "Original source",
+  "playTo": "Change to",
+  "playRequired": "Choose two different play sources",
+  "generateTags": "Generate tags",
+  "confirmGenerateTags": "Regenerate tags for the {n} selected items with the cloud service (existing tags are replaced)?",
+  "generateTagsResult": "Done: {success} succeeded, {failed} failed"
+}

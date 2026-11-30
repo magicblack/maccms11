@@ -1,0 +1,22 @@
+{% set _defLang = site.default_lang|default('zh-Hans') %}
+{% set _activeLang = lang|default(_defLang) %}
+{% set _urlLang = (_activeLang != _defLang) ? _activeLang : '' %}
+{% set _hide_topnav = show_topnav is defined and not show_topnav %}
+<span hidden data-k-shell-layout="{{ shell_layout|default('standard') }}"
+      data-k-hide-tabbar="{{ hide_tabbar|default(false) ? '1' : '0' }}"
+      data-k-hide-topnav="{{ _hide_topnav ? '1' : '0' }}"
+      data-k-hide-topnav-mobile="{{ hide_topnav_mobile|default(false) ? '1' : '0' }}"
+      data-k-auth="{{ (user.user_id|default(user.id|default(0))) > 0 ? 'user' : 'guest' }}"
+      data-k-url-lang="{{ _urlLang }}"
+      data-k-hide-bottom-ads="{{ hide_bottom_ads|default(false) or shell_layout|default('standard') == 'immersive' ? '1' : '0' }}"
+      data-k-show-double-ads="{{ show_double_ads|default(false) ? '1' : '0' }}"
+      data-k-hide-double-ads="{{ hide_double_ads|default(false) or (shell_layout|default('standard') == 'immersive' and not show_double_ads|default(false)) ? '1' : '0' }}"></span>
+{{ block('fragment') }}
+
+{% if not hide_site_ads|default(false) and shell_layout|default('standard') != 'immersive' %}
+{% include 'kanju/html/widget/theme_ads.twig' with {slot: 'all'} only %}
+{% endif %}
+{# 底飘挂在 #app-main 内（与 base 一致）；HTMX 换页需随 fragment 重建 #}
+{% if shell_layout|default('standard') != 'immersive' and not hide_bottom_ads|default(false) %}
+{% include 'kanju/html/widget/theme_ads.twig' with {slot: 'bottom'} only %}
+{% endif %}

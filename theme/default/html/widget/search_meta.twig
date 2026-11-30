@@ -1,0 +1,12 @@
+{#- ：搜索页、搜索落地页的 keywords / description，照 v10 `widget/seos.html` aid 13。
+    检索条件（关键词与 v10 的演员/导演/地区/语言/年份/类型）去 HTML 后以「 · 」连接，空时用「影视资源」；
+    keywords 截 100 字，description 截 150 字，属性值走自动转义。 -#}
+{% set _sf = filters|default({}) %}
+{% set _sq = [] %}
+{% for _v in [wd|default('')]|merge(['actor', 'director', 'area', 'lang', 'year', 'class']|map(k => _sf[k] ?? '')) %}
+{% set _t = (_v is iterable ? '' : _v)|striptags|trim %}
+{% if _t != '' %}{% set _sq = _sq|merge([_t]) %}{% endif %}
+{% endfor %}
+{% set _sq = _sq ? _sq|join(' · ') : theme_lang('seo_search_default_q', '影视资源') %}
+<meta name="keywords" content="{{ (_sq ~ ',' ~ site.name ~ ',' ~ theme_lang('seo_search_watch_online', '在线观看'))|substring(100) }}">
+<meta name="description" content="{{ theme_lang('seo_search_desc', '关于「{q}」的搜索结果。{site}', {q: _sq, site: site.name})|substring(150) }}">

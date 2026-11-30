@@ -1,0 +1,84 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set nav_active = 'novels' %}
+{% set tab_active = 'novels' %}
+{% set show_topnav = false %}
+{% set hide_tabbar = true %}
+
+{% set _m = manga|default({}) %}
+{% set _c = chapter|default({}) %}
+{% set _ctitle = _c.name|default('') != '' ? _c.name : T.t('read_chapter_n', lang)|replace({'{n}': _c.nid|default(1)}) %}
+{% set _sid = _c.sid|default(1) %}
+{% set _chapters = [] %}
+{% for src in _m.chapter_sources|default([]) %}
+  {% if src.sid|default(0) == _sid %}
+    {% set _chapters = src.chapters|default([]) %}
+  {% endif %}
+{% endfor %}
+{% if _chapters|length == 0 and _m.chapter_sources|default([])|length %}
+  {% set _chapters = (_m.chapter_sources|first).chapters|default([]) %}
+{% endif %}
+{% set _count = _chapters|length %}
+{% set _idx = 0 %}
+{% for ch in _chapters %}
+  {% if ch.nid|default(0) == _c.nid|default(0) %}{% set _idx = loop.index %}{% endif %}
+{% endfor %}
+{% set _progress = _count > 0 ? ((_idx > 0 ? _idx : _c.nid|default(1)) ~ ' / ' ~ _count) : (_c.nid|default('')) %}
+
+{% block title %}{{ _ctitle }} - {{ _m.name|default('') }} - {{ _doc_site }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-novels.css') }}?v=1794764500">
+{% endblock %}
+
+{% block fragment %}
+<div class="novel-reader-page novel-reader-page--manga" data-lulu-reader-theme="paper" data-k-novel-css="{{ asset('css/lulu-novels.css') }}?v=1794764500">
+    <header class="lulu-novel-compact lulu-novel-compact--reader" data-mode="reader" role="banner">
+        <div class="lulu-novel-compact__inner">
+            <div class="lulu-novel-compact__bar">
+                <a class="lulu-novel-compact__btn is-back" href="{{ url_manga(_m.id) }}" data-lulu-reader-back hx-push-url="false" hx-replace-url="true" aria-label="{{ T.t('page_back', lang) }}" title="{{ T.t('page_back', lang) }}">
+                    {% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size:22} only %}
+                </a>
+                <div class="lulu-novel-compact__titles">
+                    <span class="lulu-novel-compact__book">{{ _m.name|default('') }}</span>
+                    <strong class="lulu-novel-compact__chapter">{{ _ctitle }}</strong>
+                </div>
+                <span class="lulu-novel-compact__progress" data-lulu-reader-progress>0%</span>
+            </div>
+        </div>
+    </header>
+
+    <article class="novel-reader-page__body">
+        <h1 class="novel-reader-page__title">{{ _ctitle }}</h1>
+        {% if _c.restricted|default(false) %}
+            {% include 'lulu/html/widget/unlock_gate.twig' with {mid: 'manga', id: _m.id, sid: _c.sid, nid: _c.nid, points: _m.purchase.points|default(0)} %}
+        {% else %}
+            <div class="novel-reader-page__pages">
+                {% for p in _c.pages|default([]) %}
+                <img class="novel-reader-page__img" src="{{ p|img_url }}" alt="{{ _ctitle }} {{ loop.index }}" loading="lazy" decoding="async">
+                {% endfor %}
+            </div>
+        {% endif %}
+    </article>
+
+    <nav class="lulu-novel-reader__bar" aria-label="阅读操作">
+        {% if _c.prev|default(null) %}<a class="lulu-novel-reader__bar-item" href="{{ url_manga_chapter(_m.id, {sid: _c.sid, nid: _c.prev.nid}) }}">{{ T.t('read_prev', lang) }}</a>{% else %}<span class="lulu-novel-reader__bar-item is-disabled" aria-disabled="true">{{ T.t('read_prev', lang) }}</span>{% endif %}
+        {% include 'lulu/html/art/_reader_tools.twig' %}
+        {% if _c.next|default(null) %}<a class="lulu-novel-reader__bar-item" href="{{ url_manga_chapter(_m.id, {sid: _c.sid, nid: _c.next.nid}) }}">{{ T.t('read_next', lang) }}</a>{% else %}<span class="lulu-novel-reader__bar-item is-disabled" aria-disabled="true">{{ T.t('read_next', lang) }}</span>{% endif %}
+    </nav>
+{% include 'lulu/html/art/_reader_toc_drawer.twig' with {
+  toc_kind: 'manga',
+  toc_work: _m.name|default(''),
+  toc_unit: '话',
+  toc_chapters: _chapters,
+  toc_current: _c.nid|default(0),
+  toc_manga_id: _m.id,
+  toc_sid: _sid,
+  toc_fallback_total: _count
+} %}
+{% include 'lulu/html/art/_reader_prefs.twig' %}
+</div>
+{% include 'lulu/html/art/_reader_toc_replace.twig' %}
+{% include 'lulu/html/art/_novel_softnav.twig' %}
+{% endblock %}

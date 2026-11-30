@@ -1,0 +1,23 @@
+{
+  "orderStatus": "Order Status",
+  "searchOrderNo": "Search Order No.",
+  "memberId": "Member ID",
+  "memberOrder": "Member Orders",
+  "orderNo": "Order No.",
+  "amount": "Amount",
+  "points": "Points",
+  "payType": "Payment Method",
+  "payTime": "Paid At",
+  "downListTime": "Ordered At",
+  "member": "Member",
+  "statusPending": "Unpaid",
+  "statusPaid": "Paid",
+  "statusCanceled": "Canceled",
+  "detailTitle": "Order Details · {code}",
+  "total": "{n} in total",
+  "deleteSelected": "Delete selected",
+  "clearAll": "Clear orders",
+  "deleteConfirm": "Delete {n} selected orders? Only the order records are removed; member points are not changed.",
+  "clearConfirm": "Delete all orders? Only the order records are removed; member points are not changed.",
+  "codeFuzzyHint": "Order numbers match partially; any part of the number works."
+}

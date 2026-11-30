@@ -1,0 +1,174 @@
+{% extends htmx_request ? 'default/html/layout/fragment.twig' : 'default/html/layout/base.twig' %}
+
+{% block title %}{{ actor.name }} - {{ site.name }}{% endblock %}
+
+{% block meta %}
+<meta name="description" content="{{ actor.content|striptags|substring(150) }}">
+{# ：Open Graph / Twitter Card / JSON-LD（v10 widget/seos.html） #}
+{{ social_meta('actor', actor.name, actor.content|default(''), actor.pic|default('')) }}
+{% endblock %}
+
+{% block body_attrs %} class="actor-detail-csr-body"{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/hlactor.css') }}">
+<link rel="stylesheet" href="{{ asset('css/actor-detail.css') }}">
+{% endblock %}
+
+{% block header %}<div class="show-pc">{% include 'default/html/widget/header.twig' %}</div>{% endblock %}
+
+{% block content %}
+
+<div id="left" class="show-mobile">
+  <div class="m-nav mobile-nav">
+    <a href="javascript:MAC.GoBack()" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+    <span class="mb-title">{{ actor.name }}</span>
+  </div>
+</div>
+
+<div class="hot_banner actor_ber">
+  <div class="actor_list">
+    <div class="content_actor clearfix">
+      <div class="actor_thumb">
+        <a class="vodlist_thumb lazyload" href="javascript:;" title="{{ actor.name }}">
+          <img src="{{ actor.pic|img_url }}" alt="{{ actor.name }}" loading="lazy">
+        </a>
+      </div>
+      <div class="actor_detail">
+        <span class="text_muted pull_right">
+          <a class="digg_link" data-id="{{ actor.id }}" data-mid="8" data-type="up" href="javascript:;">
+            <i class="iconfont">&#xe655;</i>&nbsp;<em class="digg_num">{{ actor.up|default(0) }}</em>
+          </a>
+        </span>
+        <h3 class="title show-pc">{{ actor.name }}</h3>
+        <ul>
+          <li class="data">
+            {% set meta_parts = [] %}
+            {% if actor.sex %}{% set meta_parts = meta_parts|merge([{v: actor.sex}]) %}{% endif %}
+            {% if actor.area %}{% set meta_parts = meta_parts|merge([{v: actor.area}]) %}{% endif %}
+            {% if actor.birthday %}{% set meta_parts = meta_parts|merge([{l: '生日：', k: 'string_actor_sr', v: actor.birthday}]) %}{% endif %}
+            {% if actor.birth_area %}{% set meta_parts = meta_parts|merge([{l: '出生地：', k: 'string_actor_csd', v: actor.birth_area}]) %}{% endif %}
+            {% if actor.height %}{% set meta_parts = meta_parts|merge([{l: '身高：', k: 'string_actor_sg', v: actor.height}]) %}{% endif %}
+            {% if actor.weight %}{% set meta_parts = meta_parts|merge([{l: '体重：', k: 'string_actor_tz', v: actor.weight}]) %}{% endif %}
+            {% if actor.blood %}{% set meta_parts = meta_parts|merge([{l: '血型：', k: 'string_actor_xx', v: actor.blood}]) %}{% endif %}
+            {% if actor.starsign %}{% set meta_parts = meta_parts|merge([{l: '星座：', k: 'string_actor_xz', v: actor.starsign}]) %}{% endif %}
+            {% if actor.school %}{% set meta_parts = meta_parts|merge([{l: '毕业院校：', k: 'string_actor_byyx', v: actor.school}]) %}{% endif %}
+            {% for _m in meta_parts %}{% if not loop.first %} / {% endif %}{% if _m.k is defined %}<span data-lang="{{ _m.k }}">{{ _m.l }}</span>{% endif %}{{ _m.v }}{% endfor %}
+          </li>
+          <li class="desc hidden_xs">
+            {% if actor.content %}{{ actor.content|striptags|substring(100) }}{% else %}<span data-lang="no_string_vod_jj">暂无简介</span>{% endif %}
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="row">
+    <div class="pannel actor_vod clearfix">
+      <div class="tabs">
+        <input type="radio" id="tab1" name="tab-control" checked>
+        <input type="radio" id="tab2" name="tab-control">
+        <input type="radio" id="tab3" name="tab-control">
+        <ul class="title_nav">
+          <li class="tab-det"><label for="tab1" role="button"><span data-lang="string_actor_grzl">个人资料</span></label></li>
+          <li class="tab-det"><label for="tab2" role="button"><span data-lang="string_actor_xgzp">相关作品</span></label></li>
+          <li class="tab-det"><label for="tab3" role="button"><span data-lang="string_actor_cyjs">参演角色</span></label></li>
+        </ul>
+
+        {% include 'default/html/widget/ads.twig' with {slot: 'all'} %}
+
+        <div class="content">
+          <section>
+            <h2 data-lang="string_actor_grjs">个人介绍</h2>
+            <div class="content_desc clearfix">
+              <ul class="actor_text clearfix">
+                {% if actor.sex %}<li><span data-lang="string_actor_xb">性别：</span>{{ actor.sex }}</li>{% endif %}
+                {% if actor.area %}<li><span data-lang="string_vod_region">地区：</span>{{ actor.area }}</li>{% endif %}
+                {% if actor.birthday %}<li><span data-lang="string_actor_sr">生日：</span>{{ actor.birthday }}</li>{% endif %}
+                {% if actor.birth_area %}<li><span data-lang="string_actor_csd">出生地：</span>{{ actor.birth_area }}</li>{% endif %}
+                {% if actor.height %}<li><span data-lang="string_actor_sg">身高：</span>{{ actor.height }}</li>{% endif %}
+                {% if actor.weight %}<li><span data-lang="string_actor_tz">体重：</span>{{ actor.weight }}</li>{% endif %}
+                {% if actor.blood %}<li><span data-lang="string_actor_xx">血型：</span>{{ actor.blood }}</li>{% endif %}
+                {% if actor.starsign %}<li><span data-lang="string_actor_xz">星座：</span>{{ actor.starsign }}</li>{% endif %}
+                {% if actor.school %}<li><span data-lang="string_actor_byyx">毕业院校：</span>{{ actor.school }}</li>{% endif %}
+                {% if actor.alias %}<li><span data-lang="string_actor_biem">别名：</span>{{ actor.alias }}</li>{% endif %}
+              </ul>
+              {% if actor.content %}
+              <div class="content_body">
+                {{ actor.content|content_img_url|raw }}
+              </div>
+              {% endif %}
+            </div>
+          </section>
+
+          <section>
+            <h2 data-lang="string_actor_xgzp">相关作品</h2>
+            <div class="content_desc clearfix">
+              {% if actor.works %}
+              <div class="works_text">
+                <h3 data-lang="ui_b622388a6a">代表作品</h3>
+                <p>{{ actor.works }}</p>
+              </div>
+              {% endif %}
+              {% if related_vods is defined and related_vods|length > 0 %}
+              {#- ：v10 `actor-detail-ajax-render.js` 的 `vodlist_item` 卡片，改为服务端渲染 -#}
+              <ul class="vodlist vodlist_wi list_scroll clearfix">
+                {% for rv in related_vods %}
+                {% include 'default/html/widget/vod_box.twig' with {item: rv, num: loop.index, mid: 1} %}
+                {% endfor %}
+              </ul>
+              {% else %}
+              <p data-lang="ui_e1e3d5fcea" class="text_muted">暂无相关作品</p>
+              {% endif %}
+            </div>
+          </section>
+
+          <section>
+            <h2 data-lang="string_actor_cyjs">参演角色</h2>
+            <div class="clearfix">
+              <div class="vodlist_smt clearfix">
+                {% if roles is defined and roles|length > 0 %}
+                {#- ：v10 `actor-detail-ajax-render.js` 的 `ranklist_item` 行（演员、简介、片名），改为服务端渲染 -#}
+                {% set _lazy = (theme('lazy') is defined and theme('lazy') ? theme('lazy') : '/theme/default/images/load.gif')|install_path %}
+                <ul id="actor-role-list">
+                  {% for r in roles %}
+                  {% set _blurb = r.remarks|default('') ?: (r.content|default('')|striptags|trim|substring(220)) %}
+                  <li class="ranklist_item">
+                    <a href="{{ url_role(r.id) }}" title="{{ r.vod_name ?: r.name }}">
+                      <div class="ranklist_img">
+                        <div class="ranklist_thumb lazyload" data-original="{{ r.pic|img_url }}" style="background-image:url('{{ _lazy }}')"></div>
+                      </div>
+                      <div class="ranklist_txt">
+                        <div class="pannel_head clearfix">
+                          <span class="vod_tname text_muted pull_right"><span data-lang="string_actor_yy">演员：</span> {{ actor.name }}</span>
+                          <h4 class="title">{{ r.name }}</h4>
+                        </div>
+                        <p class="vodlist_sub"><span data-lang="string_actor_jj">简介：</span> {% if _blurb %}{{ _blurb }}{% else %}<span data-lang="unfilled">未填写</span>{% endif %}</p>
+                        <p><span class="vodlist_sub"><span data-lang="string_actor_pm">片名：</span>《{% if r.vod_name %}{{ r.vod_name }}{% else %}<span data-lang="unfilled">未填写</span>{% endif %}》</span></p>
+                      </div>
+                    </a>
+                  </li>
+                  {% endfor %}
+                </ul>
+                {% else %}
+                <p data-lang="ui_07b7ea0c44" class="text_muted">暂无参演角色</p>
+                {% endif %}
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ：点击计数标记，mac-counter.js 读取（照 v10 home.js 的 .mac_hits） #}
+<span style="display:none" class="mac_hits hits" data-mid="8" data-id="{{ actor.id }}" data-type="hits"></span>
+<span style="display:none" class="mac_hits hits_day" data-mid="8" data-id="{{ actor.id }}" data-type="hits_day"></span>
+<span style="display:none" class="mac_hits hits_week" data-mid="8" data-id="{{ actor.id }}" data-type="hits_week"></span>
+<span style="display:none" class="mac_hits hits_month" data-mid="8" data-id="{{ actor.id }}" data-type="hits_month"></span>
+{% endblock %}
+
+{% block fragment %}{% endblock %}

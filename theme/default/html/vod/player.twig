@@ -1,0 +1,76 @@
+{# 独立播放器页：只含播放器，供站内 iframe 嵌入，不套站点布局。
+   数据与播放页相同（player_aaaa / player_config），启动方式同 play.twig 的 fragment。 #}
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<title>{{ vod.name }} - {{ episode.name|default('') }} - {{ site.name }}</title>
+<link rel="canonical" href="{{ page.canonical }}">
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
+  #player-panel, #player-panel .MacPlayer { width: 100%; height: 100%; }
+</style>
+{#- ：`/static/js/player.js` 依赖 jQuery 与全局 `maccms`（v10 `vod/player.html` 经 `public/include` 引入两者）。 -#}
+<script src="/theme/default/js/jquery.js"></script>
+{% include 'default/html/widget/maccms_global.twig' %}
+</head>
+<body>
+{% include 'default/html/widget/global_iframe.twig' %}
+<div id="player-panel" data-vod-id="{{ vod.id }}" data-sid="{{ source.sid|default(0) }}" data-nid="{{ episode.nid|default(0) }}">
+{% if player_config is defined and player_config %}
+<script type="text/javascript">var MacPlayerConfig={{ player_config|json_encode|raw }};</script>
+{% endif %}
+{% if player_aaaa is defined and player_aaaa %}
+<script type="text/javascript">var player_aaaa={{ player_aaaa|json_encode|raw }};</script>
+{% endif %}
+<script src="/theme/default/js/mac-player-boot.js"></script>
+<script src="/static/js/player.js"></script>
+</div>
+{% set _trysee = vod.trysee_minutes|default(0) %}
+{% if _trysee > 0 %}
+{# 试看计时：播放到第 N 分钟（或页面停留满 N 分钟）暂停，播放器换成升级/购买层。 #}
+<style>
+  .player_showtry { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .85); color: #fff; text-align: center; font: 14px/1.8 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .player_showtry a { display: inline-block; margin: 8px 6px 0; padding: 4px 16px; border-radius: 4px; background: #f60; color: #fff; text-decoration: none; }
+</style>
+<template id="player-showtry-tpl">
+  <div class="player_showtry" id="player-showtry">
+    <div class="player_popeom">
+      <p class="sk-time"><span data-lang="play_sk">试看</span> {{ _trysee }} <span data-lang="play_mjs_min">分钟结束</span></p>
+      {% if vod.purchase.play.points|default(0) > 0 %}
+      <p class="sk-smm"><span data-lang="play_wzhf">完整观看本影片需要花费</span> {{ vod.purchase.play.points }} <span data-lang="play_zfgk">金币，请支付后观看</span></p>
+      <p><a href="/user/buy" target="_blank" data-lang="play_mscz">马上充值</a></p>
+      {% else %}
+      <p class="sk-smm" data-lang="play_wzgk">完整观看本影片需要升级会员组，请升级后观看</p>
+      <p><a href="/user/upgrade" target="_blank" data-lang="play_mssj">马上升级</a><a href="/user/index" target="_blank" data-lang="string_mac_hyzx">会员中心</a></p>
+      {% endif %}
+    </div>
+  </div>
+</template>
+<script>
+(function () {
+  var tryseeSeconds = {{ _trysee }} * 60;
+  var ended = false;
+  function endTrysee() {
+    if (ended) { return; }
+    ended = true;
+    var panel = document.getElementById('player-panel');
+    panel.querySelectorAll('video').forEach(function (v) { v.pause(); });
+    panel.innerHTML = '';
+    panel.appendChild(document.getElementById('player-showtry-tpl').content.cloneNode(true));
+  }
+  function watchVideo() {
+    var video = document.querySelector('#player-panel video');
+    if (!video) { setTimeout(watchVideo, 500); return; }
+    video.addEventListener('timeupdate', function () { if (this.currentTime >= tryseeSeconds) { this.pause(); endTrysee(); } });
+    video.addEventListener('seeking', function () { if (this.currentTime >= tryseeSeconds) { this.currentTime = Math.max(0, tryseeSeconds - 1); this.pause(); endTrysee(); } });
+  }
+  watchVideo();
+  window.setTimeout(endTrysee, tryseeSeconds * 1000);
+})();
+</script>
+{% endif %}
+</body>
+</html>

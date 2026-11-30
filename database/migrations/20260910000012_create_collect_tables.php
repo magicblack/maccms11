@@ -1,0 +1,180 @@
+<?php
+
+declare(strict_types=1);
+
+use think\migration\Migrator;
+
+/**
+ * 由 schema 快照生成（分区 11），等价性由 schema diff 验收。
+ * 以后调整结构请新增 migration，不要改本文件。
+ */
+final class CreateCollectTables extends Migrator
+{
+    public function change(): void
+    {
+        $this->table('collect', ['id' => false, 'primary_key' => 'id', 'engine' => 'InnoDB', 'collation' => 'utf8mb4_0900_ai_ci', 'comment' => '采集资源站'])
+            ->addColumn('id', 'integer', ['signed' => false, 'null' => false, 'identity' => true, 'comment' => '资源站 ID'])
+            ->addColumn('name', 'string', ['limit' => 60, 'null' => false, 'default' => '', 'comment' => '资源站名称'])
+            ->addColumn('url', 'string', ['limit' => 255, 'null' => false, 'default' => '', 'comment' => '采集接口地址'])
+            ->addColumn('type', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 1, 'comment' => '接口类型 1=json 2=xml'])
+            ->addColumn('mid', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 1, 'comment' => '采集模块 1=vod 2=art 12=manga'])
+            ->addColumn('appid', 'string', ['limit' => 60, 'null' => false, 'default' => '', 'comment' => '接口 appid'])
+            ->addColumn('appkey', 'string', ['limit' => 60, 'null' => false, 'default' => '', 'comment' => '接口 appkey'])
+            ->addColumn('param', 'string', ['limit' => 255, 'null' => false, 'default' => '', 'comment' => '附加请求参数'])
+            ->addColumn('filter', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '是否启用过滤 0=否 1=是'])
+            ->addColumn('filter_from', 'json', ['null' => true, 'default' => null, 'comment' => '过滤播放源列表（v10 逗号串）'])
+            ->addColumn('filter_year', 'json', ['null' => true, 'default' => null, 'comment' => '过滤年份列表（v10 逗号串）'])
+            ->addColumn('opt', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '入库策略 0=新增 1=覆盖 2=仅更新'])
+            ->addColumn('sync_pic_opt', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '0跟随全局 1开启 2关闭'])
+            ->addColumn('binding', 'json', ['null' => true, 'default' => null, 'comment' => '资源站分类绑定（v10 存于 extra/bind*.php 配置文件）'])
+            ->addColumn('created_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '添加时间'])
+            ->addColumn('updated_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '更新时间'])
+            ->addIndex(['mid'], ['name' => 'idx_mid'])
+            ->create();
+
+        $this->table('cj_node', ['id' => false, 'primary_key' => 'id', 'engine' => 'InnoDB', 'collation' => 'utf8mb4_0900_ai_ci', 'comment' => '自定义规则采集节点'])
+            ->addColumn('id', 'smallinteger', ['signed' => false, 'null' => false, 'identity' => true, 'comment' => '节点 ID'])
+            ->addColumn('name', 'string', ['limit' => 60, 'null' => false, 'default' => '', 'comment' => '节点名称'])
+            ->addColumn('mid', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 1, 'comment' => '采集模块 1=vod 2=art 12=manga'])
+            ->addColumn('source_charset', 'string', ['limit' => 8, 'null' => false, 'default' => '', 'comment' => '目标站字符集'])
+            ->addColumn('source_type', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '来源类型 0=列表页 1=RSS'])
+            ->addColumn('url_page', 'text', ['null' => true, 'default' => null, 'comment' => '列表页 URL 规则（支持翻页变量）'])
+            ->addColumn('pagesize_start', 'smallinteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '起始页码'])
+            ->addColumn('pagesize_end', 'mediuminteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '结束页码'])
+            ->addColumn('page_base', 'string', ['limit' => 255, 'null' => false, 'default' => '', 'comment' => '相对链接的基准 URL'])
+            ->addColumn('par_num', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 1, 'comment' => '并发抓取数'])
+            ->addColumn('url_contain', 'string', ['limit' => 100, 'null' => false, 'default' => '', 'comment' => '详情页 URL 必须包含的串'])
+            ->addColumn('url_except', 'string', ['limit' => 100, 'null' => false, 'default' => '', 'comment' => '详情页 URL 排除串'])
+            ->addColumn('url_start', 'string', ['limit' => 100, 'null' => false, 'default' => '', 'comment' => '列表区域起始标记'])
+            ->addColumn('url_end', 'string', ['limit' => 100, 'null' => false, 'default' => '', 'comment' => '列表区域结束标记'])
+            ->addColumn('title_rule', 'string', ['limit' => 100, 'null' => false, 'default' => '', 'comment' => '标题提取规则'])
+            ->addColumn('title_html_rule', 'text', ['null' => true, 'default' => null, 'comment' => '标题过滤/替换规则'])
+            ->addColumn('type_rule', 'string', ['limit' => 100, 'null' => false, 'default' => '', 'comment' => '分类提取规则'])
+            ->addColumn('type_html_rule', 'text', ['null' => true, 'default' => null, 'comment' => '分类过滤/替换规则'])
+            ->addColumn('content_rule', 'string', ['limit' => 100, 'null' => false, 'default' => '', 'comment' => '正文提取规则'])
+            ->addColumn('content_html_rule', 'text', ['null' => true, 'default' => null, 'comment' => '正文过滤/替换规则'])
+            ->addColumn('content_page_start', 'string', ['limit' => 100, 'null' => false, 'default' => '', 'comment' => '正文区域起始标记'])
+            ->addColumn('content_page_end', 'string', ['limit' => 100, 'null' => false, 'default' => '', 'comment' => '正文区域结束标记'])
+            ->addColumn('content_page_rule', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '正文分页规则类型'])
+            ->addColumn('content_page', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '正文是否分页 0=否 1=是'])
+            ->addColumn('content_nextpage', 'string', ['limit' => 100, 'null' => false, 'default' => '', 'comment' => '正文下一页链接规则'])
+            ->addColumn('down_attachment', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '是否下载附件 0=否 1=是'])
+            ->addColumn('watermark', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '是否加水印 0=否 1=是'])
+            ->addColumn('coll_order', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '采集顺序 0=正序 1=倒序'])
+            ->addColumn('customize_config', 'json', ['null' => true, 'default' => null, 'comment' => '自定义字段规则'])
+            ->addColumn('program_config', 'json', ['null' => true, 'default' => null, 'comment' => '节目/分集抓取规则'])
+            ->addColumn('last_run_at', 'datetime', ['null' => true, 'default' => null, 'comment' => 'v10 lastdate'])
+            ->addColumn('created_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '创建时间'])
+            ->addColumn('updated_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '更新时间'])
+            ->addIndex(['mid'], ['name' => 'idx_mid'])
+            ->create();
+
+        $this->table('cj_content', ['id' => false, 'primary_key' => 'id', 'engine' => 'InnoDB', 'collation' => 'utf8mb4_0900_ai_ci', 'comment' => '采集暂存内容'])
+            ->addColumn('id', 'biginteger', ['signed' => false, 'null' => false, 'identity' => true, 'comment' => '暂存 ID'])
+            ->addColumn('node_id', 'smallinteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '采集节点 ID -> cj_node.id'])
+            ->addColumn('status', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 1, 'comment' => '状态 0=未入库 1=待入库 2=已入库'])
+            ->addColumn('url', 'string', ['limit' => 512, 'null' => false, 'default' => '', 'comment' => '来源详情页 URL'])
+            ->addColumn('title', 'string', ['limit' => 255, 'null' => false, 'default' => '', 'comment' => '抓取到的标题'])
+            ->addColumn('data', 'text', ['limit' => 16777215, 'null' => true, 'default' => null, 'comment' => '抓取到的原始字段（序列化）'])
+            ->addColumn('created_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '抓取时间'])
+            ->addIndex(['node_id', 'status'], ['name' => 'idx_node_status'])
+            ->create();
+
+        $this->table('cj_history', ['id' => false, 'primary_key' => 'md5', 'engine' => 'InnoDB', 'collation' => 'utf8mb4_0900_ai_ci', 'comment' => '采集去重历史'])
+            ->addColumn('md5', 'char', ['limit' => 32, 'encoding' => 'ascii', 'collation' => 'ascii_bin', 'null' => false, 'comment' => '已采集 URL 指纹'])
+            ->addColumn('created_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '采集时间，用于过期清理'])
+            ->create();
+
+        $this->table('ext_provider', ['id' => false, 'primary_key' => 'id', 'engine' => 'InnoDB', 'collation' => 'utf8mb4_0900_ai_ci', 'comment' => '外部数据源提供方'])
+            ->addColumn('id', 'integer', ['signed' => false, 'null' => false, 'identity' => true, 'comment' => '数据源 ID'])
+            ->addColumn('code', 'string', ['limit' => 32, 'null' => false, 'default' => '', 'comment' => '数据源标识（唯一）'])
+            ->addColumn('name', 'string', ['limit' => 80, 'null' => false, 'default' => '', 'comment' => '数据源名称'])
+            ->addColumn('enabled', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 1, 'comment' => '是否启用 0=否 1=是'])
+            ->addColumn('type', 'string', ['limit' => 32, 'null' => false, 'default' => 'api', 'comment' => '接入方式 api/scrape/federation'])
+            ->addColumn('conf', 'json', ['null' => true, 'default' => null, 'comment' => '接入配置（密钥、限流、字段映射）'])
+            ->addColumn('created_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '接入时间'])
+            ->addColumn('updated_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '更新时间'])
+            ->addIndex(['code'], ['name' => 'uk_code', 'unique' => true])
+            ->addIndex(['enabled'], ['name' => 'idx_enabled'])
+            ->create();
+
+        $this->table('ext_search_cache', ['id' => false, 'primary_key' => 'id', 'engine' => 'InnoDB', 'collation' => 'utf8mb4_0900_ai_ci', 'comment' => '外部搜索缓存'])
+            ->addColumn('id', 'biginteger', ['signed' => false, 'null' => false, 'identity' => true, 'comment' => '缓存 ID'])
+            ->addColumn('cache_key', 'char', ['limit' => 40, 'encoding' => 'ascii', 'collation' => 'ascii_bin', 'null' => false, 'default' => '', 'comment' => '缓存键 sha1(关键词+模块+数据源)'])
+            ->addColumn('query_word', 'string', ['limit' => 255, 'null' => false, 'default' => '', 'comment' => '查询关键词'])
+            ->addColumn('query_mid', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '查询模块'])
+            ->addColumn('provider_code', 'string', ['limit' => 32, 'null' => false, 'default' => '', 'comment' => '数据源标识 -> ext_provider.code'])
+            ->addColumn('result_total', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '结果总数'])
+            ->addColumn('result_payload', 'json', ['null' => true, 'default' => null, 'comment' => '结果集快照'])
+            ->addColumn('expire_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '过期时间'])
+            ->addColumn('created_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '写入时间'])
+            ->addColumn('updated_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '更新时间'])
+            ->addIndex(['cache_key'], ['name' => 'uk_cache_key', 'unique' => true])
+            ->addIndex(['query_word', 'query_mid'], ['name' => 'idx_query', 'limit' => ['query_word' => 64]])
+            ->addIndex(['expire_at'], ['name' => 'idx_expire'])
+            ->create();
+
+        $this->table('ext_source_item', ['id' => false, 'primary_key' => 'id', 'engine' => 'InnoDB', 'collation' => 'utf8mb4_0900_ai_ci', 'comment' => '外部数据源标准化条目'])
+            ->addColumn('id', 'biginteger', ['signed' => false, 'null' => false, 'identity' => true, 'comment' => '条目 ID'])
+            ->addColumn('provider_code', 'string', ['limit' => 32, 'null' => false, 'default' => '', 'comment' => '数据源标识 -> ext_provider.code'])
+            ->addColumn('item_key', 'string', ['limit' => 128, 'null' => false, 'default' => '', 'comment' => '数据源内的条目唯一键'])
+            ->addColumn('mid', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '内容模块 1=vod 2=art 12=manga'])
+            ->addColumn('title', 'string', ['limit' => 255, 'null' => false, 'default' => '', 'comment' => '条目标题'])
+            ->addColumn('subtitle', 'string', ['limit' => 255, 'null' => false, 'default' => '', 'comment' => '条目副标题'])
+            ->addColumn('snippet', 'string', ['limit' => 500, 'null' => false, 'default' => '', 'comment' => '摘要'])
+            ->addColumn('url', 'string', ['limit' => 500, 'null' => false, 'default' => '', 'comment' => '条目原始地址'])
+            ->addColumn('cover', 'string', ['limit' => 500, 'null' => false, 'default' => '', 'comment' => '封面图 URL'])
+            ->addColumn('score', 'decimal', ['precision' => 8, 'scale' => 4, 'null' => false, 'default' => '0.0000', 'comment' => '数据源给出的评分'])
+            ->addColumn('release_date', 'string', ['limit' => 20, 'null' => false, 'default' => '', 'comment' => '上映/发布日期原文'])
+            ->addColumn('payload', 'json', ['null' => true, 'default' => null, 'comment' => '原始报文快照'])
+            ->addColumn('created_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '首次抓取时间'])
+            ->addColumn('updated_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '更新时间'])
+            ->addIndex(['provider_code', 'item_key'], ['name' => 'uk_provider_item', 'unique' => true])
+            ->addIndex(['mid', 'score'], ['name' => 'idx_mid_score'])
+            ->addIndex(['title'], ['name' => 'idx_title', 'limit' => ['title' => 64]])
+            ->addIndex(['updated_at'], ['name' => 'idx_updated'])
+            ->create();
+
+        $this->table('ext_source_map', ['id' => false, 'primary_key' => 'id', 'engine' => 'InnoDB', 'collation' => 'utf8mb4_0900_ai_ci', 'comment' => '外部条目与本站内容的映射'])
+            ->addColumn('id', 'biginteger', ['signed' => false, 'null' => false, 'identity' => true, 'comment' => '映射 ID'])
+            ->addColumn('provider_code', 'string', ['limit' => 32, 'null' => false, 'default' => '', 'comment' => '数据源标识 -> ext_provider.code'])
+            ->addColumn('item_key', 'string', ['limit' => 128, 'null' => false, 'default' => '', 'comment' => '数据源内的条目唯一键'])
+            ->addColumn('mid', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '本站内容模块'])
+            ->addColumn('rid', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '本站内容 ID'])
+            ->addColumn('confidence', 'decimal', ['precision' => 8, 'scale' => 4, 'null' => false, 'default' => '0.0000', 'comment' => '匹配置信度 0-1'])
+            ->addColumn('created_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '建立时间'])
+            ->addColumn('updated_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '更新时间'])
+            ->addIndex(['provider_code', 'item_key', 'mid', 'rid'], ['name' => 'uk_map', 'unique' => true])
+            ->addIndex(['mid', 'rid'], ['name' => 'idx_cms_obj'])
+            ->create();
+
+        $this->table('ext_sync_job', ['id' => false, 'primary_key' => 'id', 'engine' => 'InnoDB', 'collation' => 'utf8mb4_0900_ai_ci', 'comment' => '外部数据源同步任务'])
+            ->addColumn('id', 'biginteger', ['signed' => false, 'null' => false, 'identity' => true, 'comment' => '任务 ID'])
+            ->addColumn('provider_code', 'string', ['limit' => 32, 'null' => false, 'default' => '', 'comment' => '数据源标识 -> ext_provider.code'])
+            ->addColumn('type', 'string', ['limit' => 32, 'null' => false, 'default' => 'feed_recent', 'comment' => '任务类型 feed_recent/full_sync 等'])
+            ->addColumn('status', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 1, 'comment' => '状态 0=停用 1=启用'])
+            ->addColumn('param', 'json', ['null' => true, 'default' => null, 'comment' => '任务参数'])
+            ->addColumn('interval_sec', 'integer', ['signed' => false, 'null' => false, 'default' => 3600, 'comment' => '执行间隔（秒）'])
+            ->addColumn('retry', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '连续失败次数'])
+            ->addColumn('last_run_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '上次执行时间'])
+            ->addColumn('next_run_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '下次执行时间'])
+            ->addColumn('created_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '创建时间'])
+            ->addColumn('updated_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '更新时间'])
+            ->addIndex(['status', 'next_run_at'], ['name' => 'idx_status_next'])
+            ->addIndex(['provider_code'], ['name' => 'idx_provider'])
+            ->create();
+
+        $this->table('ext_sync_log', ['id' => false, 'primary_key' => 'id', 'engine' => 'InnoDB', 'collation' => 'utf8mb4_0900_ai_ci', 'comment' => '外部数据源同步日志'])
+            ->addColumn('id', 'biginteger', ['signed' => false, 'null' => false, 'identity' => true, 'comment' => '日志 ID'])
+            ->addColumn('job_id', 'biginteger', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '任务 ID -> ext_sync_job.id'])
+            ->addColumn('provider_code', 'string', ['limit' => 32, 'null' => false, 'default' => '', 'comment' => '数据源标识 -> ext_provider.code'])
+            ->addColumn('status', 'tinyinteger', ['signed' => false, 'null' => false, 'default' => 1, 'comment' => '结果 0=失败 1=成功'])
+            ->addColumn('msg', 'string', ['limit' => 1000, 'null' => false, 'default' => '', 'comment' => '结果说明/错误信息'])
+            ->addColumn('total', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '处理条目总数'])
+            ->addColumn('success', 'integer', ['signed' => false, 'null' => false, 'default' => 0, 'comment' => '成功条目数'])
+            ->addColumn('created_at', 'datetime', ['null' => true, 'default' => null, 'comment' => '执行时间'])
+            ->addIndex(['provider_code', 'created_at'], ['name' => 'idx_provider_time'])
+            ->addIndex(['job_id'], ['name' => 'idx_job'])
+            ->create();
+    }
+}

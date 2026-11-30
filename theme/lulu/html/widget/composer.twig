@@ -1,0 +1,65 @@
+{% import 'lulu/html/widget/i18n.twig' as T %}
+{% set _as_form = as_form|default(false) %}
+{% set _chat = chat|default(false) %}
+{% set _send = send_type|default(_as_form ? 'submit' : 'button') %}
+{% set _ph = placeholder|default(T.t('hero_placeholder', lang)) %}
+{% set _tag = _as_form ? 'form' : 'div' %}
+<{{ _tag }} class="k-composer {{ extra_class|default('') }}"
+     data-k-composer{% if quota|default(false) %} data-k-composer-quota{% endif %}{% if _chat %} data-k-chat-form{% endif %}{% if _as_form %} autocomplete="off" hx-boost="false"{% endif %}>
+    <span class="k-composer__chip" data-k-chip hidden>
+        {% include 'lulu/html/widget/icon.twig' with {name: 'search', size: 14} only %}
+        <span data-k-chip-label>{{ T.t('mode_quick', lang) }}</span>
+    </span>
+
+    <div class="k-composer__field">
+        <input class="k-composer__input{% if _chat %} k-chat__input{% endif %}"
+               type="text"
+               {% if input_name|default('') != '' %}name="{{ input_name }}"{% endif %}
+               {% if maxlength|default(0) %}maxlength="{{ maxlength }}"{% endif %}
+               {% if input_value|default('') != '' %}value="{{ input_value }}"{% endif %}
+               placeholder="{{ _ph }}"
+               aria-label="{{ T.t('ais_title', lang) }}">
+    </div>
+
+    <div class="k-composer__toolbar{% if _chat %} k-chat__row{% endif %}">
+        <div class="k-composer__toolbar-start">
+            <button type="button" class="k-composer__plus" aria-label="{{ T.t('ais_more', lang) }}" aria-expanded="false" data-k-composer-plus>
+                <span class="k-composer__plus-ico" data-k-plus-ico aria-hidden="true">+</span>
+                <span class="k-composer__close-ico" data-k-close-ico hidden aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name: 'close', size: 16} only %}</span>
+            </button>
+            <div class="k-composer__modes" role="group" aria-label="{{ T.t('cmenu_mode', lang) }}" data-k-mode="quick">
+                <span class="k-composer__mode-thumb" aria-hidden="true"></span>
+                <button type="button" class="k-composer__mode" data-k-mode-opt="quick" aria-checked="true" role="radio">
+                    <span class="k-composer__mode-ico" aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name: 'zap', size: 13} only %}</span>
+                    <span>{{ T.t('mode_fast', lang) }}</span>
+                </button>
+                <button type="button" class="k-composer__mode" data-k-mode-opt="smart" aria-checked="false" role="radio">
+                    <span class="k-composer__mode-ico" aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name: 'sparkle', size: 13} only %}</span>
+                    <span>{{ T.t('mode_smart', lang) }}</span>
+                </button>
+            </div>
+        </div>
+        <div class="k-composer__toolbar-end">
+            <button type="button" class="k-composer__mic" data-k-voice-toggle aria-label="{{ T.t('ais_voice', lang) }}" title="{{ T.t('ais_voice', lang) }}">
+                <span class="k-composer__mic-ico" data-k-voice-mic-ico>{% include 'lulu/html/widget/icon.twig' with {name: 'mic', size: 18} only %}</span>
+                <span class="k-composer__kbd-ico" data-k-voice-kbd-ico hidden>{% include 'lulu/html/widget/icon.twig' with {name: 'keyboard', size: 18} only %}</span>
+            </button>
+            <button type="{{ _send }}" class="k-composer__send" aria-label="{{ T.t('pl_search', lang) }}">{% include 'lulu/html/widget/icon.twig' with {name: 'send', size: 16} only %}</button>
+        </div>
+    </div>
+
+    <div class="k-composer__panel" data-k-composer-panel aria-hidden="true">
+        <div class="k-composer__panel-inner">
+            <div class="k-composer__footer">
+                <button type="button" class="k-composer__foot-btn" data-k-cmenu-img tabindex="-1">
+                    <span class="k-composer__foot-ico" aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name: 'image', size: 16} only %}</span>
+                    <span>{{ T.t('cmenu_img', lang) }}</span>
+                </button>
+                <a class="k-composer__foot-btn" href="/midnight-theater" data-k-cmenu-midnight tabindex="-1">
+                    <span class="k-composer__foot-ico" aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name: 'moon', size: 16} only %}</span>
+                    <span>{{ T.t('cmenu_midnight', lang) }}</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</{{ _tag }}>

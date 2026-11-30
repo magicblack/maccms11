@@ -1,0 +1,30 @@
+{% extends 'default/html/layout/base.twig' %}
+
+{% block title %}{{ vod.name }} {{ theme_lang('title_plot', '分集剧情') }} - {{ site.name }}{% endblock %}
+
+{#- ：v10 `widget/seos.html` aid 104（v10 一页一集；v11 一页列全部集，取第一集） -#}
+{% block meta %}
+{% set _p1 = vod.plots|default([])|first %}
+{% set _p1_name = _p1 ? (_p1.name|default('') ?: theme_lang('string_episode_n', '第{n}集', {n: _p1.nid})) : '' %}
+<meta name="keywords" content="{{ vod.name ~ ',' ~ theme_lang('title_plot', '分集剧情') }}">
+<meta name="description" content="{{ vod.name ~ theme_lang('title_plot', '分集剧情') ~ (_p1_name != '' ? ',' ~ _p1_name ~ ',' ~ _p1.detail|default('')|meta_text(55) : '') }}">
+{% endblock %}
+
+{% block content %}
+<div class="member-wrap">
+  <div class="container">
+    <div class="row">
+      <div class="pannel clearfix">
+        <div class="pannel_head clearfix"><h2 class="title"><a href="{{ theme('playlink').btn|default(false) ? url_play(vod.id, 1, 1) : url_vod(vod.id) }}">{{ vod.name }}</a> <span data-lang="vod_plot">分集剧情</span></h2></div>
+        <ul class="plot-list">
+          {% for plot in vod.plots|default([]) %}
+          <li class="plot-item"><h3>{% if plot.name|default('') %}{{ plot.name }}{% else %}<span data-lang="string_episode_n" data-lang-vars="{{ {n: plot.nid}|json_encode }}">第{{ plot.nid }}集</span>{% endif %}</h3><div class="plot-detail">{{ plot.detail|default('')|rich_text }}</div></li>
+          {% else %}
+          <li data-lang="ui_1733dfc380" class="no-data">暂无分集剧情~~</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

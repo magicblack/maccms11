@@ -1,0 +1,127 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set tab_active = 'novels' %}
+{% set hide_tabbar = true %}
+{% set show_topnav = false %}
+{% set seo_module = 'manga' %}
+{% set _m = manga|default({}) %}
+{% set _name = _m.name|default('') %}
+{% set _pic = _m.pic|default(_m.pic_thumb|default('')) %}
+{% set _ph = asset('images/placeholder/poster-1.svg') %}
+{% set _src = _pic != '' ? (_pic|img_url) : _ph %}
+{% set _srcs = _m.chapter_sources|default([])|filter(s => s.chapters|default([])|length > 0) %}
+{% set _first = _srcs|length ? _srcs|first : {} %}
+{% set _chs = _first.chapters|default([]) %}
+{% set _count = _chs|length %}
+{% set _remarks = _m.remarks|default('') %}
+{% set _blurb = _m.blurb|default(_m.content|default('')) %}
+{% set _hits = _m.hits|default(0) %}
+{% set _updated = _m.updated_at|default('') %}
+{% set _author = _m.author|default(_m.writer|default('')) %}
+{% set _latest_title = _count > 0 ? (_chs|last).name|default('') : '' %}
+{% set _first_ch = _count > 0 ? _chs|first : {} %}
+{% set page_title = T.t('manga_detail', lang) %}
+
+{% block title %}{{ _name != '' ? _name : page_title }} - {{ _doc_site }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-novels.css') }}?v=1794764500">
+{% endblock %}
+
+{% block fragment %}
+<div class="novel-inner-page" data-k-novel-css="{{ asset('css/lulu-novels.css') }}?v=1794764500">
+  {% include 'lulu/html/art/_compact_detail_bar.twig' with {back_href: '/manga'} %}
+  <div class="vv-page-layout novel-detail-page" data-size="wide">
+  <div class="novel-detail-page__content">
+    <section class="novel-detail-page__hero">
+      <div class="novel-detail-page__cover">
+        <span class="vv-image vv-image--loaded" data-state="loaded">
+          <img class="vv-image__element" src="{{ _src }}" alt="{{ _name }}" loading="eager" decoding="async" style="object-fit: cover;">
+        </span>
+      </div>
+      <div class="novel-detail-page__summary">
+        <p class="novel-detail-page__eyebrow">漫画详情</p>
+        <h1>{{ _name != '' ? _name : '未命名漫画' }}</h1>
+        <div class="novel-detail-page__badges" aria-label="作品信息">
+          <span>漫画</span>
+          {% if _remarks != '' %}<span>{{ _remarks }}</span>{% endif %}
+        </div>
+        <dl class="novel-detail-page__metadata">
+          {% if _author != '' %}
+          <div>
+            <dt>作者</dt>
+            <dd title="{{ _author }}">{{ _author }}</dd>
+          </div>
+          {% endif %}
+          {% if _latest_title != '' %}
+          <div>
+            <dt>最新章节</dt>
+            <dd title="{{ _latest_title }}">{{ _latest_title }}</dd>
+          </div>
+          {% endif %}
+          {% if _updated != '' %}
+          <div>
+            <dt>更新时间</dt>
+            <dd>{{ _updated }}</dd>
+          </div>
+          {% endif %}
+          <div>
+            <dt>浏览</dt>
+            <dd>{{ _hits }}</dd>
+          </div>
+        </dl>
+        <p class="novel-detail-page__intro{% if _blurb == '' %} is-empty{% endif %}">{{ _blurb != '' ? _blurb : '暂无简介' }}</p>
+        {% if _count > 0 %}
+        <a class="novel-detail-page__primary-action" href="{{ url_manga_chapter(_m.id, {sid: _first.sid, nid: _first_ch.nid}) }}">{{ T.t('read_start', lang) }}</a>
+        {% else %}
+        <span class="novel-detail-page__primary-action is-disabled" aria-disabled="true">{{ T.t('read_start', lang) }}</span>
+        {% endif %}
+      </div>
+    </section>
+
+    {% if _srcs|length %}
+    {% for src in _srcs %}
+    {% set _list = src.chapters|default([]) %}
+    {% set _n = _list|length %}
+    <section class="vv-section-layout novel-detail-page__directory" data-divided="false" aria-labelledby="manga-dir-title-{{ loop.index }}" style="--vv-section-layout-gap: 14px; --vv-section-layout-header-gap: 4px;">
+      <header class="vv-section-layout__header">
+        <div class="vv-section-layout__heading">
+          <div class="vv-section-layout__eyebrow">目录</div>
+          <h2 id="manga-dir-title-{{ loop.index }}" class="vv-section-layout__title">{% if _srcs|length > 1 and src.name|default('') != '' %}{{ src.name }}{% else %}全部章节{% endif %}</h2>
+        </div>
+        <div class="vv-section-layout__actions">
+          <span class="novel-detail-page__chapter-count">{{ _n }} / {{ _n }} 话</span>
+        </div>
+      </header>
+      <div class="vv-section-layout__content">
+        {% if _n > 0 %}
+        <div class="novel-detail-page__chapters">
+          {% for ch in _list %}
+          {% set _ct = ch.name|default('') %}
+          {% set _nid = ch.nid|default(loop.index) %}
+          <a class="novel-detail-page__chapter" href="{{ url_manga_chapter(_m.id, {sid: src.sid, nid: _nid}) }}">
+            <span>{{ loop.index < 10 ? '0' ~ loop.index : loop.index }}</span>
+            <strong>{{ _ct != '' ? _ct : (T.t('read_chapter_n', lang)|default('第{n}章')|replace({'{n}': _nid})) }}</strong>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="novel-detail-page__empty-directory" role="status">暂无章节</p>
+        {% endif %}
+      </div>
+    </section>
+    {% endfor %}
+    {% else %}
+    <section class="vv-section-layout novel-detail-page__directory" data-divided="false">
+      <p class="novel-detail-page__empty-directory" role="status">暂无章节</p>
+    </section>
+    {% endif %}
+  </div>
+  </div>
+</div>
+
+{% include 'lulu/html/art/_popup_ad.twig' %}
+{% include 'lulu/html/art/_novel_softnav.twig' %}
+
+{% endblock %}

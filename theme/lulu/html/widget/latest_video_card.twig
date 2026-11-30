@@ -1,0 +1,55 @@
+{% set _name = it.name|default(it.name_fallback|default('')) %}
+{% set _pic = it.pic|default(it.pic_thumb|default('')) %}
+{% set _id = it.id|default(0) %}
+{% if it.url|default('') != '' %}
+  {% set _href = it.url %}
+{% elseif _id %}
+  {% set _series_ids = lulu_series_type_ids|default([]) %}
+  {% set _item_tid = it.type_id|default(type_id|default(0)) %}
+  {% if _item_tid and _item_tid in _series_ids %}
+    {% set _href = '/series/' ~ _id %}
+  {% else %}
+    {% set _href = url_play(_id, 1, 1) %}
+  {% endif %}
+{% else %}
+  {% set _href = '#' %}
+{% endif %}
+{% set _cat = cat|default('') %}
+{% if tags is defined %}
+  {% set _tags = tags %}
+{% else %}
+  {% set _tags = [] %}
+  {% set _raw = it.class|default('') %}
+  {% if _raw != '' %}
+    {% set _sep = {',': ' ', '，': ' ', '/': ' ', '|': ' ', '、': ' '} %}
+    {% for _t in _raw|replace(_sep)|split(' ') %}
+      {% set _tt = _t|trim %}
+      {% if _tt != '' and _tt not in _tags %}
+        {% set _tags = _tags|merge([_tt]) %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+{% endif %}
+
+<a class="lulu-latest-card" href="{{ _href }}" aria-label="{{ _name }}">
+  <span class="lulu-latest-card__cover">
+    {% if _pic != '' %}
+    <img class="lulu-latest-card__img" src="{{ _pic }}" alt="{{ _name }}" loading="lazy" decoding="async">
+    {% else %}
+    <img class="lulu-latest-card__img" src="{{ asset('images/placeholder/poster-1.svg') }}" alt="{{ _name }}" loading="lazy" decoding="async">
+    {% endif %}
+    {% if _cat != '' %}<span class="lulu-latest-card__category">{{ _cat }}</span>{% endif %}
+  </span>
+  <span class="lulu-latest-card__body">
+    <span class="lulu-latest-card__title">{{ _name }}</span>
+    {% if _tags|length %}
+    <span class="lulu-latest-card__meta">
+      <span class="lulu-latest-card__tags">
+        {% for _t in _tags|slice(0, 3) %}
+        <span class="lulu-latest-card__tag">{{ _t }}</span>
+        {% endfor %}
+      </span>
+    </span>
+    {% endif %}
+  </span>
+</a>

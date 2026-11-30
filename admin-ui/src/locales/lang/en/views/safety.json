@@ -1,0 +1,237 @@
+{
+  "title": "Security inspection",
+  "tabCheckup": "Security checkup",
+  "tabFile": "File integrity",
+  "tabData": "Malware scan",
+  "refresh": "Run again",
+  "summary": "{total} items · {risk} high risk · {warn} warnings · {ok} normal",
+  "columnLevel": "Level",
+  "columnItem": "Check",
+  "columnValue": "Current value",
+  "columnAction": "Action",
+  "level": {
+    "ok": "Normal",
+    "warn": "Warning",
+    "risk": "High risk"
+  },
+  "secret": {
+    "empty": "Not set",
+    "placeholder": "Still the placeholder",
+    "set": "Set"
+  },
+  "yes": "Yes",
+  "no": "No",
+  "unset": "Not configured",
+  "fix": "Fix",
+  "fixed": "Fixed",
+  "fixFailed": "Fix failed",
+  "fixAllRecommended": "Fix all recommended",
+  "enableAllSecurity": "Enable all security options",
+  "fixAllRecommendedConfirm": "Apply every automatic fix for checks that did not pass. Continue?",
+  "enableAllSecurityConfirm": "Turn on admin audit, API and page anti-scraping rate limits and baseline security headers; generate the audit encryption key if it is empty. Continue?",
+  "batchFixed": "Fixed {n} setting(s)",
+  "batchNothing": "Nothing needs fixing",
+  "scan": "Scan now",
+  "scanning": "Scanning…",
+  "scanStarted": "Scan started",
+  "scanFailed": "Scan failed",
+  "baseline": "Baseline manifest",
+  "baselineReady": "Generated",
+  "baselineMissing": "Not generated yet",
+  "baselineMissingHint": "No baseline manifest yet. Sites deployed with the release script ship with one; for manual deployments run php think integrity:manifest --bundle in the code directory.",
+  "manifestFiles": "Files in manifest",
+  "scannedFiles": "Scanned",
+  "modifiedCount": "Modified",
+  "missingCount": "Missing",
+  "extraCount": "Extra",
+  "finishedAt": "Finished at",
+  "neverScannedHint": "No scan yet. Click “Scan now” to start.",
+  "failedHint": "The last scan failed; you can run it again.",
+  "diffKind": "Type",
+  "diffPath": "File",
+  "diff": {
+    "modified": "Modified",
+    "missing": "Missing",
+    "extra": "Extra"
+  },
+  "noDiff": "No differences found",
+  "status": {
+    "never_scanned": "Not scanned yet",
+    "queued": "Queued",
+    "running": "Scanning",
+    "done": "Completed",
+    "failed": "Failed"
+  },
+  "alreadyOn": "Already on",
+  "malware": {
+    "scan": "Start scan",
+    "scanning": "Scanning…",
+    "scanStarted": "Scan started",
+    "scanFailed": "Failed to start scan",
+    "scanRunning": "A scan is already running, try again later",
+    "scanResultTitle": "Latest scan",
+    "hitCount": "Hits",
+    "computing": "Counting",
+    "truncated": "Some tables reached the row limit; results may be incomplete",
+    "startedAt": "Started",
+    "finishedAt": "Finished",
+    "noScan": "No scan yet — start one above.",
+    "noHit": "No suspicious content found",
+    "hitTable": "Hits",
+    "hitTableId": "ID",
+    "hitTableName": "Table",
+    "hitColumn": "Column",
+    "hitRow": "Row",
+    "hitPattern": "Pattern",
+    "hitPreview": "Content preview",
+    "pattern": {
+      "script_tag": "Script tag",
+      "iframe_tag": "Inline frame",
+      "tp_php_block": "Template code block",
+      "tp_expr": "Template expression"
+    },
+    "clean": "Clean hits",
+    "cleaning": "Cleaning…",
+    "cleanConfirm": "Hits from this scan will be stripped using known patterns. Original values are kept so they can be rolled back. Continue?",
+    "cleanStarted": "Clean started",
+    "cleanFailed": "Failed to start clean",
+    "cleanStale": "Scan results changed — scan again before cleaning",
+    "cleanResultTitle": "Latest clean",
+    "cleanedCount": "Cleaned",
+    "skippedCount": "Skipped",
+    "unresolvedCount": "Still matching",
+    "skippedHint": "The content changed after the scan and no longer matches, so nothing was touched.",
+    "unresolvedHint": "Could not be fully stripped with known patterns; manual review is needed.",
+    "cleanRowTable": "Details",
+    "cleanRowOutcome": "Outcome",
+    "cleanRowBefore": "Before",
+    "outcome": {
+      "cleaned": "Cleaned",
+      "unresolved": "Needs review"
+    },
+    "failed": "Failed",
+    "errorDetail": "Reason",
+    "historyTitle": "Scan history",
+    "historyTime": "Started",
+    "historyStatus": "Status",
+    "historyHits": "Hits"
+  },
+  "checkup": {
+    "app_debug": {
+      "ok": "APP_DEBUG is off",
+      "risk": "Turn off APP_DEBUG in production (.env; restart required; cannot auto-fix)"
+    },
+    "secret_db_password": {
+      "empty": "Database password is empty — unauthorized access risk; set it in .env and restart (cannot auto-fix)",
+      "placeholder": "Database password still looks like the sample placeholder; replace with a real secret (cannot auto-fix)",
+      "set": "Database password is configured"
+    },
+    "secret_cache_password": {
+      "empty": "Valkey password is empty — unauthorized access risk; set it in .env and restart (cannot auto-fix)",
+      "placeholder": "Valkey password still looks like the sample placeholder; replace with a real secret (cannot auto-fix)",
+      "set": "Valkey password is configured"
+    },
+    "secret_s3_key": {
+      "empty": "Object storage Access Key is empty — unauthorized access risk; set it in .env and restart (cannot auto-fix)",
+      "placeholder": "Object storage Access Key still looks like the sample placeholder; replace with a real secret (cannot auto-fix)",
+      "set": "Object storage Access Key is configured"
+    },
+    "secret_s3_secret": {
+      "empty": "Object storage Secret Key is empty — unauthorized access risk; set it in .env and restart (cannot auto-fix)",
+      "placeholder": "Object storage Secret Key still looks like the sample placeholder; replace with a real secret (cannot auto-fix)",
+      "set": "Object storage Secret Key is configured"
+    },
+    "secret_meili_master_key": {
+      "empty": "Meilisearch master key is empty — unauthorized access risk; set it in .env and restart (cannot auto-fix)",
+      "placeholder": "Meilisearch master key still looks like the sample placeholder; replace with a real secret (cannot auto-fix)",
+      "set": "Meilisearch master key is configured"
+    },
+    "security_anomaly_auto_block_enabled": {
+      "on": "Automatic ban for anomalous access is on",
+      "off": "Automatic ban for anomalous access is off; recommend turning it on"
+    },
+    "security_headers_baseline_enabled": {
+      "on": "Baseline security response headers is on",
+      "off": "Baseline security response headers is off; recommend turning it on"
+    },
+    "security_xss_input_filter_enabled": {
+      "on": "Input XSS filter is on",
+      "off": "Input XSS filter is off; recommend turning it on"
+    },
+    "security_admin_audit_enabled": {
+      "on": "Admin action audit is on",
+      "off": "Admin action audit is off; recommend turning it on"
+    },
+    "security_anti_scrape_api_enabled": {
+      "on": "API anti-scrape rate limit is on",
+      "off": "API anti-scrape rate limit is off; recommend turning it on"
+    },
+    "security_anti_scrape_index_enabled": {
+      "on": "Page anti-scrape rate limit is on",
+      "off": "Page anti-scrape rate limit is off; recommend turning it on"
+    },
+    "security_csp_mode": {
+      "enforce": "Content Security Policy (CSP) is on (enforce mode)",
+      "report_only": "CSP is report-only and does not block violations yet; switch to enforce mode",
+      "off": "CSP is off; turn it on. If no policy is set, the built-in default applies"
+    },
+    "secret_admin_audit_crypto_secret": {
+      "set": "Admin audit encryption key is set",
+      "empty": "Admin audit encryption key is empty; generate a random key (cannot be rotated later or encrypted audits become unreadable)"
+    },
+    "security_trusted_proxies": "Trusted proxies: proxy addresses (IP/CIDR, comma-separated) used to resolve the real client IP behind a reverse proxy. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_csp_policy": "CSP policy: Content-Security-Policy string; leave empty to use the built-in default. Ops discretion—adjust in Security settings.",
+    "security_csp_report_uri": "CSP report URI: URL that receives browser CSP violation reports (optional). Ops discretion—adjust in Security settings.",
+    "security_xss_filter_admin": "Admin XSS filter: whether to sanitize admin request inputs for XSS. Ops discretion—adjust in Security settings.",
+    "security_xss_skip_json": "Skip JSON XSS filter: whether JSON request bodies skip XSS sanitization. Ops discretion—adjust in Security settings.",
+    "security_anti_scrape_api_window_sec": "API anti-scrape window (sec): Time window for global API rate limiting. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_anti_scrape_api_max": "API anti-scrape limit: Max requests allowed in the API rate-limit window. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_anti_scrape_api_search_window_sec": "API search anti-scrape window (sec): Rate-limit window for API requests with search params. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_anti_scrape_api_search_max": "API search anti-scrape limit: Max search-API requests in the window. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_anti_scrape_api_exempt": "API anti-scrape exempt routes: Comma-separated controller/action paths skipped by API rate limiting. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_anti_scrape_index_window_sec": "Page anti-scrape window (sec): Rate-limit window for front-end search XHR. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_anti_scrape_index_max": "Page anti-scrape limit: Max front-end search XHR requests in the window. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_admin_login_verify": "Admin login captcha: Whether admin login requires a captcha. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_admin_audit_get": "Audit GET requests: Whether admin GET requests are written to the audit log. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_admin_audit_encrypt": "Audit payload encryption: Whether audit payloads are stored AES-encrypted. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_admin_audit_extra_redact": "Extra audit redaction: Extra parameter-name fragments to mask (space/comma/pipe-separated). Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_password_attempt_limit": "Password attempt limit: Whether content password checks add a short-window attempt cap. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_anomaly_block_duration_seconds": "Anomaly ban duration: Seconds an IP stays banned after auto-block. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_anomaly_throttle_duration_seconds": "Anomaly throttle duration: Seconds to slow an IP after exceeding thresholds. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_anomaly_ip_whitelist": "Anomaly IP whitelist: IP/CIDR list excluded from anomaly detection and auto-ban. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_anomaly_high_freq_threshold_count": "High-frequency threshold: Request-count threshold for high-frequency anomalies. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_anomaly_high_freq_window_minutes": "High-frequency window (min): Time window for high-frequency anomaly stats. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_anomaly_sensitive_path_threshold_count": "Sensitive-path threshold: Hit threshold for sensitive-path probing anomalies. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_anomaly_sensitive_path_window_minutes": "Sensitive-path window (min): Time window for sensitive-path probe stats. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_anomaly_sensitive_path_patterns": "Sensitive-path patterns: URL fragments treated as sensitive-path probes. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_anomaly_login_bruteforce_threshold_count": "Login bruteforce threshold: Failed-login count threshold for bruteforce anomalies. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_anomaly_ua_threshold_count": "Anomalous UA threshold: Hit threshold for anomalous User-Agent behavior. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_anomaly_ua_window_minutes": "Anomalous UA window (min): Time window for anomalous UA stats. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_anomaly_track_enabled": "Anomaly tracking: Whether the access-anomaly tracking job is enabled. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_anomaly_err4_threshold_count": "4xx anomaly threshold: Per-IP 4xx count threshold within one minute. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_anomaly_track_max_ip": "Tracking max IPs per round: Max IPs processed per anomaly class each round. Ops discretion—no single recommended value; adjust in Security settings.",
+    "security_anomaly_retain_days": "Anomaly retain days: Default retention days when pruning access_anomaly. Ops discretion—no single recommended value; adjust in Security settings.",
+    "host_local": "{service} host is a loopback address",
+    "host_remote": "{service} host is {host} (not loopback); confirm the network exposure is intended (.env; cannot auto-fix)",
+    "s3_no_endpoint": "Object storage has no custom endpoint; cannot tell if it is loopback",
+    "runtime_writable": {
+      "ok": "runtime/ is writable",
+      "risk": "runtime/ is not writable; the app may fail (filesystem permissions; cannot auto-fix)"
+    },
+    "public_upload_residue": {
+      "no_dir": "public/storage is missing (object storage in use; no local upload residue risk)",
+      "clean": "No executable upload residue under public/storage",
+      "found": "{count} executable-extension file(s) under public/storage; review and remove manually (not a DB config; cannot auto-fix)"
+    },
+    "site_url_local": {
+      "empty": "Site URL is empty; links and callbacks may be wrong — set a public URL in site settings",
+      "local": "Site URL points to localhost/private network; outsiders and callbacks cannot reach it — use a public URL",
+      "ok": "Site URL is a public address"
+    },
+    "site_url_scheme": {
+      "unparseable": "Site URL missing or scheme unparseable; cannot compare",
+      "match": "Configured scheme matches this request ({scheme})",
+      "mismatch": "Configured site URL scheme is {site}, which does not match this request; check reverse proxy/TLS"
+    }
+  }
+}

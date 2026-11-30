@@ -1,0 +1,104 @@
+{% set _back = back_href|default('/art') %}
+<header class="lulu-novel-compact" data-mode="detail" role="banner">
+  <div class="lulu-novel-compact__inner">
+    <div class="lulu-novel-compact__bar">
+      <a class="lulu-novel-compact__btn is-back" href="{{ _back }}" data-k-safe-back hx-boost="false" aria-label="返回上一层" title="返回上一层">
+        {% include 'lulu/html/widget/icon.twig' with {name:'chevronL', size:22} only %}
+      </a>
+      <strong class="lulu-novel-compact__title">作品详情</strong>
+      <div class="lulu-novel-compact__actions">
+        <a class="lulu-novel-compact__btn" href="/search" aria-label="搜索" title="搜索">
+          {% include 'lulu/html/widget/icon.twig' with {name:'search', size:20} only %}
+        </a>
+        <button class="lulu-novel-compact__btn" type="button" aria-label="系统分享" title="分享" data-lulu-novel-share>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M15.75 4.5a3 3 0 1 1 .825 2.066l-8.421 4.679a3.002 3.002 0 0 1 0 1.51l8.421 4.679a3 3 0 1 1-.729 1.31l-8.421-4.678a3 3 0 1 1 0-4.132l8.421-4.679a3 3 0 0 1-.096-.755Z" clip-rule="evenodd"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+<script>
+(function () {
+  var btn = document.querySelector('[data-lulu-novel-share]:not([data-k-bound])');
+  if (!btn) return;
+  btn.setAttribute('data-k-bound', '1');
+  btn.addEventListener('click', function () {
+    var url = location.href;
+    if (navigator.share) {
+      navigator.share({ title: document.title, url: url }).catch(function () {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).catch(function () {});
+    }
+  });
+})();
+</script>
+<script>
+(function () {
+  var FLAG = 'lulu-reader-exit-detail';
+  function markFromReader() {
+    var expected = '';
+    try { expected = sessionStorage.getItem(FLAG) || ''; } catch (e) { return false; }
+    if (!expected) return false;
+    var path = location.pathname;
+    var abs;
+    try { abs = new URL(expected, location.origin).pathname; } catch (e2) { abs = expected; }
+    if (path !== abs && path !== expected) return false;
+    try {
+      var st = history.state && typeof history.state === 'object' ? history.state : {};
+      st.luluFromReader = 1;
+      history.replaceState(st, '', location.href);
+    } catch (e3) {}
+    var b = document.querySelector('.lulu-novel-compact[data-mode="detail"] a.is-back');
+    if (b) b.removeAttribute('data-k-safe-back');
+    return true;
+  }
+  function fromReaderState() {
+    try {
+      if (history.state && history.state.luluFromReader) return true;
+      var expected = sessionStorage.getItem(FLAG) || '';
+      if (!expected) return false;
+      var abs = expected;
+      try { abs = new URL(expected, location.origin).pathname; } catch (e) {}
+      return location.pathname === abs || location.pathname === expected;
+    } catch (e2) { return false; }
+  }
+  function clearFlag() {
+    try { sessionStorage.removeItem(FLAG); } catch (e) {}
+  }
+  function onClick(e) {
+    var t = e.target && e.target.closest ? e.target : null;
+    if (!t || !t.closest) return;
+    var a = t.closest('.lulu-novel-compact[data-mode="detail"] a.is-back');
+    if (!a) return;
+    if (!fromReaderState()) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+    var href = a.getAttribute('href');
+    if (!href) return;
+    clearFlag();
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    if (window.htmx && typeof window.htmx.ajax === 'function') {
+      var target = document.getElementById('app-main');
+      window.htmx.ajax('GET', href, {
+        source: a,
+        target: target || 'body',
+        swap: 'innerHTML',
+        push: 'true',
+        replace: 'false'
+      });
+      return;
+    }
+    location.assign(href);
+  }
+  markFromReader();
+  if (!window.__luluDetailBackFromReaderBound) {
+    window.__luluDetailBackFromReaderBound = 1;
+    document.addEventListener('click', onClick, true);
+  }
+})();
+</script>

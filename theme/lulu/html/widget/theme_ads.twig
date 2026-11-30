@@ -1,0 +1,46 @@
+{% set _slot = slot|default('') %}
+{% set _on = ads_visible() %}
+{% set _ads = theme('ads') %}
+
+{% if _slot == 'all' %}
+  {% set _all_html = ad_code_html('all') %}
+  {% if _on and _ads.all.btn|default(false) and _all_html != '' %}
+  <aside class="k-ads-all" data-k-theme-ads="all" aria-label="广告">
+    <div class="k-ads-all__inner">{{ _all_html|raw }}</div>
+  </aside>
+  {% endif %}
+
+{% elseif _slot == 'banner1' %}
+  {% if _on %}
+  {% set _b1 = ad_slot_rows('banner1') %}
+  {% if _b1|length > 0 %}
+  <aside class="k-ads-banner1" data-k-theme-ads="banner1" aria-label="广告">
+    {% for _row in _b1 %}
+    {% set _note = _row.note|default('') %}
+    {% set _href = _row.url|default('') %}
+    <a class="k-ads-banner1__item" href="{{ _href != '' ? _href : '#' }}"{% if _href != '' %} target="_blank" rel="nofollow noopener"{% endif %} title="{{ _note != '' ? _note : '广告' }}">
+      {{ ad_pic_html(_row.image|default(''), _row.image_mobile|default(''), '', _note != '' ? _note : '广告', _row.height|default(''))|raw }}
+    </a>
+    {% endfor %}
+  </aside>
+  {% endif %}
+  {% endif %}
+
+{% elseif _slot == 'bottom' %}
+  {% set _bottoms = _on ? ad_slot_rows('bottom') : [] %}
+  {% set _bottom_html = _on ? ad_slot_html('bottom') : [] %}
+  {% set _bottom_pick = _bottoms|length > 0 ? random(_bottoms|keys) : null %}
+  {% if _bottom_pick is not null %}
+  <div id="bottom_ads" class="k-bottom-ads" data-k-theme-ads="bottom" style="min-height:1px;">
+    <button type="button" class="k-bottom-ads__close" data-k-bottom-ads-close aria-label="关闭">&times;</button>
+    {{ _bottoms[_bottom_pick].code ? _bottoms[_bottom_pick].code|raw : (_bottom_html[_bottom_pick]|default(''))|raw }}
+  </div>
+  {% endif %}
+
+{% elseif _slot == 'sitejs' %}
+  {% set _sitejs = _on ? ad_slot_rows('sitejs') : [] %}
+  {% set _sitejs_html = _on ? ad_slot_html('sitejs') : [] %}
+  {% for _row in _sitejs %}
+  {{ _row.code ? _row.code|raw : (_sitejs_html[loop.index0]|default(''))|raw }}
+  {% endfor %}
+{% endif %}

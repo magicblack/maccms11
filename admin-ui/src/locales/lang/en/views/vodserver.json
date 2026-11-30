@@ -1,0 +1,14 @@
+{
+  "import": "Import",
+  "export": "Export",
+  "code": "Code",
+  "k5d5782": "Server URL",
+  "k0aa126": "Import Server Groups",
+  "kf47098": "Click or drag an export file here",
+  "k0ebe4d": "or paste the exported content",
+  "k604ab4": "Server Groups",
+  "address": "Address",
+  "editServer": "Edit Server",
+  "addServer": "Add Server",
+  "codePlaceholder": "Unique code; cannot contain . or backslash"
+}

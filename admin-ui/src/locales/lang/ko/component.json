@@ -1,0 +1,51 @@
+{
+  "excel": {
+    "exportModalTitle": "데이터 내보내기",
+    "fileType": "파일 유형",
+    "fileName": "파일 이름"
+  },
+  "form": {
+    "putAway": "접기",
+    "unfold": "펼치기",
+    "maxTip": "글자 수는 {0}자 미만이어야 합니다",
+    "apiSelectNotFound": "데이터 로딩이 완료될 때까지 기다려 주세요..."
+  },
+  "table": {
+    "settingDens": "밀도",
+    "settingDensDefault": "기본값",
+    "settingDensMiddle": "보통",
+    "settingDensSmall": "촘촘하게",
+    "settingColumn": "열 설정",
+    "settingColumnShow": "열 표시",
+    "settingIndexColumnShow": "번호 열",
+    "settingFixedLeft": "왼쪽에 고정",
+    "settingFixedRight": "오른쪽에 고정",
+    "settingFullScreen": "전체 화면",
+    "settingBordered": "테두리",
+    "index": "번호",
+    "total": "총 {total}개의 데이터",
+    "noPermission": "죄송합니다. 이 작업에 대한 권한이 없습니다.",
+    "exitFullScreen": "전체 화면 종료",
+    "hideSearch": "검색 숨기기",
+    "showSearch": "검색 표시",
+    "export": "내보내기",
+    "onlyOneLineEdit": "한 번에 한 행만 편집할 수 있습니다"
+  },
+  "locale": {
+    "saveLangFailed": "로컬에서 언어가 전환되었지만 계정에 저장하지 못했습니다. 다음 로그인 시 계정의 언어로 복구됩니다"
+  },
+  "request": {
+    "loginRequired": "먼저 로그인하세요",
+    "failed": "요청 실패",
+    "invalidResponse": "응답 형식이 올바르지 않습니다"
+  },
+  "importTemplate": {
+    "examplePlayer": "예시 플레이어",
+    "exampleServerGroup": "예시 서버 그룹",
+    "exampleDownloader": "예시 다운로더",
+    "codeHint": "가져오기 전에 code를 고유한 값으로 바꾸세요",
+    "exampleSite": "예시 사이트",
+    "exampleKeywords": "키워드1,키워드2",
+    "exampleDescription": "사이트 설명"
+  }
+}

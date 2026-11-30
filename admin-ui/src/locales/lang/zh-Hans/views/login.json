@@ -1,0 +1,15 @@
+{
+  "kef1990": "超级控制台",
+  "adminAccount": "管理员账号",
+  "password": "密码",
+  "k402d19": "登录",
+  "kd118ef": "账号或密码不能为空",
+  "k04c8f7": "登录中...",
+  "kb6076a": "登录失败",
+  "k71fa3b": "登录成功",
+  "mockHint": "开发 Mock：{account} / {password}",
+  "captchaPlaceholder": "请输入图中验证码",
+  "captchaRequired": "后端已开启登录验证码，请输入图中字符",
+  "captchaInvalid": "验证码不正确，已更换一张",
+  "captchaRefresh": "点击可更换验证码"
+}

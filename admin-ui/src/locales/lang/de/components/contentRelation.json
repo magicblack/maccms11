@@ -1,0 +1,17 @@
+{
+  "pick": "Daten suchen",
+  "title_vod": "Videos auswählen",
+  "title_art": "Artikel auswählen",
+  "title_manga": "Comics auswählen",
+  "confirm": "Auswahl übernehmen",
+  "keyword": "Namensstichwort",
+  "type": "Kategorie",
+  "status": "Status der Prüfung",
+  "statusOn": "Freigegeben",
+  "statusOff": "Ausstehend",
+  "name": "Bezeichnung",
+  "loadFailed": "Liste konnte nicht geladen werden",
+  "noneSelected": "Bitte zuerst mindestens einen Eintrag auswählen",
+  "added": "{n} Eintrag/Einträge hinzugefügt",
+  "allExist": "Alle ausgewählten Einträge sind bereits in der Liste"
+}

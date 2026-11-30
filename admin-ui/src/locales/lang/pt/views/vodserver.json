@@ -1,0 +1,14 @@
+{
+  "import": "Importar",
+  "export": "Exportar",
+  "code": "Código",
+  "k5d5782": "URL do servidor",
+  "k0aa126": "Importar grupos de servidores",
+  "kf47098": "Clique ou arraste um ficheiro exportado",
+  "k0ebe4d": "ou cole o conteúdo exportado",
+  "k604ab4": "Grupos de servidores",
+  "address": "Endereço",
+  "editServer": "Editar servidor",
+  "addServer": "Adicionar servidor",
+  "codePlaceholder": "Identificador único; sem . nem barra invertida"
+}

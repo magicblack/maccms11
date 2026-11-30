@@ -1,0 +1,158 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/ai/_icons.twig' as I %}
+
+{% set tab_active = 'ai' %}
+{% set nav_active = 'ai' %}
+{% set hide_site_ads = true %}
+{% set hide_bottom_ads = true %}
+{% set hide_site_footer = true %}
+{% set _tool = tool|default({name: 'AI 生图', id: '43'}) %}
+{% set _tool_id = tool_id|default(_tool.id|default('43')) %}
+{% set _online = tool_online|default(true) %}
+{% set _name = _tool.name|default('AI 生图') %}
+{% set _tools = tools|default([_tool]) %}
+{% set _view = view|default('tools') %}
+{% set _cases = cases|default([]) %}
+{% set _create_href = '/ai/create/' ~ _tool_id %}
+{% set _cases_href = '/ai/cases/' ~ _tool_id %}
+
+{% block title %}AI 中心 - {{ _doc_site }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-ai.css') }}?v=1795202100">
+{% endblock %}
+
+{% block fragment %}
+
+<div class="vv-page-layout ai-page" data-lulu-ai="center" data-tool-id="{{ _tool_id|e('html_attr') }}" data-online="{{ _online ? '1' : '0' }}" data-view="{{ _view|e('html_attr') }}">
+
+  <header class="ai-page__intro">
+    <span>{{ I.sparkle() }} AI CREATIVE CENTER</span>
+    <div class="ai-page__intro-row">
+      <h1>AI 中心</h1>
+      <div class="ai-page__tool-menu">
+        <button class="ai-page__resource-tool is-active" type="button" aria-label="当前工具 {{ _name|e('html_attr') }}" aria-haspopup="menu" aria-expanded="false" data-lulu-ai-tool-menu>
+          {{ I.aiBadge() }}
+          <span class="ai-page__resource-tool-label" title="{{ _name|e('html_attr') }}">{{ _name }}</span>
+          {{ I.chevronDown() }}
+        </button>
+        {% if _tools|length > 1 %}
+        <div class="ai-page__tool-list" hidden data-lulu-ai-tool-list role="menu">
+          {% for t in _tools %}
+          <button type="button" role="menuitem" data-tool-id="{{ t.id|e('html_attr') }}">{{ t.name|default('工具') }}</button>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <section class="ai-page__workspace">
+    {% if not _online %}
+    <div class="ai-page__state" role="status">
+      {{ I.offline() }}
+      <h2>这个 AI 工具不存在或已下线</h2>
+      <button type="button" onclick="location.href='/ai'">返回 AI 中心</button>
+    </div>
+    {% else %}
+
+    <section class="ai-page__cases" data-lulu-ai-panel="cases" aria-labelledby="ai-cases-title">
+      <header>
+        <div>
+          <span>CASES</span>
+          <h2 id="ai-cases-title">{{ _name }}案例</h2>
+        </div>
+        <a class="ai-page__case-create" href="{{ _create_href }}" hx-boost="false" data-lulu-ai-same data-lulu-ai-same-active{% if _cases|length > 0 and _cases[0].prompt|default('') %} data-lulu-ai-prompt="{{ _cases[0].prompt|e('html_attr') }}"{% endif %}>{{ I.plus() }}同款创作</a>
+      </header>
+
+      {% if _cases|length > 0 %}
+      <div class="ai-page__carousel" role="region" aria-label="案例轮播" data-lulu-ai-carousel>
+        <div class="ai-page__case-list">
+          <div class="ai-page__case-track" data-lulu-ai-track>
+            {% for case in _cases %}
+            {% set _ctitle = case.title|default('案例') %}
+            {% set _cprompt = case.prompt|default('') %}
+            {% set _chref = case.create_href|default(_create_href) %}
+            {% set _orig_raw = case.original|default('') %}
+            {% set _result_raw = case.result|default(case.thumb|default('')) %}
+            {% set _orig = _orig_raw != '' ? (_orig_raw|img_url) : '' %}
+            {% set _result = _result_raw != '' ? (_result_raw|img_url) : '' %}
+            <article class="ai-page__case-card" role="group" aria-label="案例 {{ loop.index }} / {{ _cases|length }}" data-case-index="{{ loop.index0 }}" data-case-id="{{ case.id|default(loop.index)|e('html_attr') }}" data-create-href="{{ _chref|e('html_attr') }}"{% if _cprompt %} data-lulu-ai-prompt="{{ _cprompt|e('html_attr') }}"{% endif %}>
+              <div class="ai-page__case-media{% if _orig and _result %} is-comparison{% endif %}">
+                {% if _orig %}
+                <div class="ai-page__case-media-slot" aria-label="参考图片">
+                  <span class="vv-image" data-lulu-ai-img>
+                    <img class="vv-image__element" src="{{ _orig }}" alt="" loading="lazy" data-lulu-ai-img-el>
+                  </span>
+                  <button class="ai-page__case-preview-trigger" type="button" data-lulu-ai-preview data-preview-src="{{ _orig|e('html_attr') }}" data-preview-title="{{ _ctitle|e('html_attr') }}">{{ I.zoom() }}</button>
+                  <span class="ai-page__case-badge ai-page__case-badge--original">原图</span>
+                </div>
+                {% endif %}
+                <div class="ai-page__case-media-slot" aria-label="生成结果">
+                  {% if _result %}
+                  <span class="vv-image" data-lulu-ai-img>
+                    <img class="vv-image__element" src="{{ _result }}" alt="" loading="lazy" data-lulu-ai-img-el>
+                  </span>
+                  <button class="ai-page__case-preview-trigger" type="button" data-lulu-ai-preview data-preview-src="{{ _result|e('html_attr') }}" data-preview-title="{{ _ctitle|e('html_attr') }}">{{ I.zoom() }}</button>
+                  {% else %}
+                  <div class="ai-page__case-media-placeholder" aria-hidden="true"></div>
+                  {% endif %}
+                  <span class="ai-page__case-badge ai-page__case-badge--result">{{ _name }}</span>
+                </div>
+              </div>
+              <div>
+                <h3>{{ _ctitle }}</h3>
+                {% if _cprompt %}<p>{{ _cprompt }}</p>{% endif %}
+              </div>
+            </article>
+            {% endfor %}
+          </div>
+        </div>
+        {% if _cases|length > 1 %}
+        <div class="ai-page__carousel-controls">
+          <div class="ai-page__carousel-dots" aria-label="选择案例" data-lulu-ai-dots>
+            {% for case in _cases %}
+            <button type="button" class="{{ loop.first ? 'is-active' : '' }}" data-index="{{ loop.index0 }}" aria-label="查看第 {{ loop.index }} 个案例"><span></span></button>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="ai-page__cases-empty" role="status">
+        <div class="ai-page__case-media">
+          <div class="ai-page__case-media-slot">
+            <div class="ai-page__case-media-placeholder" aria-hidden="true"></div>
+            <span class="ai-page__case-badge ai-page__case-badge--result">{{ _name }}</span>
+          </div>
+        </div>
+        <h3>还没有案例</h3>
+        <p>文生图可直接写提示词创作；有案例后会在这里轮播展示。</p>
+      </div>
+      {% endif %}
+
+      <footer class="ai-page__cases-footer">
+        <a class="ai-page__create ai-page__create--secondary" href="{{ _cases_href }}">全部案例</a>
+        <a class="ai-page__create" href="{{ _create_href }}">进入创作 {{ I.plus() }}</a>
+      </footer>
+    </section>
+    {% endif %}
+  </section>
+
+  <dialog class="case-preview" aria-label="案例媒体预览" data-lulu-ai-case-preview>
+    <button class="case-preview__close" type="button" aria-label="关闭预览" data-lulu-ai-preview-close>&times;</button>
+    <div class="case-preview__content">
+      <div class="case-preview__media">
+        <div class="case-preview__image">
+          <img src="" alt="" data-lulu-ai-preview-img>
+        </div>
+      </div>
+      <p class="case-preview__title" data-lulu-ai-preview-title></p>
+    </div>
+  </dialog>
+
+  <section class="vv-ad-slot" aria-label="弹窗广告" data-aspect-ratio="0.75" data-size-preset="popup" data-slot-code="弹窗广告"></section>
+</div>
+
+<script src="{{ asset('js/lulu-ai.js') }}?v=1795202300" defer></script>
+{% endblock %}

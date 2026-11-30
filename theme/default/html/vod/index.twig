@@ -1,0 +1,122 @@
+{% extends htmx_request ? 'default/html/layout/fragment.twig' : 'default/html/layout/base.twig' %}
+
+{# ：v10 `seo.vod.*`（v10 默认模板没有影片首页，写法同角色首页 seos.html aid 90）。 #}
+{% block title %}{{ maccms.seo.vod.name }}{% if (pagination.page ?? 1) > 1 %} - {{ theme_lang('title_page_n', '第{page}页', {page: pagination.page}) }}{% endif %} - {{ site.name }}{% endblock %}
+
+{% block meta %}
+<meta name="keywords" content="{{ maccms.seo.vod.key }}">
+<meta name="description" content="{{ maccms.seo.vod.des }}">
+{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/type-show.css') }}">
+<link rel="stylesheet" href="{{ asset('css/vod-play-tagwall.css') }}">
+<link rel="stylesheet" href="{{ asset('css/vod-type.css') }}">
+<link rel="stylesheet" href="{{ asset('css/vod-channel.css') }}">
+{% endblock %}
+
+{% block content %}
+{# 与分类页 `/type/:en` 同一套筛选外壳；差别是 data-type-id=0——本页不限定分类，
+   筛选维度作用在全站影片上（控制器把 type_id 剔出查询）。 #}
+<div class="mac-catalog-show mac-catalog-show--filter-collapsed" data-mid="{{ type.mid|default(1) }}" data-type-id="0">
+  <div class="member-wrap">
+    <div class="container">
+      {% include 'default/html/widget/ads.twig' with {slot: 'all'} %}
+      <div class="row">
+
+        {# 与原版 mac_catalog_filter_wrap 一致：shell > sticky > head（含 drawer） #}
+        <div class="mac-catalog-show__filter-shell">
+          <div class="mac-catalog-show__filter-sticky">
+            {% include 'default/html/widget/type_filter_head.twig' %}
+            {% include 'default/html/widget/type_filter.twig' %}
+            {% include 'default/html/widget/type_filter_foot.twig' %}
+
+            {% include 'default/html/widget/tagwall.twig' with {tags: [], classes: [], type_name: type.name, hot: hot_words|default('')} %}
+
+            <div class="pannel mac-catalog-show__panel clearfix">
+              <div class="mac-catalog-show__loading mac-hide"><span data-lang="string_topic_feed_loading">加载中…</span></div>
+              <div class="mac-catalog-show__error mac-hide"><span data-lang="string_load_err">加载失败，请稍后重试</span></div>
+              <div class="mac-catalog-show__empty{% if items is defined and items|length > 0 %} mac-hide{% endif %}">
+                <div class="no-data">
+                  <div class="nodata-img"></div>
+                  <p data-lang="ui_d627754e79" class="nodata-txt">暂无内容~~</p>
+                </div>
+              </div>
+              {{ block('fragment') }}
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block fragment %}
+<ul class="vodlist mac-catalog-show__grid vod-show-grid mac-poster--v{% if not (items is defined and items|length > 0) %} mac-hide{% endif %}">
+  {% for item in items|default([]) %}
+  {% include 'default/html/widget/vod_box.twig' with {item: item, num: loop.index, mid: 1, variant: 'show'} %}
+  {% endfor %}
+</ul>
+{% include 'default/html/widget/type_paging.twig' with {pagination: pagination} %}
+{% endblock %}
+
+{% block scripts %}
+<script defer src="/theme/default/js/vod-play-tagwall.js"></script>
+<script defer src="/theme/default/js/type-filter-extend.js"></script>
+<script>
+jQuery(function(){
+    // 折叠抽屉展开后 refresh navbarscroll（chip 由 type-filter-extend.js 异步灌入后再量宽）。
+    function refreshNavbarScrollStaged(){
+        if(window.MacTypeFilterExtend&&typeof window.MacTypeFilterExtend.refreshNavbarScrollStaged==='function'){
+            window.MacTypeFilterExtend.refreshNavbarScrollStaged();
+            return;
+        }
+        if(window.tplconfig&&typeof window.tplconfig.refreshNavbarScroll==='function'){
+            window.tplconfig.refreshNavbarScroll();
+        }
+    }
+
+    function setFilterCollapsed(root, collapsed){
+        if(!root)return;
+        root.classList.toggle('mac-catalog-show--filter-collapsed', collapsed);
+        root.querySelectorAll('[data-mac-filter-toggle]').forEach(function(btn){
+            btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            var lc=btn.querySelector('.mac-catalog-show__filter-toggle-label--collapse');
+            var le=btn.querySelector('.mac-catalog-show__filter-toggle-label--expand');
+            if(lc)lc.classList.toggle('mac-hide', collapsed);
+            if(le)le.classList.toggle('mac-hide', !collapsed);
+        });
+        var bd=root.querySelector('[data-mac-filter-backdrop]');
+        if(bd)bd.setAttribute('aria-hidden', collapsed ? 'true' : 'false');
+        if(!collapsed)refreshNavbarScrollStaged();
+    }
+
+    jQuery(document).on('click','[data-mac-filter-toggle]',function(e){
+        e.preventDefault();
+        var root=document.querySelector('.mac-catalog-show');
+        if(!root)return;
+        setFilterCollapsed(root, !root.classList.contains('mac-catalog-show--filter-collapsed'));
+    });
+    // 点遮罩收起筛选抽屉
+    jQuery(document).on('click','[data-mac-filter-backdrop]',function(e){
+        e.preventDefault();
+        var root=this.closest('.mac-catalog-show')||document.querySelector('.mac-catalog-show');
+        if(!root||root.classList.contains('mac-catalog-show--filter-collapsed'))return;
+        setFilterCollapsed(root, true);
+    });
+    // 页面头自带 allMenu（id 可能不是 #allMenu），就近打开
+    jQuery(document).on('click','.mac-catalog-filter-head__mobile .head_menu_b .menu',function(e){
+        e.preventDefault();
+        var host=this.closest('.head_menu_b');
+        var m=host&&host.querySelector('.all_menu');
+        if(m)m.style.display=m.style.display==='none'||!m.style.display?'':'none';
+    });
+    jQuery(document).on('click','.mac-catalog-filter-head__mobile .close_menu,.mac-catalog-filter-head__mobile .all_menu_overlay',function(){
+        var m=this.closest('.all_menu');
+        if(m)m.style.display='none';
+    });
+});
+</script>
+{% endblock %}

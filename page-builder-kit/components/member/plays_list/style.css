@@ -1,0 +1,469 @@
+/* plays_list — 播放记录列表（kit 唯一真相） */
+
+[data-component="plays_list"].plays-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.plays-list__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+}
+
+.plays-list__head--desktop {
+  display: none;
+}
+
+.plays-list__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--c-text, #18191c);
+}
+
+.plays-list__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.plays-list__item {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 12px;
+  border-radius: var(--radius-lg, 12px);
+  background: var(--c-surface, #fff);
+  border: 1px solid var(--c-border, rgba(0, 0, 0, 0.04));
+  transition: background 180ms ease, box-shadow 180ms ease;
+}
+
+.plays-list__item:hover {
+  background: var(--c-surface, #fff);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+}
+
+.plays-list__item:active {
+  background: var(--c-surface-2, #fafbfc);
+}
+
+.plays-list__thumb {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--c-bg-soft, #e8eaed);
+  width: 100%;
+  aspect-ratio: 69 / 40;
+}
+
+.plays-list .member-history__thumb .member-history__img,
+.plays-list .member-history__thumb .plays-list__img,
+.plays-list__thumb .member-history__img,
+.plays-list__thumb .plays-list__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+}
+
+.plays-list__item--vod .plays-list__thumb {
+  aspect-ratio: 69 / 40;
+}
+
+.plays-list__item--manga .plays-list__thumb {
+  aspect-ratio: 3 / 4;
+}
+
+.plays-list__item--novel .plays-list__thumb {
+  aspect-ratio: 20 / 29;
+}
+
+.plays-list__item--vod[data-cover-natural="v"]:not(.plays-list__item--portrait) .plays-list__thumb {
+  aspect-ratio: 3 / 4 !important;
+}
+
+.plays-list__item--vod.plays-list__item--portrait[data-cover-natural="h"] .plays-list__thumb {
+  aspect-ratio: 69 / 40 !important;
+}
+
+.plays-list__img--empty {
+  background: linear-gradient(145deg, #f3f4f6, #e3e5e8);
+}
+
+.plays-list__thumb-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 6px 4px 5px;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.62));
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.plays-list__play-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.plays-list__play-ico {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  /* 三角播放形在 viewBox 内偏左，微调使圆心视觉居中 */
+  margin-left: 1px;
+}
+
+.plays-list__body {
+  min-width: 0;
+  grid-column: 2;
+}
+
+.plays-list__name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.plays-list__name a {
+  color: var(--c-text, #18191c);
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.plays-list__name a:hover {
+  color: var(--c-accent);
+}
+
+.plays-list__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--c-text-muted, #9499a0);
+}
+
+.plays-list__type {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--c-text-muted, #9499a0);
+  background: var(--c-bg-soft, #f6f7f8);
+}
+
+/* ：合并后每行代表「一部剧」，这里显示当前集的集名与「已看 M/N 集」。
+   与 .plays-list__type 保持一致：实心浅色胶囊 + 深色字。背景必须由本规则给出——
+   主题深色皮肤只会给 .plays-list__ep 设文字色，靠主题 token 会撞成深底深字。 */
+.plays-list__ep--badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 20px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #1f2124;
+  background: #f5a623;
+}
+
+/* 集名与「M/N」是同一句话，内层跟着吃徽标颜色 */
+.plays-list__ep--badge > span {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.plays-list__progress {
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.plays-list__progress--sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.plays-list__bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gradient-brand);
+}
+
+.plays-list__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--c-border, rgba(0, 0, 0, 0.06));
+}
+
+.plays-list__continue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  box-sizing: border-box;
+  border: 1px solid var(--c-accent-border-strong, color-mix(in srgb, var(--c-accent) 72%, transparent));
+  background: transparent;
+  color: var(--c-accent);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 120ms ease;
+}
+
+.plays-list__continue-ico {
+  width: 16px;
+  height: 16px;
+  color: inherit;
+}
+
+.plays-list__continue:hover {
+  background: var(--c-accent-soft);
+  border-color: var(--c-accent);
+  color: var(--c-accent);
+}
+
+.plays-list__continue:active {
+  transform: scale(0.98);
+}
+
+.plays-list__continue:focus-visible {
+  outline: 2px solid var(--c-link, #008ac5);
+  outline-offset: 2px;
+}
+
+.plays-list__del {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  margin-left: auto;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--c-surface-2, #f6f7f8);
+  color: var(--c-text-muted, #9499a0);
+  font-size: 13px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.plays-list__del-ico {
+  width: 16px;
+  height: 16px;
+}
+
+.plays-list__del:hover {
+  background: var(--c-danger-soft, #fff1f0);
+  color: #e44;
+}
+
+.plays-list__del:focus-visible {
+  outline: 2px solid var(--c-link, #008ac5);
+  outline-offset: 2px;
+}
+
+/* Empty state */
+.plays-list__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 48px 20px 40px;
+  text-align: center;
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, var(--c-accent-soft), transparent 55%),
+    transparent;
+}
+
+.plays-list__empty-art {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 4px;
+  border-radius: 18px;
+  background: var(--c-surface, #fff);
+  color: var(--c-accent);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04);
+}
+
+.plays-list__empty-ico {
+  width: 28px;
+  height: 28px;
+}
+
+.plays-list__empty-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--c-text, #18191c);
+}
+
+.plays-list__empty-hint {
+  margin: 0;
+  max-width: 28ch;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--c-text-muted, #9499a0);
+}
+
+.plays-list__empty-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--c-accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 180ms ease;
+}
+
+.plays-list__empty-cta:hover {
+  filter: brightness(1.05);
+}
+
+.plays-list__empty-cta:focus-visible {
+  outline: 2px solid var(--c-link, #008ac5);
+  outline-offset: 2px;
+}
+
+@media (min-width: 960px) {
+  .plays-list__head--desktop {
+    display: flex;
+  }
+
+  .plays-list__item {
+    grid-template-columns: 88px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px 14px;
+    padding: 14px;
+  }
+
+  .plays-list__item--manga .plays-list__thumb {
+    width: 88px;
+  }
+
+  .plays-list__item--novel .plays-list__thumb {
+    width: 88px;
+  }
+
+  .plays-list__item--vod .plays-list__thumb {
+    width: 88px;
+  }
+
+  .plays-list__meta {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .plays-list__actions {
+    grid-column: auto;
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+    min-width: 112px;
+  }
+
+  .plays-list__continue,
+  .plays-list__del {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plays-list__item,
+  .plays-list__name a,
+  .plays-list__continue,
+  .plays-list__del,
+  .plays-list__empty-cta {
+    transition: none;
+  }
+
+  .plays-list__continue:active {
+    transform: none;
+  }
+}

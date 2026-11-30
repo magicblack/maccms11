@@ -1,0 +1,67 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+
+{% set nav_active = '' %}
+{% set tab_active = '' %}
+{% set show_topnav = false %}
+{% set _items = items|default([]) %}
+{% set _pg = pagination|default({}) %}
+{% set _inf_on = _pg.total_pages|default(1) > 1 %}
+
+{% block title %}{{ T.t('pl_search', lang) }} - {{ site.name }}{% endblock %}
+
+{% block fragment %}
+<div class="k-page k-shub">
+    <header class="k-page__bar">
+        <a class="k-page__back" href="/" aria-label="{{ T.t('page_back', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'chevronL', size: 18} only %}</a>
+        <span class="k-page__bar-title">{{ T.t('pl_search', lang) }}</span>
+    </header>
+
+    <form class="k-shub__form" id="searchHubForm" method="get" action="/search" role="search"{% if ask_ai %} data-ai-url="{{ ask_ai.url }}"{% endif %}>
+        <span class="k-shub__icon" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'search', size:16} only %}</span>
+        <input class="k-shub__input" type="search" name="wd" id="searchHubWd" value="{{ wd|default('') }}" placeholder="搜索影片、片单、演员" aria-label="{{ T.t('pl_search', lang) }}" autofocus>
+        {% if ask_ai %}
+        <label class="k-shub__ask">
+            <input type="checkbox" id="searchHubAskAi" autocomplete="off">
+            <span>{{ ask_ai.label|default('问AI') }}</span>
+        </label>
+        {% endif %}
+        <button type="submit" class="k-shub__submit">{{ T.t('pl_search', lang) }}</button>
+    </form>
+    <p class="k-srch__hint">{{ T.t('srch_hint', lang) }}</p>
+
+    {% set _hot = hot_titles|default(hot_words|default([])) %}
+    {% if _hot|length %}
+    <nav class="k-chips k-chips--filters k-shub__hot" aria-label="{{ T.t('srch_hot', lang) }}">
+        <span class="k-chips__label">{{ T.t('srch_hot', lang) }}</span>
+        {% for w in _hot|slice(0, 12) %}
+        {% set _kw = w.keyword is defined ? w.keyword : w %}
+        <a href="/search?wd={{ _kw|url_encode }}">{{ _kw }}</a>
+        {% endfor %}
+    </nav>
+    {% endif %}
+
+    <nav class="k-chips k-chips--filters" aria-label="{{ T.t('ais_filters', lang)|default('筛选') }}" data-k-filter>
+        <a href="/vod" aria-current="true">{{ T.t('list_all', lang)|default('全部') }}</a>
+        <a href="/vod?year={{ "now"|date("Y") }}">{{ "now"|date("Y") }}</a>
+        <a href="/vod?year={{ "now"|date("Y") - 1 }}">{{ "now"|date("Y") - 1 }}</a>
+        <a href="/type/movie.html">电影</a>
+        <a href="/type/tv.html">剧集</a>
+        <a href="/type/variety.html">综艺</a>
+    </nav>
+
+    {% if _items|length %}
+    <div class="k-grid k-shub__grid" data-k-inf-target
+         {% if _inf_on %}data-k-infinite data-k-endpoint="/api/vods" data-k-page="{{ _pg.page|default(1) }}" data-k-total="{{ _pg.total_pages }}" data-k-perpage="{{ _pg.per_page|default(24) }}" data-k-kind="card"{% endif %}>
+        {% for it in _items %}
+        {% include 'kanju/html/widget/content_card.twig' with {it: it} %}
+        {% endfor %}
+    </div>
+    {% if _inf_on %}
+    <div class="k-loadmore"><span class="k-page__hint" data-k-inf-hint>{{ T.t('load_more', lang) }}</span></div>
+    {% endif %}
+    {% else %}
+    <div class="k-rail-empty">暂无内容</div>
+    {% endif %}
+</div>
+{% endblock %}

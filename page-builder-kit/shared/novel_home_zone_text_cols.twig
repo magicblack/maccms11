@@ -1,0 +1,43 @@
+{# 小说首页专区 · layout=text：纯文字多列卡片（序号 + 标题 + 分类 + 简介 + 作者/热度，无封面图） #}
+{% set col_num = col_num|default(4) %}
+{% if col_num < 1 %}{% set col_num = 4 %}{% endif %}
+{% if list is not empty %}
+<ul class="nv-zone-txt-grid" style="--nv-zone-cols: {{ col_num }};">
+  {% for a in list %}
+  {% set _author = a.art_author|default('')|trim %}
+  {% set _blurb = a.art_blurb|default('')|trim %}
+  {% set _tname = a.type_name|default('')|trim %}
+  {% set _hits = a.art_hits|default(0) %}
+  {% set _novel_name = mac_module_label(2).name %}
+  <li class="nv-zone-col__txt-item" data-rank="{{ loop.index }}">
+    <span class="nv-zone-col__idx">{{ loop.index < 10 ? '0' ~ loop.index : loop.index }}</span>
+    <div class="nv-zone-col__txt-body">
+      <div class="nv-zone-col__txt-head">
+        <a class="nv-zone-col__txt-link" href="{{ mac_url_art_detail(a) }}" title="{{ a.art_name }}">{{ a.art_name }}</a>
+        {% if _tname and _tname != _novel_name %}
+        <span class="nv-zone-col__txt-tag">{{ _tname }}</span>
+        {% endif %}
+      </div>
+      {% if _blurb %}
+      <p class="nv-zone-col__txt-blurb">{{ _blurb }}</p>
+      {% endif %}
+      {% if _author or _hits > 0 %}
+      <div class="nv-zone-col__txt-foot">
+        {% if _author %}
+        <span class="nv-zone-col__txt-meta">{{ _author }}</span>
+        {% endif %}
+        {% if _hits > 0 %}
+        {% if _hits >= 10000 %}
+        {% set _wan = (_hits / 10000)|number_format(1, '.', '') %}
+        <span class="nv-zone-col__txt-hits" data-lang="pb_novel_hits_wan" data-lang-vars='{"w": {{ _wan|json_encode }}, "k": {{ (_hits / 1000)|number_format(1, '.', '')|json_encode }}}'>{{ _wan }}万热度</span>
+        {% else %}
+        <span class="nv-zone-col__txt-hits" data-lang="pb_novel_hits" data-lang-arg="{{ _hits }}">{{ _hits }}热度</span>
+        {% endif %}
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}

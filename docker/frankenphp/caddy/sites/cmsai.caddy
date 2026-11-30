@@ -1,0 +1,126 @@
+# issue #1500：对象存储上游的 4xx/5xx（S3 的 `<Code>NoSuchKey</Code>` XML 等）不透传，换成随包发布的静态错误页
+# （public/error-pages/，由 tests/tools/build-error-pages.php 生成），状态码不变。用在下面两处 reverse_proxy 里，
+# 与 fpm/nginx/cmsai.conf.template 的 proxy_intercept_errors 对齐。
+(cmsai_upstream_errors) {
+	@upstream_4xx status 4xx
+	handle_response @upstream_4xx {
+		root * /srv/cmsai/public
+		rewrite * /error-pages/404.html
+		header Cache-Control "no-store"
+		file_server {
+			status {rp.status_code}
+		}
+	}
+	@upstream_5xx status 5xx
+	handle_response @upstream_5xx {
+		root * /srv/cmsai/public
+		rewrite * /error-pages/50x.html
+		header Cache-Control "no-store"
+		file_server {
+			status {rp.status_code}
+		}
+	}
+}
+
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	# issue #1500：不发 Server 头（带 `-` 的删除自动延后到写响应时执行，反代上游带来的 Server 同样删掉）。
+	header -Server
+	request_body {
+		max_size 100MB
+	}
+
+	handle_path /storage/* {
+		@storage_not_get not method GET HEAD
+		respond @storage_not_get 405
+
+		# 模板包 asset/** 下的脚本加 nosniff（issue #78 广告脚本、#516 通用 js）。Content-Type 由写入对象存储时声明
+		# （TemplatePackageService::mimeTypeFor()）；其它 /storage/* 对象不加。与 fpm/nginx/cmsai.conf.template 的同名规则对齐。
+		@template_js path_regexp (?i)^/templates/[A-Za-z0-9_-]+/files/[^/]+/asset/.+\.js$
+		header @template_js X-Content-Type-Options nosniff
+
+		# 模板包版本路径（issue #1451）：`files/<YmdHis-8 位十六进制>/` 下的对象写入后不再改写（每次保存 / 发布都生成新版本，
+		# 见 TemplatePackageService::nextVersion()），给一年 immutable。match 限定 2xx / 304，404 等错误响应不加；带 match 的 header
+		# 在响应写出时才生效，会覆盖上游自带的同名头，保证只有一条。与 fpm/nginx/cmsai.conf.template 的同名规则对齐（版本段同样严格）。
+		@template_versioned path_regexp ^/templates/[A-Za-z0-9_-]+/files/[0-9]{14}-[0-9a-f]{8}/
+		header @template_versioned {
+			Cache-Control "public, max-age=31536000, immutable"
+			match {
+				status 2xx 304
+			}
+		}
+
+		rewrite * /cmsai{path}
+		reverse_proxy 127.0.0.1:9000 {
+			header_up Host 127.0.0.1:9000
+			import cmsai_upstream_errors
+		}
+	}
+
+	# v10 旧上传地址（issue #1379）：v10 的 /upload/... 是站点根下的真实文件，迁移按原相对路径搬进对象存储（upload/... 键）。
+	# 没经过 mac_url_img / LegacyUploadUrl 改写的引用（设计器里存的 logo、站外引用、写死在广告位里的链接）照旧能打开：
+	# 与 /storage/* 同一只读反代口径，只是不剥前缀——/upload/a.png → 对象 upload/a.png。与 fpm/nginx/cmsai.conf.template 对齐。
+	handle /upload/* {
+		@upload_not_get not method GET HEAD
+		respond @upload_not_get 405
+
+		rewrite * /cmsai{path}
+		reverse_proxy 127.0.0.1:9000 {
+			header_up Host 127.0.0.1:9000
+			import cmsai_upstream_errors
+		}
+	}
+
+	handle {
+		root /srv/cmsai/public
+		# 后台构建产物（issue #1451）：vite 默认命名 assets/[name]-[hash].[ext]，文件名随内容变，给一年 immutable。
+		# 入口 /admin/（index.html）由应用回 no-cache；缺失的文件落到 index.php，match 限定 2xx / 304，不会给错误响应加长缓存。
+		# 与 fpm/nginx/cmsai.conf.template 的 `location ^~ /admin/assets/` 对齐。
+		@admin_assets path /admin/assets/*
+		header @admin_assets {
+			Cache-Control "public, max-age=31536000, immutable"
+			match {
+				status 2xx 304
+			}
+		}
+		# robots.txt 按域名动态生成（issue #77）：内部改写到 GET /api/robots，Host 不变（DomainResolve 按它出内容）。
+		# rewrite 先于 php_server 的文件服务执行，public/robots.txt 不再被命中。多域名部署新增站点块时必须带这一条。
+		# 必须改写成 /index.php/api/robots 而不是 /api/robots：FrankenPHP 把原始请求行原样放进 REQUEST_URI，
+		# app\Request::pathinfo() 在没有 PATH_INFO 时按 REQUEST_URI 路由，只改路径会落到 /robots.txt → 404；
+		# 带上 /index.php 后 php_server 按 .php 切出 PATH_INFO=/api/robots。
+		rewrite /robots.txt /index.php/api/robots
+		# HEAD 也要 200（v10 静态文件如此）：应用的 Route::get 不匹配 HEAD，所以把 HEAD 当 GET 交给 PHP，
+		# 响应体由服务器按原始 HEAD 请求丢弃。只对 HEAD 做，POST 等仍原样交给应用（非 200）。
+		@robots_head {
+			path /robots.txt
+			method HEAD
+		}
+		method @robots_head GET
+		# public/ 下只有 index.php 是入口：其它 .php 文件（如 CLI 内置服务器用的 router.php）不执行、不吐源码，
+		# 与 fpm/nginx/cmsai.conf.template 的 `location ~ \.php$ { return 404; }` 对齐（issue #1074）。
+		# v10 旧入口 /api.php、/admin.php 不是 public/ 下的文件，照旧交给 index.php，由应用认领（同 nginx）。
+		@php_not_entry {
+			path *.php
+			not path /index.php /api.php /admin.php
+		}
+		respond @php_not_entry 404
+		php_server
+	}
+
+	# issue #1500：Caddy 自己产生的 502/503/504（对象存储上游连不上、超时）回静态错误页，不出空白页；状态码不变。
+	# 应用（php_server）自己回的 5xx 不是 Caddy 错误，不经过这里。与 nginx 的 server 级 error_page 对齐。
+	handle_errors 502 503 504 {
+		# 错误路由不经过上面站点级的 header 指令，这里再删一次。
+		header -Server
+		root * /srv/cmsai/public
+		rewrite * /error-pages/50x.html
+		header Cache-Control "no-store"
+		file_server {
+			status {err.status_code}
+		}
+	}
+
+	log {
+		output file /var/log/caddy/cmsai-access.log
+	}
+}

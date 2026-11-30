@@ -1,0 +1,69 @@
+/*
+ * 封面方向（TypeCover / mac_type_cover）统一规则。
+ *
+ * 模板按 mac_type_cover(type_id).orient 在页面根/列表节点输出 .mac-poster--v / .mac-poster--h；
+ * 比例取自 widget/poster_cover_vars.twig 注入的 CSS 变量（无 type 上下文 fallback）：
+ *   --tpl-poster-v-ratio / --tpl-poster-v-pad  （竖版，默认 20:29）
+ *   --tpl-poster-h-ratio / --tpl-poster-h-pad  （横版，默认 69:40）
+ * 有 TypeCover（非空 w/h）时，节点 style 覆盖上述 --tpl-poster-*（七 token 真比例，如 9/16）；
+ *   见 widget/poster_type_slot.twig。无 TypeCover 时不加 style，继续吃根 fallback。
+ * 完整显示优先：槽跟分类；冲突图走 contain（与 mac-theme-runtime data-cover-auto=fit 对齐）。
+ *
+ * 本文件补齐此前只在部分页面/断点生效的方向分支；改动理由见 issue
+ * 「漫画详情封面显示不完整」。加载顺序见 layout/base.twig（在 page_css 之后）。
+ */
+
+/* 移动端详情页封面：竖版 = 居中卡片（两侧留白），横版 = 整宽 16:9 */
+@media (max-width: 820px) {
+  /* 竖版：收成居中卡片，去掉全局出血 */
+  .content-detail-app.mac-poster--v .content-detail-hero-wrap {
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 68%;
+    width: 68%;
+  }
+
+  .content-detail-app.mac-poster--v .content-detail-hero {
+    border-radius: var(--tpl-radius);
+  }
+
+  /* 竖版比例：覆盖移动端写死的 56.25% */
+  .content-detail-app.mac-poster--v .content-detail-hero-link {
+    padding-top: var(--tpl-poster-v-pad);
+  }
+
+  /* 横版：保持整宽出血，比例走配置而非写死 */
+  .content-detail-app.mac-poster--h .content-detail-hero-link {
+    padding-top: var(--tpl-poster-h-pad);
+  }
+}
+
+/*
+ * 直播封面：固定横版，且按图片原始比例完整展示——
+ * 不用 padding/固定比例盒子裁切，封面再长再宽都完整可见。
+ */
+
+/* 首页直播区块（封面由 index-home-parts.js 渲染为 img.lazyload） */
+.home-unified .vodlist_thumb.live-natural {
+  padding-top: 0;
+  background-image: none;
+}
+
+.home-unified .vodlist_thumb.live-natural img {
+  display: block;
+  height: auto;
+  width: 100%;
+}
+
+/* 直播频道页 /live */
+.live-show__card-logo {
+  aspect-ratio: auto;
+  height: auto;
+}
+
+.live-show__card-logo img {
+  display: block;
+  height: auto;
+  object-fit: contain;
+  width: 100%;
+}

@@ -1,0 +1,207 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set nav_active = '' %}
+{% set tab_active = '' %}
+{% set show_topnav = false %}
+{% set hide_tabbar = true %}
+{% set hide_site_ads = true %}
+
+{% set _page_title = '最新视频' %}
+{% set _names = last_category_names|default({}) %}
+
+{% set _svg_back = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" data-slot="icon"><path fill-rule="evenodd" d="M11.03 3.97a.75.75 0 0 1 0 1.06l-6.22 6.22H21a.75.75 0 0 1 0 1.5H4.81l6.22 6.22a.75.75 0 1 1-1.06 1.06l-7.5-7.5a.75.75 0 0 1 0-1.06l7.5-7.5a.75.75 0 0 1 1.06 0Z" clip-rule="evenodd"></path></svg>' %}
+{% set _svg_search = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" data-slot="icon"><path fill-rule="evenodd" d="M10.5 3.75a6.75 6.75 0 1 0 0 13.5 6.75 6.75 0 0 0 0-13.5ZM2.25 10.5a8.25 8.25 0 1 1 14.59 5.28l4.69 4.69a.75.75 0 1 1-1.06 1.06l-4.69-4.69A8.25 8.25 0 0 1 2.25 10.5Z" clip-rule="evenodd"></path></svg>' %}
+{% set _svg_moon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" data-slot="icon"><path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 0 1 .162.819A8.97 8.97 0 0 0 9 6a9 9 0 0 0 9 9 8.97 8.97 0 0 0 3.463-.69.75.75 0 0 1 .981.98 10.503 10.503 0 0 1-9.694 6.46c-5.799 0-10.5-4.7-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 0 1 .818.162Z" clip-rule="evenodd"></path></svg>' %}
+{% set _svg_sun = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" data-slot="icon"><path d="M12 2.25a.75.75 0 0 1 .75.75v2.25a.75.75 0 0 1-1.5 0V3a.75.75 0 0 1 .75-.75ZM7.5 12a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM18.894 6.166a.75.75 0 0 0-1.06-1.06l-1.591 1.59a.75.75 0 1 0 1.06 1.061l1.591-1.59ZM21.75 12a.75.75 0 0 1-.75.75h-2.25a.75.75 0 0 1 0-1.5H21a.75.75 0 0 1 .75.75ZM17.834 18.894a.75.75 0 0 0 1.06-1.06l-1.59-1.591a.75.75 0 1 0-1.061 1.06l1.59 1.591ZM12 18a.75.75 0 0 1 .75.75V21a.75.75 0 0 1-1.5 0v-2.25A.75.75 0 0 1 12 18ZM7.758 17.303a.75.75 0 0 0-1.061-1.06l-1.591 1.59a.75.75 0 0 0 1.06 1.061l1.591-1.59ZM6 12a.75.75 0 0 1-.75.75H3a.75.75 0 0 1 0-1.5h2.25A.75.75 0 0 1 6 12ZM6.697 7.757a.75.75 0 0 0 1.06-1.06l-1.59-1.591a.75.75 0 0 0-1.061 1.06l1.59 1.591Z"></path></svg>' %}
+
+{% set _items = items|default([]) %}
+{% if _items|length == 0 %}
+  {% set _items = [] %}
+  {% set _seen = [] %}
+  {% for group in last_groups|default([]) %}
+    {% for it in group.items|default([]) %}
+      {% set _id = it.id|default(0) %}
+      {% if _id not in _seen %}
+        {% if _id %}{% set _seen = _seen|merge([_id]) %}{% endif %}
+        {% set _items = _items|merge([it]) %}
+      {% endif %}
+    {% endfor %}
+  {% endfor %}
+{% endif %}
+
+{% set _per = 24 %}
+{% set _page = param.page|default(1) + 0 %}
+{% if _page < 1 %}{% set _page = 1 %}{% endif %}
+{% set _flat_total = _items|length %}
+{% set _total_pages = _flat_total > 0 ? ((_flat_total + _per - 1) / _per)|round(0, 'ceil') : 1 %}
+{% if _total_pages < 1 %}{% set _total_pages = 1 %}{% endif %}
+{% if _page > _total_pages %}{% set _page = _total_pages %}{% endif %}
+{% set _offset = (_page - 1) * _per %}
+{% set _slice = _items|slice(_offset, _per) %}
+
+{% set _top_ads = ads_visible() ? ad_slot_rows('banner1') : [] %}
+{% set _insert_ads = ads_visible() ? ad_slot_rows('icon1') : [] %}
+{% set _slide_n = _top_ads|length %}
+
+{% block title %}{{ _page_title }} - {{ _doc_site }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-latest.css') }}?v=1794754000">
+{% endblock %}
+
+{% block fragment %}
+<div class="lulu-latest" data-lulu-browse="latest">
+
+  <header class="lulu-latest__bar" role="banner">
+    <a class="lulu-latest__bar-btn lulu-latest__bar-btn--back" href="/" data-k-safe-back aria-label="{{ T.t('page_back', lang) }}">
+      {{ _svg_back|raw }}
+    </a>
+    <strong class="lulu-latest__bar-title">{{ _page_title }}</strong>
+    <div class="lulu-latest__bar-actions">
+      <a class="lulu-latest__bar-btn" href="/search" aria-label="{{ T.t('pl_search', lang) }}" title="{{ T.t('pl_search', lang) }}">
+        {{ _svg_search|raw }}
+      </a>
+      <button type="button" class="lulu-latest__bar-btn lulu-latest__theme-btn" data-k-theme-toggle aria-label="切换主题" title="切换主题">
+        <span class="lulu-latest__theme-icon lulu-latest__theme-icon--moon" aria-hidden="true">{{ _svg_moon|raw }}</span>
+        <span class="lulu-latest__theme-icon lulu-latest__theme-icon--sun" aria-hidden="true">{{ _svg_sun|raw }}</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="lulu-browse lulu-browse--latest">
+    <section class="lulu-browse__section" aria-label="{{ _page_title }}">
+      <div class="lulu-browse__content">
+
+        {% if _slide_n > 0 %}
+        <section class="lulu-browse__top-slideshow" data-slot-code="最新视频_顶部幻灯片" data-size-preset="section-banner" data-aspect-ratio="4" aria-label="最新视频_顶部幻灯片">
+          <div class="lulu-browse__carousel" aria-roledescription="carousel">
+            <div class="lulu-browse__carousel-viewport">
+              <div class="lulu-browse__carousel-track">
+                  {% for ad in _top_ads %}
+                  {% set _href = ad.url|default('') %}
+                  {% set _label = ad.text|default(ad.note|default('广告')) %}
+                  <div class="lulu-browse__carousel-slide"{% if not loop.first %} aria-hidden="true"{% endif %}>
+                    <article class="lulu-latest-adcard lulu-latest-adcard--banner">
+                      <a class="lulu-latest-adcard__action" href="{{ _href != '' ? _href : '#' }}"{% if _href != '' %} target="_blank" rel="noopener noreferrer sponsored" data-external-browser-link{% endif %} aria-label="{{ _label }}">
+                        <span class="lulu-latest-adcard__media lulu-latest-adcard__media--banner">
+                          {% if ad.image|default('') != '' %}
+                          <img class="lulu-latest-adcard__img" src="{{ ad.image|img_url }}" alt="" loading="{{ loop.first ? 'eager' : 'lazy' }}" decoding="async">
+                          {% endif %}
+                          <span class="lulu-latest-adcard__badge">广告</span>
+                        </span>
+                      </a>
+                    </article>
+                  </div>
+                  {% endfor %}
+              </div>
+            </div>
+            <div class="lulu-browse__carousel-indicators vv-ad-carousel__indicators" aria-hidden="true">
+              {% for i in 1.._slide_n %}
+              <button type="button" class="lulu-browse__carousel-indicator{% if loop.first %} lulu-browse__carousel-indicator--active vv-ad-carousel__indicator--active{% endif %}" aria-label="切换到第 {{ i }} 条广告"{% if loop.first %} aria-current="true"{% endif %}></button>
+              {% endfor %}
+            </div>
+          </div>
+        </section>
+        {% endif %}
+
+        {% if _slice|length %}
+        <div class="lulu-browse__grid" role="list" aria-label="视频网格列表">
+          {% for it in _slice %}
+            {% set _tid = it.type_id|default(0) %}
+            {% set _cat = _names[_tid]|default(it.type_name|default('')) %}
+            <div class="lulu-browse__item" role="listitem">
+              {% include 'lulu/html/widget/latest_video_card.twig' with {it: it, cat: _cat, type_id: it.type_id|default(_tid), lulu_series_type_ids: lulu_series_type_ids|default([])} only %}
+            </div>
+
+            {% if loop.index in [12, 24] %}
+              {% set _ad_n = (loop.index / 12)|round(0, 'floor') - 1 %}
+              {% set _ad = _insert_ads|length ? _insert_ads[_ad_n] : {} %}
+              {% if _ad.image|default('') != '' %}
+              <div class="lulu-browse__item lulu-browse__item--ad" role="listitem">
+                {% include 'lulu/html/widget/latest_inserted_ad.twig' with {ad: _ad} only %}
+              </div>
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        <nav class="lulu-browse__pager" aria-label="分页导航" data-lulu-pager data-page="{{ _page }}" data-total="{{ _total_pages }}">
+          {% if _page > 1 %}
+          <a class="lulu-browse__pager-btn lulu-browse__pager-btn--prev" href="?page={{ _page - 1 }}">上一页</a>
+          {% else %}
+          <button class="lulu-browse__pager-btn lulu-browse__pager-btn--prev" type="button" disabled aria-label="上一页">上一页</button>
+          {% endif %}
+          <button type="button" class="lulu-browse__pager-page" data-lulu-pager-page data-page="{{ _page }}" data-total="{{ _total_pages }}" aria-current="page" aria-label="当前第 {{ _page }} 页，共 {{ _total_pages }} 页，点击输入页码">
+            <span>{{ _page }}</span><span aria-hidden="true">/</span><span>{{ _total_pages }}</span>
+          </button>
+          {% if _page < _total_pages %}
+          <a class="lulu-browse__pager-btn lulu-browse__pager-btn--next" href="?page={{ _page + 1 }}">下一页</a>
+          {% else %}
+          <button class="lulu-browse__pager-btn lulu-browse__pager-btn--next" type="button" disabled aria-label="下一页">下一页</button>
+          {% endif %}
+        </nav>
+        {% else %}
+        <div class="lulu-browse__empty">暂无内容</div>
+        {% endif %}
+
+      </div>
+    </section>
+  </div>
+</div>
+
+<section class="vv-ad-slot" data-slot-code="弹窗广告" data-size-preset="popup" data-aspect-ratio="0.75" aria-label="弹窗广告"></section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var nav = document.querySelector('[data-lulu-pager]');
+  if (!nav) return;
+  var pageBtn = nav.querySelector('[data-lulu-pager-page]');
+  if (!pageBtn) return;
+  var total = parseInt(pageBtn.getAttribute('data-total') || '1', 10) || 1;
+  var current = parseInt(pageBtn.getAttribute('data-page') || '1', 10) || 1;
+
+  pageBtn.addEventListener('click', function () {
+    if (nav.querySelector('.lulu-browse__pager-page-input')) return;
+    var wrap = document.createElement('label');
+    wrap.className = 'lulu-browse__pager-page-input';
+    wrap.innerHTML =
+      '<input class="lulu-browse__pager-input" type="number" min="1" max="' + total +
+      '" value="' + current + '" inputmode="numeric" aria-label="输入页码">' +
+      '<span aria-hidden="true">/</span>' +
+      '<span class="lulu-browse__pager-total">' + total + '</span>';
+    pageBtn.replaceWith(wrap);
+    var input = wrap.querySelector('input');
+    input.focus();
+    input.select();
+
+    function go() {
+      var n = parseInt(input.value, 10);
+      if (!n || n < 1) n = 1;
+      if (n > total) n = total;
+      if (n === current) {
+        wrap.replaceWith(pageBtn);
+        return;
+      }
+      var url = new URL(location.href);
+      url.searchParams.set('page', String(n));
+      location.href = url.toString();
+    }
+
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        go();
+      } else if (e.key === 'Escape') {
+        wrap.replaceWith(pageBtn);
+      }
+    });
+    input.addEventListener('blur', function () {
+      setTimeout(go, 0);
+    });
+  });
+})();
+</script>
+{% endblock %}

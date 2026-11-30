@@ -1,0 +1,54 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set nav_active = '' %}
+{% set tab_active = '' %}
+{% set show_topnav = false %}
+{% set hide_tabbar = true %}
+{% set _kcfg = k_cfg|default({}) %}
+
+{% block title %}AI 对话 - {{ _doc_site }}{% endblock %}
+
+{% block body_attrs %} data-boost data-k-no-modal-history{% endblock %}
+
+{% block fragment %}
+<div class="k-page k-ais k-ais--chat k-chat k-ais--session" data-k-chat data-k-chat-endpoint="/api/ai/chat">
+    <header class="k-page__bar k-ais__bar">
+        <div class="k-ais__bar-left">
+            <a class="k-ais__ctrl k-page__back k-ais__back" href="/" aria-label="{{ T.t('ais_home', lang) }}" title="{{ T.t('ais_home', lang) }}">
+                {% include 'lulu/html/widget/icon.twig' with {name:'chevronL', size:16} only %}
+            </a>
+        </div>
+        <h1 class="k-page__bar-title k-chat__brand">{{ site.name }}</h1>
+        <button type="button" class="k-ais__ctrl k-ais__edit" data-k-chat-new aria-label="{{ T.t('ais_new_chat', lang) }}" title="{{ T.t('ais_new_chat', lang) }}">{% include 'lulu/html/widget/icon.twig' with {name:'pen', size:15} only %}</button>
+    </header>
+
+    <section class="k-ais__page-body k-ais__page-body--center">
+        <div class="k-ais__thread k-chat__log" data-k-chat-log role="log" aria-live="polite">
+            <div class="k-chat__empty" data-k-chat-empty>
+                <p class="k-chat__empty-title">{{ (_kcfg.ai_empty|default('') != '') ? _kcfg.ai_empty : T.t('hero_placeholder', lang) }}</p>
+                {% if _kcfg.ai_empty_hint|default('') != '' %}<p class="k-chat__empty-hint">{{ _kcfg.ai_empty_hint }}</p>{% endif %}
+                <div class="k-chips k-chips--center">
+                    <a href="#" data-k-chat-suggest>兰香如故</a>
+                    <a href="#" data-k-chat-suggest>无可替代</a>
+                    <a href="#" data-k-chat-suggest>沧元图</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="k-ais__dock">
+        {% include 'lulu/html/widget/composer.twig' with {
+            as_form: true,
+            chat: true,
+            extra_class: 'k-ais__composer k-chat__form',
+            input_name: 'question',
+            maxlength: 200,
+            placeholder: (_kcfg.ai_placeholder|default('') != '') ? _kcfg.ai_placeholder : T.t('hero_placeholder', lang),
+            send_type: 'submit'
+        } %}
+    </div>
+
+    {% include 'lulu/html/ai_search/_overlays.twig' %}
+</div>
+{% endblock %}

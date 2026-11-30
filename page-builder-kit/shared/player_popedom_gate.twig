@@ -1,0 +1,46 @@
+{# 阅读/播放权限门栏：结构对齐 vod_player 新版门闸（kicker / 价格 / 按钮栈） #}
+{% set _popedom = popedom|default({}) %}
+{% set _mid = mid|default(obj.art_id is defined ? 2 : 12) %}
+{% set _id = obj.art_id|default(obj.manga_id|default(0)) %}
+{% set _sid = param.sid|default(1) %}
+{% set _nid = param.nid|default(param.page|default(1)) %}
+{# ：`ajax_buy_popedom` 用 `type` 区分维度（1=文章/漫画阅读、4=影片播放、5=下载）。
+   小说（mid=2）必须传 1，否则后端按 `type=4` 走 `vod/play`，把影片 id 当视频算价 →
+   要价为 0 直接回「已购」，用户看到门闸重载但金币没动。漫画（mid=12）由 mid 分支优先识别。 #}
+{% set _buy_type = _mid == 2 ? 1 : 4 %}
+{# ：购买按钮按「是否有价格」显示，不再依赖 confirm 键（阅读页 popedom 由
+   PbReadPopedom/FrontPopedom 给全；缺 confirm 时也不能吞掉按钮，否则付费内容无从下单） #}
+{% set _can_buy = _popedom.points|default(0) > 0 or _popedom.confirm|default(0) == 1 %}
+<div class="pb-player-gate member-popedom-gate" data-component="player_popedom_gate" data-popedom-code="{{ _popedom.code|default(1) }}" role="region" aria-labelledby="pb-player-gate-title">
+  <div class="pb-player-gate__scrim" aria-hidden="true"></div>
+  <div class="pb-player-gate__panel">
+    <div class="pb-player-gate__icon" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+    </div>
+    <p class="pb-player-gate__kicker" data-lang="vod_points_gate_kicker">积分购买后即可观看</p>
+    <h2 id="pb-player-gate-title" class="pb-player-gate__title">
+      {% if _popedom.points|default(0) > 0 %}
+      <span class="pb-player-gate__price-val">{{ _popedom.points }}</span><span class="pb-player-gate__price-unit" data-lang="string_points">金币</span>
+      {% else %}
+      {% if _popedom.msg|default('') %}{{ _popedom.msg }}{% else %}<span data-lang="ui_2a94f39fce">这部分内容需要会员才能观看哦～</span>{% endif %}
+      {% endif %}
+    </h2>
+    {% if _popedom.points|default(0) > 0 and _popedom.msg|default('') %}
+    <p class="pb-player-gate__msg">{{ _popedom.msg }}</p>
+    {% endif %}
+    <p class="pb-player-gate__hint" data-lang="user_upgrade_tip">开通会员即可畅享全部精彩内容，感谢您的支持</p>
+    <div class="pb-player-gate__actions">
+      {% if user.user_id|default(0) == 0 %}
+      <a class="pb-player-gate__btn" href="{{ mac_url('user/login') }}" data-lang="recharge_login_link">去登录</a>
+      {% endif %}
+      {% if _can_buy %}
+      <button type="button" class="pb-player-gate__btn pb-player-gate__btn--primary js-popedom-buy-btn"
+              data-id="{{ _id }}" data-mid="{{ _mid }}" data-sid="{{ _sid }}" data-nid="{{ _nid }}" data-type="{{ _buy_type }}">
+        <span data-lang="play_qrgm">确认购买</span>
+        {% if _popedom.points|default(0) > 0 %}<span class="pb-player-gate__btn-meta">（{{ _popedom.points }} <span data-lang="string_points">金币</span>）</span>{% endif %}
+      </button>
+      {% endif %}
+      <a class="pb-player-gate__btn pb-player-gate__btn--ghost" href="{{ mac_url('user/upgrade') }}" data-lang="user_upgrade">升级会员</a>
+    </div>
+  </div>
+</div>

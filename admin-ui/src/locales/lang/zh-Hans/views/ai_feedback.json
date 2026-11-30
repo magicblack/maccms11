@@ -1,0 +1,17 @@
+{
+  "title": "AI 找片反馈",
+  "kind": "类型",
+  "rating": "评价",
+  "feedback": "评价",
+  "bugReport": "报错",
+  "up": "有用",
+  "down": "没用",
+  "reason": "原因",
+  "answer": "被反馈的回答",
+  "detail": "附加信息",
+  "user": "会员",
+  "guest": "游客",
+  "responseId": "响应 ID",
+  "updatedAt": "更新时间",
+  "totalCount": "共 {n} 条"
+}

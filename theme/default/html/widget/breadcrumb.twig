@@ -1,0 +1,15 @@
+{% if breadcrumbs is defined and breadcrumbs|length > 0 %}
+<div class="bread-crumb-nav fn-clear show-pc">
+  <ul class="bread-crumbs">
+    <li class="home"><a data-lang="string_home" href="/">首页</a></li>
+    {% for crumb in breadcrumbs %}
+      {% if crumb.url is defined and crumb.url %}
+        <li><a href="{{ crumb.url }}"{% if crumb.lang is defined %} data-lang="{{ crumb.lang }}"{% endif %}>{{ crumb.label }}</a></li>
+      {% else %}
+        <li{% if crumb.lang is defined %} data-lang="{{ crumb.lang }}"{% endif %}>{{ crumb.label }}</li>
+      {% endif %}
+    {% endfor %}
+    <li class="back"><a data-lang="website_fanh" href="javascript:history.back()">返回上一页</a></li>
+  </ul>
+</div>
+{% endif %}

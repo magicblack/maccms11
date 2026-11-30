@@ -1,0 +1,87 @@
+{# twigspike art/index — 热门榜（按分类 layout 区分：cover 带封面缩略图，text 纯文字）。
+   取数优先级：props.type（指定分类 id）→ props.top_index（第 N 个顶级小说分类，种子用，不写死 id）→ 全站（0）。
+   top_index 指向的分类不存在时整块隐藏，避免并排时出现两个一样的全站榜。
+   PC 双列由容器宽度决定（并排放进 columns 时自动单列）。 #}
+{% import "page-builder-components/_shared/macros.twig" as pb %}
+{% set p = props|default({}) %}
+{% set num = p.num|default(10) %}
+{% set rank_type = (p.type|default(0) ~ '') + 0 %}
+{% set rank_by = p.by|default('hits_week') %}
+{% set sec_id = p.section_id|default('nv-rank')|replace({' ': ''}) %}
+{% set top_idx = (p.top_index|default(0) ~ '') + 0 %}
+{# 注意：Twig 的 first 对空数组不返回 null，这里统一用 is empty 判断 #}
+{% set top_pick = [] %}
+{% if rank_type == 0 and top_idx > 0 %}
+  {% set top_pick = mac_top_types(2)|slice(top_idx - 1, 1) %}
+{% endif %}
+{% set rank_hidden = rank_type == 0 and top_idx > 0 and top_pick is empty %}
+{% if top_pick is not empty %}
+  {% set top_pick = top_pick|first %}
+  {% set rank_type = (top_pick.type_id|default(0) ~ '') + 0 %}
+{% endif %}
+{% if p.title|default('') != '' %}
+  {% set title = p.title %}{% set title_lang = '' %}
+{% elseif top_pick is not empty %}
+  {% set title = top_pick.type_name %}{% set title_lang = '' %}
+{% else %}
+  {% set title = '热门榜' %}{% set title_lang = p.title_lang|default('string_nv_hot_rank_title') %}
+{% endif %}
+{% set art_type_default = mac_top_types(2, 1)|first %}
+{% if rank_type > 0 %}
+  {% set more_href = mac_url_type({type_id: rank_type}, {by: rank_by}, 'show')|default('') %}
+{% else %}
+  {% set more_href = art_type_default ? mac_url_type(art_type_default, {by: rank_by}, 'show') : '' %}
+{% endif %}
+{% if more_href == '' %}{% set more_href = mac_url('art/search') %}{% endif %}
+{# 先落变量再 |default：直接对函数调用结果 default 会让 Twig 执行两次 mac_art #}
+{% set rank_hot = [] %}
+{% if not rank_hidden %}
+  {% set _rank_res = mac_art({num: num, order: 'desc', by: rank_by, type: rank_type}) %}
+  {% set rank_hot = _rank_res.list|default([]) %}
+  {% if rank_hot is empty and rank_by != 'hits' %}
+    {% set _rank_res = mac_art({num: num, order: 'desc', by: 'hits', type: rank_type}) %}
+    {% set rank_hot = _rank_res.list|default([]) %}
+  {% endif %}
+{% endif %}
+
+{% if rank_hot is not empty %}
+{% set _rank_mode = mac_layout_mode(mac_type_layout(rank_type), rank_hot) %}
+{% set _is_text = _rank_mode == 'text' %}
+{% set _loading = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="48" height="48"%3E%3C/svg%3E' %}
+<section class="nv-sec nv-sec--rank {{ _is_text ? 'nv-sec--text-only' : 'nv-sec--cover' }}" id="{{ sec_id }}" aria-labelledby="{{ sec_id }}-h" data-component="novel_home_rank" data-layout="{{ _is_text ? 'text' : 'cover' }}">
+  <header class="nv-sec__head">
+    <div class="nv-sec__intro">
+      <span class="nv-sec__ico nv-sec__ico--hot" aria-hidden="true"></span>
+      <div class="nv-sec__titles">
+        <h2 class="nv-sec__title" id="{{ sec_id }}-h"{% if title_lang and mac_i18n_key(title, title_lang) %} data-lang="{{ title_lang }}"{% endif %}>{{ title }}</h2>
+        <p class="nv-sec__sub" data-lang="string_nv_hot_rank_sub">根据人气热门推荐</p>
+      </div>
+    </div>
+    <a class="nv-sec__more" href="{{ more_href }}"><span data-lang="string_more">更多</span> ›</a>
+  </header>
+  <ol class="nv-rank-list {{ _is_text ? 'nv-rank-list--text' : 'nv-rank-list--cover' }}">
+    {% for a in rank_hot %}
+    {% set rank_no = loop.index %}
+    <li>
+      <a class="nv-rank-item {{ _is_text ? 'nv-rank-item--text' : 'nv-rank-item--cover' }}" href="{{ mac_url_art_detail(a) }}" data-rank="{{ rank_no }}">
+        <span class="nv-rank-item__n" aria-hidden="true">{{ rank_no }}</span>
+        {% if not _is_text %}
+        {% set _pic = a.art_pic|default('')|trim %}
+        <span class="nv-rank-item__cover{% if not _pic %} is-empty{% endif %}">
+          {% if _pic %}
+          {{ pb.lazy_img(_pic, a.art_name, {class: 'nv-rank-item__img', placeholder: _loading, broken_class: 'is-empty'}) }}
+          {% endif %}
+          <span class="nv-rank-item__ph" aria-hidden="true">{% include "page-builder-components/_shared/book_cover_empty.twig" %}</span>
+        </span>
+        {% endif %}
+        <span class="nv-rank-item__body">
+          <strong>{{ a.art_name }}</strong>
+          {% set _author = a.art_author|default('')|trim %}
+          {% if _author %}<em>{{ _author }}</em>{% endif %}
+        </span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}

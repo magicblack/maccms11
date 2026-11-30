@@ -1,0 +1,12 @@
+{
+  "404": {
+    "k509d3d": "Página inexistente",
+    "k93fa42": "Este endereço pode ter mudado, ter sido excluído ou o caminho pode estar incorreto.",
+    "ke40772": "Caminho pedido",
+    "k5a1367": "Voltar à página inicial",
+    "k27e0ca": "Voltar à página anterior"
+  },
+  "compNotFound": {
+    "k152093": "A rota atual não tem o componente de frontend correspondente e não pode ser exibida normalmente; contacte o desenvolvimento ou um administrador!"
+  }
+}

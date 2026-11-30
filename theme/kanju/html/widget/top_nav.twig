@@ -1,0 +1,25 @@
+{% import 'kanju/html/widget/i18n.twig' as T %}
+
+<button type="button" class="k-burger" data-k-rail-toggle aria-label="{{ T.t('rail_open', lang) }}" aria-expanded="false" aria-controls="k-sidebar">
+    {% include 'kanju/html/widget/icon.twig' with {name: 'menu', size: 20} only %}
+</button>
+
+<a class="k-brand" href="/" aria-label="{{ site.name }}">
+    {% include 'kanju/html/widget/brand_logo.twig' with {size: 28} only %}
+    <span class="k-brand__text">
+        <strong>{{ site.name }}</strong>
+        <small>{{ site_host() ?: T.t('brand_domain', lang) }}</small>
+    </span>
+</a>
+
+<div class="k-navpill">
+    {% set _nav_items = [
+        {label: T.t('nav_home', lang),    href: '/',            key: 'home'},
+        {label: T.t('nav_short', lang),   href: '/short-drama', key: 'short'},
+        {label: T.t('nav_history', lang), href: '/user/plays',  key: 'history'},
+        {label: T.t('nav_playlist', lang),href: '/playlists',   key: 'playlist'}
+    ] %}
+    {% for item in _nav_items %}
+    <a href="{{ item.href }}" data-k-nav="{{ item.key }}"{% if nav_active|default('') == item.key %} aria-current="page"{% endif %}>{{ item.label }}</a>
+    {% endfor %}
+</div>

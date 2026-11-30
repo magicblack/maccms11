@@ -1,0 +1,17 @@
+{
+  "title": "AI 작품 찾기 피드백",
+  "kind": "유형",
+  "rating": "평가",
+  "feedback": "평가",
+  "bugReport": "오류 신고",
+  "up": "도움됨",
+  "down": "도움 안 됨",
+  "reason": "사유",
+  "answer": "대상 답변",
+  "detail": "추가 정보",
+  "user": "회원",
+  "guest": "게스트",
+  "responseId": "응답 ID",
+  "updatedAt": "수정 시간",
+  "totalCount": "총 {n}건"
+}

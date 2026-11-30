@@ -1,0 +1,17 @@
+{
+  "title": "Feedback da busca com IA",
+  "kind": "Tipo",
+  "rating": "Avaliação",
+  "feedback": "Avaliação",
+  "bugReport": "Relato de erro",
+  "up": "Útil",
+  "down": "Não útil",
+  "reason": "Motivo",
+  "answer": "Resposta",
+  "detail": "Detalhes",
+  "user": "Membro",
+  "guest": "Visitante",
+  "responseId": "ID da resposta",
+  "updatedAt": "Atualizado",
+  "totalCount": "{n} no total"
+}

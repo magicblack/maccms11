@@ -1,0 +1,17 @@
+{
+  "pick": "데이터 조회",
+  "title_vod": "동영상 선택",
+  "title_art": "글 선택",
+  "title_manga": "만화 선택",
+  "confirm": "선택 후 돌아가기",
+  "keyword": "이름 키워드",
+  "type": "분류",
+  "status": "상태",
+  "statusOn": "승인됨",
+  "statusOff": "미승인",
+  "name": "이름",
+  "loadFailed": "목록을 불러오지 못했습니다",
+  "noneSelected": "추가할 항목을 먼저 선택하세요",
+  "added": "{n}개 항목을 추가했습니다",
+  "allExist": "선택한 항목이 모두 이미 목록에 있습니다"
+}

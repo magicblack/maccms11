@@ -1,0 +1,263 @@
+{% extends htmx_request ? 'default/html/layout/fragment.twig' : 'default/html/layout/base.twig' %}
+
+{% set base_path = (lang|default(site.default_lang)) == site.default_lang ? '/search' : '/' ~ lang ~ '/search' %}
+{% set module_labels = {vod: '影片', art: '文章', manga: '漫画', topic: '专题', actor: '演员', role: '角色', website: '网址'} %}{% set module_langs = {vod: 'ui_f3b2dbff60', art: 'ui_c75625dccf', manga: 'ui_fe14807693', topic: 'string_topic', actor: 'ui_696204cd45', role: 'string_role', website: 'ui_b3b91f7716'} %}
+{% set lazy_url = (theme('lazy') is defined and theme('lazy') ? theme('lazy') : '/theme/default/images/load.gif')|install_path %}
+
+{% block title %}{{ theme_lang('title_search_wd', '搜索：{wd}', {wd: wd}) }} - {{ site.name }}{% endblock %}
+
+{% block meta %}{% include 'default/html/widget/search_meta.twig' %}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/vod-search.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div id="vodSearchPage">
+  <div class="member-wrap">
+    <div class="container">
+      {% include 'default/html/widget/ads.twig' with {slot: 'all'} %}
+      <div class="row">
+
+        <div class="left_row fl">
+          <div class="pannel search_box clearfix">
+            <div class="pannel_head clearfix">
+              <h3 class="title">
+                <span data-lang="ui_9d102b107e">搜索到与"</span><em>{{ wd|wall_filter }}</em><span data-lang="ui_b2789dac0c">"相关的</span>
+                <em class="mac_total">{{ pagination.total }}</em> <span data-lang="string_search_jg">条结果</span>
+              </h3>
+            </div>
+
+            <div class="wrapper_fl wrapper_tm">
+              <ul class="screen_list sx_tz vod-search-sort clearfix">
+                {# ：照 v10 `vod/search.html:29-40` 三个链接各带 by，并保留附加条件 #}
+                {% set _sort_q = filters|default({})|merge({wd: wd, module: module}) %}
+                {% set _by = by|default('') ?: 'time' %}
+                <li{% if _by == 'time' %} class="hl_fl"{% endif %}><a href="{{ base_path }}?{{ _sort_q|merge({by: 'time'})|url_encode }}"><span data-lang="string_search_zx">按最新</span></a></li>
+                <li{% if _by == 'hits' %} class="hl_fl"{% endif %}><a href="{{ base_path }}?{{ _sort_q|merge({by: 'hits'})|url_encode }}"><span data-lang="string_search_zr">按最热</span></a></li>
+                <li{% if _by == 'score' %} class="hl_fl"{% endif %}><a href="{{ base_path }}?{{ _sort_q|merge({by: 'score'})|url_encode }}"><span data-lang="string_search_pf">按评分</span></a></li>
+              </ul>
+            </div>
+
+            <ul id="search-results" class="vodlist clearfix">
+              {{ block('fragment') }}
+            </ul>
+
+            <div id="vodSearchPagination">
+              {% if pagination.total_pages > 1 %}
+              <div class="mac-paging">
+                <ul class="page text_center clearfix">
+                  <li>
+                    {% set _page_q = filters|default({})|merge({wd: wd, module: module})|merge(by|default('') ? {by: by} : {})|merge(order|default('') ? {order: order} : {}) %}
+                    <a data-lang="string_syy" href="{{ url_search(_page_q|merge({page: pagination.page > 1 ? pagination.page - 1 : 1})) }}" data-page-nav="-1"{% if pagination.page <= 1 %} class="btns_disad"{% endif %}>上一页</a>
+                  </li>
+                  <li class="page_info"><span data-lang="ui_ac00774608">第</span> {{ pagination.page }} / {{ pagination.total_pages }} <span data-lang="ui_5fccd0183b">页</span></li>
+                  <li>
+                    <a data-lang="string_xyy" href="{{ url_search(_page_q|merge({page: pagination.page < pagination.total_pages ? pagination.page + 1 : pagination.total_pages})) }}" data-page-nav="1"{% if pagination.page >= pagination.total_pages %} class="btns_disad"{% endif %}>下一页</a>
+                  </li>
+                </ul>
+              </div>
+              {% endif %}
+            </div>
+
+            <div id="vodSearchEmpty"{% if items|length > 0 %} hidden{% endif %}>
+              <div class="no-data">
+                <div class="nodata-img"></div>
+                <p data-lang="ui_d627754e79" class="nodata-txt">暂无内容~~</p>
+              </div>
+            </div>
+          </div>
+
+          {% include 'default/html/widget/ads.twig' with {slot: 'vod_w'} %}
+
+          
+          <div class="pannel clearfix" id="vodSearchFallbackPanel" hidden>
+            <div class="pannel_head clearfix">
+              <a class="text_muted pull_right" href="/map">
+                <span data-lang="string_more">更多</span>
+                <i class="iconfont more_i">&#xe623;</i>
+              </a>
+              <h3 class="title"><span data-lang="string_zuixin">最新</span></h3>
+            </div>
+            <ul class="vodlist clearfix" data-vod-latest="6"></ul>
+          </div>
+        </div>
+
+        
+        <div class="right_row fr pa_left hidden_xs hidden_mi">
+          {% include 'default/html/widget/ads.twig' with {slot: 'vod_r'} %}
+          <div class="pannel clearfix">
+            <div class="pannel_head clearfix">
+              <h3 data-lang="string_art_hot" class="title">热播影视</h3>
+            </div>
+            <ul class="ranklist_r clearfix" data-vod-rank="10"></ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block fragment %}
+{% set _playlink = theme('playlink').btn|default(false) %}
+{% for item in items %}
+{% set _thumb = item.pic_thumb|default(item.pic)|img_url %}
+{% if item.module == 'vod' %}
+  {% set _href = _playlink ? url_play(item.id, 1, 1) : url_vod(item.id) %}
+  {% set _detail = url_vod(item.id) %}
+{% elseif item.module == 'art' %}
+  {% set _href = url_art(item.id) %}
+  {% set _detail = _href %}
+{% else %}
+  {% set _href = url_manga(item.id) %}
+  {% set _detail = _href %}
+{% endif %}
+<li class="searchlist_item">
+  <div class="searchlist_img">
+    <a class="vodlist_thumb lazyload" href="{{ _href }}" title="{{ item.name }}" data-original="{{ _thumb }}" style="background-image:url('{{ lazy_url }}')">
+      <span class="play hidden_xs"></span>
+    </a>
+  </div>
+  <div class="searchlist_titbox">
+    <h4 class="vodlist_title">
+      <a href="{{ _href }}" title="{{ item.name }}">
+        <span class="info_right" data-lang="{{ module_langs[item.module]|default('ui_eee83a9211') }}">{{ module_labels[item.module]|default('资源') }}</span>
+        {{ item.name }}
+      </a>
+    </h4>
+    <p class="vodlist_sub"><span data-lang="ui_95ae6b6b01">状态：：</span>{% if item.remarks %}{{ item.remarks }}{% else %}<span data-lang="string_type_no_data">暂无</span>{% endif %}</p>
+    <p class="vodlist_sub"><span data-lang="ui_065e126f1f">评分：：</span>{% if item.score > 0 %}{{ item.score }}{% else %}<span data-lang="string_type_no_data">暂无</span>{% endif %}</p>
+    <p class="vodlist_sub hidden_xs"><span data-lang="ui_288e0f855f">更新：</span>{% if item.updated_at %}{{ item.updated_at|friendly_date_i18n }}{% else %}<span data-lang="string_type_no_data">暂无</span>{% endif %}</p>
+    <div class="seebtn">
+      <a class="ck_detail" href="{{ _detail }}"><span data-lang="detail_information">详细信息</span>&nbsp;<i class="iconfont">&#xe623;</i></a>
+    </div>
+  </div>
+</li>
+{% endfor %}
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+(function () {
+    'use strict';
+    var typeNames = {};
+    var typeParents = {};
+    var lazyUrl = '{{ lazy_url|e('js') }}';
+    var URL_SENTINEL = '999999999';
+    var vodDetailTpl = {{ url_vod(999999999)|json_encode|raw }};
+    var vodPlayTpl = {{ url_play(999999999, 1, 1)|json_encode|raw }};
+
+    function esc(value) {
+        return String(value === null || value === undefined ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function playlinkOn() {
+        return !!(window.maccms && (maccms.vodPlaylink === true || maccms.vodPlaylink === 1 || String(maccms.vodPlaylink) === '1'));
+    }
+
+    function fromTpl(tpl, id) {
+        return String(tpl || '').split(URL_SENTINEL).join(String(id));
+    }
+
+    function vodHref(id) {
+        return fromTpl(playlinkOn() ? vodPlayTpl : vodDetailTpl, id);
+    }
+
+    function vodDetailHref(id) {
+        return fromTpl(vodDetailTpl, id);
+    }
+
+    function api(path) {
+        return fetch('/api' + path, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .then(function (json) { return json && json.data ? json.data : null; })
+            .catch(function () { return null; });
+    }
+
+    function collectTypes(rows) {
+        if (!rows || !rows.length) { return; }
+        for (var i = 0; i < rows.length; i++) {
+            var row = rows[i];
+            typeNames[String(row.id)] = row.name || '';
+            typeParents[String(row.id)] = row.pid || 0;
+            collectTypes(row.children);
+        }
+    }
+
+            function typeLabel(typeId) {
+        var key = String(typeId);
+        var pid = typeParents[key] || 0;
+        if (pid && typeNames[String(pid)]) { return typeNames[String(pid)]; }
+        return typeNames[key] || '';
+    }
+
+    function fillRank(data) {
+        var list = document.querySelector('.right_row .ranklist_r');
+        if (!list || !data || !data.items || !data.items.length) { return; }
+        var limit = parseInt(list.getAttribute('data-vod-rank'), 10) || 10;
+        var html = '';
+        for (var i = 0; i < data.items.length && i < limit; i++) {
+            var item = data.items[i];
+            var num = i + 1;
+            html += '<li class="part_eone"><a href="' + esc(vodHref(item.id)) + '">'
+                + '<span class="part_nums part_num' + num + '">' + num + '</span>'
+                + '<span class="info_right">' + esc(item.score) + '</span>'
+                + esc(item.name)
+                + '</a></li>';
+        }
+        list.innerHTML = html;
+    }
+
+    function fillLatest(data) {
+        var list = document.querySelector('#vodSearchFallbackPanel .vodlist');
+        if (!list || !data || !data.items || !data.items.length) { return; }
+        var limit = parseInt(list.getAttribute('data-vod-latest'), 10) || 6;
+        var html = '';
+        for (var i = 0; i < data.items.length && i < limit; i++) {
+            var item = data.items[i];
+            var href = esc(vodHref(item.id));
+            var detail = esc(vodDetailHref(item.id));
+            var name = esc(item.name);
+            var pic = esc(item.pic_thumb || item.pic || '');
+            var kind = esc(typeLabel(item.type_id));
+            var serial = (window.maccms && window.maccms.coverSerialBadge === false) ? '' : String(item.is_end) === '1'
+                ? '<span class="mac_badge_serial mac_badge_end"><span>已完结</span></span>'
+                : '<span class="mac_badge_serial mac_badge_ongoing"><span>连载中</span></span>';
+            html += '<li class="searchlist_item">'
+                + '<div class="searchlist_img">'
+                + '<a class="vodlist_thumb lazyload" href="' + href + '" title="' + name + '" data-original="' + pic + '" style="background-image:url(\'' + lazyUrl + '\')">'
+                + '<span class="mac_badge_top_right"></span>'
+                + '<span class="mac_badge_bottom_right">' + serial + '</span>'
+                + '<span class="play hidden_xs"></span>'
+                + '</a>'
+                + '</div>'
+                + '<div class="searchlist_titbox">'
+                + '<h4 class="vodlist_title"><a href="' + href + '" title="' + name + '">'
+                + '<span class="info_right">' + kind + '</span>' + name
+                + '</a></h4>'
+                + '<p class="vodlist_sub"><span>主演：：</span><span>暂无</span></p>'
+                + '<p class="vodlist_sub"><span>导演：：</span><span>暂无</span></p>'
+                + '<p class="vodlist_sub hidden_xs"><span>简介：：</span><span>暂无</span></p>'
+                + '<div class="seebtn"><a class="ck_detail" href="' + detail + '">详细信息&nbsp;<i class="iconfont">&#xe623;</i></a></div>'
+                + '</div></li>';
+        }
+        list.innerHTML = html;
+    }
+
+    api('/vods?order=hits_week&per_page=10').then(fillRank);
+    api('/types')
+        .then(function (data) { if (data) { collectTypes(data.items); } })
+        .then(function () { return api('/vods?order=time&per_page=6'); })
+        .then(fillLatest);
+})();
+</script>
+{% endblock %}

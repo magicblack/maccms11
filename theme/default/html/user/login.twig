@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="{{ lang|default(site.default_lang) }}" data-lang-enabled="{{ front_langs()|map(l => l.code)|join(',') }}">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=EmulateIE10">
+<meta name="renderer" content="webkit|ie-comp|ie-stand">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ theme_lang('title_user_login', '用户登录') }} - {{ site.name }}</title>
+{{ theme_lang_meta() }}
+<meta name="robots" content="noindex,nofollow">
+{% include 'default/html/user/_auth_head.twig' %}
+{% include 'default/html/widget/theme_override.twig' %}
+</head>
+<body id="reg" class="auth-ui auth-ui-page">
+{% include 'default/html/user/_auth_lang_switch.twig' %}
+{% include 'default/html/widget/global_iframe.twig' %}
+  <div class="show-mobile">
+    <div id="ui-nav" class="m-nav">
+      <a href="javascript:;" class="btn-left" id="auth_nav_back"><i class="iconfont ico-right">&#xe625;</i></a>
+      <span data-lang="user_login_register" class="mb-title">登录 / 注册</span>
+    </div>
+  </div>
+  <div class="auth-page-layout">
+    <div class="auth-page-hero"></div>
+    <div class="auth-page-form">
+      <div class="reg-w auth-shell">
+        <div class="reg-logo auth-logo">
+          {% include 'default/html/user/_auth_logo.twig' %}
+        </div>
+        <div class="auth-inline-head no-show" id="auth_findpass_head">
+          <a href="javascript:;" class="auth-inline-back" id="auth_findpass_back" aria-label="返回" data-aria-label="auth_back">
+            <i class="iconfont ico-right">&#xe625;</i>
+          </a>
+          <span data-lang="user_zhaohuimima" class="auth-inline-title" id="auth_inline_title">找回密码</span>
+        </div>
+
+        <form method="post" id="fm-login" class="auth-panel auth-panel-login" action="">
+          <div class="auth-field-label"><span data-lang="user_zhanghao">账号</span></div>
+          <div class="reg-group">
+            <input type="text" id="user_name" name="user_name" class="reg-control" placeholder="输入手机号或登录账号" data-placeholder="user_place_zh" autocomplete="username">
+          </div>
+          <div class="auth-field-label"><span data-lang="mall_card_pwd">密码</span></div>
+          <div class="reg-group auth-pwd-group">
+            <input type="password" id="user_pwd" name="user_pwd" class="reg-control" placeholder="输入您的登录密码" data-placeholder="user_place_mm" autocomplete="current-password">
+            <span class="auth-pwd-eye" data-target="#user_pwd" role="button" tabindex="0" aria-label="显示或隐藏密码" data-aria-label="auth_pwd_toggle_aria"></span>
+          </div>
+          <div class="auth-invite-collapsible">
+            <div class="auth-invite-toggle-row">
+              <button type="button" class="auth-invite-toggle js-auth-invite-toggle" aria-expanded="{{ invite_code|default('') ? 'true' : 'false' }}">
+                <span class="auth-invite-toggle__rule" aria-hidden="true"></span>
+                <span class="auth-invite-toggle__mid">
+                  <span data-lang="user_invite_code_optional" class="auth-invite-toggle__text">邀请码（可选）</span>
+                  <span class="auth-invite-toggle__chev" aria-hidden="true"><img class="auth-invite-toggle__chev-img" src="/theme/default/images/filter-toggle-collapse.png" alt="" width="18" height="18" decoding="async"></span>
+                </span>
+                <span class="auth-invite-toggle__rule" aria-hidden="true"></span>
+              </button>
+            </div>
+          <div class="auth-invite-panel{% if invite_code|default('') == '' %} no-show{% endif %}">
+            <div class="auth-field-label"><span data-lang="user_invite_code_optional">邀请码（可选）</span></div>
+            <div class="reg-group">
+              <input type="text" class="reg-control" id="invite_code" name="invite_code" placeholder="请输入邀请码（可选）" data-placeholder="user_place_invite_code_optional" value="{{ invite_code|default('') }}">
+              </div>
+            </div>
+          </div>
+          <div class="auth-forgot-row">
+            <a data-lang="user_wjmm2" class="auth-forgot-link" href="javascript:;" id="switch_to_findpass">忘记密码?</a>
+          </div>
+          <p data-lang="user_zhmmcu" class="error-tip" id="error_tip_login">账号密码错误</p>
+          {% if oauth_error|default('') != '' %}
+          {# ：第三方登录回调失败后跳回本页，显示失败原因（v10 `logincallback()` 失败走 `error()` 提示）。 #}
+          <p class="error-tip" id="error_tip_oauth" style="display:block">{{ oauth_error }}</p>
+          {% endif %}
+          <input type="button" id="btn_submit_login" class="btn-brand btn-sub auth-page-btn" data-value="btn_login_or_register" value="登录 / 注册">
+          {% include 'default/html/user/_oauth_login.twig' %}
+        </form>
+
+        <form method="post" id="fm-findpass" class="auth-panel auth-panel-findpass no-show" action="">
+          <div class="auth-field-label"><span data-lang="user_zhanghao">账号</span></div>
+          <div class="reg-group">
+            <input type="text" id="find_user_name" name="user_name" class="reg-control" placeholder="输入您的登录账号" data-placeholder="user_place_dlzh">
+          </div>
+          <div class="auth-field-label"><span data-lang="user_mbwt">密保问题</span></div>
+          <div class="reg-group">
+            <input type="text" id="find_user_question" name="user_question" class="reg-control" placeholder="请输入您的密保问题" data-placeholder="user_place_mbwentyi">
+          </div>
+          <div class="auth-field-label"><span data-lang="user_mbda">密保答案</span></div>
+          <div class="reg-group">
+            <input type="text" id="find_user_answer" name="user_answer" class="reg-control" placeholder="请输入您的密保答案" data-placeholder="user_place_mbdaan">
+          </div>
+          <div class="auth-field-label"><span data-lang="user_xmm">新密码</span></div>
+          <div class="reg-group auth-pwd-group">
+            <input type="password" id="find_user_pwd" name="user_pwd" class="reg-control" placeholder="请输入新密码" data-placeholder="user_place_xmm" autocomplete="new-password">
+            <span class="auth-pwd-eye" data-target="#find_user_pwd" role="button" tabindex="0" aria-label="显示或隐藏密码" data-aria-label="auth_pwd_toggle_aria"></span>
+          </div>
+          <div class="auth-field-label"><span data-lang="string_login_qrmm">确认密码</span></div>
+          <div class="reg-group auth-pwd-group">
+            <input type="password" id="find_user_pwd2" name="user_pwd2" class="reg-control" placeholder="请输入您的确认密码" data-placeholder="user_place_querenmm" autocomplete="new-password">
+            <span class="auth-pwd-eye" data-target="#find_user_pwd2" role="button" tabindex="0" aria-label="显示或隐藏密码" data-aria-label="auth_pwd_toggle_aria"></span>
+          </div>
+          <div class="auth-field-label"><span data-lang="user_yanzhengma">验证码</span></div>
+          <div class="reg-group verify_code">
+            <input type="text" class="reg-control w150" id="verify_findpass" name="verify" placeholder="请输入您的验证码" data-placeholder="user_place_yanzm">
+            
+            <img class="fr m-hi" id="verify_img_findpass" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="单击刷新" data-alt="string_click_refresh" title="单击刷新" data-title="string_click_refresh">
+          </div>
+          <p class="error-tip" id="error_tip_findpass"></p>
+          <input type="button" id="btn_submit_findpass" class="btn-brand btn-sub auth-page-btn" data-value="btn_ljzh" value="立即找回">
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  'use strict';
+
+  var currentAuthMode = 'login';
+
+  function $(sel){ return document.querySelector(sel); }
+  function $$(sel){ return document.querySelectorAll(sel); }
+  function trim(s){ return s ? s.replace(/^\s+|\s+$/g,'') : ''; }
+
+  function switchPanel(mode){
+    var loginPanel = $('.auth-panel-login');
+    var findpassPanel = $('.auth-panel-findpass');
+    var logo = $('.reg-logo.auth-logo');
+    var inlineHead = $('#auth_findpass_head');
+    var navTitle = document.querySelector('#ui-nav .mb-title');
+
+    if(mode === 'findpass'){
+      loginPanel.classList.add('no-show');
+      findpassPanel.classList.remove('no-show');
+      logo.classList.add('no-show');
+      inlineHead.classList.remove('no-show');
+      navTitle.textContent = '找回密码';
+      currentAuthMode = 'findpass';
+    } else {
+      loginPanel.classList.remove('no-show');
+      findpassPanel.classList.add('no-show');
+      logo.classList.remove('no-show');
+      inlineHead.classList.add('no-show');
+      navTitle.textContent = '登录 / 注册';
+      currentAuthMode = 'login';
+    }
+    updateSubmitState();
+  }
+
+  function updateSubmitState(){
+    var loginReady = trim($('#user_name').value).length > 0;
+    var findpassReady =
+      trim($('#find_user_name').value).length > 0 &&
+      trim($('#find_user_question').value).length > 0 &&
+      trim($('#find_user_answer').value).length > 0 &&
+      trim($('#find_user_pwd').value).length > 0 &&
+      trim($('#find_user_pwd2').value).length > 0 &&
+      trim($('#verify_findpass').value).length > 0;
+    $('#btn_submit_login').classList.toggle('is-active', loginReady);
+    $('#btn_submit_findpass').classList.toggle('is-active', findpassReady);
+  }
+
+  function togglePasswordEye(eye){
+    var targetSel = eye.getAttribute('data-target');
+    var input = targetSel ? document.querySelector(targetSel) : null;
+    if(!input){
+      var group = eye.closest('.auth-pwd-group');
+      if(group) input = group.querySelector('input');
+    }
+    if(!input) return;
+    var isPwd = input.type === 'password';
+    input.type = isPwd ? 'text' : 'password';
+    eye.classList.toggle('is-open', isPwd);
+  }
+
+  function bindPasswordToggle(){
+    $$('.auth-pwd-eye').forEach(function(eye){
+      eye.addEventListener('click', function(){ togglePasswordEye(eye); });
+      eye.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' || e.key === ' '){
+          e.preventDefault();
+          togglePasswordEye(eye);
+        }
+      });
+    });
+  }
+
+  function bindInviteToggle(){
+    var toggle = $('.js-auth-invite-toggle');
+    if(!toggle) return;
+    toggle.addEventListener('click', function(){
+      var panel = document.querySelector('.auth-invite-panel');
+      var expanded = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!expanded));
+      panel.classList.toggle('no-show', expanded);
+    });
+  }
+
+    var TOAST_MS = 2200;
+  function toast(message, type){
+    if(!message) return;
+    var existing = document.querySelector('.mac_pop_sheet_overlay--toast');
+    if(existing && existing.parentNode) existing.parentNode.removeChild(existing);
+    var overlay = document.createElement('div');
+    overlay.className = 'mac_pop_sheet_overlay mac_pop_sheet_overlay--status mac_pop_sheet_overlay--toast';
+    overlay.setAttribute('role', 'presentation');
+    overlay.innerHTML =
+      '<div class="mac_pop_sheet_backdrop" tabindex="-1" aria-hidden="true"></div>' +
+      '<div class="mac_pop_sheet_dialog mac_pop_sheet_dialog--status ' +
+      (type === 'success' ? 'mac_pop_sheet_dialog--success' : 'mac_pop_sheet_dialog--error') +
+      ' mac_pop_sheet_dialog--status-toast" role="status" aria-live="polite">' +
+      '<div class="mac_pop_sheet_status_icon_wrap">' +
+      '<img class="mac_pop_sheet_status_icon" src="/theme/default/images/mac-pop/' +
+      (type === 'success' ? 'status-success@2x.png' : 'status-fail@2x.png') +
+      '" width="72" height="72" alt="" decoding="async">' +
+      '</div>' +
+      '<p class="mac_pop_sheet_status_msg"></p>' +
+      '</div>';
+    document.body.appendChild(overlay);
+    var msgEl = overlay.querySelector('.mac_pop_sheet_status_msg');
+    if(msgEl) msgEl.textContent = String(message);
+    var timer = window.setTimeout(remove, TOAST_MS);
+    function remove(){
+      window.clearTimeout(timer);
+      if(overlay.parentNode) overlay.parentNode.removeChild(overlay);
+    }
+    overlay.addEventListener('click', remove);
+  }
+
+  function showError(id, msg){
+    var el = $('#' + id);
+    if(!el) return;
+    if(msg){
+      el.textContent = msg;
+      // `.reg-w form .error-tip` 在 `user-head-early.css` 里是 `display:none`，
+            // 只把内联样式清空会退回那条 `none` 规则，提示永远看不见。
+      el.style.display = 'block';
+      toast(msg, 'error');
+    } else {
+      el.style.display = 'none';
+    }
+  }
+
+  function refreshVerify(imgId){
+    var img = document.getElementById(imgId);
+    if(!img) return;
+    window.fetch('/api/captcha', {credentials:'same-origin', headers:{'Accept':'application/json'}})
+      .then(function(r){ return r.json().catch(function(){ return null; }); })
+      .then(function(body){
+        var d = body && body.status === 'ok' ? body.data : null;
+        img.src = d && d.image ? d.image : 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+        // 提交时要把它原样回传（`captcha_id`），服务端按 id 找这次生成的答案。
+        img.setAttribute('data-captcha-id', d && d.captcha_id ? d.captcha_id : '');
+      })
+      .catch(function(){});
+  }
+
+  /* Invite code from URL / sessionStorage */
+  (function(){
+    var ic = $('#invite_code');
+    if(!ic) return;
+    var fromUrl = '';
+    try { fromUrl = new URLSearchParams(window.location.search).get('invite_code') || ''; } catch(e){}
+    var stored = '';
+    try { stored = sessionStorage.getItem('mac_invite_code') || ''; } catch(e){}
+    var code = trim(ic.value) || trim(fromUrl) || trim(stored);
+    if(!code) return;
+    try { code = decodeURIComponent(code.replace(/\+/g, ' ')); } catch(e){}
+    ic.value = code;
+    var toggle = $('.js-auth-invite-toggle');
+    var panel = document.querySelector('.auth-invite-panel');
+    if(toggle && panel && panel.classList.contains('no-show')){
+      toggle.setAttribute('aria-expanded', 'true');
+      panel.classList.remove('no-show');
+    }
+  })();
+
+    $('#btn_submit_login').addEventListener('click', function(){
+    var name = trim($('#user_name').value);
+    var pwd = trim($('#user_pwd').value);
+    if(!name){ toast('请输入账号', 'error'); $('#user_name').focus(); return; }
+    if(!pwd){ toast('请输入密码', 'error'); $('#user_pwd').focus(); return; }
+
+    var btn = $('#btn_submit_login');
+    var origVal = btn.value;
+    btn.value = '加载中...';
+    btn.disabled = true;
+
+    var invite = trim($('#invite_code').value);
+    var password = $('#user_pwd').value;
+
+    function fail(msg){
+      showError('error_tip_login', msg || '账号密码错误');
+      $$('#fm-login .reg-group').forEach(function(g){ g.classList.add('err'); });
+    }
+
+    function finishOk(data){
+      var tip = $('#error_tip_login');
+      if(tip) tip.style.display = 'none';
+      function go(){
+        location.href = (window.macPath || String)('/user/index');
+      }
+      if (window.MacUserAuth && data) {
+        var p = window.MacUserAuth.saveLoginResult(data);
+        if (p && typeof p.then === 'function') { p.then(go).catch(go); return; }
+      }
+      go();
+    }
+
+    function postAuth(url, params){
+      return fetch(url, {
+        method: 'POST',
+        headers: {'Accept':'application/json','X-Requested-With':'XMLHttpRequest'},
+        body: new URLSearchParams(params)
+      }).then(function(r){ return r.json(); });
+    }
+
+    function doLogin(){
+      return postAuth('/api/auth/login', { name: name, password: password })
+        .then(function(r){
+          if(r.status === 'ok'){ finishOk(r.data); return; }
+          fail(r.message || '账号密码错误');
+        });
+    }
+
+    function doRegister(){
+      var params = { name: name, password: password };
+      if (invite) params.invite_code = invite;
+      return postAuth('/api/auth/register', params)
+        .then(function(r){
+          if(r.status !== 'ok'){
+            fail(r.message || '注册失败');
+            return;
+          }
+          if(r.data && r.data.pending){
+            var tip = $('#error_tip_login');
+            if(tip) tip.style.display = 'none';
+            toast(r.message || '注册成功，待审核后可登录', 'success');
+            return;
+          }
+          finishOk(r.data);
+        });
+    }
+
+    postAuth('/api/auth/register/check', { type: 'name', value: name })
+      .then(function(r){
+        if(r.status === 'ok'){
+          return doRegister();
+        }
+        if(r.error === 'user_name_duplicate'){
+          return doLogin();
+        }
+        fail(r.message || '无法校验账号');
+      })
+      .catch(function(){
+        fail('网络错误，请重试');
+      })
+      .finally(function(){
+        btn.value = origVal;
+        btn.disabled = false;
+      });
+  });
+
+  /* Findpass submit */
+  $('#btn_submit_findpass').addEventListener('click', function(){
+    if(!trim($('#find_user_name').value)){ $('#find_user_name').focus(); return; }
+    if(!trim($('#find_user_question').value)){ $('#find_user_question').focus(); return; }
+    if(!trim($('#find_user_answer').value)){ $('#find_user_answer').focus(); return; }
+    if(!trim($('#find_user_pwd').value)){ $('#find_user_pwd').focus(); return; }
+    if(!trim($('#find_user_pwd2').value)){ $('#find_user_pwd2').focus(); return; }
+    if($('#find_user_pwd').value !== $('#find_user_pwd2').value){
+      showError('error_tip_findpass', '两次输入密码不一致');
+      $('#find_user_pwd2').focus();
+      return;
+    }
+    if(!trim($('#verify_findpass').value)){ $('#verify_findpass').focus(); return; }
+
+    var btn = $('#btn_submit_findpass');
+    var origVal = btn.value;
+    btn.value = '加载中...';
+    btn.disabled = true;
+
+            // 的 `findPassword()` + `FindPasswordValidate` 要求
+    // name/question/answer/password/password2/captcha_id/captcha_code（全部必填）。
+    var body = new URLSearchParams({
+      name:         trim($('#find_user_name').value),
+      question:     trim($('#find_user_question').value),
+      answer:       trim($('#find_user_answer').value),
+      password:     $('#find_user_pwd').value,
+      password2:    $('#find_user_pwd2').value,
+      captcha_id:   ($('#verify_img_findpass').getAttribute('data-captcha-id') || ''),
+      captcha_code: trim($('#verify_findpass').value)
+    });
+    fetch('/api/auth/find-password', {
+      method: 'POST',
+      headers: {'Accept':'application/json','X-Requested-With':'XMLHttpRequest'},
+      body: body
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(r){
+            // `code:1` / `msg`（`app/common/util/ApiResponse.php`）。
+      if(r.status === 'ok'){
+        showError('error_tip_findpass', '');
+        location.href = (window.macPath || String)('/user/login');
+      } else {
+        showError('error_tip_findpass', r.message || '操作失败');
+        refreshVerify('verify_img_findpass');
+      }
+    })
+    .catch(function(){
+      showError('error_tip_findpass', '网络错误，请重试');
+    })
+    .finally(function(){
+      btn.value = origVal;
+      btn.disabled = false;
+    });
+  });
+
+  /* Input listeners */
+  ['user_name'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.addEventListener('input', updateSubmitState);
+  });
+  ['find_user_name','find_user_question','find_user_answer','find_user_pwd','find_user_pwd2','verify_findpass'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.addEventListener('input', updateSubmitState);
+  });
+
+  /* Focus clears error */
+  $$('.reg-control').forEach(function(input){
+    input.addEventListener('focus', function(){
+      $$('.reg-group').forEach(function(g){ g.classList.remove('err'); });
+    });
+  });
+
+  /* Enter key */
+  document.addEventListener('keyup', function(e){
+    if(e.key === 'Enter' || e.keyCode === 13){
+      if(currentAuthMode === 'findpass'){
+        $('#btn_submit_findpass').click();
+      } else {
+        $('#btn_submit_login').click();
+      }
+    }
+  });
+
+  /* Navigation */
+  $('#switch_to_findpass').addEventListener('click', function(){ switchPanel('findpass'); });
+  $('#auth_findpass_back').addEventListener('click', function(){ switchPanel('login'); });
+  $('#auth_nav_back').addEventListener('click', function(e){
+    e.preventDefault();
+    if(currentAuthMode === 'login'){
+      history.back();
+    } else {
+      switchPanel('login');
+    }
+  });
+
+  /* Verify image click to refresh */
+  var verifyImg = $('#verify_img_findpass');
+  if(verifyImg){
+    verifyImg.addEventListener('click', function(){ refreshVerify('verify_img_findpass'); });
+        refreshVerify('verify_img_findpass');
+  }
+
+  bindPasswordToggle();
+  bindInviteToggle();
+  switchPanel('login');
+  updateSubmitState();
+})();
+</script>
+</body>
+</html>

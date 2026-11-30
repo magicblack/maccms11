@@ -1,0 +1,55 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block user_title %}{{ theme_lang('title_user_reward', '推荐记录') }}{% endblock %}
+{% block user_nav_title %}<span data-lang="string_play_tjjj">推荐记录</span>{% endblock %}
+
+{% block user_css %}
+<link rel="stylesheet" href="{{ asset('css/user-reward.css') }}">
+{% endblock %}
+
+{% block user_content %}
+{# ：v10 `user/reward`。一/二/三级页签是 `?level=` 链接，数据由 `UserInviteService::pageInvitees()` 给出（id 倒序、分页）。 #}
+{% set _level = level|default(1) %}
+{% set _list  = invitees.items|default([]) %}
+<div class="m-nav">
+  <a href="/user/index" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+  <span class="mb-title" data-lang="string_play_tjjj">推荐记录</span>
+</div>
+<div class="co-right co-right-bg" data-mac-user-reward data-level="{{ _level }}">
+  <h2 data-lang="string_play_tjjj">推荐记录</h2>
+  <div id="tab">
+    <div class="list">
+      <ul class="fn-clear">
+        <li{% if _level == 1 %} class="cur"{% endif %} data-reward-level="1"><a href="/user/reward?level=1" data-lang="string_play_yjhy">一级会员</a></li>
+        <li{% if _level == 2 %} class="cur"{% endif %} data-reward-level="2"><a href="/user/reward?level=2" data-lang="string_play_ejhy">二级会员</a></li>
+        <li{% if _level == 3 %} class="cur"{% endif %} data-reward-level="3"><a href="/user/reward?level=3" data-lang="string_play_sjhy">三级会员</a></li>
+      </ul>
+    </div>
+  </div>
+  {% if _list is empty %}
+  <ul class="order__list clearfix">
+    <li class="no-data-wrap"><div class="no-data"><div class="nodata-img"></div><p class="nodata-txt" data-lang="ui_d627754e79">暂无内容~~</p></div></li>
+  </ul>
+  {% else %}
+  <table width="100%" border="0" cellspacing="1" cellpadding="0" class="table" data-mac-reward-table>
+    <tr>
+      <td width="20%" align="center" valign="middle" bgcolor="#f7f7f7" data-lang="string_play_bh"><span data-lang="string_play_bh">编号</span></td>
+      <td width="30%" align="center" valign="middle" bgcolor="#f7f7f7" data-lang="string_play_hy"><span data-lang="string_hy">会员</span></td>
+      <td width="50%" align="center" valign="middle" bgcolor="#f7f7f7" data-lang="string_play_reward_time"><span data-lang="content_detail_meta_time">时间</span></td>
+    </tr>
+    <tbody data-mac-reward-tbody>
+      {% for item in _list %}
+      <tr data-reward-uid="{{ item.id }}">
+        <td align="center" valign="middle">{{ item.id }}</td>
+        <td align="center" valign="middle">{{ item.name }}</td>
+        <td align="center" valign="middle">{{ item.created_at }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  <div class="member-page">
+    {% include "default/html/user/_pager.twig" with {pg_page: invitees.page|default(1), pg_count: invitees.pagecount|default(0), pg_url: '/user/reward?level=' ~ _level ~ '&'} only %}
+  </div>
+</div>
+{% endblock %}

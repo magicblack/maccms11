@@ -1,0 +1,130 @@
+{% extends 'default/html/layout/base.twig' %}
+
+{# 会员中心无 page.canonical：底栏 SSR 据此高亮「会员」而非误判首页 #}
+{% set _bnav_force_user = true %}
+
+{% block title %}{% block user_title %}{{ (theme('user').title|default('')) not in ['', '会员'] ? theme_lang('title_center_of', '{name}中心', {name: theme('user').title}) : theme_lang('title_user_center', '会员中心') }}{#- i18n-ignore：'会员' 是 theme.user.title 的出厂值，出厂值时用整句译文 -#}{% endblock %} - {{ site.name }}{% endblock %}
+
+{% block head_early_css %}
+<link rel="stylesheet" href="{{ asset('css/user-head-early.css') }}">
+{% endblock %}
+{% block head_main_css %}
+<link rel="stylesheet" href="{{ asset('css/user-head-main.css') }}">
+{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/user-portrait-remove.css') }}">
+<link rel="stylesheet" href="{{ asset('css/notify-bell.css') }}">
+<link rel="stylesheet" href="{{ asset('css/social-unread.css') }}">
+<link rel="stylesheet" href="{{ asset('css/user-profile-card.css') }}">
+{% block user_css %}{% endblock %}
+{% endblock %}
+
+{% set _path_tpl = '/theme/default' %}
+{#- ：左栏「充值中心」照 v10 user-left-nav.js——已登录去充值页 /user/buy、游客去升级页 /user/upgrade（脚本载入后按同一规则再写一次） -#}
+{% set _logged = user is defined and user.id|default(0) > 0 %}
+
+{% block content %}
+<div class="member-wrap member-wrap-bg{% block user_root_class %}{% endblock %}"{% block user_root_attrs %}{% endblock %}>
+<div id="member" class="fn-clear">
+  {# dl-bl / dr-no 仅会员首页需要：移动端靠这两类切换「侧栏菜单」与「子页内容」。
+     子页若也带上，窄屏会一直显示左栏并隐藏 #right，点击菜单看起来停在用户首页。 #}
+  <div id="left"{% block user_left_attrs %}{% endblock %}>
+    <div id="ui-nav" class="m-nav mobile-nav">
+      <a href="/user/index" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+      <span class="mb-title">{% block user_nav_title %}<span data-lang="string_user_center">个人中心</span>{% endblock %}</span>
+    </div>
+    
+    <div id="macUserLeftNav" class="mac-user-left-nav-host"
+      data-path-tpl="{{ _path_tpl }}"
+      data-path="/"
+      data-url-buy="/user/buy"
+      data-url-login="/user/login"
+      data-url-info="/user/info"
+      data-url-upgrade="/user/upgrade"
+      data-url-benefits="/user/benefits"
+      data-url-checkin="/user/checkin"
+      data-url-invite="/user/invite"
+      data-url-plog="/user/orders"
+      data-social-current-uid="{{ user.id|default(0) }}">
+      <div id="mac-user-left-profile" class="mac-user-left-profile-root" aria-live="polite"></div>
+    </div>
+    
+    {% if user is defined and user.id is defined %}
+    <script type="application/json" id="mac-ssr-user-me">{{ user|json_encode|raw }}</script>
+    {% endif %}
+    
+    <ul class="show-pc">
+      <li data-index="0"><a href="/user/info"><i class="iconfont yonghu">&#xe62b;</i><span data-lang="user_my_info">我的资料</span></a></li>
+      <li data-index="1"><a href="/user/notify"><i class="iconfont lishi">&#xe624;</i><span data-lang="notify_title">消息中心</span></a></li>
+      <li data-index="12"><a href="/user/dynamics"><i class="iconfont mac-social-nav-icon" aria-hidden="true">&#xe612;</i><span data-lang="social_circle">我的圈子</span><span class="mac-social-unread" data-social-pm-badge hidden></span></a></li>
+      <li data-index="2"><a href="/user/favs"><i class="iconfont lishi">&#xe629;</i><span data-lang="user_my_collection">我的收藏</span></a></li>
+      <li data-index="3"><a href="/user/plays"><i class="iconfont lishi">&#xe624;</i><span data-lang="user_view_record">观看记录</span></a></li>
+      <li data-index="5"><a class="mac_left_recharge" href="{{ _logged ? '/user/buy' : '/user/upgrade' }}">
+        <svg width="19px" height="18px" viewBox="0 0 19 18" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+            <title data-lang="string_user_tab_recharge">充值</title>
+            <g id="页面-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                <g id="排行榜备份" transform="translate(-247.000000, -749.000000)" fill="currentColor">
+                    <g id="充值_浅色" transform="translate(247.000000, 749.000000)">
+                        <rect id="矩形" opacity="0" x="0" y="0" width="18" height="18"></rect>
+                        <path d="M17.3534573,13.3461919 L15.7373174,13.3461919 L15.7373174,14.9461521 C15.7373174,15.2996285 15.4478431,15.5861127 15.0908536,15.5861127 C14.733805,15.5861127 14.4443306,15.2996285 14.4443306,14.9461521 L14.4443306,13.3461919 L12.8281908,13.3461919 C12.4711224,13.3461919 12.1817269,13.0597077 12.1817269,12.7062313 C12.1817269,12.3528526 12.4711224,12.0662902 12.8281908,12.0662902 L14.4443306,12.0662902 L14.4443306,10.46633 C14.4443306,10.1129318 14.733805,9.8263694 15.0908536,9.8263694 C15.4478431,9.8263694 15.7373174,10.1129318 15.7373174,10.46633 L15.7373174,12.0662902 L17.3534573,12.0662902 C17.7105256,12.0662902 18,12.3528526 18,12.7062313 C18,13.0597077 17.7105256,13.3461919 17.3534573,13.3461919 Z M10.8887401,10.1463497 C11.2458085,10.1463497 11.5352039,10.4329121 11.5352039,10.7863885 C11.5352039,11.1397672 11.2458085,11.4263296 10.8887401,11.4263296 L9.59583219,11.4263296 L9.59583219,13.0262116 C9.59583219,13.379688 9.30635782,13.6662504 8.94928945,13.6662504 C8.59229999,13.6662504 8.30284535,13.379688 8.30284535,13.0262116 L8.30284535,11.4263296 L7.00991771,11.4263296 C6.65286907,11.4263296 6.36347361,11.1397672 6.36347361,10.7863885 C6.36347361,10.4329121 6.65286907,10.1463497 7.00991771,10.1463497 L8.30284535,10.1463497 L8.30284535,9.50638909 L7.00991771,9.50638909 C6.65294798,9.50631096 6.36355253,9.21984625 6.36355253,8.86644799 C6.36355253,8.51304972 6.65294798,8.22648735 7.00991771,8.22648735 L7.79310845,8.22648735 L6.45008706,5.92256268 C6.27445314,5.61678157 6.38103306,5.22791457 6.68877715,5.05205528 C6.99660015,4.87611786 7.39003039,4.97912563 7.56974835,5.28262158 L8.94928945,7.650472 L10.3289095,5.28512157 C10.4435786,5.08555136 10.6574487,4.96203579 10.8895096,4.96148769 C11.1214915,4.9610397 11.3358944,5.08355917 11.4514908,5.28268017 C11.567028,5.48189882 11.5659428,5.72701589 11.4485708,5.92516033 L10.1055691,8.22900688 L10.8887401,8.22900688 C11.2458085,8.22900688 11.5352039,8.51556925 11.5352039,8.86896752 C11.5352039,9.22242438 11.2458085,9.50898674 10.8887401,9.50898674 L9.59583219,9.50898674 L9.59583219,10.1489474 L10.8887401,10.1489474 L10.8887401,10.1463497 Z M16.5757514,9.27217045 C16.4050499,9.28804935 16.23496,9.23609625 16.1029288,9.12775645 C15.9709172,9.01941666 15.8877565,8.86361596 15.8717952,8.69463166 L15.8556168,8.69463166 C15.8504476,8.58773718 15.8517695,8.48215129 15.8416679,8.37465135 C15.4923138,4.67965311 12.1831869,1.96467394 8.45066037,2.31051362 C4.71811408,2.6563533 1.97552593,5.93209392 2.32480107,9.62709215 C2.67415512,13.3220904 5.98312418,16.0371477 9.71574939,15.6913861 C10.8274004,15.6021284 11.8981912,15.2356051 12.8281908,14.6261718 C13.1745262,14.6504296 13.4500516,14.9232615 13.4746349,15.2661324 C13.493674,15.5870893 13.296002,15.8818157 12.9897969,15.9890227 L12.9897969,16.0017571 C9.86178874,17.7130258 5.96986581,17.1870495 3.41974103,14.7084178 C0.869596521,12.2297862 0.266912934,8.38732712 1.9379211,5.2599458 C3.60885034,2.13258402 7.15650949,0.463209819 10.6613157,1.1549673 C14.1661811,1.84680291 16.7956982,4.73551246 17.1271772,8.2581475 C17.1340431,8.32978809 17.1346547,8.40051071 17.1365882,8.47123333 C17.1884577,8.65273715 17.1555485,8.84767846 17.0470351,9.00269792 C16.9385216,9.15765878 16.7656499,9.25652592 16.5757514,9.27217045 Z" id="Fill-1" stroke="currentColor" stroke-width="0.5"></path>
+                    </g>
+                </g>
+            </g>
+        </svg>
+        <span data-lang="user_recharge">充值中心</span>
+      </a></li>
+      <li data-index="6"><a href="/user/orders"><i class="iconfont xiazai">&#xe660;</i><span data-lang="user_recharge_record">充值记录</span></a></li>
+      <li data-index="9"><a href="/user/checkin"><i class="iconfont lishi">&#xe624;</i><span data-lang="user_checkin_nav">每日签到</span></a></li>
+      <li data-index="11"><a href="/user/mall" class="mac-left-mall">{% include 'default/html/widget/mall_icon_shop.twig' %}<span data-lang="mall_title">金币商城</span></a></li>
+      <li data-index="10"><a href="/user/index#cooperation">{% include 'default/html/widget/coop_icon_handshake.twig' %}<span data-lang="user_business_coop">商务合作</span></a></li>
+    </ul>
+    
+    <ul class="show-mobile">
+      <li><a href="/user/info"><img class="userli-img" src="{{ _path_tpl }}/images/member/user-li1.png" alt=""><span data-lang="user_my_info">我的资料</span><i class="iconfont ico-right">&#xe623;</i></a></li>
+      <li><a href="/user/notify"><img class="userli-img" src="{{ _path_tpl }}/images/member/user-li3.png" alt=""><span data-lang="notify_title">消息中心</span><i class="iconfont ico-right">&#xe623;</i></a></li>
+      <li><a href="/user/dynamics"><i class="iconfont mac-social-nav-icon" aria-hidden="true">&#xe612;</i><span data-lang="social_circle">我的圈子</span><span class="mac-social-unread" data-social-pm-badge hidden></span><i class="iconfont ico-right">&#xe623;</i></a></li>
+      <li><a href="/user/favs"><img class="userli-img" src="{{ _path_tpl }}/images/member/user-li11.png" alt=""><span data-lang="user_my_collection">我的收藏</span><i class="iconfont ico-right">&#xe623;</i></a></li>
+      <li><a href="/user/plays"><img class="userli-img" src="{{ _path_tpl }}/images/member/user-li3.png" alt=""><span data-lang="user_view_record">观看记录</span><i class="iconfont ico-right">&#xe623;</i></a></li>
+      <li class="mtop"><a class="mac_left_recharge_mb" href="{{ _logged ? '/user/buy' : '/user/upgrade' }}"><img class="userli-img" src="{{ _path_tpl }}/images/member/user-nav-recharge-online.png" alt=""><span data-lang="user_recharge">充值中心</span><i class="iconfont ico-right">&#xe623;</i></a></li>
+      <li><a href="/user/orders"><img class="userli-img" src="{{ _path_tpl }}/images/member/user-li7.png" alt=""><span data-lang="user_recharge_record">充值记录</span><i class="iconfont ico-right">&#xe623;</i></a></li>
+      <li><a href="/user/mall">{% include 'default/html/widget/mall_icon_shop_color.twig' %}<span data-lang="mall_title">金币商城</span><i class="iconfont ico-right">&#xe623;</i></a></li>
+      <li><a href="/user/index#cooperation"><span class="userli-img userli-icon-wrap" aria-hidden="true">{% include 'default/html/widget/coop_icon_handshake.twig' %}</span><span data-lang="user_business_coop">商务合作</span><i class="iconfont ico-right">&#xe623;</i></a></li>
+      {% if front_langs()|length > 1 %}
+      <li class="change-lang member-left-lang-mobile">
+        <a href="javascript:;" title="语言切换" data-title="string_lang_change" class="top_link">
+          <span class="userli-img no-lang member-left-lang-earth" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a14.8 14.8 0 0 1 0 20 14.8 14.8 0 0 1 0-20"/></svg></span>
+          <span data-lang="string_lang_change">语言切换</span>
+          <i class="iconfont ico-right">&#xe623;</i>
+          {% include 'default/html/widget/lang_menu.twig' %}
+        </a>
+      </li>
+      {% endif %}
+    </ul>
+    <ul class="logout-ul" id="macUserLeftLogoutUl" hidden>
+      <li class="logout-item"><a class="logout-link mac_left_nav_logout" href="/user/logout"><span data-lang="user_logout">退出账号</span></a></li>
+    </ul>
+  </div>
+  <div id="right"{% block user_right_attrs %}{% endblock %}>
+    {% block user_content %}{% endblock %}
+  </div>
+</div>
+</div>
+{% include 'default/html/widget/coop_modal.twig' %}
+{% endblock %}
+
+{% block scripts %}
+<script src="/theme/default/js/mac-user-auth.js"></script>
+<script src="/theme/default/js/user-auth-me.js"></script>
+<script src="/theme/default/js/user-left-nav.js"></script>
+<script>
+(function(){
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest && e.target.closest('a.mac_left_nav_logout, a[href="/user/logout"]');
+    if (!a) return;
+    if (window.MacUserAuth) window.MacUserAuth.clearToken();
+  }, true);
+})();
+</script>
+{% block user_scripts %}{% endblock %}
+{% endblock %}

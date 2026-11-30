@@ -1,0 +1,10 @@
+{% import 'lulu/html/widget/i18n.twig' as T %}
+{% set _points = (points|default(0)) + 0 %}
+<div class="k-unlock" data-k-unlock-gate data-mid="{{ mid }}" data-dimension="view" data-id="{{ id }}" data-sid="{{ sid|default(0) }}" data-nid="{{ nid|default(0) }}" data-k-fail="{{ T.t('unlock_fail', lang)|e('html_attr') }}">
+    <p class="k-unlock__title">{{ T.t('unlock_title', lang) }}</p>
+    {% if _points > 0 %}<p class="k-unlock__hint">{{ T.t('unlock_points', lang)|replace({'{n}': _points}) }}</p>{% endif %}
+    <div class="k-unlock__acts">
+        {% if pay_enabled|default(true) and _points > 0 %}<button type="button" class="k-btn k-btn--primary" data-k-unlock>{{ T.t('unlock_buy', lang) }}</button>{% endif %}
+        <a class="k-btn" href="/user/upgrade">{{ T.t('unlock_upgrade', lang) }}</a>
+    </div>
+</div>

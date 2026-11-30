@@ -1,0 +1,8 @@
+{% import 'lulu/html/widget/i18n.twig' as T %}
+<header class="k-page__bar k-page__bar--lib k-ais__bar">
+    <div class="k-ais__bar-left">
+        <a class="k-ais__ctrl k-page__back k-ais__back" href="/" aria-label="{{ T.t('ais_home', lang) }}" title="{{ T.t('ais_home', lang) }}">
+            {% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size: 16} only %}
+        </a>
+    </div>
+</header>

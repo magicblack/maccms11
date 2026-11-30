@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="{{ lang|default(site.default_lang) }}" data-lang-enabled="{{ front_langs()|map(l => l.code)|join(',') }}">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=EmulateIE10">
+<meta name="renderer" content="webkit|ie-comp|ie-stand">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ theme_lang('title_user_findpass', '找回密码') }} - {{ site.name }}</title>
+{{ theme_lang_meta() }}
+<meta name="robots" content="noindex,nofollow">
+{% include 'default/html/user/_auth_head.twig' %}
+{% include 'default/html/widget/theme_override.twig' %}
+</head>
+<body id="reg" class="auth-ui auth-ui-page">
+{% include 'default/html/user/_auth_lang_switch.twig' %}
+{% include 'default/html/widget/global_iframe.twig' %}
+  <div class="show-mobile">
+    <div id="ui-nav" class="m-nav">
+      <a href="javascript:;" class="btn-left" id="auth_nav_back"><i class="iconfont ico-right">&#xe625;</i></a>
+      <span data-lang="ui_9f788c227a" class="mb-title">预留问题找回密码</span>
+    </div>
+  </div>
+  <div class="auth-page-layout">
+    <div class="auth-page-hero"></div>
+    <div class="auth-page-form">
+      <div class="reg-w auth-shell">
+        <div class="reg-logo auth-logo">
+          {% include 'default/html/user/_auth_logo.twig' %}
+        </div>
+
+        <form method="post" id="fm-findpass" class="auth-panel auth-panel-findpass" action="">
+          <div class="auth-field-label"><span data-lang="user_zhanghao">账号</span></div>
+          <div class="reg-group">
+            <input type="text" id="find_user_name" name="user_name" class="reg-control" placeholder="输入您的登录账号" data-placeholder="user_place_dlzh">
+          </div>
+          <div class="auth-field-label"><span data-lang="user_mbwt">密保问题</span></div>
+          <div class="reg-group">
+            <input type="text" id="find_user_question" name="user_question" class="reg-control" placeholder="请输入您的密保问题" data-placeholder="user_place_mbwentyi">
+          </div>
+          <div class="auth-field-label"><span data-lang="user_mbda">密保答案</span></div>
+          <div class="reg-group">
+            <input type="text" id="find_user_answer" name="user_answer" class="reg-control" placeholder="请输入您的密保答案" data-placeholder="user_place_mbdaan">
+          </div>
+          <div class="auth-field-label"><span data-lang="user_xmm">新密码</span></div>
+          <div class="reg-group auth-pwd-group">
+            <input type="password" id="find_user_pwd" name="user_pwd" class="reg-control" placeholder="请输入新密码" data-placeholder="user_place_xmm" autocomplete="new-password">
+            <span class="auth-pwd-eye" data-target="#find_user_pwd" role="button" tabindex="0" aria-label="显示或隐藏密码" data-aria-label="auth_pwd_toggle_aria"></span>
+          </div>
+          <div class="auth-field-label"><span data-lang="string_login_qrmm">确认密码</span></div>
+          <div class="reg-group auth-pwd-group">
+            <input type="password" id="find_user_pwd2" name="user_pwd2" class="reg-control" placeholder="请输入您的确认密码" data-placeholder="user_place_querenmm" autocomplete="new-password">
+            <span class="auth-pwd-eye" data-target="#find_user_pwd2" role="button" tabindex="0" aria-label="显示或隐藏密码" data-aria-label="auth_pwd_toggle_aria"></span>
+          </div>
+          <div class="auth-field-label"><span data-lang="user_yanzhengma">验证码</span></div>
+          <div class="reg-group verify_code">
+            <input type="text" class="reg-control w150" id="verify_findpass" name="verify" placeholder="请输入您的验证码" data-placeholder="user_place_yanzm">
+            
+            <img class="fr m-hi" id="verify_img_findpass" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="单击刷新" data-alt="string_click_refresh" title="单击刷新" data-title="string_click_refresh">
+          </div>
+          <p class="error-tip" id="error_tip_findpass"></p>
+          <input type="button" id="btn_submit_findpass" class="btn-brand btn-sub auth-page-btn" data-value="btn_ljzh" value="立即找回">
+        </form>
+
+        <p data-lang="ui_60cea711a8" class="auth-or" style="text-align:center;margin:12px 0 8px;color:#94a3b8;">或使用手机/邮箱验证码找回</p>
+        <form method="post" id="fm-findpass-code" class="auth-panel auth-panel-findpass-code" action="">
+          <div class="auth-field-label"><span data-lang="ui_ebee05333d">渠道</span></div>
+          <div class="reg-group">
+            <select id="find_code_channel" class="reg-control" name="channel">
+              <option data-lang="user_place_email1" value="email">邮箱</option>
+              <option data-lang="user_phone" value="phone">手机</option>
+            </select>
+          </div>
+          <div class="auth-field-label"><span data-lang="user_zhanghao">账号</span></div>
+          <div class="reg-group">
+            <input type="text" id="find_code_target" name="target" class="reg-control" placeholder="手机号或邮箱" data-placeholder="ui_4df43e5457">
+            <input type="button" id="btn_find_send_code" class="bind-send" data-value="get_verification_code" value="获取验证码" style="margin-top:8px;">
+          </div>
+          <div class="auth-field-label"><span data-lang="user_yanzhengma">验证码</span></div>
+          <div class="reg-group">
+            <input type="text" id="find_code_code" name="code" class="reg-control" placeholder="短信/邮箱验证码" data-placeholder="ui_4d4fef4726" autocomplete="one-time-code">
+          </div>
+          <div class="auth-field-label"><span data-lang="user_xmm">新密码</span></div>
+          <div class="reg-group auth-pwd-group">
+            <input type="password" id="find_code_pwd" name="password" class="reg-control" placeholder="请输入新密码" data-placeholder="user_place_xmm" autocomplete="new-password">
+          </div>
+          <div class="auth-field-label"><span data-lang="string_login_qrmm">确认密码</span></div>
+          <div class="reg-group auth-pwd-group">
+            <input type="password" id="find_code_pwd2" name="password2" class="reg-control" placeholder="请再次输入新密码" data-placeholder="ui_d98a14a912" autocomplete="new-password">
+          </div>
+          <p class="error-tip" id="error_tip_findpass_code"></p>
+          <input type="button" id="btn_submit_findpass_code" class="btn-brand btn-sub auth-page-btn" data-value="user_reset_pwd_by_code" value="验证码重置密码">
+        </form>
+
+        <div class="reg-ts">
+          <a data-lang="user_zjdengl" href="/user/login" class="mac_user">直接登录</a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  'use strict';
+
+  function $(sel){ return document.querySelector(sel); }
+  function $$(sel){ return document.querySelectorAll(sel); }
+  function trim(s){ return s ? s.replace(/^\s+|\s+$/g,'') : ''; }
+
+  function togglePasswordEye(eye){
+    var targetSel = eye.getAttribute('data-target');
+    var input = targetSel ? document.querySelector(targetSel) : null;
+    if(!input){
+      var group = eye.closest('.auth-pwd-group');
+      if(group) input = group.querySelector('input');
+    }
+    if(!input) return;
+    var isPwd = input.type === 'password';
+    input.type = isPwd ? 'text' : 'password';
+    eye.classList.toggle('is-open', isPwd);
+  }
+
+  function bindPasswordToggle(){
+    $$('.auth-pwd-eye').forEach(function(eye){
+      eye.addEventListener('click', function(){ togglePasswordEye(eye); });
+      eye.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' || e.key === ' '){
+          e.preventDefault();
+          togglePasswordEye(eye);
+        }
+      });
+    });
+  }
+
+  function showError(msg){
+    var el = $('#error_tip_findpass');
+    if(msg){
+      el.textContent = msg;
+      // `.reg-w form .error-tip` 在 `user-head-early.css` 里是 `display:none`，
+            // 只把内联样式清空会退回那条 `none` 规则，提示永远看不见。
+      el.style.display = 'block';
+    } else {
+      el.style.display = 'none';
+    }
+  }
+
+  function refreshVerify(imgId){
+    var img = document.getElementById(imgId);
+    if(!img) return;
+    window.fetch('/api/captcha', {credentials:'same-origin', headers:{'Accept':'application/json'}})
+      .then(function(r){ return r.json().catch(function(){ return null; }); })
+      .then(function(body){
+        var d = body && body.status === 'ok' ? body.data : null;
+        img.src = d && d.image ? d.image : 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+        // 提交时要把它原样回传（`captcha_id`），服务端按 id 找这次生成的答案。
+        img.setAttribute('data-captcha-id', d && d.captcha_id ? d.captcha_id : '');
+      })
+      .catch(function(){});
+  }
+
+  /* Submit */
+  $('#btn_submit_findpass').addEventListener('click', function(){
+    if(!trim($('#find_user_name').value)){ $('#find_user_name').focus(); return; }
+    if(!trim($('#find_user_question').value)){ $('#find_user_question').focus(); return; }
+    if(!trim($('#find_user_answer').value)){ $('#find_user_answer').focus(); return; }
+    if(!trim($('#find_user_pwd').value)){ $('#find_user_pwd').focus(); return; }
+    if(!trim($('#find_user_pwd2').value)){ $('#find_user_pwd2').focus(); return; }
+    if($('#find_user_pwd').value !== $('#find_user_pwd2').value){
+      showError('两次输入密码不一致');
+      $('#find_user_pwd2').focus();
+      return;
+    }
+    if(!trim($('#verify_findpass').value)){ $('#verify_findpass').focus(); return; }
+
+    var btn = $('#btn_submit_findpass');
+    var origVal = btn.value;
+    btn.value = '加载中...';
+    btn.disabled = true;
+
+            // 的 `findPassword()` + `FindPasswordValidate` 要求
+    // name/question/answer/password/password2/captcha_id/captcha_code（全部必填）。
+    var body = new URLSearchParams({
+      name:         trim($('#find_user_name').value),
+      question:     trim($('#find_user_question').value),
+      answer:       trim($('#find_user_answer').value),
+      password:     $('#find_user_pwd').value,
+      password2:    $('#find_user_pwd2').value,
+      captcha_id:   ($('#verify_img_findpass').getAttribute('data-captcha-id') || ''),
+      captcha_code: trim($('#verify_findpass').value)
+    });
+    fetch('/api/auth/find-password', {
+      method: 'POST',
+      headers: {'Accept':'application/json','X-Requested-With':'XMLHttpRequest'},
+      body: body
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(r){
+            // `code:1` / `msg`（`app/common/util/ApiResponse.php`）。
+      if(r.status === 'ok'){
+        showError('');
+        location.href = (window.macPath || String)('/user/login');
+      } else {
+        showError(r.message || '操作失败');
+        refreshVerify('verify_img_findpass');
+      }
+    })
+    .catch(function(){
+      showError('网络错误，请重试');
+    })
+    .finally(function(){
+      btn.value = origVal;
+      btn.disabled = false;
+    });
+  });
+
+  /* Focus clears error */
+  $$('.reg-control').forEach(function(input){
+    input.addEventListener('focus', function(){
+      $$('.reg-group').forEach(function(g){ g.classList.remove('err'); });
+    });
+  });
+
+  /* Enter key */
+  document.addEventListener('keyup', function(e){
+    if(e.key === 'Enter' || e.keyCode === 13){
+      $('#btn_submit_findpass').click();
+    }
+  });
+
+  /* Back navigation */
+  $('#auth_nav_back').addEventListener('click', function(e){
+    e.preventDefault();
+    history.back();
+  });
+
+  /* Verify image click to refresh */
+  var verifyImg = $('#verify_img_findpass');
+  if(verifyImg){
+    verifyImg.addEventListener('click', function(){ refreshVerify('verify_img_findpass'); });
+        refreshVerify('verify_img_findpass');
+  }
+
+  function showCodeError(msg){
+    var el = $('#error_tip_findpass_code');
+    if(!el) return;
+    if(msg){ el.textContent = msg; el.style.display = 'block'; }
+    else { el.style.display = 'none'; }
+  }
+
+  var sendBtn = $('#btn_find_send_code');
+  if(sendBtn){
+    sendBtn.addEventListener('click', function(){
+      var channel = trim(($('#find_code_channel') || {}).value || 'email');
+      var target = trim(($('#find_code_target') || {}).value || '');
+      if(!target){ $('#find_code_target').focus(); return; }
+      sendBtn.disabled = true;
+      fetch('/api/auth/find-password/code', {
+        method: 'POST',
+        headers: {'Accept':'application/json','Content-Type':'application/json'},
+        body: JSON.stringify({channel: channel, target: target})
+      }).then(function(r){ return r.json(); })
+      .then(function(r){
+        showCodeError(r.status === 'ok' ? '' : (r.message || '发送失败'));
+        if(r.status === 'ok'){
+          var left = 60;
+          var t = setInterval(function(){
+            left -= 1;
+            sendBtn.value = '重新发送(' + left + ')';
+            if(left <= 0){ clearInterval(t); sendBtn.disabled = false; sendBtn.value = '获取验证码'; }
+          }, 1000);
+        } else {
+          sendBtn.disabled = false;
+        }
+      }).catch(function(){ sendBtn.disabled = false; showCodeError('网络错误'); });
+    });
+  }
+
+  var resetBtn = $('#btn_submit_findpass_code');
+  if(resetBtn){
+    resetBtn.addEventListener('click', function(){
+      var channel = trim(($('#find_code_channel') || {}).value || 'email');
+      var target = trim(($('#find_code_target') || {}).value || '');
+      var code = trim(($('#find_code_code') || {}).value || '');
+      var pwd = ($('#find_code_pwd') || {}).value || '';
+      var pwd2 = ($('#find_code_pwd2') || {}).value || '';
+      if(!target || !code || !pwd){ showCodeError('请填写完整'); return; }
+      if(pwd !== pwd2){ showCodeError('两次输入密码不一致'); return; }
+      resetBtn.disabled = true;
+      fetch('/api/auth/find-password/reset', {
+        method: 'POST',
+        headers: {'Accept':'application/json','Content-Type':'application/json'},
+        body: JSON.stringify({channel: channel, target: target, code: code, password: pwd, password2: pwd2})
+      }).then(function(r){ return r.json(); })
+      .then(function(r){
+        if(r.status === 'ok'){ location.href = (window.macPath || String)('/user/login'); }
+        else { showCodeError(r.message || '重置失败'); resetBtn.disabled = false; }
+      }).catch(function(){ showCodeError('网络错误'); resetBtn.disabled = false; });
+    });
+  }
+
+  bindPasswordToggle();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+{% extends 'default/html/layout/base.twig' %}
+
+{% set _seos = theme('seos') %}
+{% set _wn = _seos.down_name|default('') %}
+{% set _wk = _seos.down_key|default('') %}
+{% set _wd = _seos.down_des|default('') %}
+{% block title %}{{ vod.name ~ episode.name ~ (_wn != '' ? _wn : theme_lang('title_down', '下载')) ~ ' - ' ~ site.name }}{% endblock %}
+
+{% block meta %}
+<meta name="description" content="{{ (_wd != '' ? _wd : '') ~ vod.name }}下载，{{ vod.content|striptags|substring(150) }}">
+{# ：Open Graph / Twitter Card / JSON-LD（v10 widget/seos.html） #}
+{{ social_meta('vod', vod.name ~ (episode.name|default('') != '' ? ' · ' ~ episode.name : '') ~ ' · ' ~ theme_lang('title_down', '下载'), vod.content|default(''), vod.pic|default('')) }}
+<meta name="keywords" content="{{ (_wk != '' ? _wk ~ ',' : '') ~ vod.name }}">
+{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/vod-down.css') }}">
+{% endblock %}
+
+{% block content %}
+<div id="down_page" class="down_page">
+  <div class="container">
+    
+    {% include 'default/html/widget/ads.twig' with {slot: 'all'} %}
+
+    <div class="left_row fl">
+      
+      <div class="pannel clearfix" id="downlist">
+        <div class="down_vodl">
+          <a class="vodlist_thumb lazyload" href="javascript:void(0);" title="{{ vod.name }}" data-original="{{ vod.pic|img_url }}"></a>
+        </div>
+        <div class="down_vodr">
+          <div class="pannel_head down_title clearfix">
+            <h2 class="title fl">{{ vod.name }}</h2>
+            <span data-lang="string_play_xz1" class="fl">下载</span>
+          </div>
+          <div class="down_context cblock ma_bottom">
+            <p class="date fl">
+              {% if vod.score %}
+              <span class="text_score">{{ vod.score }}</span>
+              <span class="split_line"></span>
+              {% endif %}
+              {% if vod.year %}
+              <span data-lang="string_vod_age" class="text_muted hidden_xs">年份：</span>{{ vod.year }}
+              <span class="split_line"></span>
+              {% endif %}
+              {% if vod.area %}
+              <span data-lang="string_vod_region" class="text_muted hidden_xs">地区：</span>{{ vod.area }}
+              <span class="split_line"></span>
+              {% endif %}
+              {% if type.name %}
+              <span data-lang="string_vod_type" class="text_muted hidden_xs">类型：</span>{{ type.name }}
+              {% endif %}
+            </p>
+            {% if vod.play_sources|default([])|length > 0 %}
+            <a class="bo_tip fr" href="{{ url_play(vod.id, source.sid, 1) }}"><i class="iconfont vtop_i">&#xe62f;</i> <span data-lang="string_vod_bofang">播放</span></a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      
+      {% include 'default/html/widget/ads.twig' with {slot: 'vod_w'} %}
+
+      
+      {# ：下载页状态照 v10 `down.html:55-100`——closed 版权提示、locked 购买/升级门 + 锁定集名、embed 下载器页 iframe。
+         ：按集计价时当前集未购同样出购买门（按集购买）。 #}
+      {% set _gate = down_gate|default({state: 'ok'}) %}
+      {% set _down_per_episode = vod.purchase.down.per_episode|default(false) %}
+      {% set _down_episode_locked = _down_per_episode and episode.locked|default(false) %}
+      {% if _gate.state == 'closed' %}
+      <div class="pannel clearfix">
+        <div class="pannel_head clearfix">
+          <h3 class="title" data-lang="string_down_xzlb">下载列表</h3>
+        </div>
+        {% if _gate.copyright_notice|default('') %}
+        <h3 class="down_tips_text">{{ _gate.copyright_notice }}</h3>
+        {% else %}
+        <h3 class="down_tips_text" data-lang="resources_closed">应版权方要求！本片相关资源已关闭！</h3>
+        {% endif %}
+      </div>
+      {% elseif _gate.state == 'embed' %}
+      <div class="pannel clearfix">
+        <div class="pannel_head clearfix">
+          <h3 class="title" data-lang="string_down_xzlb">下载列表</h3>
+        </div>
+        <iframe id="downer_if" name="downer_if" src="{{ _gate.downer_url }}" style="width:100%;height:420px;border:0;" scrolling="auto"></iframe>
+      </div>
+      {% elseif _gate.state == 'locked' or _down_episode_locked %}
+      <div class="pannel clearfix down-popedom-gate down-popedom-gate--with-list">
+        <div class="pannel_head clearfix down-pannel-head">
+          <h3 class="title" data-lang="string_down_xzlb">下载列表</h3>
+        </div>
+        <div class="popedom-play-gate-wrap">
+          {% include 'default/html/widget/popedom_gate.twig' with {kind: 'down', whole: not _down_episode_locked, points: _gate.state == 'locked' ? _gate.points|default(0) : vod.purchase.down.points|default(0), unlock_mid: 'vod', unlock_id: vod.id, unlock_sid: source.sid|default(0), unlock_nid: episode.nid|default(0)} %}
+        </div>
+      </div>
+      {% for src in vod.down_sources|default([]) %}
+      <div class="pannel clearfix down-list-locked">
+        <div id="downlist_locked_{{ loop.index0 }}">
+          <div class="pannel_head clearfix down-pannel-head">
+            <h3 class="title"><i class="iconfont down-pannel-head__ico" aria-hidden="true">&#xe63c;</i>{{ src.show_name }}</h3>
+          </div>
+          <div class="down_list">
+            <ul>
+              {% for u in src.urls %}
+              <li class="is-locked">
+                <p>
+                  <strong class="down_part_name">
+                    <span class="filename">{{ u.name }}</span>
+                  </strong>
+                  <span class="down-locked-hint" data-lang="string_down_locked">未解锁</span>
+                </p>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+      {% else %}
+      
+      {% for src in vod.down_sources|default([]) %}
+      <div class="pannel clearfix">
+        <div id="downlist_{{ loop.index0 }}">
+          <div class="pannel_head clearfix down-pannel-head">
+            <h3 class="title"><i class="iconfont down-pannel-head__ico" aria-hidden="true">&#xe63c;</i>{{ src.show_name }}</h3>
+            <div class="down_tips">
+              <span data-lang="string_down_ts1" class="hidden_xs">※ 若点击迅雷下载无反应，请手动复制框内下载地址到迅雷软件</span>
+              <span data-lang="string_down_ts2" class="hidden_mb">※ 下载需安装迅雷手机版</span>
+            </div>
+          </div>
+          <div class="down_list">
+            <ul id="downul">
+              {% for u in src.urls %}
+              {% if u.locked|default(false) %}
+              {# 按集计价未购的集（v10 `down.html:117-127`）：只列集名，不输出地址。 #}
+              <li class="is-locked">
+                <p>
+                  <strong class="down_part_name"><span class="filename">{{ u.name }}</span></strong>
+                  <span class="down-locked-hint" data-lang="string_down_locked">未解锁</span>
+                </p>
+              </li>
+              {% else %}
+              <li{% if src.sid == source.sid and u.nid == episode.nid %} class="active"{% endif %}>
+                <input type="checkbox" name="down_url_list_{{ loop.parent.loop.index0 }}" class="style-input down_url" value="{{ u.url }}" file_name="{{ u.name }}" />
+                <p>
+                  <strong class="down_part_name">
+                    <span class="filename">{{ u.name }}</span>
+                    <span class="filesize"></span>
+                  </strong>
+                  <input type="text" class="thunder_url" value="{{ u.url }}" title="鼠标左键单击可全选后手动复制该条下载地址" data-title="ui_70550c334d" onclick="this.select()" />
+                </p>
+                <span class="down_list__actions">
+                  <label class="thunder_down">
+                    <svg class="thunder_down__ico" viewBox="0 0 1024 1024" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M432.64 407.04s199.68-217.6 468.48-322.56c0 0 12.8-5.12 2.56 7.68s-56.32 84.48-66.56 97.28l-35.84 33.28 17.92-5.12-35.84 79.36-46.08 46.08 33.28-10.24-38.4 92.16-40.96 40.96 35.84-20.48s-17.92 38.4-35.84 66.56c0 0 163.84 17.92 302.08 81.92 0 0-76.8 20.48-107.52 28.16l-33.28-7.68 15.36 10.24-35.84 15.36c-2.56 0-28.16-7.68-40.96-2.56 0 0 15.36 5.12 17.92 10.24l-38.4 15.36s-7.68 5.12-15.36 5.12c-5.12 0-38.4-7.68-48.64-2.56 0 0 20.48 10.24 28.16 10.24 0 0-12.8 17.92-122.88 23.04 0 0 81.92 227.84 79.36 258.56-2.56 30.72-48.64-35.84-48.64-35.84s-69.12-76.8-89.6-92.16c-20.48-15.36-79.36-25.6-204.8-104.96s-125.44-181.76-117.76-230.4c7.68-48.64 7.68-84.48-23.04-94.72s-81.92-23.04-189.44-25.6c0 0-17.92-12.8 12.8-12.8 30.72 2.56 112.64 2.56 156.16-5.12 48.64-10.24 66.56-25.6 104.96-20.48 38.4 5.12 87.04 17.92 140.8 71.68z"/></svg>
+                    <span data-lang="string_down_xl" class="thunder_down__txt">迅雷下载</span>
+                  </label>
+                  <a data-lang="string_down_bd" href="{{ u.url }}" class="btn_bd btnd">本地下载</a>
+                </span>
+              </li>
+              {% endif %}
+              {% endfor %}
+            </ul>
+            <div class="downtools">
+              <input id="allcheck{{ loop.index0 }}" class="style-input" type="checkbox" name="checkall">
+              <em data-lang="string_qx">全选</em>
+              <a rel="nofollow" href="javascript:void(0);" target="_self" class="thunder_down_all is-disabled" aria-disabled="true">
+                <svg class="thunder_down__ico" viewBox="0 0 1024 1024" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M432.64 407.04s199.68-217.6 468.48-322.56c0 0 12.8-5.12 2.56 7.68s-56.32 84.48-66.56 97.28l-35.84 33.28 17.92-5.12-35.84 79.36-46.08 46.08 33.28-10.24-38.4 92.16-40.96 40.96 35.84-20.48s-17.92 38.4-35.84 66.56c0 0 163.84 17.92 302.08 81.92 0 0-76.8 20.48-107.52 28.16l-33.28-7.68 15.36 10.24-35.84 15.36c-2.56 0-28.16-7.68-40.96-2.56 0 0 15.36 5.12 17.92 10.24l-38.4 15.36s-7.68 5.12-15.36 5.12c-5.12 0-38.4-7.68-48.64-2.56 0 0 20.48 10.24 28.16 10.24 0 0-12.8 17.92-122.88 23.04 0 0 81.92 227.84 79.36 258.56-2.56 30.72-48.64-35.84-48.64-35.84s-69.12-76.8-89.6-92.16c-20.48-15.36-79.36-25.6-204.8-104.96s-125.44-181.76-117.76-230.4c7.68-48.64 7.68-84.48-23.04-94.72s-81.92-23.04-189.44-25.6c0 0-17.92-12.8 12.8-12.8 30.72 2.56 112.64 2.56 156.16-5.12 48.64-10.24 66.56-25.6 104.96-20.48 38.4 5.12 87.04 17.92 140.8 71.68z"/></svg>
+                <span data-lang="string_down_xlxz" class="thunder_down__txt">迅雷批量下载</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+      {% endif %}
+
+      
+      {% if vod.content %}
+      <div class="pannel clearfix" id="desc">
+        <div class="pannel_head clearfix">
+          <h3 data-lang="string_vod_introduction" class="title">剧情介绍</h3>
+        </div>
+        <div class="content_desc context clearfix">
+          <span>{{ vod.content|filter_html }}</span>
+          <a href="javascript:void(0);" class="show_btn" onclick="showdiv(this);"><i class="line_bg"></i><i class="iconfont">&#xe63a;</i><em class="hidden_xs">&nbsp; <span data-lang="string_vod_expand">展开全部</span></em></a>
+        </div>
+        <div class="content_desc full_text clearfix" style="display:none;">
+          <span>{{ vod.content|filter_html }}</span>
+          <a href="javascript:void(0);" class="hidden_btn" onclick="hidediv(this);"><i class="iconfont">&#xe628;</i><em class="hidden_xs">&nbsp; <span data-lang="string_vod_pull">收起全部</span></em></a>
+        </div>
+      </div>
+      {% endif %}
+
+      
+      <div class="pannel clearfix">
+        <div class="pannel_head clearfix">
+          <h3 data-lang="ui_0c9f193c86" class="title">上下集</h3>
+        </div>
+        <div class="play_nav clearfix">
+          {% if prev %}
+          <a class="fl" href="{{ url_down(vod.id, source.sid, prev.nid) }}">&laquo; <span data-lang="ui_8643ac52da">上一集：</span>{{ prev.name }}</a>
+          {% else %}
+          <span data-lang="ui_329314a804" class="fl text_muted">已是第一集</span>
+          {% endif %}
+          {% if next %}
+          <a class="fr" href="{{ url_down(vod.id, source.sid, next.nid) }}"><span data-lang="ui_a5b538bd26">下一集：</span>{{ next.name }} &raquo;</a>
+          {% else %}
+          <span data-lang="ui_382f6832a0" class="fr text_muted">已是最后一集</span>
+          {% endif %}
+        </div>
+      </div>
+
+      
+      {% if vod.down_sources|default([])|length > 0 %}
+      <div class="pannel clearfix">
+        <div class="pannel_head clearfix">
+          <h3 data-lang="ui_0e83b0a780" class="title">全部下载线路</h3>
+        </div>
+        <div class="tabs playlist">
+          <div class="wrapper_fl xl">
+            <div class="scroller">
+              <ul class="title_nav">
+                {% for src in vod.down_sources %}
+                <li class="tab-play {% if src.sid == source.sid %}active{% endif %}">
+                  <a {% if src.sid == source.sid %}href="javascript:;" class="playnow_info"{% else %}href="{{ url_down(vod.id, src.sid, src.urls[0].nid|default(1)) }}"{% endif %}>
+                    <i class="iconfont">&#xe63c;</i>&nbsp;{{ src.show_name }}
+                  </a>
+                </li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+          {% for src in vod.down_sources %}
+          <div class="content {% if src.sid == source.sid %}show{% else %}hide{% endif %}">
+            <div class="playlist_notfull">
+              <ul class="content_playlist list_scroll">
+                {% for u in src.urls %}
+                <li{% if src.sid == source.sid and u.nid == episode.nid %} class="active"{% endif %}>
+                  <a href="{{ url_down(vod.id, src.sid, u.nid) }}">
+                    {% if src.sid == source.sid and u.nid == episode.nid %}<em class="hl-play-active hl-bg-conch" aria-hidden="true"></em>{% endif %}
+                    {{ u.name }}
+                  </a>
+                </li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      
+      <div class="pannel clearfix pannel--vod-related">
+        <div class="pannel_head clearfix">
+          <h3 data-lang="string_related_recommend" class="title pannel_head__related-title">相关推荐</h3>
+        </div>
+        <div id="js-play-like-groups" class="mac-vod-grouped-sections" data-vod-id="{{ vod.id }}" data-type-id="{{ vod.type_id|default('') }}">
+          <div class="mac-vod-grouped-skeleton home-skeleton-card"><div class="thumb"></div><div class="line w90"></div><div class="line w70"></div></div>
+        </div>
+      </div>
+      
+      {% include 'default/html/widget/vod_art.twig' ignore missing with {vod: vod} %}
+    </div>
+
+    
+    <div class="right_row pa_left fr hidden_xs hidden_mi">
+      {% include 'default/html/widget/ads.twig' with {slot: 'vod_r'} %}
+      {% include 'default/html/widget/sidebar_rank.twig' with {
+        scope_type_id: vod.type_id|default(''),
+        title: '{name}排行榜'|replace({'{name}': vod.type_name|default('')}), title_lang: 'string_type_rank_named', title_vars: {name: vod.type_name|default('')},
+        more_url: '/label/rank'
+      } %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{#- ：迅雷下载、按线路全选、批量下载（v10 down.html:103 引入的 vod-down.js） -#}
+<script defer src="/theme/default/js/vod-down.js"></script>
+{% endblock %}

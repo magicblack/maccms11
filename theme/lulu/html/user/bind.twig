@@ -1,0 +1,98 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set _is_phone = (ac|default('email')) == 'phone' %}
+{% set nav_active = 'history' %}
+{% set show_topnav = false %}
+{% set hide_tabbar = true %}
+{% set hide_site_ads = true %}
+{% set hide_site_footer = true %}
+{% set tab_active = 'history' %}
+{% set _title = _is_phone ? T.t('member_bind_phone', lang) : T.t('member_bind_email', lang) %}
+
+{% block title %}{{ _title }} - {{ _doc_site }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-mine.css') }}?v=1794762903">
+<link rel="stylesheet" href="{{ asset('css/lulu-user-info.css') }}?v=1794763130">
+{% endblock %}
+
+{% block fragment %}
+<header class="mine-shell-header" data-mine-compact-bar>
+  <div class="mine-shell-header__inner">
+    <div class="site-header__compact-bar">
+      <a class="site-header__compact-button is-back is-previous" href="/user/info" aria-label="返回上一层" title="返回上一层">
+        {% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size: 20} only %}
+      </a>
+      <strong class="site-header__compact-title">{{ _title }}</strong>
+      <div class="site-header__compact-actions">
+        <button class="site-header__compact-button" type="button" data-k-theme-toggle aria-label="切换主题" title="切换主题">
+          {% include 'lulu/html/widget/icon.twig' with {name: 'moon', size: 20} only %}
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="vv-page-layout lulu-user-info" data-size="content">
+  <div class="k-formpage">
+    <section class="k-formcard" id="userBindRoot"
+      data-url-bindmsg="/api/user/bind/send-code"
+      data-url-bind="/api/user/bind"
+      data-url-info="/user/info"
+      data-readonly="{{ bind_readonly|default(false) ? '1' : '0' }}"
+      data-k-bind-root>
+      <header class="k-formcard__head">
+        <h1 class="k-formcard__title">{{ _title }}</h1>
+        <p class="k-formcard__desc">{{ T.t('member_bind_intro', lang) }}</p>
+      </header>
+
+      {% if bind_readonly|default(false) %}
+      <p class="k-formcard__desc">{{ _is_phone ? T.t('member_bind_already_phone', lang) : T.t('member_bind_already_email', lang) }}</p>
+      <div class="k-form__row k-form__row--stack">
+        <span class="k-form__label">{{ _is_phone ? T.t('member_phone', lang) : T.t('member_email', lang) }}</span>
+        <div class="k-form__control">
+          <input type="text" readonly value="{{ _is_phone ? (phone|default(user.phone|default(''))) : (email|default(user.email|default(''))) }}">
+        </div>
+      </div>
+      <div class="k-form__actions">
+        <a class="k-btn k-btn--primary" href="/user/info">{{ T.t('member_back_info', lang) }}</a>
+      </div>
+      {% else %}
+      <form id="fm" class="k-form" method="post" action="" data-k-bind-form>
+        <input type="hidden" name="ac" value="{{ _is_phone ? 'phone' : 'email' }}">
+        <div class="k-form__row k-form__row--stack">
+          <label class="k-form__label">{{ _is_phone ? T.t('member_phone', lang) : T.t('member_email', lang) }}</label>
+          <div class="k-form__coderow">
+            <div class="k-form__control">
+              <input type="text" name="to" autocomplete="off"
+                     placeholder="{{ _is_phone ? T.t('member_phone_ph', lang) : T.t('member_email_ph', lang) }}">
+            </div>
+            <button type="button" class="k-btn k-btn--ghost" id="btn_bind_send" data-k-bind-send>{{ T.t('member_send_code', lang) }}</button>
+          </div>
+        </div>
+        <div class="k-form__row k-form__row--stack">
+          <label class="k-form__label">{{ T.t('member_code', lang) }}</label>
+          <div class="k-form__control">
+            <input type="text" name="code" autocomplete="one-time-code" placeholder="{{ T.t('member_code_ph', lang) }}">
+          </div>
+        </div>
+        <div class="k-form__row k-form__row--stack">
+          <label class="k-form__label">{{ T.t('member_pwd_current', lang) }}</label>
+          <div class="k-form__control">
+            <input type="password" name="user_pwd" autocomplete="current-password" placeholder="{{ T.t('member_pwd_current_ph', lang) }}">
+          </div>
+        </div>
+        <div class="k-form__actions">
+          <button type="button" class="k-btn k-btn--primary" id="btn_submit" data-k-bind-submit>{{ T.t('member_bind_confirm', lang) }}</button>
+        </div>
+        <p class="k-form__err" data-k-bind-err hidden></p>
+      </form>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset('js/forms.js') }}?v=1793300000" defer></script>
+{% endblock %}

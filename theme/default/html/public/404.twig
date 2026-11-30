@@ -1,0 +1,24 @@
+{# ：自定义 404 页（`template.page_404` 出厂 `404`，`NotFoundPageService`），照 v10 `template/default/html/public/404.html`。
+   文案按当前语言由服务端传入（`texts`，九语）；v10 底部的「简体中文 | English」切换依赖主题 JS 中英语言包，这里不搬。 #}
+<!DOCTYPE html>
+<html lang="{{ lang|default('zh-Hans') }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+<meta name="robots" content="noindex">
+<title>{{ texts.not_found_title }}</title>
+<link rel="stylesheet" href="/theme/default/asset/css/public-head-early.css">
+<link rel="stylesheet" href="/theme/default/asset/css/public-head-main.css">
+<style>body{background:var(--tpl-bg-base)}</style>
+</head>
+<body>
+{% include 'default/html/widget/global_iframe.twig' %}
+    <div class="fail-page">
+        <div class="fail-info">
+            <div class="fail-bg"></div>
+            <p class="fail-tip">{{ texts.not_found_tip }}</p>
+            <a class="back-home" href="/" title="{{ texts.back_home }}">{{ texts.back_home }}</a>
+        </div>
+    </div>
+</body>
+</html>

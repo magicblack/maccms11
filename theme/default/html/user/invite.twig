@@ -1,0 +1,140 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block user_title %}{{ theme_lang('title_user_invite', '邀请推广') }}{% endblock %}
+{% block user_nav_title %}<span data-lang="ui_75716c790e">邀请推广</span>{% endblock %}
+
+{% block body_attrs %} class="mac-invite-wrap"{% endblock %}
+
+{% block user_css %}
+<link rel="stylesheet" href="{{ asset('css/user-invite.css') }}">
+{% endblock %}
+
+{% block user_content %}
+{% set _path_tpl = '/theme/default' %}
+{% set _code     = (summary is defined ? summary.invite_code|default('') : '')|trim %}
+{% set _list     = (invitees is defined ? invitees.items|default([]) : []) %}
+{% set _total    = (invitees is defined ? invitees.total|default(0) : 0) %}
+{# ：v10 `invite()` 的 UID 推广链接 `<站点>/user/reg?uid=<本人 id>`；一级下线带邀请数与二级列表（`UserInviteService::invitePageList()`）。 #}
+{% set _uid_link = site_url|default('') ~ '/user/reg?uid=' ~ user_id|default(0) %}
+
+<div class="m-nav mac-invite-mnav">
+  <a href="/user/index" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+  <span class="mb-title" data-lang="user_invite_page_title">邀请推广</span>
+</div>
+<div class="co-right co-right-bg invite-page">
+  <h2 class="mac-invite-page-title" data-lang="user_invite_page_title">邀请推广</h2>
+
+  <div class="invite-header-card">
+    <p class="invite-card-kicker" data-lang="user_invite_kicker">我的推广信息</p>
+    <div class="invite-hero">
+      <div class="invite-hero-main">
+        <p class="invite-code-line">
+          <span class="invite-code-label" data-lang="user_invite_code_label">邀请码：</span>
+          <span class="invite-code-value mac-invite-code">{{ _code ?: '—' }}</span>
+        </p>
+        <p class="invite-code-hint" data-lang="user_quick_share_hint">邀请好友领VIP</p>
+      </div>
+      <div class="invite-hero-art" aria-hidden="true">
+        <img src="{{ _path_tpl }}/images/invite/invite-vip.png" width="120" height="120" alt="" decoding="async" />
+      </div>
+    </div>
+    <div class="invite-link-stack">
+      <div class="invite-link-block mac-invite-row-uid">
+        <div class="invite-link-bar" data-lang="user_invite_link_uid"><span data-lang="user_invite_link_uid">推广链接（UID）</span></div>
+        <div class="invite-link-body-wrap">
+          <a class="invite-link-body mac-invite-link-uid" data-invite-uid-link href="{{ _uid_link }}" target="_blank" rel="noopener">{{ _uid_link }}</a>
+          <button type="button" class="invite-link-copy" data-invite-copy="uid"
+                  aria-label="复制推广链接" data-aria-label="ui_24b5121aa4" title="复制链接" data-title="string_share_hand">
+            <svg class="invite-link-copy-ico" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="invite-link-block mac-invite-row-code" id="mac-invite-link-block"{% if _code is empty %} hidden{% endif %}>
+        <div class="invite-link-bar"><span data-lang="ui_b81f313729">推广链接（邀请码）</span></div>
+        <div class="invite-link-body-wrap">
+          <a class="invite-link-body mac-invite-link-code" id="mac-invite-code-link"
+             {% if _code is not empty %}href="/user/reg?invite_code={{ _code|url_encode }}" target="_blank" rel="noopener"{% else %}href="#"{% endif %}>{% if _code is not empty %}/user/reg?invite_code={{ _code|e }}{% endif %}</a>
+          <button type="button" class="invite-link-copy" data-invite-copy="code"
+                  aria-label="复制推广链接" data-aria-label="ui_24b5121aa4" title="复制链接" data-title="string_share_hand">
+            <svg class="invite-link-copy-ico" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+      </div>
+      <button type="button" class="invite-generate-btn" id="mac-invite-generate"{% if _code is not empty %} hidden{% endif %}
+              data-lang="user_invite_generate">生成邀请码</button>
+    </div>
+  </div>
+
+  <div class="invite-stats-card">
+    <div class="invite-stats-head">
+      <span class="invite-stats-title" data-lang="user_invite_total">累计邀请人数</span>
+      <strong class="invite-stats-num mac-invite-total">{{ _total }}</strong>
+    </div>
+    <div class="invite-stats-divider"></div>
+    <p class="mac-invite-loading muted" data-lang="string_loading" hidden>加载中~</p>
+
+    {% if _total > 0 %}
+    <div class="invite-table-wrap">
+      <table width="100%" border="0" cellspacing="1" cellpadding="0" class="table">
+        <thead>
+        <tr>
+          <td width="15%" align="center" valign="middle">UID</td>
+          <td width="25%" align="center" valign="middle"><span data-lang="user_zhanghao">账号</span></td>
+          <td width="20%" align="center" valign="middle"><span data-lang="ui_b0f3f1afc4">邀请人数</span></td>
+          <td width="20%" align="center" valign="middle"><span data-lang="ui_95efa383b2">二级下线</span></td>
+          <td width="20%" align="center" valign="middle"><span data-lang="user_zctime">注册时间</span></td>
+        </tr>
+        </thead>
+        <tbody class="mac-invite-tbody">
+          {% for item in _list %}
+          <tr data-invitee-uid="{{ item.id }}">
+            <td align="center" valign="middle">{{ item.id }}</td>
+            <td align="center" valign="middle">{{ item.name }}</td>
+            <td align="center" valign="middle" data-invitee-count>{{ item.invite_count }}</td>
+            <td align="center" valign="middle" data-invitee-sub-count="{{ item.sub_count }}">
+              {% if item.sub_count > 0 %}
+              <details class="mac-invite-sub">
+                <summary>{{ item.sub_count }}</summary>
+                <ul>
+                  {% for sub in item.sub_invitees %}
+                  <li data-sub-uid="{{ sub.id }}">{{ sub.id }} · {{ sub.name }}</li>
+                  {% endfor %}
+                </ul>
+              </details>
+              {% else %}0{% endif %}
+            </td>
+            <td align="center" valign="middle">{{ item.created_at|default('') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="invite-mobile-list">
+      {% for item in _list %}
+      <div class="invite-mobile-item">
+        <p><span class="label">UID：</span><span class="value">{{ item.id }}</span></p>
+        <p><span data-lang="ui_d7a47ec7e8" class="label">账号：</span><span class="value">{{ item.name }}</span></p>
+        <p><span data-lang="ui_10c2b59cd0" class="label">邀请人数：</span><span class="value">{{ item.invite_count }}</span></p>
+        <p><span data-lang="ui_0f25fd09fd" class="label">二级下线：</span><span class="value">{{ item.sub_count }}{% for sub in item.sub_invitees %}{{ loop.first ? '（' : '、' }}{{ sub.name }}{{ loop.last ? '）' : '' }}{% endfor %}</span></p>
+        <p><span data-lang="ui_265d2a72b3" class="label">注册时间：</span><span class="value">{{ item.created_at|default('') }}</span></p>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <ul class="order__list clearfix mac-invite-empty invite-empty-list">
+      <li class="invite-empty-li">
+        <div class="invite-empty-visual">
+          <img src="{{ _path_tpl }}/images/la/no-data.png" width="160" height="160" alt="" decoding="async" />
+        </div>
+        <p class="invite-empty-txt" data-lang="user_invite_empty">暂时还没有邀请人，快发起邀请吧～</p>
+      </li>
+    </ul>
+    {% endif %}
+    <div class="member-page">
+      {% include "default/html/user/_pager.twig" with {pg_page: invitees.page|default(1), pg_count: invitees.pagecount|default(0), pg_url: '/user/invite?'} only %}
+    </div>
+  </div>
+</div>
+
+<script defer src="/theme/default/js/user-invite-api.js"></script>
+{% endblock %}

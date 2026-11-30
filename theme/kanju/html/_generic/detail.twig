@@ -1,0 +1,80 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+{% import 'kanju/html/widget/cover_ratio.twig' as cover %}
+
+{% set nav_active = nav_active|default('home') %}
+{% set tab_active = tab_active|default('home') %}
+
+{% set _it = item|default(detail|default(art|default(manga|default(topic|default(actor|default(role|default(live|default(website|default({}))))))))) %}
+{% set _name = _it.name|default('') %}
+
+{% set _bar = page_title|default(_name != '' ? _name : T.t('pt_detail', lang)) %}
+{% set _title = _name != '' ? _name : _bar %}
+{% set _pic = _it.pic|default(_it.pic_thumb|default('')) %}
+{% set _tags = [] %}
+{% if _it.classes is defined and _it.classes|length %}
+    {% set _tags = _it.classes %}
+{% elseif _it.class|default('') != '' %}
+    {% set _tags = _it.class|split(',') %}
+{% endif %}
+{% set _meta = [_it.year|default(''), _it.area|default('')]|filter(v => v not in ['', 0, '0', null])|join(' · ') %}
+
+{% set _mod = page_mod|default(card_module|default(art is defined ? 'art' : (manga is defined ? 'manga' : ''))) %}
+{% set _card_mod = card_module|default(_mod) %}
+{% set _is_book = _mod in ['art', 'manga'] %}
+{% set _page_cls = 'k-page' ~ (_is_book ? ' k-page--book k-page--' ~ _mod : '') %}
+{% set _back = back_href|default(_mod == 'art' ? '/art' : (_mod == 'manga' ? '/manga' : 'javascript:history.back()')) %}
+
+{% if _is_book %}
+  {% set _cover_attr = ' style="aspect-ratio: 2 / 3; --k-cover-ratio: 2 / 3; height: auto;"' %}
+{% else %}
+  {% set _cover_attr = cover.style_attr(_it) %}
+{% endif %}
+
+{% block title %}{{ _title }} - {{ site.name }}{% endblock %}
+
+{% block fragment %}
+<div class="{{ _page_cls }}">
+    <header class="k-page__bar">
+        <a class="k-page__back" href="{{ _back }}" aria-label="{{ T.t('page_back', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'chevronL', size: 18} only %}</a>
+        <span class="k-page__bar-title">{{ _bar }}</span>
+    </header>
+
+    <div class="k-detail">
+        <div class="k-detail__cover"{{ _cover_attr|raw }}>
+            <img src="{{ _pic != '' ? _pic : asset('images/placeholder/poster-1.svg') }}"
+                 alt="{{ _it.name|default(_title) }}" loading="lazy" decoding="async">
+        </div>
+        <div class="k-detail__body">
+            <h1 class="k-detail__title">{{ _title }}</h1>
+            {% if _it.remarks|default('') != '' %}<span class="k-lcard__tag">{{ _it.remarks }}</span>{% endif %}
+            {% if _tags|length %}
+            <p class="k-detail__tags">
+                {% for tg in _tags|slice(0, 6) %}<span>{{ tg }}</span>{% endfor %}
+            </p>
+            {% endif %}
+            {% if _meta != '' %}<p class="k-detail__sub">{{ _meta }}</p>{% endif %}
+            {% if _it.blurb|default(_it.sub|default('')) != '' %}
+            <p class="k-detail__sub">{{ _it.blurb|default(_it.sub) }}</p>
+            {% endif %}
+            {% if _it.content|default('') != '' %}
+            <div class="k-detail__content">{{ _it.content|raw }}</div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% block detail_extra %}{% endblock %}
+
+    {% set _rel = related|default([]) %}
+    {% if _rel|length %}
+    <section class="k-sec">
+        <div class="k-sec__head"><div><h2 class="k-sec__title">{{ T.t('ais_related', lang) }}</h2></div></div>
+        <div class="k-grid">
+            {% for it in _rel|slice(0, 12) %}
+            {% include 'kanju/html/widget/content_card.twig' with {it: it, card_module: _card_mod} %}
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

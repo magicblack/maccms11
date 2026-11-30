@@ -1,0 +1,158 @@
+{% import 'lulu/html/widget/i18n.twig' as T %}
+{% set _v = _v|default(vod|default({})) %}
+{% set _eps = _eps|default([]) %}
+{% set _ep_count = _ep_count|default(_eps|length) %}
+{% set _dir = (_v.director|default(''))|trim %}
+{% set _actor = (_v.actor|default(''))|trim %}
+{% set _lang = (_v.lang|default(''))|trim %}
+{% set _area = (_v.area|default(''))|trim %}
+{% set _year = _v.year|default('') %}
+{% if _year in ['', 0, '0', null] %}{% set _year = '' %}{% else %}{% set _year = _year ~ '' %}{% endif %}
+{% set _hits = _v.hits|default(_v.hits_month|default(_v.hits_week|default(''))) %}
+{% if _hits in ['', 0, '0', null] %}{% set _hits = '' %}{% else %}{% set _hits = _hits ~ '' %}{% endif %}
+{% set _type_name = type.type_name|default(type.name|default(_v.type_name|default(''))) %}
+{% set _remarks = (_v.remarks|default(''))|trim %}
+{% set _pic = _v.pic|default(_v.pic_thumb|default('')) %}
+{% set _raw_content = _v.content|default(_v.blurb|default('')) %}
+{% set _content_text = _raw_content|striptags|trim %}
+{% set _class_raw = _v.class|default('') %}
+{% if _class_raw is iterable %}
+  {% set _tags = _class_raw %}
+{% elseif _class_raw != '' %}
+  {% set _tags = _class_raw|split(',') %}
+{% else %}
+  {% set _tags = [] %}
+{% endif %}
+{% set _meta_parts = [] %}
+{% if _type_name != '' %}{% set _meta_parts = _meta_parts|merge([_type_name]) %}{% endif %}
+{% if _year != '' %}{% set _meta_parts = _meta_parts|merge([_year]) %}{% endif %}
+{% if _area != '' %}{% set _meta_parts = _meta_parts|merge([_area]) %}{% endif %}
+{% if _lang != '' %}{% set _meta_parts = _meta_parts|merge([_lang]) %}{% endif %}
+{% if _ep_count > 0 %}{% set _meta_parts = _meta_parts|merge([T.t('watch_eps_full', lang)|replace({'%s': _ep_count ~ ''})]) %}{% elseif _remarks != '' %}{% set _meta_parts = _meta_parts|merge([_remarks]) %}{% endif %}
+{% set _meta_line = _meta_parts|join(' · ') %}
+{% set _actor_show = _actor|replace({',': ' / ', '，': ' / '}) %}
+{% set _actor_dot = _actor|replace({',': '、', '，': '、', ' / ': '、', '/': '、'}) %}
+
+{% set _has_cover = _pic != '' %}
+<section class="k-blurb{% if _has_cover %} k-blurb--cover{% endif %}"
+         data-k-blurb
+         aria-label="{{ T.t('watch_overview', lang) }}"
+         {% if _has_cover %}style="--k-blurb-cover:url('{{ _pic }}')"{% endif %}>
+  <button type="button" class="k-blurb__more" data-k-flip-more aria-label="更多推荐">
+    <span>更多推荐</span>
+    {% include 'lulu/html/widget/icon.twig' with {name:'chevronR', size:11} only %}
+  </button>
+  <div class="k-blurb__top">
+    <button type="button" class="k-blurb__head" data-k-info-open aria-label="{{ T.t('watch_info_open', lang)|replace({'%s': _v.name|default('')}) }}">
+      <span class="k-blurb__title-row">
+        <span class="k-blurb__title">{{ _v.name|default(T.t('watch_detail', lang)) }}</span>
+        {% include 'lulu/html/widget/icon.twig' with {name:'chevronR', size:14} only %}
+        {% if _hits != '' %}
+        <span class="k-blurb__heat" title="{{ T.t('trend_heat', lang) }}">
+          <span class="k-blurb__heat-ico" aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name:'flame', size:10, stroke:2.4} only %}</span>
+          <span class="k-blurb__heat-n">{{ _hits }}</span>
+        </span>
+        {% endif %}
+      </span>
+    </button>
+    {% if _meta_line != '' %}
+    <span class="k-blurb__meta">{{ _meta_line }}</span>
+    {% endif %}
+  </div>
+
+  <div class="k-blurb__actions" role="group" aria-label="快捷入口">
+    <button type="button" class="k-blurb__act" data-k-quick-act="playlist" data-k-open="playlist-picker" data-k-vod-id="{{ _v.id|default(0) }}" data-k-vod-title="{{ _v.name|default('')|e('html_attr') }}" aria-label="{{ T.t('watch_add_pl', lang) }}" title="{{ T.t('watch_add_pl', lang) }}">
+      {% include 'lulu/html/widget/icon.twig' with {name:'listPlus', size:18} only %}
+      <span>片单</span>
+    </button>
+    <button type="button" class="k-blurb__act" data-k-quick-act="source" aria-label="{{ T.t('watch_line', lang) }}" title="换源">
+      {% include 'lulu/html/widget/icon.twig' with {name:'radioTower', size:16} only %}
+      <span>换源</span>
+    </button>
+    <button type="button" class="k-blurb__act" data-k-quick-act="share" data-k-action="share" aria-label="分享" title="分享这个剧">
+      {% include 'lulu/html/widget/icon.twig' with {name:'shareFwd', size:16} only %}
+      <span>分享</span>
+    </button>
+  </div>
+  <button type="button" class="k-blurb__overview" data-k-info-open aria-label="{{ T.t('watch_overview', lang) }}">
+    {% if _dir != '' or _actor != '' %}
+    <span class="k-blurb__line">
+      {%- if _dir != '' -%}{{ T.t('watch_director', lang) }}：{{ _dir }}{%- endif -%}
+      {%- if _dir != '' and _actor != '' %} · {% endif -%}
+      {%- if _actor != '' -%}{{ T.t('watch_lead', lang) }}：{{ _actor_dot }}{%- endif -%}
+    </span>
+    {% endif %}
+    <span class="k-blurb__line">
+      {%- if _content_text != '' -%}
+        {{ T.t('watch_blurb', lang) }}：{{ _content_text }}
+      {%- else -%}
+        {{ T.t('watch_blurb_empty', lang) }}
+      {%- endif -%}
+    </span>
+  </button>
+  <div class="k-blurb__level" title="登录后保存等级与进度" aria-label="播放进度">
+    <span class="k-blurb__level-name">游客账号</span>
+    <span class="k-blurb__level-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span style="width:0%"></span></span>
+    <span class="k-blurb__level-meta">0%</span>
+    <span class="k-blurb__level-track" aria-hidden="true"><span style="width:100%"></span></span>
+  </div>
+</section>
+
+<section class="k-info" id="k-info" data-k-info hidden aria-label="{{ T.t('watch_detail', lang) }}">
+  <div class="k-info__toolbar">
+    <button type="button" class="k-info__back" data-k-info-close>{% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size: 16} only %}{{ T.t('watch_info_back', lang) }}</button>
+    <span class="k-info__toolbar-label">{{ T.t('watch_detail', lang) }}</span>
+  </div>
+  <div class="k-info__body">
+    {% if _pic != '' %}
+    <div class="k-info__poster">
+      <img src="{{ _pic }}" alt="" loading="lazy" decoding="async">
+    </div>
+    {% endif %}
+    <div class="k-info__main">
+      <h2 class="k-info__name">{{ _v.name|default(T.t('watch_detail', lang)) }}</h2>
+      {% if _meta_line != '' %}
+      <p class="k-info__meta">{{ _meta_line }}</p>
+      {% endif %}
+      <dl class="k-info__stats">
+        {% if _hits != '' %}
+        <div class="k-info__stat">
+          <dt>{{ T.t('trend_heat', lang) }}</dt>
+          <dd>{{ _hits }}</dd>
+        </div>
+        {% endif %}
+        {% if _ep_count > 0 %}
+        <div class="k-info__stat">
+          <dt>{{ T.t('watch_episodes', lang) }}</dt>
+          <dd>{{ _ep_count }} {{ T.t('watch_ep', lang) }}</dd>
+        </div>
+        {% endif %}
+        {% if _dir != '' %}
+        <div class="k-info__stat">
+          <dt>{{ T.t('watch_director', lang) }}</dt>
+          <dd title="{{ _dir }}">{{ _dir }}</dd>
+        </div>
+        {% endif %}
+        {% if _actor != '' %}
+        <div class="k-info__stat">
+          <dt>{{ T.t('watch_actor', lang) }}</dt>
+          <dd title="{{ _actor_show }}">{{ _actor_show }}</dd>
+        </div>
+        {% endif %}
+      </dl>
+      {% if _tags|length %}
+      <div class="k-info__tags">
+        {% for tg in _tags %}
+          {% set _tg = tg|trim %}
+          {% if _tg != '' %}<span class="k-info__tag">{{ _tg }}</span>{% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% if _content_text != '' %}
+      <p class="k-info__content">{{ _content_text }}</p>
+      {% else %}
+      <p class="k-info__content k-info__content--empty">{{ T.t('watch_blurb_empty', lang) }}</p>
+      {% endif %}
+    </div>
+  </div>
+</section>

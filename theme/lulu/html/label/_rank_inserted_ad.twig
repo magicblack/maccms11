@@ -1,0 +1,14 @@
+{% set _href = ad.url|default(ad.link|default('')) %}
+{% set _img = ad.image|default(ad.image_mobile|default('')) %}
+{% if _href != '' and _img != '' %}
+{% set _label = ad.text|default(ad.note|default('广告')) %}
+<article class="lulu-rank-adcard lulu-browse__inserted-ad">
+  <a class="lulu-rank-adcard__action" href="{{ _href }}" target="_blank" rel="noopener noreferrer sponsored" data-external-browser-link aria-label="{{ _label }}">
+    <span class="lulu-rank-adcard__media">
+      <img class="lulu-rank-adcard__img" src="{{ _img|img_url }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+      <span class="lulu-rank-adcard__badge">广告</span>
+    </span>
+    <strong class="lulu-rank-adcard__title">{{ _label }}</strong>
+  </a>
+</article>
+{% endif %}

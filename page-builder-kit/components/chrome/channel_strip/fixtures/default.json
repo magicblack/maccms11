@@ -1,0 +1,12 @@
+{
+    "props": {
+        "compact": false,
+        "chip_limit": 11,
+        "show_icons": true,
+        "show_more": true,
+        "show_live": false,
+        "show_gbook": true,
+        "show_map": true
+    },
+    "context": []
+}

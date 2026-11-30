@@ -1,0 +1,404 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+
+{% set nav_active = 'home' %}
+{% set tab_active = 'home' %}
+
+{% set show_topnav = false %}
+
+{% set hide_tabbar = true %}
+{% set hide_double_ads = true %}
+{% set hide_site_ads = true %}
+
+{% set _v = vod|default({}) %}
+{% set _title = _v.name|default('视频播放') %}
+{% set _sub = [_v.year|default(''), _v.area|default('')]|filter(v => v not in ['', 0, '0', null])|join(' · ') %}
+
+{% set _sources = _v.play_sources|default([]) %}
+{% set _cur_sid = player_aaaa.sid|default(1) %}
+{% set _cur_src = _sources|filter(s => s.sid|default(0) == _cur_sid)|first %}
+{% set _eps = _cur_src.urls|default([]) %}
+
+{% block title %}{{ _title }} - {{ site.name }}{% endblock %}
+
+{% block page_css %}
+
+<link rel="stylesheet" href="{{ asset('css/player.css') }}?v=1797308000">
+<link rel="stylesheet" href="{{ asset('css/player-art.css') }}?v=1796503000">
+{% endblock %}
+
+{% block fragment %}
+<div class="k-watch__head">
+    <a class="k-watch__back" href="{{ _v.id|default(0) ? url_vod(_v.id) : '/' }}" data-k-safe-back aria-label="{{ T.t('page_back', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name:'chevronL', size:16} only %}</a>
+    <div class="k-watch__meta">
+        <h1 class="k-watch__title">{{ _title }}</h1>
+        {% if _sub != '' %}<p class="k-watch__sub">{{ _sub }}</p>{% endif %}
+    </div>
+    <div class="k-watch__tools">
+
+        <button type="button" class="k-iconbtn" data-k-toggle="fav" data-k-vod-id="{{ _v.id|default(0) }}" aria-pressed="false" aria-label="{{ T.t('watch_fav', lang) }}" title="{{ T.t('watch_fav', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name:'bookmark', size:15} only %}</button>
+        <button type="button" class="k-iconbtn" data-k-toggle="playlist" data-k-open="playlist-picker" data-k-vod-id="{{ _v.id|default(0) }}" data-k-vod-title="{{ _title|e('html_attr') }}" aria-pressed="false" aria-label="{{ T.t('watch_add_pl', lang) }}" title="{{ T.t('watch_add_pl', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name:'listPlus', size:15} only %}</button>
+        <button type="button" class="k-iconbtn" data-k-theme-toggle aria-label="切换主题">{% include 'kanju/html/widget/icon.twig' with {name:'sun', size:15} %}</button>
+    </div>
+</div>
+
+<div class="k-watch">
+
+    <div class="k-watch__main">
+        {% set _gate = play_gate|default({}) %}
+        {% set _gate_state = _gate.state|default('ok') %}
+        {% set _gate_reason = _gate.reason|default('') %}
+        {% set _show_gate = _gate_state in ['locked', 'closed'] or (_gate_state == 'embed' and _gate_reason != 'trysee') %}
+        {% if _show_gate %}
+        <div class="k-play-gate" data-k-unlock-gate data-k-gate-state="{{ _gate_state|e('html_attr') }}" data-k-gate-reason="{{ _gate_reason|e('html_attr') }}" data-mid="vod" data-dimension="play" data-id="{{ _v.id|default(0) }}" data-sid="{{ _cur_sid }}" data-nid="{{ player_aaaa.nid|default(1) }}" data-k-fail="{{ T.t('unlock_fail', lang)|e('html_attr') }}" data-k-pwd-fail="{{ T.t('gate_password_fail', lang)|e('html_attr') }}">
+            <span class="k-play-gate__icon" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:(_gate_state == 'embed' ? 'key' : 'lock'), size:26} only %}</span>
+            <strong class="k-play-gate__title">
+                {%- if _gate_state == 'closed' or (_gate_state == 'embed' and _gate_reason == 'copyright') -%}
+                    {{ T.t('gate_copyright_title', lang) }}
+                {%- elseif _gate_state == 'embed' and _gate_reason == 'trysee' -%}
+                    {{ T.t('gate_trysee_title', lang) }}
+                {%- elseif _gate_state == 'embed' -%}
+                    {{ T.t('gate_password_title', lang) }}
+                {%- else -%}
+                    {{ T.t('unlock_title', lang) }}
+                {%- endif -%}
+            </strong>
+            <p class="k-play-gate__hint">
+                {%- if _gate_state == 'closed' or (_gate_state == 'embed' and _gate_reason == 'copyright') -%}
+                    {{ T.t('gate_copyright_hint', lang) }}
+                {%- elseif _gate_state == 'embed' and _gate_reason == 'trysee' -%}
+                    {{ T.t('gate_trysee_hint', lang)|replace({'{n}': _gate.trysee|default(0)}) }}
+                {%- elseif _gate_state == 'embed' -%}
+                    {{ T.t('gate_password_hint', lang) }}
+                {%- elseif _gate.points|default(0) > 0 -%}
+                    {{ T.t('unlock_points', lang)|replace({'{n}': _gate.points}) }}
+                {%- else -%}
+                    {{ T.t('card_vip_only', lang) }}
+                {%- endif -%}
+            </p>
+            <div class="k-play-gate__acts">
+                {% if _gate_state == 'embed' and _gate_reason == 'trysee' %}
+                {% elseif _gate_state == 'embed' and _gate_reason in ['detail_password', 'play_password'] %}
+                <form class="k-play-gate__form" data-k-pwd-form>
+                    <input class="k-play-gate__input" type="password" inputmode="numeric" autocomplete="current-password" maxlength="10" data-k-pwd-input aria-label="{{ T.t('gate_password_ph', lang)|e('html_attr') }}" placeholder="{{ T.t('gate_password_ph', lang)|e('html_attr') }}">
+                    <button type="submit" class="k-btn k-btn--primary" data-k-pwd-unlock>{{ T.t('gate_password_unlock', lang) }}</button>
+                </form>
+                {% elseif _gate_state == 'locked' and _gate.points|default(0) > 0 %}
+                <button type="button" class="k-btn k-btn--primary" data-k-unlock>{{ T.t('unlock_buy', lang) }}</button>
+                {% endif %}
+                {% if _gate_state == 'embed' and _gate_reason == 'copyright' and _gate.player_url|default('') != '' %}
+                <a class="k-btn k-btn--primary" href="{{ _gate.player_url }}">{{ T.t('gate_open_player', lang) }}</a>
+                {% elseif _gate_state == 'embed' and _gate_reason == 'trysee' %}
+                {% elseif _gate_state == 'embed' and _gate_reason in ['detail_password', 'play_password'] %}
+                {% elseif _gate_state == 'locked' and pay_enabled|default(true) %}
+                <button type="button" class="k-btn k-btn--primary" data-k-pay-open="points">{{ T.t('unlock_recharge', lang) }}</button>
+                <button type="button" class="k-btn" data-k-pay-open="membership">{{ T.t('unlock_upgrade', lang) }}</button>
+                {% elseif _gate_state == 'locked' and _gate.points|default(0) == 0 %}
+                <a class="k-btn" href="/user/login">{{ T.t('login_required', lang) }}</a>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <section class="k-apt" data-k-artplayer data-k-trysee="{{ _gate_state == 'embed' and _gate_reason == 'trysee' ? _gate.trysee|default(0) : 0 }}"
+                 data-k-player-aaaa='{{ player_aaaa|default({})|json_encode|raw }}'
+                 data-k-danmaku-api="/api/danmaku/dplayer"
+                 data-k-parse-config='{{ player_config|default({})|json_encode|raw }}'
+                 data-k-sources='{{ _sources|json_encode|raw }}'>
+
+            <button type="button" class="k-player__badge k-player__badge--btn" data-k-source aria-label="{{ T.t('watch_line', lang) }}">
+                {{ T.t('watch_hd', lang) }} · {{ T.t('watch_line', lang) }}
+            </button>
+            <div class="k-apt__mount"></div>
+            <noscript><p class="k-apt__fallback">播放器需要启用 JavaScript。</p></noscript>
+
+        </section>
+        {% endif %}
+    </div>
+
+    <aside class="k-aside">
+        <nav class="k-aside__tabs" aria-label="信息栏" data-k-tabs="3">
+            <a href="#k-eps" data-k-eps-tab aria-current="page">{% include 'kanju/html/widget/icon.twig' with {name:'list', size:15} only %} {{ T.t('watch_episodes', lang) }}</a>
+            <a href="#k-talk" data-k-talk-tab>{% include 'kanju/html/widget/icon.twig' with {name:'chat', size:15} only %} <span data-k-talk-badge>{{ T.t('watch_talk', lang) }}(0)</span></a>
+            <a href="#k-fb" data-k-fb-tab>{% include 'kanju/html/widget/icon.twig' with {name:'flag', size:15} only %} {{ T.t('watch_feedback', lang) }}</a>
+        </nav>
+
+        <div class="k-flip" data-k-flip>
+            <div class="k-flip__face k-flip__front" data-k-flip-front>
+                {% include 'kanju/html/widget/vod_aside_info.twig' with {_v: _v, _eps: _eps|default([]), type: type|default({}), lang: lang, suppress_ep_meta: true} only %}
+            </div>
+            <div class="k-flip__face k-flip__back" data-k-flip-back aria-label="{{ T.t('ads_slot', lang) }}">
+                <section class="k-ads" aria-label="{{ T.t('ads_slot', lang) }}">
+                    <div class="k-ads__head">
+                        <button type="button" class="k-ads__back" data-k-flip-back-btn aria-label="返回影片信息">
+                            {% include 'kanju/html/widget/icon.twig' with {name:'chevronL', size:14} only %}
+                            <span>返回</span>
+                        </button>
+                        <strong class="k-ads__title">{{ T.t('ads_slot', lang) }}</strong>
+                        <span class="k-ads__tag">{{ T.t('ads_label', lang) }}</span>
+                    </div>
+                    {#  + #2204：页面缓存不写死推荐 9；广告 SSR + 客户端水合 #}
+                    {% set _ads = ad_slot_rows('banner_swiper') %}
+                    {% if rec_carousel_hydrate|default(false) %}
+                      {% set _slides = [] %}
+                      {% for _ad in _ads %}
+                        {% set _slides = _slides|merge([{kind: 'ad', ad: _ad}]) %}
+                      {% endfor %}
+                    {% else %}
+                      {% set _slides = ad_interleave(banner_vods|default([]), _ads) %}
+                    {% endif %}
+                    {% include 'kanju/html/widget/rec_carousel.twig' with {slides: _slides, lang: lang, variant: 'ads', hydrate_vods: rec_carousel_hydrate|default(false)} only %}
+                </section>
+            </div>
+        </div>
+        {#- 移动端：通用横幅在简介卡与选集之间（勿塞进 .k-flip，会被 12.5rem 裁切） -#}
+        <div class="k-watch-ads-mob">
+            {% include 'kanju/html/widget/theme_ads.twig' with {slot: 'all'} only %}
+        </div>
+
+        {% set _remarks = (_v.remarks|default(''))|trim %}
+        {% set _updated = (_v.updated_at|default(''))|trim %}
+        {% set _ep_total = _eps|length ?: 1 %}
+        {% set _cur_nid = player_aaaa.nid|default(1) %}
+        {% set _sole_ep = _ep_total <= 1 ? ((_eps|first)|default({name: ''})) : null %}
+
+<div class="k-eps{% if _ep_total <= 1 %} k-eps--solo{% endif %}" id="k-eps" data-k-eps-panel data-k-eps-count="{{ _ep_total }}">
+
+            <div class="k-eps__head">
+                <div class="k-eps__head-text">
+                    <div class="k-eps__title">{{ T.t('watch_episodes', lang) }}</div>
+                    <div class="k-eps__current">
+                        {%- if _ep_total <= 1 -%}
+                            {{ T.t('watch_current', lang) }}：{{ (_sole_ep.name|default('')|trim) != '' ? _sole_ep.name : (_remarks != '' ? _remarks : '正片') }}
+                        {%- else -%}
+                            {{ T.t('watch_current', lang) }}：第{{ _cur_nid }}集/共{{ _ep_total }}集
+                        {%- endif -%}
+                    </div>
+                </div>
+                <button type="button" class="k-eps__expand" data-k-eps-expand data-k-label-expand="{{ T.t('watch_expand', lang) }}" data-k-label-collapse="收起选集" aria-label="{{ T.t('watch_expand', lang) }}">
+                    <span data-k-eps-expand-label>{{ T.t('watch_expand', lang) }}</span>
+                    {% include 'kanju/html/widget/icon.twig' with {name:'chevronR', size:16} only %}
+                </button>
+            </div>
+            {% if _remarks != '' or _updated != '' %}
+            <button type="button" class="k-eps__latest" data-k-eps-latest title="最近更新{% if _remarks %} {{ _remarks }}{% endif %}{% if _updated %} · {{ _updated }}{% endif %}">
+                <span class="k-eps__latest-text">最近更新{% if _remarks %} {{ _remarks }}{% endif %}{% if _updated %} · {{ _updated|slice(0, 16) }}{% endif %}</span>
+                {% include 'kanju/html/widget/icon.twig' with {name:'chevronR', size:16} only %}
+            </button>
+            {% endif %}
+            <div class="k-eps__grid" data-k-eps-grid>
+                {% for ep in _eps|default([{nid: player_aaaa.nid|default(1), name: ''}]) %}
+                {% set _nid = ep.nid|default(loop.index) %}
+                {% set _ep_name = (ep.name|default('')|trim) %}
+                {% set _ep_label = _ep_name != '' ? _ep_name : ('第' ~ _nid ~ '集') %}
+                <a class="k-eps__item" href="{{ url_play(_v.id|default(0), _cur_sid, _nid) }}"
+                   title="{{ _ep_label }}"
+                   {% if _nid == player_aaaa.nid|default(1) %}aria-current="page"{% endif %}>
+                    <span class="k-eps__n">{{ _nid }}</span>
+                    <span class="k-eps__label">{{ _ep_label }}</span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% set _cm_verify = comment_config().verify|default(false) %}
+        <section class="k-talk" id="k-talk" data-k-talk-panel hidden
+                 aria-label="{{ T.t('watch_talk', lang) }}"
+                 data-k-cm-mid="1"
+                 data-k-cm-rid="{{ _v.id|default(0) }}"
+                 data-k-cm-verify="{{ _cm_verify ? '1' : '0' }}">
+            <div class="k-talk__list" data-k-cm-list>
+                <div class="k-talk__empty" data-k-cm-empty>
+                    <p class="k-talk__empty-title">还没有公开讨论</p>
+                    <p class="k-talk__empty-desc">写下第一句观后感。</p>
+                </div>
+            </div>
+            <div class="k-talk__composer">
+                <p class="k-talk__reply-hint" data-k-cm-reply-hint hidden></p>
+                <div class="k-talk__input-row">
+
+                    <textarea class="k-talk__input" name="k-cm-text" data-k-cm-input rows="1" placeholder="写一句刚看完的感受" aria-label="评论内容" maxlength="120"></textarea>
+                    <button type="button" class="k-talk__send" data-k-cm-submit aria-label="{{ T.t('watch_send', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name:'send', size:15} only %}</button>
+                </div>
+                {% if _cm_verify %}
+                <div class="k-talk__captcha" data-k-cm-captcha-row>
+                    <img class="k-talk__captcha-img" data-k-cm-captcha-img alt="验证码" width="108" height="40" title="点击刷新">
+                    <input type="hidden" name="captcha_id" data-k-cm-captcha-id value="">
+                    <input class="k-talk__captcha-input" type="text" name="captcha_code" data-k-cm-captcha-code placeholder="验证码" aria-label="验证码" maxlength="8" autocomplete="off" inputmode="latin">
+                </div>
+                {% endif %}
+                <p class="k-talk__hint">友好交流，别剧透太狠</p>
+            </div>
+        </section>
+
+        {% set _fb_verify = gbook_config().verify|default(false) %}
+        <section class="k-fb" id="k-fb" data-k-fb-panel data-k-fb-verify="{{ _fb_verify ? '1' : '0' }}" hidden aria-label="{{ T.t('watch_feedback', lang) }}">
+            <h3 class="k-fb__title">播放体验反馈</h3>
+            <div class="k-field">
+                <span>类型</span>
+                <div class="k-radios">
+                    <label><input type="radio" name="k-fb-type" value="play" checked> 播放问题</label>
+                    <label><input type="radio" name="k-fb-type" value="content"> 内容问题</label>
+                    <label><input type="radio" name="k-fb-type" value="other"> 其他</label>
+                </div>
+            </div>
+            <label class="k-field"><span>描述</span><textarea rows="4" name="k-fb-text" data-k-fb-input maxlength="500" placeholder="请描述遇到的问题"></textarea></label>
+            {% if _fb_verify %}
+            <div class="k-talk__captcha" data-k-fb-captcha-row>
+                <img class="k-talk__captcha-img" data-k-fb-captcha-img alt="验证码" width="108" height="40" title="点击刷新">
+                <input type="hidden" name="captcha_id" data-k-fb-captcha-id value="">
+                <input class="k-talk__captcha-input" type="text" name="captcha_code" data-k-fb-captcha-code placeholder="验证码" aria-label="验证码" maxlength="8" autocomplete="off" inputmode="latin">
+            </div>
+            {% endif %}
+            <div class="k-fb__actions">
+                <button type="button" class="k-btn k-btn--primary k-btn--sm" data-k-local-submit="feedback">提交</button>
+            </div>
+        </section>
+
+        <div class="k-discover" aria-label="{{ T.t('watch_discover', lang) }}">
+            <div class="k-discover__head">
+                <span class="k-discover__icon" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'sparkle', size:16} %}</span>
+                <div>
+                    <div class="k-discover__title">{{ T.t('watch_discover', lang) }}</div>
+                    <p class="k-discover__desc">{{ T.t('watch_discover_d', lang) }}</p>
+                </div>
+            </div>
+
+            <div class="k-discover__grid">
+                {% set _dn = _v.name|default('') %}
+
+                {% if _dn != '' and ai_search_enabled|default(false) %}
+                <a href="/ai-chat?wd={{ _dn|url_encode }}" hx-boost="false" data-k-ai-discover="similar" title="{{ T.t('watch_similar', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name:'film', size:15} only %}<span>{{ T.t('watch_similar', lang) }}</span></a>
+                {% else %}
+                <span class="k-discover__plain">{% include 'kanju/html/widget/icon.twig' with {name:'film', size:15} only %}<span>{{ T.t('watch_similar', lang) }}</span></span>
+                {% endif %}
+
+                {% set _plist = actors|default([]) %}
+                {% if _plist|length %}
+                    {% for a in _plist|slice(0, 3) %}
+                    <a href="{{ url_actor(a.id) }}" title="{{ a.name }}{{ T.t('watch_works', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name:'user', size:15} only %}<span>{{ a.name }}{{ T.t('watch_works', lang) }}</span></a>
+                    {% endfor %}
+                {% else %}
+                    {% set _a1 = (_v.actor|default(''))|split(',')|first|trim %}
+                    {% set _a2 = (_v.actor|default(''))|split(',')|slice(1, 1)|first|default('')|trim %}
+                    {% set _a3 = (_v.actor|default(''))|split(',')|slice(2, 1)|first|default('')|trim %}
+                    {% if _a1 != '' %}
+                    <a href="{{ url_search({actor: _a1}) }}" title="{{ _a1 }}{{ T.t('watch_works', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name:'user', size:15} only %}<span>{{ _a1 }}{{ T.t('watch_works', lang) }}</span></a>
+                    {% if _a2 != '' %}<a href="{{ url_search({actor: _a2}) }}" title="{{ _a2 }}{{ T.t('watch_works', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name:'user', size:15} only %}<span>{{ _a2 }}{{ T.t('watch_works', lang) }}</span></a>{% endif %}
+                    {% if _a3 != '' %}<a href="{{ url_search({actor: _a3}) }}" title="{{ _a3 }}{{ T.t('watch_works', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name:'user', size:15} only %}<span>{{ _a3 }}{{ T.t('watch_works', lang) }}</span></a>{% endif %}
+                    {% else %}
+                    <span class="k-discover__plain">{% include 'kanju/html/widget/icon.twig' with {name:'user', size:15} only %}<span>{{ T.t('watch_by_actor', lang) }}</span></span>
+                    {% endif %}
+                {% endif %}
+
+                {% set _d1 = (_v.director|default(''))|split(',')|first|trim %}
+                {% set _d2 = (_v.director|default(''))|split(',')|slice(1, 1)|first|default('')|trim %}
+                {% if _d1 != '' %}
+                <a href="{{ url_search({director: _d1}) }}" title="{{ _d1 }}导演作品">{% include 'kanju/html/widget/icon.twig' with {name:'wand', size:15} only %}<span>{{ _d1 }}导演作品</span></a>
+                {% if _d2 != '' %}<a href="{{ url_search({director: _d2}) }}" title="{{ _d2 }}导演作品">{% include 'kanju/html/widget/icon.twig' with {name:'wand', size:15} only %}<span>{{ _d2 }}导演作品</span></a>{% endif %}
+                {% else %}
+                <span class="k-discover__plain">{% include 'kanju/html/widget/icon.twig' with {name:'wand', size:15} only %}<span>{{ T.t('watch_by_dir', lang) }}</span></span>
+                {% endif %}
+
+                {% set _tname = type.type_name|default(type.name|default(_v.type_name|default(''))) %}
+                {% set _ten = type.en|default(type.type_en|default(_v.type_en|default(''))) %}
+                {% if _tname != '' %}
+                <a href="{{ _ten != '' ? url_type({en: _ten}) : '/vod' }}" title="{{ _tname }}热播">{% include 'kanju/html/widget/icon.twig' with {name:'flame', size:15} only %}<span>{{ _tname }}热播</span></a>
+                {% endif %}
+
+                {% set _class_raw = _v.classes|default(_v.class|default('')) %}
+                {% if _class_raw is iterable %}
+                    {% set _c1 = _class_raw|first|default('') %}
+                    {% if _c1 is not same as('') %}{% set _c1 = _c1|trim %}{% endif %}
+                    {% set _c2 = _class_raw|slice(1, 1)|first|default('') %}
+                    {% if _c2 is not same as('') %}{% set _c2 = _c2|trim %}{% endif %}
+                    {% set _c3 = _class_raw|slice(2, 1)|first|default('') %}
+                    {% if _c3 is not same as('') %}{% set _c3 = _c3|trim %}{% endif %}
+                {% else %}
+                    {% set _c1 = _class_raw|split(',')|first|trim %}
+                    {% set _c2 = _class_raw|split(',')|slice(1, 1)|first|default('')|trim %}
+                    {% set _c3 = _class_raw|split(',')|slice(2, 1)|first|default('')|trim %}
+                {% endif %}
+                {% if _c1 != '' and _c1 != _tname %}
+                <a href="{{ url_search({wd: _c1}) }}" title="{{ _c1 }}热播">{% include 'kanju/html/widget/icon.twig' with {name:'flame', size:15} only %}<span>{{ _c1 }}热播</span></a>
+                {% endif %}
+                {% if _c2 != '' and _c2 != _tname %}
+                <a href="{{ url_search({wd: _c2}) }}" title="{{ _c2 }}热播">{% include 'kanju/html/widget/icon.twig' with {name:'flame', size:15} only %}<span>{{ _c2 }}热播</span></a>
+                {% endif %}
+                {% if _c3 != '' and _c3 != _tname %}
+                <a href="{{ url_search({wd: _c3}) }}" title="{{ _c3 }}热播">{% include 'kanju/html/widget/icon.twig' with {name:'flame', size:15} only %}<span>{{ _c3 }}热播</span></a>
+                {% endif %}
+                {% if _tname == '' and (_c1 == '' or _c1 == _tname) %}
+                <span class="k-discover__plain">{% include 'kanju/html/widget/icon.twig' with {name:'flame', size:15} only %}<span>{{ T.t('watch_same_genre', lang) }}</span></span>
+                {% endif %}
+
+                {% for r in discover_related|default([])|slice(0, 4) %}
+                <a class="k-discover__related" href="{{ r.href|default(url_play(r.id, 1, 1)) }}" title="{{ r.name }}">{% include 'kanju/html/widget/icon.twig' with {name:'play', size:15} only %}<span>{{ r.name }}</span></a>
+                {% endfor %}
+            </div>
+        </div>
+
+    </aside>
+</div>
+{#- PC：通用横幅撑满播区底部；移动端用 .k-watch-ads-mob -#}
+<div class="k-watch-ads-desk">
+    {% include 'kanju/html/widget/theme_ads.twig' with {slot: 'all'} only %}
+</div>
+
+<div class="k-quick" data-k-quick>
+    <div class="k-quick__backdrop" data-k-quick-close hidden></div>
+    <div class="k-quick__menu" id="k-quick-menu" role="dialog" aria-label="{{ T.t('watch_quick', lang) }}" aria-modal="true" hidden>
+        <header class="k-quick__head">
+            <div class="k-quick__heading">
+                <span class="k-quick__title">{{ T.t('watch_quick', lang) }}</span>
+            </div>
+            <button type="button" class="k-quick__x" data-k-quick-close aria-label="关闭">{% include 'kanju/html/widget/icon.twig' with {name:'chevronD', size:18} only %}</button>
+        </header>
+        <div class="k-quick__body">
+            <div class="k-quick__transport" aria-label="播放控制">
+                <button type="button" class="k-quick__tr" data-k-quick-act="prev" title="上一集">{% include 'kanju/html/widget/icon.twig' with {name:'chevronL', size:16} only %}<span>上一集</span></button>
+                <button type="button" class="k-quick__tr" data-k-quick-act="toggle" title="播放/暂停">{% include 'kanju/html/widget/icon.twig' with {name:'play', size:16} only %}<span data-k-quick-toggle-label>播放</span></button>
+                <button type="button" class="k-quick__tr" data-k-quick-act="next" title="下一集">{% include 'kanju/html/widget/icon.twig' with {name:'skipFwd', size:16} only %}<span>下一集</span></button>
+                <button type="button" class="k-quick__tr" data-k-quick-act="fwd30" title="+30 秒">{% include 'kanju/html/widget/icon.twig' with {name:'skipFwd', size:16} only %}<span>+30 秒</span></button>
+                <button type="button" class="k-quick__tr" data-k-quick-act="skip-intro" title="跳过片头">{% include 'kanju/html/widget/icon.twig' with {name:'skipFwd', size:16} only %}<span>跳过片头</span></button>
+            </div>
+            <div class="k-quick__status" aria-live="polite"><span class="k-quick__dot" aria-hidden="true"></span><span data-k-quick-status>播放助手已就绪</span></div>
+            <div class="k-quick__actions">
+                <button type="button" class="k-quick__act" data-k-quick-act="playlist" data-k-open="playlist-picker" data-k-vod-id="{{ _v.id|default(0) }}" data-k-vod-title="{{ _title|e('html_attr') }}">
+                    {% include 'kanju/html/widget/icon.twig' with {name:'listPlus', size:16} only %}
+                    <span class="k-quick__act-text"><strong>加入片单</strong><em>添加到我的片单</em></span>
+                </button>
+                <button type="button" class="k-quick__act" data-k-quick-act="fav" data-k-toggle="fav" data-k-vod-id="{{ _v.id|default(0) }}">
+                    {% include 'kanju/html/widget/icon.twig' with {name:'bookmark', size:16} only %}
+                    <span class="k-quick__act-text"><strong>收藏</strong><em>加入我的收藏</em></span>
+                </button>
+                <button type="button" class="k-quick__act" data-k-quick-act="episodes">
+                    {% include 'kanju/html/widget/icon.twig' with {name:'list', size:16} only %}
+                    <span class="k-quick__act-text"><strong>选集</strong><em>打开选集面板</em></span>
+                </button>
+                <button type="button" class="k-quick__act" data-k-quick-act="source">
+                    {% include 'kanju/html/widget/icon.twig' with {name:'radioTower', size:16} only %}
+                    <span class="k-quick__act-text"><strong>换源</strong><em>切换播放线路</em></span>
+                </button>
+                <a class="k-quick__act" href="/download" data-k-quick-act="download">
+                    {% include 'kanju/html/widget/icon.twig' with {name:'download', size:16} only %}
+                    <span class="k-quick__act-text"><strong>下载</strong><em>下载 APP 后可缓存</em></span>
+                </a>
+                <button type="button" class="k-quick__act" data-k-quick-act="share" data-k-action="share">
+                    {% include 'kanju/html/widget/icon.twig' with {name:'share', size:16} only %}
+                    <span class="k-quick__act-text"><strong>分享</strong><em>分享这个剧</em></span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <button type="button" class="k-fab" data-k-quick-open aria-expanded="false" aria-controls="k-quick-menu" aria-label="{{ T.t('watch_quick', lang) }}" title="{{ T.t('watch_quick', lang) }}">
+        {% include 'kanju/html/widget/icon.twig' with {name:'slidersH', size:18} only %}
+        <span>{{ T.t('watch_quick', lang) }}</span>
+    </button>
+</div>
+
+{% if not htmx_request %}
+<script src="{{ asset('js/vendor/hls.min.js') }}" defer></script>
+<script src="{{ asset('js/vendor/artplayer.js') }}" defer></script>
+<script src="{{ asset('js/vendor/artplayer-plugin-danmuku.js') }}" defer></script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{
+  "title": "Comentarios de la búsqueda con IA",
+  "kind": "Tipo",
+  "rating": "Valoración",
+  "feedback": "Valoración",
+  "bugReport": "Reporte de error",
+  "up": "Útil",
+  "down": "No útil",
+  "reason": "Motivo",
+  "answer": "Respuesta",
+  "detail": "Detalles",
+  "user": "Miembro",
+  "guest": "Invitado",
+  "responseId": "ID de respuesta",
+  "updatedAt": "Actualizado",
+  "totalCount": "{n} en total"
+}

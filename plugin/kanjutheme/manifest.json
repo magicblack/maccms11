@@ -1,0 +1,26 @@
+{
+  "slug": "kanjutheme",
+  "name": "Kanju 主题配套路由",
+  "version": "1.0.0",
+  "author": "maccmsAI",
+  "migrations": [
+    "migrations/20261011223001_create_plugin_kanjutheme_playlist_table.php",
+    "migrations/20261011223002_create_plugin_kanjutheme_playlist_item_table.php",
+    "migrations/20261011223003_create_plugin_kanjutheme_ai_session_table.php",
+    "migrations/20261011223004_create_plugin_kanjutheme_ai_message_table.php",
+    "migrations/20261120120000_add_kind_to_plugin_kanjutheme_playlist.php",
+    "migrations/20261124217301_create_plugin_kanjutheme_playlist_favorite_table.php"
+  ],
+  "files": [
+    "KanjuThemePlugin.php",
+    "controller/",
+    "migrations/",
+    "migrations/20261011223001_create_plugin_kanjutheme_playlist_table.php",
+    "migrations/20261011223002_create_plugin_kanjutheme_playlist_item_table.php",
+    "migrations/20261011223003_create_plugin_kanjutheme_ai_session_table.php",
+    "migrations/20261011223004_create_plugin_kanjutheme_ai_message_table.php",
+    "migrations/20261120120000_add_kind_to_plugin_kanjutheme_playlist.php",
+    "migrations/20261124217301_create_plugin_kanjutheme_playlist_favorite_table.php",
+    "manifest.json"
+  ]
+}

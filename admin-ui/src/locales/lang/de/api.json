@@ -1,0 +1,394 @@
+{
+  "actor": {
+    "female": "Weiblich",
+    "male": "Männlich"
+  },
+  "admin": {
+    "passwordRule": "8–72 Zeichen, mit Buchstaben und Ziffern"
+  },
+  "annex": {
+    "refNo": "Nicht referenziert",
+    "refYes": "Referenziert"
+  },
+  "art": {
+    "author": "Autor",
+    "from": "Quelle"
+  },
+  "card": {
+    "csv": "CSV (direkter Download)",
+    "json": "JSON (im Dialog anzeigen)",
+    "latest": "Neueste",
+    "letter": "Nur Buchstaben",
+    "mixed": "Buchstaben + Ziffern",
+    "month": "Dieser Monat",
+    "number": "Nur Ziffern",
+    "today": "Heute",
+    "week": "Diese Woche"
+  },
+  "cash": {
+    "paid": "Ausgezahlt"
+  },
+  "cj": {
+    "fetchQueued": "{n} Abrufaufträge eingereiht. Aktualisieren Sie nach dem Lauf des Queue-Workers die Veröffentlichungsseite, um den Fortschritt zu sehen.",
+    "missingNode": "Knoten-ID fehlt",
+    "noPending": "Es gibt keine zwischengespeicherten Zeilen, deren Inhalt noch abgerufen werden muss.",
+    "nothingToPublish": "Nichts zu veröffentlichen",
+    "publishQueued": "{n} Veröffentlichungsaufträge eingereiht",
+    "urlList": "Inhalt ausstehend"
+  },
+  "collect": {
+    "addOnly": "Nur neue",
+    "both": "Neu + aktualisiert",
+    "followGlobal": "Globale Einstellung",
+    "noFilter": "Kein Filter",
+    "updateOnly": "Nur aktualisieren"
+  },
+  "common": {
+    "audit": {
+      "done": "Geprüft",
+      "pending": "Ungeprüft",
+      "rejected": "Abgelehnt",
+      "waiting": "Prüfung ausstehend"
+    },
+    "batch": {
+      "matchedUpdated": "{matched} gefunden, {updated} aktualisiert",
+      "skipped": ", {skipped} übersprungen"
+    },
+    "err": {
+      "deleteFailed": "Löschen fehlgeschlagen",
+      "deleteFailedN": "{n} Einträge konnten nicht gelöscht werden: {reason}",
+      "fieldUnsupported": "v11 unterstützt das Ändern dieses Felds noch nicht",
+      "notInt": "{label} muss eine ganze Zahl sein",
+      "requestFailed": "Anfrage fehlgeschlagen, bitte später erneut versuchen",
+      "setFailed": "Einstellen fehlgeschlagen"
+    },
+    "field": {
+      "actor": "Besetzung",
+      "blurb": "Kurzbeschreibung",
+      "content": "Inhalt",
+      "en": "Englischer Name",
+      "name": "Bezeichnung",
+      "remarks": "Anmerkung",
+      "sub": "Untertitel"
+    },
+    "job": {
+      "done": "Abgeschlossen",
+      "failed": "Fehlgeschlagen",
+      "queued": "In Warteschlange",
+      "running": "Läuft"
+    },
+    "level": {
+      "n": "Empfehlung {n}",
+      "select": "Empfehlungsstufe wählen",
+      "slide": "Empfehlung 9 – Diashow"
+    },
+    "lock": {
+      "locked": "Gesperrt",
+      "unlocked": "Entsperrt"
+    },
+    "mod": {
+      "actor": "Schauspieler",
+      "all": "Alle Module",
+      "art": "Artikel",
+      "manga": "Comics",
+      "n": "Modul {mid}",
+      "role": "Rollen",
+      "topic": "Themen",
+      "vod": "Videos",
+      "website": "Webseiten"
+    },
+    "pic": {
+      "noCover": "Kein Cover",
+      "none": "Kein Bild",
+      "remote": "Externes Bild",
+      "remoteCover": "Externes Cover",
+      "syncFailed": "Synchronisierung fehlgeschlagen"
+    },
+    "report": {
+      "no": "Nicht gemeldet",
+      "yes": "Gemeldet"
+    },
+    "secretTip": "Wird nach dem Setzen als Sternchen angezeigt; unverändert speichern behält den Wert",
+    "sentOk": "Erfolgreich gesendet",
+    "sort": {
+      "hits": "Gesamtpopularität",
+      "hitsDay": "Tägliche Popularität",
+      "hitsMonth": "Monatliche Popularität",
+      "hitsWeek": "Wöchentliche Popularität",
+      "time": "Aktualisierungszeit"
+    },
+    "status": {
+      "disabled": "Deaktiviert",
+      "enabled": "Aktiviert",
+      "none": "Keiner",
+      "normal": "Aktiv",
+      "off": "Aus",
+      "on": "Ein",
+      "stopped": "Pausiert"
+    }
+  },
+  "config": {
+    "adminAssistant": "Einstellungen des Admin-Assistenten",
+    "aiCover": "Einstellungen für KI-Cover",
+    "aiSearch": "Einstellungen der KI-Suche",
+    "aiSeo": "Einstellungen für KI-SEO",
+    "meili": "Meilisearch-Einstellungen",
+    "system": "Website-Parameter",
+    "themeAi": "KI-Einstellungen für Themes",
+    "userAccess": "Einstellungen der Zugriffsrisikokontrolle"
+  },
+  "coupon": {
+    "active": "Nicht abgelaufen",
+    "amount": "Betragsrabatt",
+    "discount": "Prozentrabatt",
+    "expired": "Abgelaufen",
+    "scopeAll": "Für alle Käufe",
+    "scopeRecharge": "Für Aufladungen",
+    "scopeVip": "VIP-Upgrade",
+    "yuan": "{amount} Yuan",
+    "zhe": "{off} % Rabatt"
+  },
+  "danmaku": {
+    "bottom": "Unten",
+    "scroll": "Laufend",
+    "top": "Oben"
+  },
+  "dataReplace": {
+    "contains": "Enthält",
+    "exact": "Exakte Übereinstimmung",
+    "image": "Bild",
+    "jumpUrl": "Weiterleitungs-URL",
+    "link": "Partnerlinks",
+    "pic": "Titelbild",
+    "picOriginal": "Originalbild",
+    "picSlide": "Diashow-Bild",
+    "picThumb": "Miniaturbild",
+    "replaced": "Ersetzt",
+    "skipped": "Übersprungen",
+    "url": "Link-Adresse",
+    "vodDown": "Video-Download-URLs",
+    "vodPlay": "Video-Wiedergabe-URLs",
+    "website": "URL-Verzeichnis"
+  },
+  "database": {
+    "analyze": "Analysieren",
+    "backup": "Sicherung",
+    "optimize": "Optimieren",
+    "restore": "Wiederherstellung"
+  },
+  "feed": {
+    "chat": "Unterhaltung",
+    "comment": "Kommentar",
+    "danmaku": "Laufkommentar",
+    "fav": "Favorit",
+    "follow": "Folgen",
+    "reply": "Antwort",
+    "share": "Teilen"
+  },
+  "gbook": {
+    "message": "Nachricht",
+    "replied": "Beantwortet",
+    "report": "Meldung",
+    "unreplied": "Unbeantwortet"
+  },
+  "link": {
+    "text": "Textlink",
+    "image": "Bildlink"
+  },
+  "mail": {
+    "clientError": "Client-Fehler (Konto, Absenderadresse usw.)",
+    "connectionFailed": "Keine Verbindung möglich",
+    "findPass": "Passwort-Wiederherstellung",
+    "hostBlocked": "Host durch die SSRF-Prüfung blockiert (private oder Loopback-Adresse)",
+    "notConfigured": "E-Mail ist deaktiviert (Treiber „Keiner“)",
+    "pendingOrFailed": "Ausstehend/fehlgeschlagen",
+    "register": "Registrierung",
+    "secureAuto": "Automatisch (STARTTLS, wenn der Server es unterstützt)",
+    "securePlain": "Klartext (keine Verschlüsselung)",
+    "secureSsl": "SSL (implizites TLS)",
+    "sent": "Gesendet",
+    "serverError": "Serverfehler",
+    "testEnvBlocked": "In der Testumgebung ist echter Versand gesperrt",
+    "timeout": "Zeitüberschreitung der Verbindung",
+    "typeMail": "E-Mail",
+    "typeSms": "SMS"
+  },
+  "mall": {
+    "assign": "Kartennummern angeben",
+    "canceled": "Storniert",
+    "generate": "Neue Karten erzeugen",
+    "offline": "Nicht gelistet",
+    "online": "Gelistet",
+    "pending": "Auslieferung ausstehend",
+    "typeCard": "Aufladekarte",
+    "typeEntity": "Physisch / Sonstiges",
+    "typeQuota": "Download-Kontingent",
+    "typeVip": "Virtuelle Ware (Mitgliedergruppe)"
+  },
+  "openapp": {
+    "ingest": "Inhalt schreiben",
+    "read": "Inhalt lesen"
+  },
+  "options": {
+    "actorArea": "Schauspieler-Regionen",
+    "artClass": "Erweiterte Artikelkategorien",
+    "vodArea": "Video-Regionen",
+    "vodClass": "Erweiterte Videokategorien",
+    "vodLang": "Video-Sprachen",
+    "vodState": "Video-Ressourcentypen",
+    "vodVersion": "Video-Versionen",
+    "vodWeekday": "Video-Erscheinungstage",
+    "vodYear": "Video-Jahrgänge"
+  },
+  "pageCache": {
+    "ttlCategory": "Gültigkeit der Kategorieseiten",
+    "ttlDetail": "Gültigkeit der Detailseiten",
+    "ttlHome": "Gültigkeit der Startseite"
+  },
+  "schedules": {
+    "dailyAt": "Täglich um {time}",
+    "everyTick": "Bei jedem Durchlauf",
+    "everyTickSec": "Bei jedem Durchlauf (etwa alle {sec} Sekunden)",
+    "hourly": "Stündlich",
+    "hourlyAt": "Stündlich zur Minute {m}",
+    "success": "Erfolgreich"
+  },
+  "seckill": {
+    "day": "Tag",
+    "month": "Monat",
+    "week": "Woche",
+    "year": "Jahr"
+  },
+  "seoPush": {
+    "all": "Alle",
+    "badUrl": "Ungültige Inhalts-URL, bitte eine vollständige http(s)-Adresse eingeben",
+    "createFailed": "Anlegen fehlgeschlagen",
+    "done": "Übermittelt",
+    "failed": "Übermittlung fehlgeschlagen",
+    "forbidden": "Dieses Konto darf keine Übermittlungen senden",
+    "quotaExceeded": "Das heutige Übermittlungskontingent ist aufgebraucht, bitte morgen erneut versuchen",
+    "reason": {
+      "blocked": "Zugriff auf die Zieladresse ist nicht erlaubt",
+      "clientError": "Der Zielendpunkt hat die Übermittlung abgewiesen, bitte Zugangsdaten prüfen",
+      "connectionFailed": "Keine Verbindung zum Zielendpunkt",
+      "invalidResponse": "Die Antwort des Zielendpunkts ist nicht lesbar",
+      "notAccepted": "Der Zielendpunkt hat die Übermittlung nicht angenommen",
+      "rejected": "Vom Zielendpunkt abgelehnt: {detail}",
+      "serverError": "Der Zielendpunkt ist vorübergehend nicht verfügbar",
+      "timeout": "Zeitüberschreitung beim Zielendpunkt"
+    }
+  },
+  "signMilestone": {
+    "notFound": "Kein zu aktualisierender Meilenstein gefunden"
+  },
+  "sitemap": {
+    "chunkByteLimit": "Byte-Grenze pro Sitemap-Teil",
+    "chunkUrlLimit": "URL-Grenze pro Sitemap-Teil"
+  },
+  "smsConfig": {
+    "aliyun": "Alibaba-Cloud",
+    "appId": "App-ID",
+    "clientError": "Der Anbieter hat den Versand abgelehnt, bitte Zugangsdaten, Vorlagennummer und Telefonnummer prüfen",
+    "connectionFailed": "Keine Verbindung zum Anbieter",
+    "driver": "Anbieter",
+    "driverInvalid": "Die aktuelle Anbietereinstellung ist ungültig, bitte erneut auswählen und speichern",
+    "forbidden": "Dieses Konto darf diese Aktion nicht ausführen",
+    "hostBlocked": "Zugriff auf die Anbieteradresse ist nicht erlaubt",
+    "hourlyLimit": "Stündliches Sendelimit für die gesamte Website",
+    "maxAttempts": "Max. Versuche",
+    "notConfigured": "SMS ist deaktiviert (Anbieter „Keiner“)",
+    "rateMax": "Sendelimit für Codes (Anzahl)",
+    "rateWindow": "Zeitfenster für das Code-Limit (Sekunden)",
+    "serverError": "Der Anbieter ist vorübergehend nicht verfügbar",
+    "signName": "SMS-Signatur",
+    "tencent": "Tencent-Cloud",
+    "testFailed": "Test fehlgeschlagen",
+    "timeout": "Zeitüberschreitung beim Anbieter",
+    "tooFrequent": "Zu viele Tests, bitte später erneut versuchen",
+    "tplBind": "Vorlagennummer für Verknüpfung",
+    "tplFindPass": "Vorlagennummer für Passwort-Wiederherstellung",
+    "tplRegister": "Vorlagennummer für Registrierung",
+    "ttl": "Gültigkeit des Codes (Sekunden)"
+  },
+  "task": {
+    "claimed": "Abgeholt",
+    "daily": "Tägliche Aufgabe",
+    "doing": "In Bearbeitung",
+    "notFound": "Keine zu aktualisierende Aufgabe gefunden",
+    "novice": "Einsteigeraufgabe"
+  },
+  "urlRule": {
+    "actor": "Schauspielerdetails",
+    "art": "Artikeldetails",
+    "down": "Download-Seite",
+    "live": "Livestream-Details",
+    "manga": "Comicdetails",
+    "mangaChapter": "Comic-Kapitel",
+    "play": "Wiedergabeseite",
+    "role": "Rollendetails",
+    "topic": "Themendetails",
+    "type": "Kategorieseite",
+    "vod": "Videodetails",
+    "website": "Webseitendetails"
+  },
+  "user": {
+    "banned": "Gesperrt",
+    "pending": "Aktivierung ausstehend"
+  },
+  "vod": {
+    "batchPlayerFlag": "Player-Kennung",
+    "batchPlayerServer": "Wiedergabe-Servergruppe",
+    "copyrightOff": "Urheberrechtsbehandlung aus",
+    "copyrightOn": "Urheberrechtsbehandlung ein",
+    "director": "Regie",
+    "draft": "Entwurf",
+    "finished": "Abgeschlossen",
+    "hasRole": "Mit Rollen",
+    "nameRequired": "Bitte einen Namen eingeben",
+    "popularityInvalid": "Der Popularitätswert muss eine ganze Dezimalzahl von 0 bis {max} sein (keine führenden Nullen, Vorzeichen, Dezimalpunkt, Hexadezimal- oder Exponentialschreibweise).",
+    "noRole": "Ohne Rollen",
+    "ongoing": "Laufend",
+    "purged": "{matched} gefunden, {updated} endgültig gelöscht",
+    "scheduled": "Geplant",
+    "trashed": "{matched} gefunden, {updated} in den Papierkorb verschoben",
+    "unknown": "Unbekannt"
+  },
+  "vodAuditRule": {
+    "autoPass": "Automatisch freigeben",
+    "autoReject": "Automatisch ablehnen",
+    "picEmpty": "Kein Titelbild",
+    "picInvalid": "Ungültiges Titelbild",
+    "titleKeyword": "Titel-Stichwort",
+    "toReview": "Zur Prüfung"
+  },
+  "vodConfig": {
+    "importEmpty": "Nichts zu importieren",
+    "importOk": "Erfolgreich importiert"
+  },
+  "vodplayfail": {
+    "handled": "Erledigt",
+    "unhandled": "Offen"
+  },
+  "webpush": {
+    "batchSize": "Abos pro Durchgang",
+    "enabled": "Hauptschalter für Push",
+    "enabledTip": "Aus: Die Website nimmt keine Abos an und versendet keine Pushs (wie v10 push.enable); ein: zusätzlich ist ein öffentlicher Schlüssel nötig",
+    "privateKey": "Privater VAPID-Schlüssel",
+    "privateKeyTip": "Der PEM-Schlüssel als einzeiliges base64; nach dem Setzen als Sternchen angezeigt, unverändert speichern behält den Wert",
+    "publicKey": "Öffentlicher VAPID-Schlüssel",
+    "publicKeyTip": "base64url-Kodierung des rohen EC-Punkts (65 Byte)",
+    "queued": "Wartet auf Push",
+    "rateLimit": "Abo-Ratenlimit (Sekunden)",
+    "rateLimitTip": "Jede IP darf innerhalb dieser Sekunden nur einmal abonnieren; 0 = kein Limit",
+    "running": "Wird gesendet",
+    "stuckTimeout": "Schwelle zum Zurücksetzen hängender Aufträge (Sekunden)",
+    "subject": "Kontakt-E-Mail / Website",
+    "subjectTip": "Der VAPID-Claim „sub“, z. B. mailto:admin{'@'}example.com"
+  },
+  "website": {
+    "dedupUnsupported": "v11 unterstützt das Entfernen doppelter Webseiten im Stapel noch nicht, bitte das v10-Backend oder eine spätere Version verwenden",
+    "deleted": "{n} gelöscht",
+    "noField": "Bitte mindestens ein Feld für die Stapelbearbeitung auswählen",
+    "updated": "{n} aktualisiert"
+  }
+}

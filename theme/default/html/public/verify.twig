@@ -1,0 +1,84 @@
+{% extends 'default/html/layout/base.twig' %}
+{# ：「先验证后使用」插页（v10 `Base::check_show()`/`check_search()` 渲染 `public/verify`）。
+   验证通过后把 `POST /api/verify/check` 签发的通行令牌写进 Cookie `{{ verify.cookie }}`，刷新当前地址。 #}
+
+{% block title %}{{ theme_lang('title_verify', '安全验证') }} - {{ site.name }}{% endblock %}
+{# 文案走主题自带的 data-lang 语言包（public/theme/default/asset/language/strings_*.properties，键均已存在）。 #}
+
+{% block meta %}
+<meta name="robots" content="noindex,nofollow">
+{% endblock %}
+
+{% block page_css %}
+<style>
+#verify_page{max-width:480px;margin:120px auto 80px;padding:32px 24px;background:#fff;border-radius:8px;box-shadow:0 2px 15px rgba(0,0,0,.08);text-align:center}
+#verify_page .msg_jump_tit{font-size:20px;color:#333;margin-bottom:12px}
+#verify_page .text{color:#666;margin-bottom:20px}
+#verify_page .mac_input{border:1px solid #ddd;border-radius:4px;padding:0 10px;margin:0 8px}
+#verify_page .mac_btn{height:38px;padding:0 18px;border:0;border-radius:4px;background:var(--tpl-accent,#3cb371);color:#fff;cursor:pointer;vertical-align:middle}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="mac_msg_jump pannel" id="verify_page" data-verify-type="{{ verify.type }}" data-verify-cookie="{{ verify.cookie }}">
+    <div class="msg_jump_tit" data-lang="string_safe_verify"><span data-lang="string_safe_verify">安全验证</span></div>
+    <div class="text" data-lang="string_safe_verify_sub"><span data-lang="string_safe_verify_sub">请输入下方验证码后继续访问</span></div>
+    <form id="verify_form" class="mac_verify_form" action="" onsubmit="return false">
+      <img id="verify_img" class="mac_verify_img" alt="验证码" data-alt="user_yanzhengma" title="看不清楚? 换一张！" data-title="string_pinglun_kan" style="cursor:pointer;height:38px;vertical-align:middle">
+      <input type="text" id="verify_code" name="verify" class="mac_input" maxlength="10" autocomplete="off" placeholder="请输入您的验证码" data-placeholder="user_place_yanzm" style="width:140px;height:36px;vertical-align:middle">
+      <button type="submit" id="verify_submit" class="mac_btn" data-lang="string_tj">提交</button>
+      <div id="verify_tip" class="mac_verify_tip" style="color:#e33;margin-top:8px;display:none"></div>
+    </form>
+  </div>
+</div>
+<script>
+(function () {
+  var box = document.getElementById('verify_page');
+  var img = document.getElementById('verify_img');
+  var tip = document.getElementById('verify_tip');
+  var path = window.macPath || String;
+  function t(key, fallback) {
+    var map = window.jQuery && jQuery.i18n && jQuery.i18n.map ? jQuery.i18n.map : null;
+    return map && map[key] ? map[key] : fallback;
+  }
+  function refresh() {
+    window.fetch(path('/api/captcha'), {credentials: 'same-origin', headers: {'Accept': 'application/json'}})
+      .then(function (r) { return r.json(); })
+      .then(function (body) {
+        var d = body && body.status === 'ok' ? body.data : null;
+        img.src = d && d.image ? d.image : '';
+        img.setAttribute('data-captcha-id', d && d.captcha_id ? d.captcha_id : '');
+      })
+      .catch(function () {});
+  }
+  function fail(msg) {
+    tip.textContent = msg;
+    tip.style.display = 'block';
+    document.getElementById('verify_code').value = '';
+    refresh();
+  }
+  img.addEventListener('click', refresh);
+  document.getElementById('verify_form').addEventListener('submit', function () {
+    var code = document.getElementById('verify_code').value.replace(/^\s+|\s+$/g, '');
+    if (!code) { fail(t('verify_empty', '请输入验证码')); return; }
+    window.fetch(path('/api/verify/check'), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+      body: JSON.stringify({type: box.getAttribute('data-verify-type'), captcha_id: img.getAttribute('data-captcha-id') || '', captcha_code: code})
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (body) {
+        if (!body || body.status !== 'ok' || !body.data || !body.data.token) { fail(t('verify_err', '验证码错误')); return; }
+        document.cookie = box.getAttribute('data-verify-cookie') + '=' + encodeURIComponent(body.data.token)
+          + '; path=/; max-age=' + (parseInt(body.data.expires_in, 10) || 0) + '; SameSite=Lax'
+          + (location.protocol === 'https:' ? '; Secure' : '');
+        location.reload();
+      })
+      .catch(function () { fail(t('verify_fail', '验证失败，请重试')); });
+  });
+  refresh();
+})();
+</script>
+{% endblock %}

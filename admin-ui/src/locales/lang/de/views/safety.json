@@ -1,0 +1,237 @@
+{
+  "title": "Sicherheitsprüfung",
+  "tabCheckup": "Sicherheits-Check",
+  "tabFile": "Dateiintegrität",
+  "tabData": "Schadcode-Suche",
+  "refresh": "Erneut prüfen",
+  "summary": "{total} Punkte · {risk} kritisch · {warn} Hinweise · {ok} unauffällig",
+  "columnLevel": "Stufe",
+  "columnItem": "Prüfpunkt",
+  "columnValue": "Aktueller Wert",
+  "columnAction": "Aktion",
+  "level": {
+    "ok": "Unauffällig",
+    "warn": "Hinweis",
+    "risk": "Kritisch"
+  },
+  "secret": {
+    "empty": "Nicht gesetzt",
+    "placeholder": "Noch Platzhalter",
+    "set": "Gesetzt"
+  },
+  "yes": "Ja",
+  "no": "Nein",
+  "unset": "Nicht konfiguriert",
+  "fix": "Korrigieren",
+  "fixed": "Korrigiert",
+  "fixFailed": "Korrektur fehlgeschlagen",
+  "fixAllRecommended": "Alle empfohlenen beheben",
+  "enableAllSecurity": "Alle Sicherheitsoptionen aktivieren",
+  "fixAllRecommendedConfirm": "Alle automatischen Korrekturen für nicht bestandene Prüfungen ausführen. Fortfahren?",
+  "enableAllSecurityConfirm": "Admin-Audit, API- und Seiten-Scraping-Limits sowie Basis-Sicherheitsheader einschalten; leeren Audit-Schlüssel erzeugen. Fortfahren?",
+  "batchFixed": "{n} Einstellung(en) korrigiert",
+  "batchNothing": "Nichts zu beheben",
+  "scan": "Jetzt prüfen",
+  "scanning": "Prüfung läuft…",
+  "scanStarted": "Prüfung gestartet",
+  "scanFailed": "Prüfung fehlgeschlagen",
+  "baseline": "Basismanifest",
+  "baselineReady": "Erstellt",
+  "baselineMissing": "Noch nicht erstellt",
+  "baselineMissingHint": "Noch kein Basis-Manifest. Mit dem Release-Skript bereitgestellte Sites bringen eines mit; bei manueller Bereitstellung im Codeverzeichnis php think integrity:manifest --bundle ausführen.",
+  "manifestFiles": "Dateien im Manifest",
+  "scannedFiles": "Geprüft",
+  "modifiedCount": "Verändert",
+  "missingCount": "Fehlend",
+  "extraCount": "Zusätzlich",
+  "finishedAt": "Fertig um",
+  "neverScannedHint": "Noch keine Prüfung. Klicken Sie auf „Jetzt prüfen“.",
+  "failedHint": "Die letzte Prüfung ist fehlgeschlagen; ein neuer Lauf ist möglich.",
+  "diffKind": "Typ",
+  "diffPath": "Datei",
+  "diff": {
+    "modified": "Verändert",
+    "missing": "Fehlend",
+    "extra": "Zusätzlich"
+  },
+  "noDiff": "Keine Abweichungen gefunden",
+  "status": {
+    "never_scanned": "Noch nicht geprüft",
+    "queued": "In Warteschlange",
+    "running": "Prüfung läuft",
+    "done": "Abgeschlossen",
+    "failed": "Fehlgeschlagen"
+  },
+  "alreadyOn": "Bereits aktiv",
+  "malware": {
+    "scan": "Scan starten",
+    "scanning": "Scan läuft…",
+    "scanStarted": "Scan gestartet",
+    "scanFailed": "Scan konnte nicht gestartet werden",
+    "scanRunning": "Ein Scan läuft bereits, bitte später erneut versuchen",
+    "scanResultTitle": "Letzter Scan",
+    "hitCount": "Treffer",
+    "computing": "Wird gezählt",
+    "truncated": "Einige Tabellen haben das Zeilenlimit erreicht; das Ergebnis kann unvollständig sein",
+    "startedAt": "Begonnen",
+    "finishedAt": "Beendet",
+    "noScan": "Noch kein Scan – oben starten.",
+    "noHit": "Keine verdächtigen Inhalte gefunden",
+    "hitTable": "Treffer",
+    "hitTableId": "ID",
+    "hitTableName": "Tabelle",
+    "hitColumn": "Feld",
+    "hitRow": "Zeile",
+    "hitPattern": "Muster",
+    "hitPreview": "Inhaltsvorschau",
+    "pattern": {
+      "script_tag": "Skript-Tag",
+      "iframe_tag": "Inline-Frame",
+      "tp_php_block": "Template-Codeblock",
+      "tp_expr": "Template-Ausdruck"
+    },
+    "clean": "Treffer bereinigen",
+    "cleaning": "Bereinigung läuft…",
+    "cleanConfirm": "Die Treffer dieses Scans werden anhand bekannter Muster entfernt. Die Originalwerte werden für ein Rollback gespeichert. Fortfahren?",
+    "cleanStarted": "Bereinigung gestartet",
+    "cleanFailed": "Bereinigung konnte nicht gestartet werden",
+    "cleanStale": "Die Scanergebnisse haben sich geändert – bitte erneut scannen",
+    "cleanResultTitle": "Letzte Bereinigung",
+    "cleanedCount": "Bereinigt",
+    "skippedCount": "Übersprungen",
+    "unresolvedCount": "Weiterhin betroffen",
+    "skippedHint": "Der Inhalt wurde nach dem Scan geändert und passt nicht mehr – es wurde nichts verändert.",
+    "unresolvedHint": "Konnte mit bekannten Mustern nicht vollständig entfernt werden; manuelle Prüfung nötig.",
+    "cleanRowTable": "Details",
+    "cleanRowOutcome": "Ergebnis",
+    "cleanRowBefore": "Vorher",
+    "outcome": {
+      "cleaned": "Bereinigt",
+      "unresolved": "Manuell prüfen"
+    },
+    "failed": "Fehlgeschlagen",
+    "errorDetail": "Grund",
+    "historyTitle": "Scan-Verlauf",
+    "historyTime": "Begonnen",
+    "historyStatus": "Status",
+    "historyHits": "Treffer"
+  },
+  "checkup": {
+    "app_debug": {
+      "ok": "APP_DEBUG ist aus",
+      "risk": "APP_DEBUG in Produktion ausschalten (.env; Neustart; kein Auto-Fix)"
+    },
+    "secret_db_password": {
+      "empty": "Datenbankpasswort ist leer — Risiko unautorisierten Zugriffs; in .env setzen und neu starten (kein Auto-Fix)",
+      "placeholder": "Datenbankpasswort wirkt noch wie der Beispielwert; durch echtes Geheimnis ersetzen (kein Auto-Fix)",
+      "set": "Datenbankpasswort ist konfiguriert"
+    },
+    "secret_cache_password": {
+      "empty": "Valkey-Passwort ist leer — Risiko unautorisierten Zugriffs; in .env setzen und neu starten (kein Auto-Fix)",
+      "placeholder": "Valkey-Passwort wirkt noch wie der Beispielwert; durch echtes Geheimnis ersetzen (kein Auto-Fix)",
+      "set": "Valkey-Passwort ist konfiguriert"
+    },
+    "secret_s3_key": {
+      "empty": "Object-Storage Access Key ist leer — Risiko unautorisierten Zugriffs; in .env setzen und neu starten (kein Auto-Fix)",
+      "placeholder": "Object-Storage Access Key wirkt noch wie der Beispielwert; durch echtes Geheimnis ersetzen (kein Auto-Fix)",
+      "set": "Object-Storage Access Key ist konfiguriert"
+    },
+    "secret_s3_secret": {
+      "empty": "Object-Storage Secret Key ist leer — Risiko unautorisierten Zugriffs; in .env setzen und neu starten (kein Auto-Fix)",
+      "placeholder": "Object-Storage Secret Key wirkt noch wie der Beispielwert; durch echtes Geheimnis ersetzen (kein Auto-Fix)",
+      "set": "Object-Storage Secret Key ist konfiguriert"
+    },
+    "secret_meili_master_key": {
+      "empty": "Meilisearch-Masterschlüssel ist leer — Risiko unautorisierten Zugriffs; in .env setzen und neu starten (kein Auto-Fix)",
+      "placeholder": "Meilisearch-Masterschlüssel wirkt noch wie der Beispielwert; durch echtes Geheimnis ersetzen (kein Auto-Fix)",
+      "set": "Meilisearch-Masterschlüssel ist konfiguriert"
+    },
+    "security_anomaly_auto_block_enabled": {
+      "on": "Automatische Sperre bei anomalem Zugriff ist an",
+      "off": "Automatische Sperre bei anomalem Zugriff ist aus; Einschalten empfohlen"
+    },
+    "security_headers_baseline_enabled": {
+      "on": "Basis-Sicherheitsantwortheader ist an",
+      "off": "Basis-Sicherheitsantwortheader ist aus; Einschalten empfohlen"
+    },
+    "security_xss_input_filter_enabled": {
+      "on": "Eingabe-XSS-Filter ist an",
+      "off": "Eingabe-XSS-Filter ist aus; Einschalten empfohlen"
+    },
+    "security_admin_audit_enabled": {
+      "on": "Admin-Aktionsaudit ist an",
+      "off": "Admin-Aktionsaudit ist aus; Einschalten empfohlen"
+    },
+    "security_anti_scrape_api_enabled": {
+      "on": "API-Anti-Scrape-Ratenlimit ist an",
+      "off": "API-Anti-Scrape-Ratenlimit ist aus; Einschalten empfohlen"
+    },
+    "security_anti_scrape_index_enabled": {
+      "on": "Seiten-Anti-Scrape-Ratenlimit ist an",
+      "off": "Seiten-Anti-Scrape-Ratenlimit ist aus; Einschalten empfohlen"
+    },
+    "security_csp_mode": {
+      "enforce": "Content Security Policy (CSP) ist an (Enforce)",
+      "report_only": "CSP ist nur im Meldemodus und blockiert noch nicht; auf Enforce umstellen",
+      "off": "CSP ist aus; einschalten. Ohne eigene Richtlinie gilt die integrierte Standardrichtlinie"
+    },
+    "secret_admin_audit_crypto_secret": {
+      "set": "Admin-Audit-Verschlüsselungsschlüssel ist gesetzt",
+      "empty": "Audit-Schlüssel leer; Zufallsschlüssel erzeugen (später nicht rotierbar, sonst unlesbar)"
+    },
+    "security_trusted_proxies": "Vertrauenswürdige Proxys: Proxy-Adressen (IP/CIDR, kommagetrennt) zur Ermittlung der echten Client-IP hinter einem Reverse-Proxy. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_csp_policy": "CSP-Richtlinie: Content-Security-Policy-Zeichenkette; leer = integrierte Standardrichtlinie. Betriebsentscheidung — in Sicherheitseinstellungen anpassen.",
+    "security_csp_report_uri": "CSP-Report-URI: URL für Browser-CSP-Verletzungsmeldungen (optional). Betriebsentscheidung.",
+    "security_xss_filter_admin": "Admin-XSS-Filter: Admin-Eingaben ebenfalls gegen XSS bereinigen. Betriebsentscheidung.",
+    "security_xss_skip_json": "JSON-XSS überspringen: JSON-Bodies von XSS-Bereinigung ausnehmen. Betriebsentscheidung.",
+    "security_anti_scrape_api_window_sec": "API-Anti-Scrape-Fenster (Sek.): Zeitfenster für globale API-Ratenbegrenzung. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_anti_scrape_api_max": "API-Anti-Scrape-Limit: Max. Anfragen im API-Ratenfenster. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_anti_scrape_api_search_window_sec": "API-Such-Anti-Scrape-Fenster (Sek.): Ratenfenster für API-Suchanfragen. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_anti_scrape_api_search_max": "API-Such-Anti-Scrape-Limit: Max. Such-API-Anfragen im Fenster. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_anti_scrape_api_exempt": "API-Anti-Scrape-Ausnahmen: Kommagetrennte controller/action ohne Ratenlimit. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_anti_scrape_index_window_sec": "Seiten-Anti-Scrape-Fenster (Sek.): Ratenfenster für Front-Search-XHR. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_anti_scrape_index_max": "Seiten-Anti-Scrape-Limit: Max. Front-Search-XHR im Fenster. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_admin_login_verify": "Admin-Login-Captcha: Ob der Admin-Login ein Captcha verlangt. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_admin_audit_get": "GET in Audit schreiben: Ob Admin-GET-Anfragen protokolliert werden. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_admin_audit_encrypt": "Audit-Payload-Verschlüsselung: Ob Audit-Payloads AES-verschlüsselt gespeichert werden. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_admin_audit_extra_redact": "Zusätzliche Audit-Maskierung: Zusätzliche Parameternamen-Fragmente zum Maskieren. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_password_attempt_limit": "Passwort-Versuchslimit: Ob Inhalts-Passwortprüfungen ein kurzes Versuchslimit haben. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_anomaly_block_duration_seconds": "Anomalie-Sperrdauer: Sekunden, die eine IP nach Auto-Sperre gesperrt bleibt. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_anomaly_throttle_duration_seconds": "Anomalie-Drosseldauer: Sekunden Drosselung nach Schwellenüberschreitung. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_anomaly_ip_whitelist": "Anomalie-IP-Whitelist: IP/CIDR außerhalb von Anomalieerkennung und Auto-Sperre. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_anomaly_high_freq_threshold_count": "Hochfrequenz-Schwelle: Anfragezahl-Schwelle für Hochfrequenz-Anomalien. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_anomaly_high_freq_window_minutes": "Hochfrequenz-Fenster (Min.): Zeitfenster für Hochfrequenz-Statistik. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_anomaly_sensitive_path_threshold_count": "Sensibler-Pfad-Schwelle: Treffer-Schwelle für sensible Pfad-Scans. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_anomaly_sensitive_path_window_minutes": "Sensibler-Pfad-Fenster (Min.): Zeitfenster für sensible-Pfad-Statistik. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_anomaly_sensitive_path_patterns": "Sensible-Pfad-Muster: URL-Fragmente für sensible Pfad-Scans. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_anomaly_login_bruteforce_threshold_count": "Login-Bruteforce-Schwelle: Fehlversuch-Schwelle für Bruteforce. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_anomaly_ua_threshold_count": "Anomales-UA-Schwelle: Treffer-Schwelle für anomales User-Agent-Verhalten. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_anomaly_ua_window_minutes": "Anomales-UA-Fenster (Min.): Zeitfenster für anomale-UA-Statistik. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_anomaly_track_enabled": "Anomalie-Tracking: Ob der Anomalie-Tracking-Job aktiv ist. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_anomaly_err4_threshold_count": "4xx-Anomalie-Schwelle: 4xx-Schwelle pro IP innerhalb einer Minute. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_anomaly_track_max_ip": "Tracking max. IPs/Runde: Max. IPs pro Anomalieklasse und Runde. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "security_anomaly_retain_days": "Anomalie-Aufbewahrungstage: Standard-Aufbewahrung beim Prunen von access_anomaly. Betriebsentscheidung — kein einheitlicher Empfehlungswert; in den Sicherheitseinstellungen anpassen.",
+    "host_local": "{service}-Host ist Loopback",
+    "host_remote": "{service}-Host ist {host} (kein Loopback); Netzexposition prüfen (.env; kein Auto-Fix)",
+    "s3_no_endpoint": "Object Storage ohne eigenes Endpoint; Loopback nicht beurteilbar",
+    "runtime_writable": {
+      "ok": "runtime/ ist beschreibbar",
+      "risk": "runtime/ nicht beschreibbar; App kann ausfallen (Rechte; kein Auto-Fix)"
+    },
+    "public_upload_residue": {
+      "no_dir": "public/storage fehlt (Object Storage; kein lokales Upload-Risiko)",
+      "clean": "Keine ausführbaren Upload-Reste unter public/storage",
+      "found": "{count} Datei(en) mit ausführbarer Endung unter public/storage; manuell prüfen (kein DB-Config; kein Auto-Fix)"
+    },
+    "site_url_local": {
+      "empty": "Site-URL leer; Links/Callbacks können falsch sein — öffentliche URL setzen",
+      "local": "Site-URL zeigt auf localhost/Privatnetz; Extern/Callbacks unerreichbar",
+      "ok": "Site-URL ist öffentlich"
+    },
+    "site_url_scheme": {
+      "unparseable": "Site-URL fehlt oder Schema unparsbar",
+      "match": "Konfiguriertes Schema entspricht der Anfrage ({scheme})",
+      "mismatch": "Konfiguriertes Site-URL-Schema ist {site} und weicht von dieser Anfrage ab; Reverse-Proxy/TLS prüfen"
+    }
+  }
+}

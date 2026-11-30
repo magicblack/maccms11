@@ -1,0 +1,43 @@
+{% extends 'default/html/layout/base.twig' %}
+
+{% block title %}{{ theme_lang('title_search', '搜索') }} - {{ site.name }}{% endblock %}
+
+{% block meta %}{% include 'default/html/widget/search_meta.twig' with {wd: '', filters: {}} %}{% endblock %}
+
+{% block content %}
+<div class="member-wrap">
+  <div class="container">
+    <div class="row">
+      <div class="pannel clearfix">
+        {# ：「问AI」入口（v10 search_hub.html:9、:33-37），只在 ai_search 开启时输出；勾选后提交由 search-hub.js 跳对话页。 #}
+        <form class="search-hub" id="searchHubForm" method="get" action="/search"{% if ask_ai %} data-ai-url="{{ ask_ai.url }}"{% endif %}>
+          <input type="text" name="wd" id="searchHubWd" placeholder="搜索影片、文章、漫画" data-placeholder="ui_e2f8ff1023" autofocus>
+          {% if ask_ai %}
+          <label class="search-hub__ask-ai"><input type="checkbox" id="searchHubAskAi" autocomplete="off"> <span>{{ ask_ai.label }}</span></label>
+          {% endif %}
+          <button data-lang="string_search" type="submit">搜索</button>
+        </form>
+        {#- ：v10 `vod/search_hub.html` 的 `#searchHubHistory`，由 search-history.js 读写 `mac_vod_search_history_v1` 渲染 -#}
+        <section class="search-hub__section search-hub__history" id="searchHubHistory" hidden aria-labelledby="searchHubHistoryTitle">
+          <div class="search-hub__section-head">
+            <h2 class="search-hub__section-title" id="searchHubHistoryTitle" data-lang="string_search_history">搜索历史</h2>
+            <button type="button" class="search-hub__history-clear" id="searchHubHistoryClear" data-lang="string_qk" title="清空" data-title="string_qk" aria-label="清空搜索历史" data-aria-label="ui_1aaedfdf70">清空</button>
+          </div>
+          <div class="search-hub__history-body">
+            <div class="search-hub__tags" id="searchHubHistoryTags"></div>
+            <div class="search-hub__history-toggle-wrap">
+              <button type="button" class="search-hub__history-toggle" id="searchHubHistoryToggle" aria-expanded="false" aria-label="展开或收起历史" data-aria-label="ui_215b3e6931">
+                <i class="iconfont search-hub__history-toggle-ico">&#xe623;</i>
+              </button>
+            </div>
+          </div>
+        </section>
+        {% if hot_words %}
+        <div class="search-hub-hot">{% for w in hot_words %}<a href="/search?wd={{ w.keyword|url_encode }}">{{ w.keyword }}</a> {% endfor %}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% if ask_ai %}<script src="/theme/default/js/search-hub.js"></script>{% endif %}
+{% endblock %}

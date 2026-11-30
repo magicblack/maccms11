@@ -1,0 +1,14 @@
+{
+  "title": "後台助手",
+  "open": "開啟後台助手",
+  "placeholder": "問我後台怎麼用…",
+  "send": "傳送",
+  "thinking": "思考中…",
+  "close": "關閉",
+  "roleUser": "我",
+  "roleAssistant": "助手",
+  "disabled": "後台助手未啟用或未設定金鑰。請到「系統 → 後台助手設定」開啟並填寫憑證。",
+  "networkError": "網路錯誤，請稍後再試",
+  "subtitle": "後台操作答疑",
+  "emptyHint": "有問題直接問，例如：怎麼新增管理員？"
+}

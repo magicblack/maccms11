@@ -1,0 +1,43 @@
+{% set _show_adult = show_adult_warning|default(false) %}
+
+{% if not _show_adult %}
+  {% if hot_titles is defined or (rate_limited is defined and wd is defined) %}
+    {% set _show_adult = true %}
+  {% endif %}
+{% endif %}
+{% set _foot = theme('foot')|default({}) %}
+{% set _contact = theme('contact')|default({}) %}
+{% set _foot_text = _foot.text|default('') %}
+{% set _contact_url = _contact.url|default('')|trim %}
+<footer class="site-footer" role="contentinfo">
+  <div class="site-footer__inner">
+    {% set _bn = lulu_brand.name|default('') %}
+    <div class="site-footer__identity">
+      {% if _bn != '' %}<strong class="site-footer__title">{{ _bn }}</strong>{% endif %}
+      <div class="site-footer__meta">
+        <span>© 2026{% if _bn != '' %} {{ _bn }}{% endif %}</span>
+        {% if _contact_url != '' %}
+        <a class="site-footer__contact" href="{{ _contact_url }}" target="_blank" rel="noopener noreferrer">客服</a>
+        {% endif %}
+      </div>
+      {% if _foot_text != '' %}
+      <div class="site-footer__theme-text theme-foot-text">{{ _foot_text|raw }}</div>
+      {% endif %}
+    </div>
+    {% if _show_adult %}
+    <aside class="adult-content-warning site-footer__adult-warning" role="note" aria-label="成年內容警告" lang="zh-Hant">
+      <header class="adult-content-warning__header">
+        <span class="adult-content-warning__age" aria-hidden="true">18+</span>
+        <div>
+          <strong class="adult-content-warning__title">成人內容提示</strong>
+          <span class="adult-content-warning__subtitle"> 僅限已達當地法定年齡人士瀏覽 </span>
+        </div>
+      </header>
+      <div class="adult-content-warning__content">
+        <p> 警告：如果您未滿18歲或您當地法律許可之法定年齡、或是對情色反感或是衛道人士建議您離開本站！ 本站歸類為限制級、限定為成年者已具有完整行為能力且願接受本站內影音內容、及各項條款之網友才可瀏覽，未滿18歲謝絕進入。 </p>
+        <p> 本站已遵照「iWIN網路內容防護機構」進行分類，如有家長發現未成年兒童 / 少年瀏覽此站、請按照此方法過濾本站內容『網站分級制度』 </p>
+      </div>
+    </aside>
+    {% endif %}
+  </div>
+</footer>

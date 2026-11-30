@@ -1,0 +1,75 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block body_attrs %} class="page-user-portrait"{% endblock %}
+
+{% block user_title %}{{ theme_lang('title_user_portrait', '修改头像') }}{% endblock %}
+
+{% block user_nav_title %}<span data-lang="ui_85c71a9bf0">修改头像</span>{% endblock %}
+
+{% block user_content %}
+{# ：v10 `user/portrait`（v10 出厂主题不带此模板）。上传/恢复默认调既有 `POST/DELETE /api/user/portrait`；
+   `portrait_status` 关闭时不渲上传入口（接口同样拒绝）。 #}
+<div class="m-nav">
+  <a href="/user/index" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+  <span data-lang="ui_85c71a9bf0" class="mb-title">修改头像</span>
+</div>
+<div class="co-right co-right-bg" data-mac-user-portrait-page>
+  <h2 data-lang="ui_85c71a9bf0">修改头像</h2>
+  <p class="member-portrait-preview">
+    <img id="macPortraitPreview" class="face" width="100" height="100" src="{{ user.portrait|default('') ?: '/theme/default/images/member/touxiang.png' }}" alt="" decoding="async">
+  </p>
+  {% if portrait_status %}
+  <form id="macPortraitForm" data-portrait-upload enctype="multipart/form-data" onsubmit="return false;">
+    <input type="file" id="macPortraitFile" name="file" accept="image/*">
+    <input type="button" id="macPortraitSubmit" class="btn-brand btn-sub" data-value="user_upload_portrait" value="上传头像">
+    {% if user.portrait|default('') != '' %}
+    <button type="button" id="macPortraitRemove" class="mac-portrait-remove" data-lang="user_portrait_remove">恢复默认头像</button>
+    {% endif %}
+  </form>
+  <p class="error-tip" id="macPortraitTip"></p>
+  {% else %}
+  <p data-lang="ui_8afaaf78c5" class="muted" data-portrait-disabled>头像上传已关闭</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block user_scripts %}
+{% if portrait_status %}
+<script>
+(function () {
+  'use strict';
+  var Auth = window.MacUserAuth;
+  var tip = document.getElementById('macPortraitTip');
+  var img = document.getElementById('macPortraitPreview');
+  function show(msg) { if (tip) { tip.textContent = msg || ''; tip.style.display = msg ? 'block' : 'none'; } }
+  function done(r, fallback) {
+    if (r && r.ok && r.body && r.body.status === 'ok') {
+      var url = (r.body.data && r.body.data.portrait) || '/theme/default/images/member/touxiang.png';
+      img.src = url;
+      show('');
+      return;
+    }
+    show((r && r.body && r.body.message) || fallback);
+  }
+  if (!Auth || typeof Auth.apiJson !== 'function') return;
+  document.getElementById('macPortraitSubmit').addEventListener('click', function () {
+    var input = document.getElementById('macPortraitFile');
+    if (!input.files || !input.files[0]) { input.click(); return; }
+    var fd = new FormData();
+    fd.append('file', input.files[0]);
+    Auth.apiJson('/api/user/portrait', { method: 'POST', body: fd })
+      .then(function (r) { done(r, '上传失败'); })
+      .catch(function () { show('网络错误'); });
+  });
+  var rm = document.getElementById('macPortraitRemove');
+  if (rm) {
+    rm.addEventListener('click', function () {
+      Auth.apiJson('/api/user/portrait', { method: 'DELETE' })
+        .then(function (r) { done(r, '删除失败'); })
+        .catch(function () { show('网络错误'); });
+    });
+  }
+})();
+</script>
+{% endif %}
+{% endblock %}

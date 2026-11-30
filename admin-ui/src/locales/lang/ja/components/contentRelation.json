@@ -1,0 +1,17 @@
+{
+  "pick": "データを検索",
+  "title_vod": "動画を選択",
+  "title_art": "記事を選択",
+  "title_manga": "漫画を選択",
+  "confirm": "選択して戻る",
+  "keyword": "名前のキーワード",
+  "type": "カテゴリ",
+  "status": "状態",
+  "statusOn": "承認済み",
+  "statusOff": "未承認",
+  "name": "名前",
+  "loadFailed": "一覧を読み込めませんでした",
+  "noneSelected": "追加する項目を先に選択してください",
+  "added": "{n} 件を追加しました",
+  "allExist": "選択した項目はすべて一覧にあります"
+}

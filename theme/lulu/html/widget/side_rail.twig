@@ -1,0 +1,111 @@
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set _isUser = (user.user_id|default(user.id|default(0))) > 0 %}
+<div class="k-rail" data-k-auth="{{ _isUser ? 'user' : 'guest' }}">
+
+    <div class="k-rail-account">
+        <span class="k-avatar" data-k-avatar role="img" aria-label="头像">{% if not _isUser %}{% include 'lulu/html/widget/icon.twig' with {name:'user', size:18} only %}{% endif %}</span>
+        <div class="k-rail-account-text">
+            <strong data-k-name>{{ _isUser ? user.user_name|default(T.t('rail_guest', lang)) : T.t('rail_guest', lang) }}</strong>
+            <span data-k-sub>{{ _isUser ? T.t('rail_acc_active', lang) : T.t('rail_device', lang) }}</span>
+        </div>
+        <div class="k-rail-account-actions">
+            <button type="button" class="k-iconbtn" data-k-open="settings" aria-label="{{ T.t('set_title', lang) }}" title="{{ T.t('set_title', lang) }}">{% include 'lulu/html/widget/icon.twig' with {name:'slidersH', size:15} %}</button>
+            <button type="button" class="k-iconbtn" data-k-rail-collapse aria-label="收起侧栏" title="收起侧栏">{% include 'lulu/html/widget/icon.twig' with {name:'panel', size:15} %}</button>
+        </div>
+    </div>
+
+    <div class="k-rail-level k-rail-quota" data-k-rail-quota>
+        <div class="k-rail-level-top">
+            <span class="k-rail-level-icon" aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name:'sparkle', size:14} %}</span>
+            <span class="k-rail-level-name">{{ T.t('rail_ai_quota', lang) }}</span>
+            <span class="k-rail-level-bar" data-k-quota-bar role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="{{ T.t('rail_ai_quota', lang) }}"><i style="width:0%"></i></span>
+            <span class="k-rail-level-pct" data-k-quota-left>—</span>
+        </div>
+        <div class="k-rail-level-bottom">
+            <span data-k-quota-meta>{{ T.t('rail_ai_quota_loading', lang) }}</span>
+        </div>
+    </div>
+
+    {% if not _isUser %}
+
+    <button type="button" class="k-rail-warn" data-k-warn data-k-open="address">{{ T.t('rail_warn', lang) }}</button>
+    {% endif %}
+
+    <div class="k-rail-quick">
+        <a href="#" data-k-action="share">{% include 'lulu/html/widget/icon.twig' with {name:'share', size:22} %}{{ T.t('rail_share', lang) }}</a>
+        <a href="#" data-k-action="notify" data-k-dot>{% include 'lulu/html/widget/icon.twig' with {name:'bell', size:22} %}{{ T.t('rail_notify', lang) }}</a>
+    </div>
+
+    <div class="k-rail-library" data-k-rail-library>
+        <div class="k-rail-tabs" role="tablist" aria-label="{{ T.t('rail_library', lang) }}">
+            <button type="button" class="k-rail-tabs__btn is-active" role="tab" id="k-rail-tab-history"
+                    aria-selected="true" aria-controls="k-rail-panel-history" data-k-rail-tab="history">
+                {% include 'lulu/html/widget/icon.twig' with {name:'history', size:14} only %}
+                <span>{{ T.t('rail_tab_hist', lang) }}</span>
+                <strong data-k-count-history>0</strong>
+            </button>
+            <button type="button" class="k-rail-tabs__btn" role="tab" id="k-rail-tab-favs"
+                    aria-selected="false" aria-controls="k-rail-panel-favs" data-k-rail-tab="favs" tabindex="-1">
+                {% include 'lulu/html/widget/icon.twig' with {name:'bookmark', size:14} only %}
+                <span>{{ T.t('rail_tab_favs', lang) }}</span>
+                <strong data-k-count-favs>0</strong>
+            </button>
+        </div>
+        <div class="k-rail-panel is-active" role="tabpanel" id="k-rail-panel-history"
+             aria-labelledby="k-rail-tab-history" data-k-rail-panel="history">
+            <div class="k-rail-list" data-k-history>
+                <div class="k-rail-empty"><i class="k-rail-empty__bar" aria-hidden="true"></i><p>{{ T.t('rail_empty_hist', lang) }}</p></div>
+            </div>
+            <a class="k-rail-all" href="/user/plays">{{ T.t('rail_all_hist', lang) }}{% include 'lulu/html/widget/icon.twig' with {name:'chevronR', size:14} only %}</a>
+        </div>
+        <div class="k-rail-panel" role="tabpanel" id="k-rail-panel-favs"
+             aria-labelledby="k-rail-tab-favs" data-k-rail-panel="favs" hidden>
+            <div class="k-rail-list" data-k-favs>
+                <div class="k-rail-empty"><i class="k-rail-empty__bar" aria-hidden="true"></i><p>{{ T.t('rail_empty_favs', lang) }}</p></div>
+            </div>
+            <a class="k-rail-all" href="/user/favs">{{ T.t('rail_all_favs', lang) }}{% include 'lulu/html/widget/icon.twig' with {name:'chevronR', size:14} only %}</a>
+        </div>
+    </div>
+
+    {% if ai_sessions_enabled|default(false) %}
+    <a class="k-rail-sesslink" href="/user/dynamics">
+        <span class="k-rail-sesslink__label">
+            {% include 'lulu/html/widget/icon.twig' with {name:'messageSquare', size:16} only %}
+            {{ T.t('rail_sessions', lang) }}
+        </span>
+        <span class="k-rail-sesslink__meta">
+            <strong data-k-count-sessions>0</strong>
+            {% include 'lulu/html/widget/icon.twig' with {name:'chevronR', size:14} only %}
+        </span>
+    </a>
+    {% endif %}
+
+    <div class="k-rail-foot" data-k-foot>
+        {% if _isUser %}
+        <button type="button" class="k-btn k-btn--outline" data-k-open="settings">
+            {% include 'lulu/html/widget/icon.twig' with {name:'settings', size:16} only %}
+            {{ T.t('rail_settings_account', lang) }}
+        </button>
+        {% else %}
+        <button type="button" class="k-btn k-btn--primary" data-k-login>{% include 'lulu/html/widget/icon.twig' with {name:'logIn', size:16} only %}{{ T.t('rail_login', lang) }}</button>
+        {% endif %}
+    </div>
+
+    <div class="k-rail-mini">
+        <button type="button" class="k-iconbtn" data-k-rail-collapse aria-label="{{ T.t('rail_expand', lang) }}" title="{{ T.t('rail_expand', lang) }}">{% include 'lulu/html/widget/icon.twig' with {name:'panel', size:16} %}</button>
+        <a class="k-rail-mini__brand" href="/" aria-label="{{ lulu_brand.name|default('') != '' ? lulu_brand.name : T.t('nav_home', lang) }}">
+            {% include 'lulu/html/widget/brand_logo.twig' with {size: 28, only_dark: true, lulu_brand: lulu_brand|default({})} only %}
+        </a>
+        <button type="button" class="k-iconbtn" data-k-theme-toggle aria-label="{{ T.t('rail_theme', lang) }}" title="{{ T.t('rail_theme', lang) }}">{% include 'lulu/html/widget/icon.twig' with {name:'sun', size:16} %}</button>
+        <span class="k-rail-mini__sep" aria-hidden="true"></span>
+        <a class="k-iconbtn" href="/user/plays" aria-label="{{ T.t('member_plays', lang) }}" title="{{ T.t('member_plays', lang) }}">{% include 'lulu/html/widget/icon.twig' with {name:'history', size:16} %}</a>
+        <a class="k-iconbtn" href="/user/favs" aria-label="{{ T.t('member_favs', lang) }}" title="{{ T.t('member_favs', lang) }}">{% include 'lulu/html/widget/icon.twig' with {name:'bookmark', size:16} %}</a>
+        <button type="button" class="k-iconbtn" data-k-action="notify" aria-label="{{ T.t('rail_notify', lang) }}" title="{{ T.t('rail_notify', lang) }}">{% include 'lulu/html/widget/icon.twig' with {name:'bell', size:16} %}</button>
+        {% if _isUser %}
+        <button type="button" class="k-iconbtn" data-k-open="edit-profile" aria-label="{{ T.t('rail_edit_profile', lang) }}" title="{{ T.t('rail_edit_profile', lang) }}">{% include 'lulu/html/widget/icon.twig' with {name:'user', size:16} %}</button>
+        {% else %}
+        <button type="button" class="k-iconbtn" data-k-login aria-label="{{ T.t('rail_login', lang) }}" title="{{ T.t('rail_login', lang) }}">{% include 'lulu/html/widget/icon.twig' with {name:'logIn', size:16} %}</button>
+        {% endif %}
+    </div>
+</div>

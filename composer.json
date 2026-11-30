@@ -1,0 +1,61 @@
+{
+    "name": "magicblack/maccms11",
+    "description": "maccms v11 — 苹果CMS 下一代，基于 ThinkPHP 8 重写",
+    "type": "project",
+    "keywords": [
+        "maccms",
+        "cms",
+        "thinkphp"
+    ],
+    "license": "Apache-2.0",
+    "require": {
+        "php": ">=8.3",
+        "chillerlan/php-qrcode": "^6.0",
+        "ezyang/htmlpurifier": "^4.18",
+        "intervention/gif": "^4.2",
+        "league/flysystem-aws-s3-v3": "^3.35",
+        "matthiasmullie/minify": "^1.3",
+        "overtrue/pinyin": "^5.2",
+        "symfony/yaml": "^7.4",
+        "topthink/framework": "^8.0",
+        "topthink/think-filesystem": "^3.0",
+        "topthink/think-migration": "^3.1",
+        "topthink/think-multi-app": "^1.1",
+        "topthink/think-orm": "^4.0",
+        "topthink/think-queue": "^3.0",
+        "twig/twig": "^3.29"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "pestphp/pest": "^4.7",
+        "phpstan/phpstan": "^2.2",
+        "topthink/think-dumper": "^1.0",
+        "topthink/think-trace": "^2.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "app\\": "app",
+            "migration\\": "migration",
+            "plugin\\": "plugin"
+        },
+        "psr-0": {
+            "": "extend/"
+        }
+    },
+    "config": {
+        "preferred-install": "dist",
+        "platform": {
+            "php": "8.3.33"
+        },
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "@php think service:discover",
+            "@php think vendor:publish"
+        ]
+    }
+}

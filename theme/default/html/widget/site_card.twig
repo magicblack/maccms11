@@ -1,0 +1,91 @@
+<link rel="stylesheet" type="text/css" href="/theme/default/asset/css/site-card-modal.css?v=202604161">
+<script type="text/javascript" src="/theme/default/js/stem-jquery.qrcode.js?v=202604161"></script>
+<script type="text/javascript" src="/theme/default/js/mac-push-subscribe.js?v=20261002"></script>
+<script type="text/javascript" src="/theme/default/js/site-card-modal.js?v=202604161"></script>
+
+<style>
+#mac_site_card_layer {
+	display: none !important;
+}
+#mac_site_card_layer.is-open {
+	display: flex !important;
+}
+</style>
+
+{% set _sc = site_config() %}
+{% set _card = theme('site_card') %}
+{% set _site_url = (_sc['url'] is defined and _sc['url']) ? _sc['url']|trim('/', 'right') ~ '/' : '/' %}
+
+<div id="mac_site_card_layer" class="mac-site-card-layer" aria-hidden="true" role="presentation"
+     data-site-url="{{ _site_url }}"
+     data-site-name="{{ site.name|default('') }}"
+     data-contact-email="{{ _sc['email']|default('') }}"
+     data-apk-url=""
+     data-apk-android-url="{{ _card['apk_android_url']|default('') }}"
+     data-apk-ios-url="{{ _card['apk_ios_url']|default('') }}"
+     data-vpn-url="">
+    <div class="mac-site-card-backdrop" data-site-card-act="close"></div>
+    <div class="mac-site-card-dialog" role="dialog" aria-modal="true" aria-labelledby="mac_site_card_title">
+        <div class="mac-site-card-head-ico mac-site-card-close" data-site-card-act="close" aria-label="关闭" data-aria-label="string_close">
+            <img class="mac-site-card-head-img" src="/theme/default/images/modal/close@2x.png" width="40" height="40" decoding="async" alt="">
+        </div>
+        <header class="mac-site-card-header">
+            <div class="mac-site-card-header-row">
+                <span class="mac-site-card-head-ico mac-site-card-head-ico--notice" aria-hidden="true">
+                    <img class="mac-site-card-head-img" src="/theme/default/images/modal/Notice_ic@2x.png" width="40" height="40" decoding="async" alt="">
+                </span>
+                <h2 id="mac_site_card_title" class="mac-site-card-title">
+                    <span class="mac-site-card-name"{% if not site.name|default('') %} data-lang="ui_6dd44f3b44"{% endif %}>{{ site.name|default('本站') }}</span><span class="mac-site-card-title-gap"> </span><span class="mac-site-card-title-suffix" data-lang="string_site_card_title_suffix">最新公告</span>
+                </h2>
+            </div>
+        </header>
+        <div class="mac-site-card-rule" aria-hidden="true"></div>
+        <div class="mac-site-card-body">
+            <div class="mac-site-card-top-split">
+                <div class="mac-site-card-copycol">
+                    <div class="mac-site-card-domain-stack">
+                        <p class="mac-site-card-domain-heading">
+                            <span class="mac-site-card-dh-name"{% if not site.name|default('') %} data-lang="ui_6dd44f3b44"{% endif %}>{{ site.name|default('本站') }}</span><span data-lang="string_site_card_domain_suffix">最新域名</span>
+                        </p>
+                        <div class="mac-site-card-domain" title=""></div>
+                    </div>
+                    <div class="mac-site-card-email-block">
+                        <p class="mac-site-card-email-lines">
+                            <span data-lang="string_site_card_email_intro">发送任意邮件至</span><br>
+                            <span data-lang="string_site_card_email_sub">秒得最新地址</span>
+                        </p>
+                        <a class="mac-site-card-email-link" href="mailto:"></a>
+                    </div>
+                </div>
+                <div class="mac-site-card-qr">
+                    <div class="mac-site-card-qrcode"></div>
+                    <button type="button" class="mac-site-card-qr-cap" data-site-card-act="save-qr" data-lang="string_site_card_qr_save_hint">点击保存二维码</button>
+                </div>
+            </div>
+            <div class="mac-site-card-apk-wrap">
+                <a class="mac-site-card-primary-btn js-site-card-apk" href="#" target="_blank" rel="noopener noreferrer" data-lang="string_site_card_apk_btn">点击下载APP</a>
+            </div>
+            <div class="mac-site-card-pwa-hint" hidden aria-live="polite">
+                <div class="mac-site-card-pwa-hint__inner">
+                    <span class="mac-site-card-pwa-hint__ico-wrap" aria-hidden="true">
+                        <img class="mac-site-card-pwa-hint__ico" src="/theme/default/images/pwa/icon-192.png" width="36" height="36" alt="" decoding="async">
+                    </span>
+                    <div class="mac-site-card-pwa-hint__copy">
+                        <strong class="mac-site-card-pwa-hint__title" data-lang="string_site_card_pwa_title">添加到主屏幕</strong>
+                        <span class="mac-site-card-pwa-hint__desc"></span>
+                    </div>
+                    <button type="button" class="mac-site-card-pwa-hint__btn" data-site-card-act="pwa-install" hidden data-lang="string_site_card_pwa_install">安装</button>
+                </div>
+            </div>
+            <div class="mac-site-card-vpn-wrap">
+                <div class="mac-site-card-extra-tip">
+                    <span data-lang="string_site_card_vpn_tip">推荐使用旋风加速器翻墙访问</span>
+                    <p data-lang="string_site_card_vpn_link" class="mac-site-card-extra-link-wrap">
+                        旋风下载地址
+                    </p>
+                </div>
+            </div>
+            <div class="mac-site-card-screen-cta" data-lang="string_site_card_screen_tip"><span data-lang="string_site_card_screen_tip">请截屏保存，以防走失！</span></div>
+        </div>
+    </div>
+</div>

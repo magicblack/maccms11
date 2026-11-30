@@ -1,0 +1,69 @@
+{
+    "template": "topic/index",
+    "layout": "base",
+    "page_type": "list",
+    "layout_mod": "list",
+    "regions": {
+        "site_header": [
+            {
+                "component": "site_nav",
+                "props": []
+            }
+        ],
+        "hero": [],
+        "channel": [
+            {
+                "component": "channel_strip",
+                "props": {
+                    "compact": true
+                }
+            }
+        ],
+        "content": [
+            {
+                "component": "section",
+                "props": {
+                    "title": "",
+                    "variant": "plain",
+                    "icon": "collection",
+                    "show_more": false
+                },
+                "slots": {
+                    "body": [
+                        {
+                            "component": "topic_list",
+                            "props": {
+                                "num": 24,
+                                "by": "time",
+                                "order": "desc",
+                                "paging": true,
+                                "pageurl": "topic/index",
+                                "card": "poster-h",
+                                "ratio": "default"
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "component": "theme_ads",
+                "props": {
+                    "slot": "all"
+                }
+            }
+        ],
+        "sidebar": [],
+        "footer": [
+            {
+                "component": "site_footer",
+                "props": {
+                    "variant": "default",
+                    "show_nav": true,
+                    "show_friends": true,
+                    "copyright": "",
+                    "logo": ""
+                }
+            }
+        ]
+    }
+}

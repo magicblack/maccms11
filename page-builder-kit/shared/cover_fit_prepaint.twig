@@ -1,0 +1,69 @@
+{# 轮播首帧定封面方向：放在含 [data-cover-auto="fit"] 幻灯的容器末尾 include。
+   runtime（mac-theme-runtime.js cover.orient）要等图片 load 才写 data-cover-fit，刷新/打开首页时
+   竖版封面会先按横版裁切铺满，再跳成完整显示 + 模糊底。这里同步取已解码的图或上次记住的比例
+   （localStorage mac_cover_shape，与 vod_detail 共用，按封面地址）；都没有则先隐藏该封面（data-cover-pending）
+   到 load/error 或 2.5s。判定规则与 runtime 一致。 #}
+<script>
+(function (s) {
+  var root = s.parentNode;
+  if (!root || !root.querySelectorAll) { return; }
+  var KEY = 'mac_cover_shape', map = {};
+  try { map = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+  function orientOf(r) { return r < 0.87 ? 'v' : (r > 1.15 ? 'h' : 's'); }
+  function remember(src, r) {
+    if (map[src] === r) { return; }
+    delete map[src];
+    map[src] = r;
+    var keys = Object.keys(map);
+    while (keys.length > 200) { delete map[keys.shift()]; }
+    try { localStorage.setItem(KEY, JSON.stringify(map)); } catch (e) {}
+  }
+  function isCarouselHost(host) {
+    if (host.getAttribute('data-cover-auto') === 'full') { return true; }
+    return !!(host.closest && host.closest('[data-pb-vc-root]'));
+  }
+  function apply(host, img, src, r) {
+    if (isCarouselHost(host)) {
+      host.setAttribute('data-cover-fit', 'contain');
+      var bdFull = img.parentNode && img.parentNode.querySelector('[data-cover-backdrop]');
+      if (bdFull) { bdFull.style.backgroundImage = 'url("' + src.replace(/"/g, '\\"') + '")'; }
+      return true;
+    }
+    var o = orientOf(r);
+    host.setAttribute('data-cover-natural', o);
+    host.style.setProperty('--mac-cover-ar', String(Math.round(Math.min(Math.max(r, 9 / 16), 16 / 9) * 1e4) / 1e4));
+    var frame = img.parentNode, fw = frame.clientWidth, fh = frame.clientHeight;
+    if (!fw || !fh) { return false; }
+    var fo = orientOf(fw / fh);
+    var fit = (o !== 's' && fo !== 's' && o !== fo) ? 'contain' : 'cover';
+    host.setAttribute('data-cover-fit', fit);
+    if (fit === 'contain') {
+      var bd = frame.querySelector('[data-cover-backdrop]');
+      if (bd && !bd.style.backgroundImage) { bd.style.backgroundImage = 'url("' + src.replace(/"/g, '\\"') + '")'; }
+    }
+    return true;
+  }
+  var hosts = root.querySelectorAll('[data-cover-auto="fit"], [data-cover-auto="full"]');
+  for (var i = 0; i < hosts.length; i++) {
+    (function (host) {
+      var img = host.querySelector('img[data-cover], img[data-original]');
+      var src = img && (img.getAttribute('src') || '');
+      if (!img || !src || src.indexOf('data:') === 0) { return; }
+      function measure() {
+        if (!img.naturalWidth || !img.naturalHeight || img.classList.contains('mac-cover-fallback')) { return false; }
+        var r = img.naturalWidth / img.naturalHeight;
+        remember(src, r);
+        return apply(host, img, src, r);
+      }
+      function done() { host.removeAttribute('data-cover-pending'); }
+      if (img.complete && measure()) { return; }
+      if (!(typeof map[src] === 'number' && map[src] > 0 && apply(host, img, src, map[src]))) {
+        host.setAttribute('data-cover-pending', '');
+        setTimeout(done, 2500);
+      }
+      img.addEventListener('load', function () { measure(); done(); });
+      img.addEventListener('error', done);
+    })(hosts[i]);
+  }
+})(document.currentScript);
+</script>

@@ -1,0 +1,111 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+
+{% set nav_active = '' %}
+{% set tab_active = 'playlist' %}
+{% set show_topnav = false %}
+
+{% set _title = playlist_name|default('') %}
+{% set _author = playlist_author|default('站内精选') %}
+{% set _count = playlist_count|default(items|default([])|length) %}
+{% set _favs = playlist_favs|default(0) %}
+{% set _likes = playlist_likes|default(0) %}
+{% set _can_manage = playlist_is_owner|default(false) and not playlist_is_system|default(false) %}
+{% set is_missing = (playlist_id|default('') == 'none') or (playlist_id|default('') == '') or (_title == '' and (items|default([])|length) == 0) %}
+{% set items = items|default([]) %}
+{% set _ph = asset('images/placeholder/poster-1.svg') %}
+
+{% block title %}{{ _title != '' ? _title : '片单' }} - {{ site.name }}{% endblock %}
+
+{% block fragment %}
+<div class="k-page k-pldet" data-k-pl-id="{{ playlist_id|default('') }}"
+     data-k-pl-manage-label="{{ T.t('pl_manage', lang) }}" data-k-pl-done-label="{{ T.t('pl_done', lang) }}"
+     data-k-pl-select-all-label="{{ T.t('pl_select_all', lang) }}" data-k-pl-selected-prefix="{{ T.t('pl_selected_count', lang) }}"
+     data-k-pl-remove-label="{{ T.t('pl_remove_selected', lang) }}" data-k-pl-delete-label="{{ T.t('pl_delete', lang) }}"
+     data-k-pl-remove-confirm="{{ T.t('pl_remove_confirm', lang) }}" data-k-pl-delete-confirm="{{ T.t('pl_delete_confirm', lang) }}"
+     data-k-pl-remove-ok="{{ T.t('pl_remove_ok', lang) }}" data-k-pl-delete-ok="{{ T.t('pl_delete_ok', lang) }}"
+     data-k-pl-act-failed="{{ T.t('act_failed', lang) }}">
+    <header class="k-page__bar">
+        <a class="k-page__back" href="/playlists" onclick="if (history.length > 1) { history.back(); return false; }" aria-label="{{ T.t('page_back', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'chevronL', size: 18} only %}</a>
+        <span class="k-page__bar-title">片单详情</span>
+    </header>
+
+    {% if is_missing %}
+    <div class="k-pldet__empty" role="status">片单不存在或已删除</div>
+    {% else %}
+    <div class="k-pldet__head">
+        <div>
+            <span class="k-lcard__tag">公开</span>
+            <h1 class="k-pldet__title">{{ _title }}</h1>
+        </div>
+    </div>
+
+    <p class="k-pldet__meta">{{ _author }} · {{ _count }} {{ T.t('pl_films', lang) }} · {{ _favs }} {{ T.t('pl_favs', lang) }} · {{ _likes }} {{ T.t('pl_likes', lang) }}</p>
+
+    <div class="k-pldet__acts">
+        <div class="k-pldet__acts-main">
+            {% if not playlist_is_owner|default(false) and not playlist_is_system|default(false) %}
+            <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-toggle="playlist-save" aria-pressed="{{ playlist_is_saved|default(false) ? 'true' : 'false' }}">{% include 'kanju/html/widget/icon.twig' with {name:'bookmark', size:13} only %} {{ T.t('pl_collect', lang) }}</button>
+            {% endif %}
+            {% if _can_manage %}
+            <button type="button" class="k-btn k-btn--ghost k-btn--sm">{% include 'kanju/html/widget/icon.twig' with {name:'edit', size:13} only %} {{ T.t('pl_edit', lang) }}</button>
+            <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-pl-manage>{% include 'kanju/html/widget/icon.twig' with {name:'list', size:13} only %} {{ T.t('pl_manage', lang) }}</button>
+            {% endif %}
+        </div>
+        <div class="k-pldet__acts-side">
+            <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-open="playlist-share">{% include 'kanju/html/widget/icon.twig' with {name:'share', size:13} only %} {{ T.t('pl_share_settings', lang) }}</button>
+        </div>
+    </div>
+
+    {% if _can_manage %}
+    <div class="k-pldet__toolbar" data-k-pl-toolbar hidden>
+        <strong data-k-pl-selected>{{ T.t('pl_selected_count', lang)|replace({'{n}': 0}) }}</strong>
+        <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-pl-select-all>{{ T.t('pl_select_all', lang) }}</button>
+        <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-pl-done hidden>{{ T.t('pl_done', lang) }}</button>
+    </div>
+    {% endif %}
+
+    <hr class="k-pldet__hr">
+
+    {% if items is empty %}
+    <div class="k-plempty k-pldet__empty-state" role="status">
+        <p class="k-plempty__title">此片单暂无影片</p>
+        <p class="k-plempty__desc">去片单广场逛逛，发现更多精选片单。</p>
+        <a class="k-plpage__empty-btn" href="/playlists/explore">{{ T.t('pl_explore', lang) }}</a>
+    </div>
+    {% else %}
+    <div class="k-pldet__grid">
+        {% for it in items %}
+        {% set _pic = it.pic|default('') %}
+        {% set _href = it.href|default(it.id ? url_play(it.id, 1, 1) : '#') %}
+        <div class="k-pldet__cell"{% if _can_manage %} data-k-pl-item-id="{{ it.id }}"{% endif %}>
+            {% if _can_manage %}
+            <label class="k-pldet__check"><input type="checkbox" data-k-pl-item-check aria-label="{{ it.title|default(it.name|default('')) }}"></label>
+            {% endif %}
+            <a class="k-pldet__poster" href="{{ _href }}">
+                <img src="{{ _pic != '' ? _pic : _ph }}" alt="{{ it.title|default(it.name|default('')) }}" loading="lazy" decoding="async">
+                <span class="k-pldet__shade" aria-hidden="true"></span>
+                <span class="k-pldet__cap">
+                    <strong>{{ it.title|default(it.name|default('')) }}</strong>
+                    <em>{{ it.meta|default(it.remarks|default('')) }}</em>
+                </span>
+            </a>
+            <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-open="playlist-picker"
+                    data-k-vod-id="{{ it.id|default(0) }}" data-k-vod-title="{{ (it.title|default(it.name|default('')))|e('html_attr') }}">加入片单</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if _can_manage %}
+    <div class="k-pldet__managebar" data-k-pl-managebar hidden>
+        <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-pl-remove-selected disabled>
+            {% include 'kanju/html/widget/icon.twig' with {name:'trash', size:13} only %} {{ T.t('pl_remove_selected', lang) }}
+        </button>
+        <button type="button" class="k-btn k-btn--ghost k-btn--sm" disabled>{% include 'kanju/html/widget/icon.twig' with {name:'sort', size:13} only %} {{ T.t('pl_sort', lang) }}</button>
+        <button type="button" class="k-btn k-btn--ghost k-btn--sm k-btn--danger" data-k-pl-delete-playlist>{{ T.t('pl_delete', lang) }}</button>
+    </div>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

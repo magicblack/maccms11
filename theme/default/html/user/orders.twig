@@ -1,0 +1,69 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block body_attrs %} class="mac-plog-wrap mac-orders-wrap"{% endblock %}
+
+{% block user_title %}{{ theme_lang('title_user_orders', '充值记录') }}{% endblock %}
+
+{% block user_nav_title %}<span data-lang="user_zxczjl">在线充值记录</span>{% endblock %}
+
+{% block user_css %}
+<link rel="stylesheet" href="{{ asset('css/user-plog.css') }}">
+<link rel="stylesheet" href="{{ asset('css/user-orders.css') }}">
+{% endblock %}
+
+{% block user_content %}
+{% set order_items = orders.items|default([]) %}
+<div class="m-nav mac-plog-mnav">
+  <a href="/user/index" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+  <span data-lang="user_zxczjl" class="mb-title">在线充值记录</span>
+</div>
+<div class="co-right co-right-bg"
+  data-mac-user-orders
+  data-api-base="/api"
+  data-url-login="/user/login">
+  <h2 data-lang="user_zxczjl" class="mac-plog-page-title">在线充值记录</h2>
+  <ul class="order__list data__list mac-plog-list mac-orders-list clearfix">
+    {% for order in order_items %}
+    <li class="order__item">
+      <div class="order__txt">
+        <h4 class="order__title"><span data-lang="user_dh">单号：</span>{{ order.code|default('') }}</h4>
+        {% if order.status is defined and order.status == 1 %}
+        <p>
+          <span data-lang="user_yzf">已支付：</span> ¥{{ order.price|default(0) }}
+          <span class="split-line"></span>
+          <span data-lang="string_jf">金币</span>
+          <span class="jg-tz">+{{ order.points|default(0) }}</span>
+        </p>
+        {% else %}
+        <p>
+          <span data-lang="user_dzf">待支付：</span>
+          <span class="jg-tz">¥{{ order.price|default(0) }}</span>
+        </p>
+        {% endif %}
+        <p><span data-lang="string_vod_time">时间：</span> {{ order.created_at|default('') }}</p>
+      </div>
+      {% if order.status is not defined or order.status != 1 %}
+      <div class="order__del clearfix">
+        <a class="btn-order btn-del" data-lang="user_zf" href="/user/order-info?code={{ order.code|default('')|url_encode }}">支付</a>
+      </div>
+      {% else %}
+      <div class="order__del clearfix">
+        <a data-lang="art_read_detail" class="btn-order btn-del" href="/user/order-info?code={{ order.code|default('')|url_encode }}">详情</a>
+      </div>
+      {% endif %}
+    </li>
+    {% else %}
+    <li class="mac-plog-no-data-li no-data-wrap">
+      <div class="no-data">
+        <div class="nodata-img"></div>
+        <p class="nodata-txt" data-lang="ui_d627754e79">暂无内容~~</p>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="member-page">
+    {#- ：超过一页时出分页条（同 #816 其它会员页，v10 由 user-orders-list.js 填 .member-page） -#}
+    {% include "default/html/user/_pager.twig" with {pg_page: orders.page|default(1), pg_count: (orders.total|default(0) / (orders.per_page|default(20) ?: 20))|round(0, 'ceil'), pg_url: '/user/orders?'} only %}
+  </div>
+</div>
+{% endblock %}

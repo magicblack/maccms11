@@ -1,0 +1,388 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set nav_active = 'home' %}
+{% set tab_active = 'home' %}
+{% set show_topnav = false %}
+{% set hide_tabbar = true %}
+{% set hide_bottom_ads = true %}
+{% set show_floating_ads = false %}
+
+{% set _v = vod|default({}) %}
+{% set _id = _v.id|default(0) %}
+{% set _title = _v.name|default('视频详情') %}
+{% set seo_seos = 'detail' %}
+{% set _seos = theme('seos')|default({}) %}
+{% set _dn = _seos.detail_name|default('') %}
+{% set _pic = _v.pic|default(_v.pic_thumb|default('')) %}
+{% set _ph = asset('images/placeholder/poster-1.svg') %}
+{% set _psrc = _v.play_sources|default([])|length ? _v.play_sources|first : null %}
+{% set _sid = _psrc.sid|default(1) %}
+{% set _first_ep = _psrc.urls|default([])|first|default({}) %}
+{% set _nid = _first_ep.nid|default(1) %}
+{% set _play_href = _id ? url_play(_id, _sid, _nid) : '#' %}
+
+{% set _tags = [] %}
+{% if _v.tags is defined and _v.tags|length %}
+  {% set _tags = _v.tags %}
+{% elseif _v.classes is defined and _v.classes|length %}
+  {% set _tags = _v.classes %}
+{% elseif _v.tag|default('') != '' %}
+  {% set _tags = _v.tag|split(',') %}
+{% elseif _v.class|default('') != '' %}
+  {% set _tags = _v.class|split(',') %}
+{% endif %}
+
+{% if _tags|length == 0 %}
+  {% set _tag_fallback = [] %}
+  {% if type.name|default('') != '' %}{% set _tag_fallback = _tag_fallback|merge([type.name]) %}{% endif %}
+  {% if _v.type_name|default('') != '' and _v.type_name != type.name|default('') %}{% set _tag_fallback = _tag_fallback|merge([_v.type_name]) %}{% endif %}
+  {% if _title != '' %}{% set _tag_fallback = _tag_fallback|merge([_title|split(' ')|first|slice(0, 8)]) %}{% endif %}
+  {% set _tags = _tag_fallback %}
+{% endif %}
+
+{% set _author = _v.director|default('')|split(',')|first|trim %}
+{% if _author == '' %}
+  {% set _author = _v.actor|default('')|split(',')|first|trim %}
+{% endif %}
+{% set _summary_bits = [] %}
+{% if _author != '' %}{% set _summary_bits = _summary_bits|merge(['作者：' ~ _author]) %}{% endif %}
+{% set _ya = [_v.year|default(''), _v.area|default('')]|filter(v => v not in ['', 0, '0', null])|join(' · ') %}
+{% if _ya != '' %}{% set _summary_bits = _summary_bits|merge([_ya]) %}{% endif %}
+{% if _v.remarks|default('') != '' %}{% set _summary_bits = _summary_bits|merge([_v.remarks]) %}{% endif %}
+{% set _summary = _summary_bits|join(' · ') %}
+
+{% set _content = _v.content|default('') %}
+{% set _blurb = _v.blurb|default('') %}
+
+{% set _prev = prev_vod|default(null) %}
+{% set _next = next_vod|default(null) %}
+{% set _related = related|default(discover_related|default([])) %}
+
+{% set _ads_on = ads_visible() %}
+{% set _icon_ads_raw = _ads_on ? ad_slot_rows('详情_图标轮播') : [] %}
+{% if _icon_ads_raw|length == 0 %}{% set _icon_ads_raw = _ads_on ? ad_slot_rows('icon1') : [] %}{% endif %}
+{% set _icon_ads = _icon_ads_raw|filter(a => a.image|default('') != '') %}
+{% set _banner_ads_raw = _ads_on ? ad_slot_rows('详情_相关视频横幅') : [] %}
+{% if _banner_ads_raw|length == 0 %}{% set _banner_ads_raw = _ads_on ? ad_slot_rows('banner1') : [] %}{% endif %}
+{% set _banner_ads = _banner_ads_raw|filter(a => a.image|default('') != '') %}
+{% set _insert_ads_raw = _ads_on ? ad_slot_rows('详情_插入广告') : [] %}
+{% set _insert_ads = _insert_ads_raw|filter(a => a.image|default('') != '') %}
+{% set _popup_ads = _ads_on ? ad_slot_rows('弹窗广告') : [] %}
+{% if _popup_ads|length == 0 %}{% set _popup_ads = _ads_on ? ad_slot_rows('popup') : [] %}{% endif %}
+{% set _ph_svg = asset('images/placeholder/poster-1.svg') %}
+
+{% set _type = type|default({}) %}
+{% set _type_en = _type.en|default(_v.type_en|default('')) %}
+{% set _more_href = _type_en != '' ? url_type({en: _type_en}) : '/vod' %}
+
+{% block title %}{{ (seo_ai.title|default('')) ?: (_title ~ (_dn != '' ? '_' ~ _dn : '') ~ ' - ' ~ _doc_site) }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-detail.css') }}?v=1795200001">
+{% endblock %}
+
+{% block fragment %}
+{% if htmx_request %}<link rel="stylesheet" href="{{ asset('css/lulu-detail.css') }}?v=1795200001">{% endif %}
+<header class="lulu-detail-header site-header" data-mode="detail">
+  <div class="site-header__inner vv-page-layout" data-size="wide" style="--vv-page-layout-gutter: var(--vv-layout-page-gutter, clamp(16px, 4vw, 32px)); --vv-page-layout-block-start: 0px; --vv-page-layout-block-end: 0px;">
+    <div class="site-header__compact-bar">
+      <a class="site-header__compact-button is-back is-previous" href="{{ _more_href }}" data-k-safe-back aria-label="返回上一层" title="返回上一层">
+        {% include 'lulu/html/widget/icon.twig' with {name:'chevronL', size:22} only %}
+      </a>
+      <strong class="site-header__compact-title">视频详情</strong>
+      <div class="site-header__compact-actions">
+        <a class="site-header__compact-button" href="/search" aria-label="搜索" title="搜索">
+          {% include 'lulu/html/widget/icon.twig' with {name:'search', size:20} only %}
+        </a>
+        <button class="site-header__compact-button" type="button" aria-label="系统分享" data-k-share title="分享">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="2.6"></circle>
+            <circle cx="6" cy="12" r="2.6"></circle>
+            <circle cx="18" cy="19" r="2.6"></circle>
+            <path d="M8.6 13.4 15.4 17"></path>
+            <path d="m15.4 7-6.8 3.6"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="vv-page-layout video-detail-page" data-size="wide" style="--vv-page-layout-gutter: var(--vv-layout-page-gutter, clamp(16px, 4vw, 32px)); --vv-page-layout-block-start: clamp(12px, 2vw, 24px); --vv-page-layout-block-end: 32px;">
+  <div class="vv-stack-layout" data-align="stretch" style="--vv-stack-layout-gap: clamp(16px, 2.5vw, 30px);">
+
+    <section class="video-detail-page__content" aria-label="内容介绍">
+      <div class="vv-video-detail-content">
+        {% if _content != '' %}
+          {{ _content|raw }}
+        {% elseif _blurb != '' %}
+          <p>{{ _blurb }}</p>
+        {% else %}
+          <p>{{ _title }}</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <div class="vv-split-layout video-detail-page__intro" data-aside-position="start" data-align="start" data-stack-at="lg" data-has-aside="true" style="--vv-split-layout-aside-width: min(56vw, 720px); --vv-split-layout-gap: clamp(22px, 3vw, 44px);">
+      <aside class="vv-split-layout__aside">
+        <div class="video-detail-page__poster">
+          <span class="vv-image vv-image--loaded" data-state="loaded">
+            <img class="vv-image__element" src="{{ _pic != '' ? _pic : _ph }}" alt="{{ _title }}" loading="eager" decoding="async" style="object-fit: cover;">
+          </span>
+        </div>
+      </aside>
+      <div class="vv-split-layout__main">
+        <div class="video-detail-page__copy">
+          <p class="video-detail-page__eyebrow">VIDEO DETAIL · {{ _id }}</p>
+          <h1>{{ _title }}</h1>
+          {% if _summary != '' %}
+          <p class="video-detail-page__summary">{{ _summary }}</p>
+          {% endif %}
+          {% if _tags|length %}
+          <div class="vv-cluster-layout video-detail-page__tags" data-align="center" data-justify="start" data-wrap="true" style="--vv-cluster-layout-gap: 8px;">
+            {% for tg in _tags|slice(0, 8) %}
+            {% set _tg = tg.name is defined ? tg.name : tg %}
+            {% set _tg = _tg|trim %}
+            {% if _tg != '' %}
+            <a href="{{ url_search({wd: _tg}) }}">{{ _tg }}</a>
+            {% endif %}
+            {% endfor %}
+          </div>
+          {% endif %}
+          <div class="vv-cluster-layout video-detail-page__actions" data-align="center" data-justify="start" data-wrap="true" style="--vv-cluster-layout-gap: 10px;">
+            <a class="video-detail-page__play" href="{{ _play_href }}">立即播放</a>
+          </div>
+          <nav class="video-detail-page__siblings" aria-label="相邻视频">
+            {% if _prev %}
+            <a class="video-detail-page__sibling is-previous" href="{{ url_vod(_prev.id|default(0)) }}">
+              <span class="video-detail-page__sibling-direction">
+                {% include 'lulu/html/widget/icon.twig' with {name:'chevronL', size:13} only %}
+                上一个视频
+              </span>
+              <strong>{{ _prev.name|default('上一个视频') }}</strong>
+            </a>
+            {% else %}
+            <span class="video-detail-page__sibling is-previous is-placeholder" aria-disabled="true">
+              <span class="video-detail-page__sibling-direction">
+                {% include 'lulu/html/widget/icon.twig' with {name:'chevronL', size:13} only %}
+                上一个视频
+              </span>
+              <strong>暂无更多</strong>
+            </span>
+            {% endif %}
+            {% if _next %}
+            <a class="video-detail-page__sibling is-next" href="{{ url_vod(_next.id|default(0)) }}">
+              <span class="video-detail-page__sibling-direction">
+                下一个视频
+                {% include 'lulu/html/widget/icon.twig' with {name:'chevronR', size:13} only %}
+              </span>
+              <strong>{{ _next.name|default('下一个视频') }}</strong>
+            </a>
+            {% endif %}
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    {% if _icon_ads|length > 0 %}
+    <section class="vv-ad-slot video-detail-page__icon-ads" data-slot-code="详情_图标轮播" data-size-preset="square" data-aspect-ratio="1" aria-label="详情_图标轮播">
+      <div class="vv-horizontal-scroller vv-collection-layout vv-collection-layout--horizontal vv-ad-horizontal" data-loop="false" data-snap="true" data-scrollbar="hidden" role="list" aria-label="横滑广告列表" data-layout="horizontal" style="--vv-horizontal-scroller-item-width: var(--vv-collection-layout-item-width); --vv-horizontal-scroller-gap: var(--vv-collection-layout-gap); --vv-horizontal-scroller-padding: var(--vv-collection-layout-padding); --vv-collection-layout-gap: 8px; --vv-collection-layout-padding: 0px; --vv-collection-layout-item-width: calc((100% - 40px) / 6);">
+        {% for ad in _icon_ads %}
+        {% set _href = ad.url|default('') %}
+        {% set _label = ad.text|default(ad.note|default('广告')) %}
+        {% set _src = ad.image|img_url %}
+        <div class="vv-horizontal-scroller__item vv-collection-layout__item vv-ad-horizontal__item" role="listitem">
+          <article class="vv-ad-card vv-ad-card--ratio" data-aspect-ratio="1">
+            <a class="vv-ad-card__action" href="{{ _href != '' ? _href : '#' }}"{% if _href != '' %} target="_blank" rel="noopener noreferrer sponsored" data-external-browser-link{% endif %} aria-label="{{ _label }}">
+              <span class="vv-ad-card__media" style="aspect-ratio: 1 / 1;">
+                <span class="vv-image vv-image--loaded vv-ad-card__image" data-state="loaded">
+                  <img class="vv-image__element" src="{{ _src }}" alt="{{ _label }}" width="200" height="200" loading="eager" decoding="async" style="object-fit: cover;" onerror="this.onerror=null;this.src='{{ _ph_svg }}';">
+                </span>
+                <span class="vv-ad-card__badge">广告</span>
+              </span>
+              <strong class="vv-ad-card__title">{{ _label }}</strong>
+            </a>
+          </article>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if _banner_ads|length > 0 %}
+    {% set _bad = _banner_ads[0] %}
+    <div class="video-detail-page__ad-row">
+      <section class="vv-ad-slot video-detail-page__ad" data-slot-code="详情_相关视频横幅" data-size-preset="section-banner" data-aspect-ratio="4" aria-label="详情_相关视频横幅">
+        <div class="vv-ad-banner">
+          {% set _blabel = _bad.text|default(_bad.note|default('广告')) %}
+          {% set _bsrc = _bad.image|img_url %}
+          {% set _bhref = _bad.url|default('') %}
+          <article class="vv-ad-card vv-ad-card--ratio" data-aspect-ratio="4">
+            <a class="vv-ad-card__action" href="{{ _bhref != '' ? _bhref : '#' }}"{% if _bhref != '' %} target="_blank" rel="noopener noreferrer sponsored" data-external-browser-link{% endif %} aria-label="{{ _blabel }}">
+              <span class="vv-ad-card__media" style="aspect-ratio: 4 / 1;">
+                <span class="vv-image vv-image--loaded vv-ad-card__image" data-state="loaded">
+                  <img class="vv-image__element" src="{{ _bsrc }}" alt="{{ _blabel }}" loading="eager" decoding="async" style="object-fit: cover;" onerror="this.onerror=null;this.src='{{ _ph_svg }}';">
+                </span>
+                <span class="vv-ad-card__badge">广告</span>
+              </span>
+              <strong class="vv-ad-card__title">{{ _blabel }}</strong>
+            </a>
+          </article>
+        </div>
+      </section>
+    </div>
+    {% endif %}
+
+    <section class="vv-section-layout video-detail-page__related" data-divided="false" aria-labelledby="vv-section-related" style="--vv-section-layout-gap: 14px; --vv-section-layout-header-gap: 5px;">
+      <header class="vv-section-layout__header">
+        <div class="vv-section-layout__heading">
+          <div class="vv-section-layout__eyebrow"><a href="{{ _more_href }}">更多</a></div>
+          <h2 id="vv-section-related" class="vv-section-layout__title">相关推荐</h2>
+        </div>
+      </header>
+      <div class="vv-section-layout__content">
+        <section class="vv-video-list vv-video-list--grid">
+          <div class="vv-collection-layout vv-collection-layout--grid vv-video-list__items" data-layout="grid" role="list" aria-label="视频网格列表" style="--vv-collection-layout-gap: 12px; --vv-collection-layout-padding: 0px; --vv-collection-layout-item-width: 240px; --vv-collection-layout-min-item-width: clamp(150px, 20vw, 220px); --vv-collection-layout-grid-template: repeat(auto-fill, minmax(min(100%, clamp(150px, 20vw, 220px)), 1fr));">
+            {% set _rel = _related|slice(0, 24) %}
+            {% if _rel|length > 0 %}
+              {% for it in _rel %}
+              {% set _rid = it.id|default(0) %}
+              {% set _rname = it.name|default(it.title|default('')) %}
+              {% set _rpic = it.pic|default(it.pic_thumb|default('')) %}
+              {% set _rhref = _rid ? url_vod(_rid) : (it.href|default(it.url|default('#'))) %}
+              {% set _rcat = it.type_name|default(type.name|default('')) %}
+              {% set _rtags = it.tags|default(it.classes|default([])) %}
+              {% if _rtags|length == 0 and it.tag|default('') != '' %}
+                {% set _rtags = it.tag|split(',') %}
+              {% endif %}
+              {% if _rtags|length == 0 and it.class|default('') != '' %}
+                {% set _rtags = it.class|split(',') %}
+              {% endif %}
+              {% if _rtags|length == 0 %}
+                {% set _rtags = [it.type_name|default(_rcat)|default(type.name|default(''))]|filter(v => v not in ['', null]) %}
+              {% endif %}
+              <div class="vv-collection-layout__item vv-video-list__item" role="listitem">
+                <a class="vv-video-card" href="{{ _rhref }}" aria-label="{{ _rname }}" style="--vv-video-card-aspect-ratio: 1.7777777777777777; --vv-video-card-title-lines: 2;">
+                  <span class="vv-video-card__cover">
+                    <span class="vv-image vv-image--loaded" data-state="loaded">
+                      <img class="vv-image__element" src="{{ _rpic != '' ? _rpic : _ph }}" alt="{{ _rname }}" loading="lazy" decoding="async" style="object-fit: cover;" onerror="this.onerror=null;this.src='{{ _ph }}';">
+                    </span>
+                    {% if _rcat != '' %}<span class="vv-video-card__category">{{ _rcat }}</span>{% endif %}
+                  </span>
+                  <span class="vv-video-card__body">
+                    <span class="vv-video-card__title">{{ _rname }}</span>
+                    <span class="vv-video-card__meta">
+                      <span class="vv-video-card__tags">
+                        {% for tg in _rtags|slice(0, 2) %}
+                        {% set _tgn = tg.name is defined ? tg.name : tg %}
+                        {% if _tgn|trim != '' %}<span class="vv-video-card__tag">{{ _tgn|trim }}</span>{% endif %}
+                        {% endfor %}
+                      </span>
+                    </span>
+                  </span>
+                </a>
+              </div>
+
+              {% if _insert_ads|length > 0 and loop.index in [2, 4, 7, 9] %}
+              {% set _ins_ord = {2:0, 4:1, 7:2, 9:3} %}
+              {% set _ins_i = _ins_ord[loop.index] %}
+              {% set _iad = _insert_ads[_ins_i % _insert_ads|length] %}
+              {% set _ihref = _iad.url|default('') %}
+              {% set _ilabel = _iad.text|default(_iad.note|default('广告')) %}
+              {% set _isrc = _iad.image|img_url %}
+              <div class="vv-collection-layout__item vv-video-list__item" role="listitem">
+                <article class="vv-ad-card vv-ad-card--ratio video-detail-page__inserted-ad" data-aspect-ratio="1.7777777777777777">
+                  <a class="vv-ad-card__action" href="{{ _ihref != '' ? _ihref : '#' }}"{% if _ihref != '' %} target="_blank" rel="noopener noreferrer sponsored" data-external-browser-link{% endif %} aria-label="{{ _ilabel }}">
+                    <span class="vv-ad-card__media" style="aspect-ratio: 1.77778 / 1;">
+                      <span class="vv-image vv-image--loaded vv-ad-card__image" data-state="loaded">
+                        <img class="vv-image__element" src="{{ _isrc }}" alt="{{ _ilabel }}" loading="lazy" decoding="async" style="object-fit: cover;" onerror="this.onerror=null;this.src='{{ _ph_svg }}';">
+                      </span>
+                      <span class="vv-ad-card__badge">广告</span>
+                    </span>
+                    <strong class="vv-ad-card__title">{{ _ilabel }}</strong>
+                  </a>
+                </article>
+              </div>
+              {% endif %}
+              {% endfor %}
+            {% else %}
+              {% for i in 1..12 %}
+              <div class="vv-collection-layout__item vv-video-list__item" role="listitem">
+                <a class="vv-video-card" href="{{ _more_href }}" aria-label="相关推荐" style="--vv-video-card-aspect-ratio: 1.7777777777777777; --vv-video-card-title-lines: 2;">
+                  <span class="vv-video-card__cover">
+                    <span class="vv-image vv-image--loaded" data-state="loaded">
+                      <img class="vv-image__element" src="{{ asset('images/placeholder/poster-' ~ ((i % 8) + 1) ~ '.svg') }}" alt="" loading="lazy" decoding="async" style="object-fit: cover;">
+                    </span>
+                    <span class="vv-video-card__category">{{ type.name|default('推荐') }}</span>
+                  </span>
+                  <span class="vv-video-card__body">
+                    <span class="vv-video-card__title">相关推荐 {{ i }}</span>
+                    <span class="vv-video-card__meta"><span class="vv-video-card__tags"></span></span>
+                  </span>
+                </a>
+              </div>
+              {% if _insert_ads|length > 0 and i in [2, 4, 7, 9] %}
+              {% set _ph_ord = {2:0, 4:1, 7:2, 9:3} %}
+              {% set _iad = _insert_ads[_ph_ord[i] % _insert_ads|length] %}
+              {% set _ihref = _iad.url|default('') %}
+              {% set _ilabel = _iad.text|default(_iad.note|default('广告')) %}
+              {% set _isrc = _iad.image|img_url %}
+              <div class="vv-collection-layout__item vv-video-list__item" role="listitem">
+                <article class="vv-ad-card vv-ad-card--ratio video-detail-page__inserted-ad" data-aspect-ratio="1.7777777777777777">
+                  <a class="vv-ad-card__action" href="{{ _ihref != '' ? _ihref : '#' }}"{% if _ihref != '' %} target="_blank" rel="noopener noreferrer sponsored" data-external-browser-link{% endif %} aria-label="{{ _ilabel }}">
+                    <span class="vv-ad-card__media" style="aspect-ratio: 1.77778 / 1;">
+                      <span class="vv-image vv-image--loaded vv-ad-card__image" data-state="loaded">
+                        <img class="vv-image__element" src="{{ _isrc }}" alt="{{ _ilabel }}" loading="lazy" decoding="async" style="object-fit: cover;" onerror="this.onerror=null;this.src='{{ _ph_svg }}';">
+                      </span>
+                      <span class="vv-ad-card__badge">广告</span>
+                    </span>
+                    <strong class="vv-ad-card__title">{{ _ilabel }}</strong>
+                  </a>
+                </article>
+              </div>
+              {% endif %}
+              {% endfor %}
+            {% endif %}
+          </div>
+        </section>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<section class="vv-ad-slot"
+         data-slot-code="弹窗广告"
+         data-size-preset="popup"
+         data-aspect-ratio="0.75"
+         aria-label="弹窗广告"
+         data-k-detail-popup-ad>
+</section>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  root.classList.remove('light');
+  root.setAttribute('data-k-detail-dark', '1');
+  var closeBtn = document.querySelector('[data-k-detail-popup-close]');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', function () {
+      var slot = closeBtn.closest('.vv-ad-slot');
+      if (slot) slot.classList.remove('is-visible');
+    });
+  }
+  var shareBtn = document.querySelector('[data-k-share]');
+  if (shareBtn) {
+    shareBtn.addEventListener('click', function () {
+      var url = location.href;
+      if (navigator.share) {
+        navigator.share({ title: document.title, url: url }).catch(function () {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(function () {});
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,245 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+
+{% import 'kanju/html/widget/i18n.twig' as T %}
+{% set nav_active = 'home' %}
+{% set tab_active = 'home' %}
+{% set shell_layout = 'standard' %}
+
+{% set hide_site_ads = true %}
+{#- 首页：搜索框两侧对联（hero）保留；全站浮层对联与其它页一致 -#}
+{% set _dow = "now"|date("N") %}
+{% set _monday = "now"|date_modify("-" ~ (_dow - 1) ~ " days") %}
+{% set _sunday = _monday|date_modify("+6 days") %}
+{% set _cn = vods_cn|default([]) %}
+{% set _hits = vods_hits|default([]) %}
+{% set _movie = vods_movie|default([]) %}
+{% set _hot_movie = vods_hot_movie|default([]) %}
+{% set _tv = vods_tv|default([]) %}
+{% set _variety = vods_variety|default([]) %}
+{% set _tids = section_tids|default({}) %}
+{% set _lazy = kanju_lazy_sections|default(false) %}
+{% set _kcfg = k_cfg|default({}) %}
+{% set _rail_per = 8 %}
+
+{% block title %}{{ site.name }}{% endblock %}
+
+{% block fragment %}
+<div class="k-home">
+
+    <section class="k-hero">
+        <h1 class="k-hero__title">{{ site.name }}</h1>
+        <p class="k-hero__brand">
+            <span class="k-hero__brand-label">{{ T.t('brand_label', lang) }}</span>
+            <em class="k-hero__brand-domain">{{ site_host() ?: T.t('brand_domain', lang) }}</em>
+        </p>
+
+        {#- 宽屏：搜索框两侧广告只来自 ads.hero；未配置时两侧留空，不回落 ads.double；与全站浮层对联解耦 -#}
+        {#- 「是否配过 hero」与开关/尺寸统一由 ad_hero_config() 判定，模板不再自己判，避免口径不一致 -#}
+        {% set _hero = ad_hero_config() %}
+        {% set _hero_on = _hero.on %}
+        {% set _hero_l = _hero_on ? ad_hero_html('left') : '' %}
+        {% set _hero_r = _hero_on ? ad_hero_html('right') : '' %}
+        {% set _hero_flank = _hero_l != '' or _hero_r != '' %}
+        <div class="k-hero__search{% if _hero_flank %} k-hero__search--flank{% endif %}"{% if _hero_flank %} style="--k-hero-ad-w: {{ _hero.w|e('html_attr') }}; --k-hero-ad-h: {{ _hero.h|e('html_attr') }}"{% endif %}>
+            {% if _hero_l != '' %}
+            <aside class="k-hero__ad k-hero__ad--left" data-k-theme-ads="hero" aria-label="广告">{{ _hero_l|raw }}</aside>
+            {% elseif _hero_flank %}
+            <span class="k-hero__ad k-hero__ad--spacer" aria-hidden="true"></span>
+            {% endif %}
+            {% include 'kanju/html/widget/composer.twig' with { quota: true } %}
+            {% if _hero_r != '' %}
+            <aside class="k-hero__ad k-hero__ad--right" data-k-theme-ads="hero" aria-label="广告">{{ _hero_r|raw }}</aside>
+            {% elseif _hero_flank %}
+            <span class="k-hero__ad k-hero__ad--spacer" aria-hidden="true"></span>
+            {% endif %}
+        </div>
+
+        {% set _hotBase = ai_search_enabled|default(false) ? '/ai-chat?wd=' : '/search?wd=' %}
+        <nav class="k-chips" data-k-home-hot aria-label="{{ T.t('hero_hot', lang) }}">
+            <span class="k-chips__label">{{ T.t('hero_hot', lang) }}</span>
+
+            {% if hot_words is sequence and hot_words|length > 0 %}
+                {% for w in hot_words|slice(0, 8) %}
+                {% set _kw = w.keyword|default(w.name|default(w is same as(w~'') ? w : ''))|trim %}
+                {% if _kw != '' %}
+                <a href="{{ _hotBase }}{{ _kw|url_encode }}">{{ _kw }}</a>
+                {% endif %}
+                {% endfor %}
+            {% elseif hot_words|default('') is not sequence and hot_words|default('')|trim != '' %}
+                {% for _part in hot_words|split(',')|slice(0, 8) %}
+                {% set _kw = _part|trim %}
+                {% if _kw != '' %}
+                <a href="{{ _hotBase }}{{ _kw|url_encode }}">{{ _kw }}</a>
+                {% endif %}
+                {% endfor %}
+            {% endif %}
+        </nav>
+
+        {% set _suggest = _kcfg.hero_suggest|default([]) %}
+        {% if _suggest is sequence and _suggest|length > 0 %}
+        <nav class="k-chips k-chips--sub" aria-label="{{ T.t('hero_suggest', lang) }}">
+            <span class="k-chips__label">{{ T.t('hero_suggest', lang) }}</span>
+            {% for chip in _suggest %}
+            <a href="{{ _hotBase }}{{ chip.wd|url_encode }}"{% if chip.accent %} data-k-accent{% endif %} hx-boost="false">{% if chip.accent %}{% include 'kanju/html/widget/icon.twig' with {name: 'sparkle', size: 14} only %}{% endif %}{{ chip.label }}</a>
+            {% endfor %}
+        </nav>
+        {% endif %}
+    </section>
+
+    {% set _resume = resume_items|default([]) %}
+    <section class="k-sec k-sec--resume" data-k-resume-sec{% if _resume|length == 0 %} hidden{% endif %}>
+        <div class="k-sec__head">
+            <div>
+                <h2 class="k-sec__title">{{ T.t('sec_resume', lang) }}</h2>
+            </div>
+            <div class="k-sec__tools">
+                <a class="k-sec__more k-sec__more--btn" href="/user/plays">{{ T.t('sec_more', lang) }}</a>
+            </div>
+        </div>
+        {% include 'kanju/html/widget/continue_watching.twig' with { resume_items: _resume } %}
+    </section>
+
+    <section class="k-sec">
+        <div class="k-sec__head">
+            <div>
+                <h2 class="k-sec__title">{% include 'kanju/html/widget/icon.twig' with {name:'calendar', size:18} %}{{ T.t('sec_week', lang) }}</h2>
+                <p class="k-sec__sub">{{ T.t('sec_week_sub', lang) }}</p>
+            </div>
+            <div class="k-sec__tools">
+                <a class="k-sec__more" href="/updates">{{ T.t('sec_calendar', lang) }}</a>
+                <span class="k-sec__range">{{ _monday|date('n月j日') }} – {{ _sunday|date('n月j日') }}</span>
+            </div>
+        </div>
+        {% include 'kanju/html/widget/watch_calendar.twig' %}
+        {% include 'kanju/html/widget/watch_calendar_channels.twig' %}
+    </section>
+
+    {% include 'kanju/html/widget/theme_ads.twig' with {slot: 'all'} only %}
+
+    {% set _hits12 = _hits|slice(0, _rail_per) %}
+    <section class="k-sec k-sec--feed" data-k-rail="1" data-k-rail-page="1" data-k-rail-per="{{ _rail_per }}" data-k-rail-order="hits" data-k-rail-more="{{ _hits12|length >= _rail_per ? '1' : '0' }}">
+        <div class="k-sec__head">
+            <div>
+                <h2 class="k-sec__title">{{ T.t('sec_watching', lang) }}</h2>
+                <p class="k-sec__sub">{{ T.t('sec_watching_sub', lang) }}</p>
+            </div>
+            <div class="k-sec__tools">
+                <button type="button" class="k-sec__arrow" data-k-scroll="prev" aria-label="上一页">{% include 'kanju/html/widget/icon.twig' with {name:'chevronL', size:16} %}</button>
+                <button type="button" class="k-sec__arrow" data-k-scroll="next" aria-label="下一页">{% include 'kanju/html/widget/icon.twig' with {name:'chevronR', size:16} %}</button>
+                <button type="button" class="k-sec__more" data-k-open="see-more" data-k-sm-title="{{ T.t('sec_watching', lang) }}" aria-haspopup="dialog">{{ T.t('sec_more', lang) }}</button>
+            </div>
+        </div>
+        {% include 'kanju/html/widget/feed_section.twig' with { items: _hits12 } %}
+    </section>
+
+    {% set _cn12 = _cn|slice(0, _rail_per) %}
+    <section class="k-sec k-sec--feed" data-k-rail="1" data-k-rail-page="1" data-k-rail-per="{{ _rail_per }}" data-k-rail-order="time"{% if _tids.cn|default(0) > 0 %} data-k-rail-tid="{{ _tids.cn }}"{% endif %} data-k-rail-more="{{ (_tids.cn|default(0) > 0 and _cn12|length >= _rail_per) ? '1' : '0' }}"{% if _lazy %} data-k-home-lazy{% endif %}>
+        <div class="k-sec__head">
+            <div>
+                <h2 class="k-sec__title">{{ T.t('sec_cn', lang) }}</h2>
+                <p class="k-sec__sub">{{ T.t('sec_cn_sub', lang) }}</p>
+            </div>
+            <div class="k-sec__tools">
+                <button type="button" class="k-sec__arrow" data-k-scroll="prev" aria-label="上一页">{% include 'kanju/html/widget/icon.twig' with {name:'chevronL', size:16} %}</button>
+                <button type="button" class="k-sec__arrow" data-k-scroll="next" aria-label="下一页">{% include 'kanju/html/widget/icon.twig' with {name:'chevronR', size:16} %}</button>
+                <button type="button" class="k-sec__more" data-k-open="see-more" data-k-sm-title="{{ T.t('sec_cn', lang) }}" data-k-sm-order-default="time"{% if _tids.cn|default(0) > 0 %} data-k-sm-tid="{{ _tids.cn }}"{% else %} data-k-sm-type="tv"{% endif %} aria-haspopup="dialog">{{ T.t('sec_more', lang) }}</button>
+            </div>
+        </div>
+        {% include 'kanju/html/widget/feed_section.twig' with { items: _cn12, type_id: _tids.cn|default(0), lazy: _lazy } %}
+    </section>
+
+    {% set _tv12 = _tv|slice(0, _rail_per) %}
+    <section class="k-sec k-sec--feed" data-k-rail="1" data-k-rail-page="1" data-k-rail-per="{{ _rail_per }}" data-k-rail-order="time"{% if _tids.kr|default(0) > 0 %} data-k-rail-tid="{{ _tids.kr }}"{% endif %} data-k-rail-more="{{ (_tids.kr|default(0) > 0 and _tv12|length >= _rail_per) ? '1' : '0' }}"{% if _lazy %} data-k-home-lazy{% endif %}>
+        <div class="k-sec__head">
+            <div>
+                <h2 class="k-sec__title">{{ T.t('sec_kr', lang) }}</h2>
+                <p class="k-sec__sub">{{ T.t('sec_kr_sub', lang) }}</p>
+            </div>
+            <div class="k-sec__tools">
+                <button type="button" class="k-sec__arrow" data-k-scroll="prev" aria-label="上一页">{% include 'kanju/html/widget/icon.twig' with {name:'chevronL', size:16} %}</button>
+                <button type="button" class="k-sec__arrow" data-k-scroll="next" aria-label="下一页">{% include 'kanju/html/widget/icon.twig' with {name:'chevronR', size:16} %}</button>
+                <button type="button" class="k-sec__more" data-k-open="see-more" data-k-sm-title="{{ T.t('sec_kr', lang) }}" data-k-sm-order-default="time"{% if _tids.kr|default(0) > 0 %} data-k-sm-tid="{{ _tids.kr }}"{% else %} data-k-sm-type="tv"{% endif %} aria-haspopup="dialog">{{ T.t('sec_more', lang) }}</button>
+            </div>
+        </div>
+        {% include 'kanju/html/widget/feed_section.twig' with { items: _tv12, type_id: _tids.kr|default(0), lazy: _lazy } %}
+    </section>
+
+    {% set _movie12 = _movie|slice(0, _rail_per) %}
+    <section class="k-sec k-sec--feed" data-k-rail="1" data-k-rail-page="1" data-k-rail-per="{{ _rail_per }}" data-k-rail-order="score"{% if _tids.movie|default(0) > 0 %} data-k-rail-tid="{{ _tids.movie }}"{% endif %} data-k-rail-more="{{ (_tids.movie|default(0) > 0 and _movie12|length >= _rail_per) ? '1' : '0' }}"{% if _lazy %} data-k-home-lazy{% endif %}>
+        <div class="k-sec__head">
+            <div>
+                <h2 class="k-sec__title">{{ T.t('sec_movie', lang) }}</h2>
+                <p class="k-sec__sub">{{ T.t('sec_movie_sub', lang) }}</p>
+            </div>
+            <div class="k-sec__tools">
+                <button type="button" class="k-sec__arrow" data-k-scroll="prev" aria-label="上一页">{% include 'kanju/html/widget/icon.twig' with {name:'chevronL', size:16} %}</button>
+                <button type="button" class="k-sec__arrow" data-k-scroll="next" aria-label="下一页">{% include 'kanju/html/widget/icon.twig' with {name:'chevronR', size:16} %}</button>
+                <button type="button" class="k-sec__more" data-k-open="see-more" data-k-sm-title="{{ T.t('sec_movie', lang) }}" data-k-sm-order-default="score"{% if _tids.movie|default(0) > 0 %} data-k-sm-tid="{{ _tids.movie }}"{% else %} data-k-sm-type="movie"{% endif %} aria-haspopup="dialog">{{ T.t('sec_more', lang) }}</button>
+            </div>
+        </div>
+        {% include 'kanju/html/widget/feed_section.twig' with { items: _movie12, type_id: _tids.movie|default(0), lazy: _lazy } %}
+    </section>
+
+    {% set _hot_movie12 = _hot_movie|slice(0, _rail_per) %}
+    <section class="k-sec k-sec--feed" data-k-rail="1" data-k-rail-page="1" data-k-rail-per="{{ _rail_per }}" data-k-rail-order="hits"{% if _tids.hot_movie|default(0) > 0 %} data-k-rail-tid="{{ _tids.hot_movie }}"{% endif %} data-k-rail-more="{{ (_tids.hot_movie|default(0) > 0 and _hot_movie12|length >= _rail_per) ? '1' : '0' }}"{% if _lazy %} data-k-home-lazy{% endif %}>
+        <div class="k-sec__head">
+            <div>
+                <h2 class="k-sec__title">{{ T.t('sec_hot_movie', lang) }}</h2>
+                <p class="k-sec__sub">{{ T.t('sec_hot_movie_sub', lang) }}</p>
+            </div>
+            <div class="k-sec__tools">
+                <button type="button" class="k-sec__arrow" data-k-scroll="prev" aria-label="上一页">{% include 'kanju/html/widget/icon.twig' with {name:'chevronL', size:16} %}</button>
+                <button type="button" class="k-sec__arrow" data-k-scroll="next" aria-label="下一页">{% include 'kanju/html/widget/icon.twig' with {name:'chevronR', size:16} %}</button>
+                <button type="button" class="k-sec__more" data-k-open="see-more" data-k-sm-title="{{ T.t('sec_hot_movie', lang) }}" data-k-sm-order-default="hits"{% if _tids.hot_movie|default(0) > 0 %} data-k-sm-tid="{{ _tids.hot_movie }}"{% else %} data-k-sm-type="movie"{% endif %} aria-haspopup="dialog">{{ T.t('sec_more', lang) }}</button>
+            </div>
+        </div>
+        {% include 'kanju/html/widget/feed_section.twig' with { items: _hot_movie12, type_id: _tids.hot_movie|default(0), lazy: _lazy } %}
+    </section>
+
+    {% set _variety12 = _variety|slice(0, _rail_per) %}
+    <section class="k-sec k-sec--feed" data-k-rail="1" data-k-rail-page="1" data-k-rail-per="{{ _rail_per }}" data-k-rail-order="time"{% if _tids.us|default(0) > 0 %} data-k-rail-tid="{{ _tids.us }}"{% endif %} data-k-rail-more="{{ (_tids.us|default(0) > 0 and _variety12|length >= _rail_per) ? '1' : '0' }}"{% if _lazy %} data-k-home-lazy{% endif %}>
+        <div class="k-sec__head">
+            <div>
+                <h2 class="k-sec__title">{{ T.t('sec_us', lang) }}</h2>
+                <p class="k-sec__sub">{{ T.t('sec_us_sub', lang) }}</p>
+            </div>
+            <div class="k-sec__tools">
+                <button type="button" class="k-sec__arrow" data-k-scroll="prev" aria-label="上一页">{% include 'kanju/html/widget/icon.twig' with {name:'chevronL', size:16} %}</button>
+                <button type="button" class="k-sec__arrow" data-k-scroll="next" aria-label="下一页">{% include 'kanju/html/widget/icon.twig' with {name:'chevronR', size:16} %}</button>
+                <button type="button" class="k-sec__more" data-k-open="see-more" data-k-sm-title="{{ T.t('sec_us', lang) }}" data-k-sm-order-default="time"{% if _tids.us|default(0) > 0 %} data-k-sm-tid="{{ _tids.us }}"{% else %} data-k-sm-type="variety"{% endif %} aria-haspopup="dialog">{{ T.t('sec_more', lang) }}</button>
+            </div>
+        </div>
+        {% include 'kanju/html/widget/feed_section.twig' with { items: _variety12, type_id: _tids.us|default(0), lazy: _lazy } %}
+    </section>
+
+    {% set _fl = friend_links|default([]) %}
+    {% if _fl|length > 0 %}
+    <section class="k-sec k-sec--links" aria-labelledby="k-links-title">
+        <div class="k-sec__head"><div><h2 class="k-sec__title" id="k-links-title">{{ T.t('sec_links', lang) }}</h2></div></div>
+        <ul class="k-links">
+            {% for _l in _fl %}
+            {% set _lu = _l.url|default('')|trim %}
+            {% set _lu = _lu matches '#^((https?:)?//|/)#i' ? _lu : '#' %}
+            {% set _lo = _l.logo|default('')|trim %}
+            {% set _lo = _lo|img_url %}
+            <li class="k-links__item">
+                {% if _l.type|default(0) == 1 and _lo != '' %}
+                <a class="k-links__a k-links__a--logo" href="{{ _lu }}" title="{{ _l.name }}" target="_blank" rel="noopener"><img src="{{ _lo }}" alt="{{ _l.name }}" loading="lazy"></a>
+                {% else %}
+                <a class="k-links__a" href="{{ _lu }}" title="{{ _l.name }}" target="_blank" rel="noopener">{{ _l.name }}</a>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    <div class="k-catrows" data-k-chans='{{ chans_categories|default(categories)|default([])|map(c => {id: c.id, name: c.name, mid: c.mid|default(1), children: c.children|default([])|map(ch => {id: ch.id, name: ch.name, mid: ch.mid|default(1)})})|json_encode|raw }}'
+         data-k-chans-exclude='{{ chans_exclude_ids|default([])|json_encode|raw }}'
+         data-k-skip="电视剧,动漫,综艺,电影,热播"
+         data-k-empty-text="{{ T.t('sec_feed_empty', lang) }}" data-k-end-text="{{ T.t('load_end', lang) }}"></div>
+
+    {% include 'kanju/html/widget/theme_ads.twig' with {slot: 'banner1'} only %}
+
+</div>
+{% endblock %}

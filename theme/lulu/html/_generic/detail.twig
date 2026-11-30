@@ -1,0 +1,70 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+{% import 'lulu/html/widget/cover_ratio.twig' as cover %}
+
+{% set nav_active = nav_active|default('home') %}
+{% set tab_active = tab_active|default('home') %}
+
+{% set _it = item|default(detail|default(art|default(manga|default(topic|default(actor|default(role|default(live|default(website|default({}))))))))) %}
+{% set _name = _it.name|default('') %}
+
+{% set _bar = page_title|default(_name != '' ? _name : T.t('pt_detail', lang)) %}
+{% set _title = _name != '' ? _name : _bar %}
+{% set _pic = _it.pic|default(_it.pic_thumb|default('')) %}
+{% set _tags = [] %}
+{% if _it.classes is defined and _it.classes|length %}
+    {% set _tags = _it.classes %}
+{% elseif _it.class|default('') != '' %}
+    {% set _tags = _it.class|split(',') %}
+{% endif %}
+{% set _meta = [_it.year|default(''), _it.area|default('')]|filter(v => v not in ['', 0, '0', null])|join(' · ') %}
+
+{% set _seos = theme('seos')|default({}) %}
+{% set _seos_name = seo_seos|default('') != '' ? attribute(_seos, seo_seos ~ '_name')|default('') : '' %}
+{% block title %}{{ (seo_ai.title|default('')) ?: (_title ~ (_seos_name != '' ? '_' ~ _seos_name : '') ~ ' - ' ~ _doc_site) }}{% endblock %}
+
+{% block fragment %}
+<div class="k-page">
+    <header class="k-page__bar">
+        <a class="k-page__back" href="/" data-k-safe-back aria-label="{{ T.t('page_back', lang) }}">{% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size: 18} only %}</a>
+        <span class="k-page__bar-title">{{ _bar }}</span>
+    </header>
+
+    <div class="k-detail">
+        <div class="k-detail__cover"{{ cover.style_attr(_it) }}>
+            <img src="{{ _pic != '' ? _pic : asset('images/placeholder/poster-1.svg') }}"
+                 alt="{{ _it.name|default(_title) }}" loading="lazy" decoding="async">
+        </div>
+        <div class="k-detail__body">
+            <h1 class="k-detail__title">{{ _title }}</h1>
+            {% if _it.remarks|default('') != '' %}<span class="k-lcard__tag">{{ _it.remarks }}</span>{% endif %}
+            {% if _tags|length %}
+            <p class="k-detail__tags">
+                {% for tg in _tags|slice(0, 6) %}<span>{{ tg }}</span>{% endfor %}
+            </p>
+            {% endif %}
+            {% if _meta != '' %}<p class="k-detail__sub">{{ _meta }}</p>{% endif %}
+            {% if _it.blurb|default(_it.sub|default('')) != '' %}
+            <p class="k-detail__sub">{{ _it.blurb|default(_it.sub) }}</p>
+            {% endif %}
+            {% if _it.content|default('') != '' %}
+            <div class="k-detail__content">{{ _it.content|raw }}</div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% block detail_extra %}{% endblock %}
+
+    {% set _rel = related|default([]) %}
+    {% if _rel|length %}
+    <section class="k-sec">
+        <div class="k-sec__head"><div><h2 class="k-sec__title">{{ T.t('ais_related', lang) }}</h2></div></div>
+        <div class="k-grid">
+            {% for it in _rel|slice(0, 12) %}
+            {% include 'lulu/html/widget/content_card.twig' with {it: it} %}
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

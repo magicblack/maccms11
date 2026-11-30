@@ -1,0 +1,260 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set nav_active = 'live' %}
+{% set tab_active = 'live' %}
+{% set hide_site_ads = true %}
+
+{% set _items = items|default([]) %}
+{% set _cates = live_categories|default([]) %}
+{% set _cate_id = cate_id|default(0) %}
+{% set _page = pagination.page|default(1) %}
+{% set _pages = pagination.total_pages|default(0) %}
+{% set _total = pagination.total|default(_items|length) %}
+{% set _live_base = (lang == site.default_lang ? '' : '/' ~ lang) ~ '/live' %}
+{% set _ph = asset('images/placeholder/poster-1.svg') %}
+{% set _icons = ads_visible() ? ad_slot_rows('icon1') : [] %}
+{% set _banners = ads_visible() ? ad_slot_rows('banner1') : [] %}
+{% set _float_ads = _icons %}
+{% set _popup_ads = _banners %}
+{% set _filter_ad = _banners|length > 0 ? _banners[0] : (_icons|length > 0 ? _icons[0] : null) %}
+
+{% block title %}{{ T.t('pt_live', lang) }} - {{ _doc_site }}{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ asset('css/lulu-live.css') }}?v=1794610001">
+{% endblock %}
+
+{% block fragment %}
+<div class="vv-page-layout live-page" data-size="wide">
+
+  {% include 'lulu/html/widget/theme_ads.twig' with {slot: 'all'} only %}
+
+  {% include 'lulu/html/widget/theme_ads.twig' with {slot: 'banner1'} only %}
+
+  <section class="live-page__promo-grid vv-ad-slot" data-slot-code="直播_宫格" data-size-preset="square" aria-label="{{ T.t('ads_slot', lang) }}">
+    <div class="live-page__promo-scroller" role="list">
+      {% if _icons|length > 0 %}
+        {% for ad in _icons %}
+        {% set _href = ad.url|default('') %}
+        {% set _label = ad.text|default('') != '' ? ad.text : (ad.note|default('') != '' ? ad.note : T.t('ads_slot', lang)) %}
+        <a class="live-page__promo-item" role="listitem" href="{{ _href != '' ? _href : '#' }}"{% if _href != '' %} target="_blank" rel="nofollow noopener" data-external-browser-link{% endif %} aria-label="{{ _label }}">
+          <span class="live-page__promo-media">
+            <img src="{{ ad.image|default('')|img_url }}" alt="" loading="lazy" decoding="async">
+          </span>
+          <span class="live-page__promo-label">{{ _label }}</span>
+        </a>
+        {% endfor %}
+      {% else %}
+        {% for i in 1..6 %}
+        <a class="live-page__promo-item is-placeholder" role="listitem" href="#" aria-label="{{ T.t('ads_slot', lang) }}">
+          <span class="live-page__promo-media">
+            <img src="{{ asset('images/placeholder/poster-' ~ ((i % 8) + 1) ~ '.svg') }}" alt="" loading="lazy" decoding="async">
+          </span>
+          <span class="live-page__promo-label">{{ T.t('ads_slot', lang) }}</span>
+        </a>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="vv-section-layout live-page__listing" data-divided="false" aria-labelledby="live-listing-title">
+    <header class="vv-section-layout__header">
+      <div class="vv-section-layout__heading">
+        <div class="vv-section-layout__eyebrow">LIVE NOW</div>
+        <h2 id="live-listing-title" class="vv-section-layout__title">
+          <span class="live-page__section-title">
+            <span>热门直播</span>
+            <small>{{ _items|length }} 个直播间</small>
+          </span>
+        </h2>
+      </div>
+    </header>
+
+    <div class="vv-section-layout__content">
+      <div class="live-page__listing-controls">
+        <div class="live-page__filter-primary">
+          <span class="live-page__filter-label">直播类型</span>
+          <div class="live-page__category-filter" role="group" aria-label="直播类型筛选">
+            {% if _cates|length > 0 %}
+              {% for cate in _cates %}
+              <a class="live-page__category-btn{% if cate.id == _cate_id %} is-active{% endif %}"
+                 href="{{ _live_base }}?cate_id={{ cate.id }}"
+                 role="button"
+                 aria-pressed="{{ cate.id == _cate_id ? 'true' : 'false' }}">{{ cate.name }}</a>
+              {% endfor %}
+            {% else %}
+              <span class="live-page__category-btn is-active" aria-pressed="true">全部</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="live-page__filter-secondary">
+          <label class="live-page__country-filter">
+            <span>主播国家</span>
+            <span class="live-page__country-select">
+
+              <select aria-label="主播国家筛选" disabled>
+                <option value="">全部国家</option>
+              </select>
+            </span>
+          </label>
+          <span class="live-page__result-summary" aria-live="polite">第 {{ _page }} 页 · 本页 {{ _items|length }} 个直播间</span>
+        </div>
+
+        <aside class="live-page__filter-ad" aria-label="{{ T.t('ads_slot', lang) }}">
+          {% if _filter_ad %}
+          {% set _fah = _filter_ad.url|default('') %}
+          {% set _fal = _filter_ad.text|default('') != '' ? _filter_ad.text : (_filter_ad.note|default('') != '' ? _filter_ad.note : T.t('ads_slot', lang)) %}
+          <a class="live-page__filter-ad-card" href="{{ _fah != '' ? _fah : '#' }}"{% if _fah != '' %} target="_blank" rel="nofollow noopener" data-external-browser-link{% endif %} aria-label="{{ _fal }}">
+            <img src="{{ _filter_ad.image|default('')|img_url }}" alt="" loading="lazy" decoding="async">
+            <span>{{ _fal }}</span>
+          </a>
+          {% else %}
+          <a class="live-page__filter-ad-card is-placeholder" href="#" aria-label="{{ T.t('ads_slot', lang) }}">
+            <img src="{{ asset('images/placeholder/poster-4.svg') }}" alt="" loading="lazy" decoding="async">
+            <span>{{ T.t('ads_slot', lang) }}</span>
+          </a>
+          {% endif %}
+        </aside>
+      </div>
+
+      {% if _items|length > 0 %}
+      <section class="vv-video-list vv-video-list--grid">
+        <div class="vv-collection-layout vv-collection-layout--grid vv-video-list__items" data-layout="grid" role="list" aria-label="直播网格列表">
+          {% for item in _items %}
+          {% set _name = item.name|default('直播') %}
+          {% set _pic = item.pic|default('') %}
+          {% set _hits = item.hits|default(0) %}
+          {% set _day = item.hits_day|default(_hits) %}
+          {% set _heat_n = _hits %}
+          {% if _heat_n >= 100000 %}
+            {% set _heat_txt = (_heat_n / 10000)|number_format(1, '.', '') ~ '万' %}
+          {% elseif _heat_n >= 10000 %}
+            {% set _heat_txt = (_heat_n / 10000)|number_format(1, '.', '') ~ '万' %}
+          {% else %}
+            {% set _heat_txt = _heat_n ~ '' %}
+          {% endif %}
+          <div class="vv-collection-layout__item vv-video-list__item" role="listitem" data-layout-index="{{ loop.index0 }}">
+            <a class="vv-video-card live-page__card" href="{{ url_live(item.id) }}" aria-label="{{ _name|e('html_attr') }}" style="--vv-video-card-aspect-ratio: 1.7778;">
+              <span class="vv-video-card__cover">
+                <span class="vv-image{% if _pic != '' %} vv-image--loaded{% endif %}" data-state="{{ _pic != '' ? 'loaded' : 'empty' }}">
+                  <img class="vv-image__element" src="{{ _pic != '' ? _pic|img_url : _ph }}" alt="{{ _name|e }}" loading="{{ loop.index0 < 4 ? 'eager' : 'lazy' }}" decoding="async" style="object-fit: cover;">
+                </span>
+                <span class="vv-video-card__category">直播中</span>
+              </span>
+              <span class="vv-video-card__body">
+                <span class="vv-video-card__title">{{ _name }}</span>
+                <span class="vv-video-card__meta">
+                  <span class="live-page__audience">{{ _day }} 在线</span>
+                  <span class="live-page__heat">热度 {{ _heat_txt }}</span>
+                </span>
+              </span>
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% else %}
+      <div class="live-page__missing" role="status">
+        <p>暂无直播频道</p>
+      </div>
+      {% endif %}
+
+      {% if _pages > 1 %}
+      {% set _q = _cate_id > 0 ? ('cate_id=' ~ _cate_id ~ '&') : '' %}
+      <nav class="live-page__pagination vv-pagination" aria-label="直播列表分页">
+        {% if _page > 1 %}
+        <a class="vv-pagination__button vv-pagination__button--previous" href="{{ _live_base }}?{{ _q }}page={{ _page - 1 }}" aria-label="上一页">上一页</a>
+        {% else %}
+        <button class="vv-pagination__button vv-pagination__button--previous" type="button" aria-label="上一页" disabled>上一页</button>
+        {% endif %}
+        <span class="vv-pagination__page vv-pagination__page--static" aria-current="page" aria-label="当前第 {{ _page }} 页，共 {{ _pages }} 页">
+          <span>{{ _page }}</span><span aria-hidden="true">/</span><span>{{ _pages }}</span>
+        </span>
+        {% if _page < _pages %}
+        <a class="vv-pagination__button vv-pagination__button--next" href="{{ _live_base }}?{{ _q }}page={{ _page + 1 }}" aria-label="下一页">下一页</a>
+        {% else %}
+        <button class="vv-pagination__button vv-pagination__button--next" type="button" aria-label="下一页" disabled>下一页</button>
+        {% endif %}
+      </nav>
+      {% endif %}
+    </div>
+  </section>
+
+  <aside class="floating-ad-pair floating-ad-pair--fixed" aria-label="漂浮广告">
+    {% if _float_ads|length > 0 %}
+      {% for ad in _float_ads|slice(0, 2) %}
+      {% set _side = loop.index0 == 0 ? 'left' : 'right' %}
+      {% set _href = ad.url|default('') %}
+      {% set _label = ad.text|default('') != '' ? ad.text : (ad.note|default('') != '' ? ad.note : T.t('ads_slot', lang)) %}
+      <article class="floating-ad-pair__item is-{{ _side }}">
+        <button class="floating-ad-pair__close" type="button" aria-label="关闭{{ _side == 'left' ? '左侧' : '右侧' }}广告" onclick="this.closest('.floating-ad-pair__item').hidden=true">
+          {% include 'lulu/html/widget/icon.twig' with {name: 'close', size: 13} only %}
+        </button>
+        <a class="vv-ad-card" href="{{ _href != '' ? _href : '#' }}"{% if _href != '' %} rel="nofollow noopener" data-external-browser-link{% endif %} aria-label="{{ _label }}">
+          <span class="vv-ad-card__media floating-ad-pair__media">
+            <img src="{{ ad.image|default('')|img_url }}" alt="" loading="lazy" decoding="async">
+          </span>
+        </a>
+      </article>
+      {% endfor %}
+      {% if _float_ads|length == 1 %}
+      <article class="floating-ad-pair__item is-right">
+        <button class="floating-ad-pair__close" type="button" aria-label="关闭右侧广告" onclick="this.closest('.floating-ad-pair__item').hidden=true">
+          {% include 'lulu/html/widget/icon.twig' with {name: 'close', size: 13} only %}
+        </button>
+        <a class="vv-ad-card" href="#" aria-label="{{ T.t('ads_slot', lang) }}">
+          <span class="vv-ad-card__media floating-ad-pair__media">
+            <img src="{{ asset('images/placeholder/poster-3.svg') }}" alt="" loading="lazy" decoding="async">
+          </span>
+        </a>
+      </article>
+      {% endif %}
+    {% else %}
+      <article class="floating-ad-pair__item is-left">
+        <button class="floating-ad-pair__close" type="button" aria-label="关闭左侧广告" onclick="this.closest('.floating-ad-pair__item').hidden=true">
+          {% include 'lulu/html/widget/icon.twig' with {name: 'close', size: 13} only %}
+        </button>
+        <a class="vv-ad-card" href="#" aria-label="{{ T.t('ads_slot', lang) }}">
+          <span class="vv-ad-card__media floating-ad-pair__media">
+            <img src="{{ asset('images/placeholder/poster-2.svg') }}" alt="" loading="lazy" decoding="async">
+          </span>
+        </a>
+      </article>
+      <article class="floating-ad-pair__item is-right">
+        <button class="floating-ad-pair__close" type="button" aria-label="关闭右侧广告" onclick="this.closest('.floating-ad-pair__item').hidden=true">
+          {% include 'lulu/html/widget/icon.twig' with {name: 'close', size: 13} only %}
+        </button>
+        <a class="vv-ad-card" href="#" aria-label="{{ T.t('ads_slot', lang) }}">
+          <span class="vv-ad-card__media floating-ad-pair__media">
+            <img src="{{ asset('images/placeholder/poster-3.svg') }}" alt="" loading="lazy" decoding="async">
+          </span>
+        </a>
+      </article>
+    {% endif %}
+  </aside>
+
+  <section class="vv-ad-slot{% if _popup_ads|length > 0 %} is-visible{% endif %}"
+           data-slot-code="弹窗广告"
+           data-size-preset="popup"
+           data-aspect-ratio="0.75"
+           aria-label="弹窗广告">
+    {% if _popup_ads|length > 0 %}
+    {% set _pad = _popup_ads[0] %}
+    {% set _phref = _pad.url|default('') %}
+    {% set _plabel = _pad.note|default('') != '' ? _pad.note : T.t('ads_slot', lang) %}
+    <div class="vv-ad-slot__card">
+      <button class="vv-ad-slot__close" type="button" aria-label="关闭弹窗广告" onclick="this.closest('.vv-ad-slot').classList.remove('is-visible');this.closest('.vv-ad-slot__card').hidden=true">
+        {% include 'lulu/html/widget/icon.twig' with {name: 'close', size: 14} only %}
+      </button>
+      <a href="{{ _phref != '' ? _phref : '#' }}"{% if _phref != '' %} target="_blank" rel="nofollow noopener" data-external-browser-link{% endif %} aria-label="{{ _plabel }}">
+        <img src="{{ _pad.image|default('')|img_url }}" alt="" loading="lazy" decoding="async">
+      </a>
+    </div>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}

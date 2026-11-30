@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+{# 单条内容 RSS，channel 结构照 v10 出厂 `website/rss.html`；字段由 ContentRssService 备好，自动转义保证 XML 合法。 #}
+<rss version="2.0">
+    <channel>
+        <title>{{ rss.title }}</title>
+        <link>{{ rss.link }}</link>
+        <description>{{ rss.description }}</description>
+        <language>{{ rss.language }}</language>
+        <generator>{{ rss.generator }}</generator>
+        <webmaster>{{ rss.webmaster }}</webmaster>
+    </channel>
+</rss>

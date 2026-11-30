@@ -1,0 +1,79 @@
+<link rel="stylesheet" type="text/css" href="/theme/default/asset/css/widget-coop_modal.css" />
+
+{% set _coop_email = site_config()['email']|default('') %}
+{% set _coop_im = site_config()['qq']|default('') %}
+
+<div id="coop-modal-overlay" class="coop-modal-overlay">
+    <div class="coop-modal">
+        <div class="coop-modal-hd">
+            <h3 class="coop-modal-title">{% include 'default/html/widget/coop_icon_handshake.twig' %}<span data-lang="user_business_coop">商务合作</span></h3>
+            <button type="button" class="coop-modal-close" aria-label="关闭" data-aria-label="string_close">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M18.3 5.71a1 1 0 0 0-1.41 0L12 10.59 7.11 5.7a1 1 0 0 0-1.41 1.42L10.59 12 5.7 16.89a1 1 0 1 0 1.41 1.41L12 13.41l4.89 4.89a1 1 0 0 0 1.41-1.41L13.41 12l4.89-4.89a1 1 0 0 0 0-1.4z"/>
+                </svg>
+            </button>
+        </div>
+        <div class="coop-modal-bd">
+            <p class="coop-modal-desc" data-lang="user_business_coop_desc">诚邀各类商务合作，包括但不限于：广告投放、内容合作、品牌推广等。欢迎与我们联系。</p>
+            <div class="coop-modal-contacts">
+                {% if _coop_email is not empty %}
+                <a class="coop-modal-item" href="javascript:void(0)" data-copy="{{ _coop_email }}" title="{{ _coop_email }}">
+                    {% include 'default/html/widget/coop_icon_mail.twig' %}
+                    <span class="coop-label" data-lang="user_place_email1">邮箱</span>
+                    <span class="coop-val">{{ _coop_email }}</span>
+                </a>
+                {% endif %}
+                {% if _coop_im is not empty %}
+                <a class="coop-modal-item" href="javascript:void(0)" data-copy="{{ _coop_im }}" title="Telegram: {{ _coop_im }}">
+                    {% include 'default/html/widget/coop_icon_message.twig' %}
+                    <span class="coop-label">telegram</span>
+                    <span class="coop-val">{{ _coop_im }}</span>
+                </a>
+                {% endif %}
+                {% if gbook_config().status %}
+                <a class="coop-modal-item coop-cta" href="/gbook">
+                    {% include 'default/html/widget/coop_icon_chat.twig' %}
+                    <span data-lang="user_contact_us">联系我们</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function(){
+    function openCoopModal(){ jQuery('#coop-modal-overlay').addClass('show'); jQuery('body').css('overflow','hidden'); }
+    function closeCoopModal(){ jQuery('#coop-modal-overlay').removeClass('show'); jQuery('body').css('overflow',''); }
+    function isMobile(){ return window.innerWidth <= 820; }
+    jQuery(document).on('click', 'a[href*="#cooperation"]', function(e){
+        if(!isMobile()) return;
+        e.preventDefault();
+        e.stopPropagation();
+        openCoopModal();
+    });
+    jQuery(document).on('click', '.coop-modal-overlay', function(e){
+        if(e.target===this) closeCoopModal();
+    });
+    jQuery(document).on('click', '.coop-modal', function(e){
+        if(jQuery(e.target).closest('.coop-modal-close').length){ e.preventDefault(); closeCoopModal(); return; }
+        e.stopPropagation();
+    });
+    jQuery(document).on('click', '.coop-modal-item[data-copy]', function(e){
+        e.preventDefault();
+        var text = jQuery(this).attr('data-copy') || jQuery(this).data('copy');
+        if(!text) return;
+        var done = function(){
+            var msg = (typeof MAC !== 'undefined' && MAC.GetLang && MAC.GetLang('copy_success')) ? MAC.GetLang('copy_success')
+                : (localStorage.getItem('lang') == 1 ? 'Copy succeeded' : '复制成功');
+            if (typeof MAC !== 'undefined' && typeof MAC.alert === 'function') { MAC.alert(msg, 'success'); }
+        };
+        if(navigator.clipboard && navigator.clipboard.writeText){
+            navigator.clipboard.writeText(String(text)).then(done);
+        }else{
+            var ta=document.createElement('textarea');ta.value=String(text);ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+            done();
+        }
+    });
+})();
+</script>

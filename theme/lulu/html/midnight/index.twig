@@ -1,0 +1,418 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+{% set shell_layout = 'immersive' %}
+{% set show_topnav = false %}
+
+{% set state = midnight_state|default('age') %}
+
+{% block title %}午夜剧场 - {{ _doc_site }}{% endblock %}
+
+{% block fragment %}
+<div class="k-midnight-shell{% if state == 'app' %} is-app{% endif %}">
+    <header class="k-midnight__chrome" aria-label="{{ T.t('cmenu_midnight', lang) }}">
+        <a class="k-midnight__back" href="/" aria-label="{{ T.t('page_back', lang) }}">
+            {% include 'lulu/html/widget/icon.twig' with {name:'chevronL', size:20} only %}
+        </a>
+        {% if state == 'app' %}
+        <nav class="k-midnight__tabs" aria-label="{{ T.t('cmenu_midnight', lang) }}" data-k-mid-tabs role="tablist">
+            <button type="button" role="tab" class="is-active" aria-selected="true" data-k-mid-tab="lists">{{ T.t('mid_tab_lists', lang) }}</button>
+            <button type="button" role="tab" aria-selected="false" data-k-mid-tab="feed">{{ T.t('mid_tab_feed', lang) }}</button>
+            <button type="button" role="tab" aria-selected="false" data-k-mid-tab="ethics">{{ T.t('mid_tab_ethics', lang) }}</button>
+        </nav>
+        <button type="button" class="k-midnight__feed-sort" data-k-mid-feed-sort data-k-mid-feed-order="time" hidden>
+            {% include 'lulu/html/widget/icon.twig' with {name:'clock', size:14} only %}
+            <span data-k-mid-feed-sort-lab>{{ T.t('mid_feed_latest', lang) }}</span>
+        </button>
+        {% endif %}
+    </header>
+
+{% if state == 'login' %}
+
+<div class="k-gate k-gate--login">
+    <h1 class="k-gate__title k-gate__title--sm">{{ T.t('mid_login_title', lang) }}</h1>
+    <p class="k-gate__desc">{{ T.t('mid_login_desc', lang) }}</p>
+    <button type="button" class="k-btn k-btn--ghost k-gate__login-btn" data-k-login>{{ T.t('mid_enter', lang) }}</button>
+</div>
+
+{% elseif state == 'age' %}
+
+<div class="k-gate k-gate--age" data-k-agegate>
+    <p class="k-gate__kicker">{{ T.t('mid_kicker', lang) }}</p>
+    <h1 class="k-gate__title">{{ T.t('mid_age_title', lang) }}</h1>
+    <p class="k-gate__desc">{{ T.t('mid_age_desc', lang) }}</p>
+    <button type="button" class="k-btn k-btn--primary k-gate__enter" data-k-age-yes aria-label="{{ T.t('mid_age_yes', lang) }}">{{ T.t('mid_age_yes', lang) }}</button>
+
+    <a class="k-gate__exit" href="/">{{ T.t('mid_age_no', lang) }}</a>
+</div>
+
+{% else %}
+<div class="k-midnight">
+    <div id="mid-lists" class="k-midnight__panel" data-k-mid-panel="lists">
+
+    {% set _icons = ads_visible() ? ad_slot_rows('icon1') : [] %}
+    {% if _icons|length > 0 %}
+    <section class="k-midnight-showcase" aria-label="{{ T.t('mid_showcase', lang) }}">
+        <header class="k-midnight-showcase__head">
+            <strong>{{ T.t('mid_showcase', lang) }}</strong>
+            <span class="k-midnight-showcase__badge">{{ T.t('ads_label', lang) }}</span>
+        </header>
+        <div class="k-midnight-showcase__grid" aria-label="{{ T.t('mid_showcase', lang) }}">
+            {% for ad in _icons|slice(0, 12) %}
+            {% set _href = ad.url|default('') %}
+            {% set _label = ad.text|default('') != '' ? ad.text : ad.note|default('') %}
+            <a class="k-midnight-showcase__card" href="{{ _href != '' ? _href : '#' }}"{% if _href != '' %} rel="nofollow noopener" target="_blank" data-external-browser-link{% endif %}>
+                <span class="k-midnight-showcase__thumb">
+                    <img src="{{ ad.image|default('')|img_url }}" alt="" loading="lazy" decoding="async">
+                </span>
+                <span class="k-midnight-showcase__label">{{ _label != '' ? _label : T.t('ads_slot', lang) }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% set _midGroup = user.group_name|default('')|trim %}
+    <div class="k-midnight__acct" data-k-rail-quota data-k-mid-quota>
+        <div class="k-midnight__acct-cell k-midnight__acct-cell--level">
+            <span class="k-midnight__acct-icon" aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name:'flame', size:16} only %}</span>
+            <div class="k-midnight__acct-level-body">
+                <div class="k-midnight__acct-level-row">
+                    <span class="k-midnight__acct-name" data-k-mid-quota-name>{{ _midGroup != '' ? _midGroup : T.t('rail_ai_quota', lang) }}</span>
+                    <span class="k-midnight__acct-badge" data-k-quota-badge>—</span>
+                </div>
+                <div class="k-midnight__acct-bar" data-k-quota-bar role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="{{ T.t('rail_ai_quota', lang) }}">
+                    <i style="width:0%"></i>
+                </div>
+            </div>
+        </div>
+        <div class="k-midnight__acct-cell">
+            <span class="k-midnight__acct-lab">{{ T.t('mid_tokens', lang) }}</span>
+            <strong class="k-midnight__acct-val" data-k-quota-left>—</strong>
+        </div>
+        <div class="k-midnight__acct-cell">
+            <span class="k-midnight__acct-lab">{{ T.t('mid_today', lang) }}</span>
+            <strong class="k-midnight__acct-val" data-k-quota-today>—</strong>
+            <span class="k-midnight__acct-meta-sr" data-k-quota-meta hidden>{{ T.t('rail_ai_quota_loading', lang) }}</span>
+        </div>
+        <button type="button" class="k-midnight__acct-cell k-midnight__invite" data-k-mid-invite>
+            <span class="k-midnight__invite-ico" aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name:'gift', size:18} only %}</span>
+            <span class="k-midnight__invite-lab">{{ T.t('mid_invite', lang) }}</span>
+        </button>
+    </div>
+
+    <button type="button" class="k-midnight__mine-btn k-btn k-btn--ghost" data-k-mid-lists="mine">{{ T.t('mid_mine', lang) }}</button>
+
+    <section class="k-midnight__card">
+        <div class="k-midnight__modes" role="radiogroup" aria-label="{{ T.t('mid_modes', lang) }}" data-k-mode="composite" data-k-mode-i="0">
+            <span class="k-midnight__mode-thumb" aria-hidden="true"></span>
+            <button type="button" role="radio" aria-checked="true" class="is-active" data-k-tabs data-k-mid-mode="composite" data-k-mode-i="0">{{ T.t('mid_mode_mix', lang) }}</button>
+            <button type="button" role="radio" aria-checked="false" data-k-tabs data-k-mid-mode="keyword" data-k-mode-i="1">{{ T.t('mid_mode_kw', lang) }}</button>
+            <button type="button" role="radio" aria-checked="false" data-k-tabs data-k-mid-mode="scene" data-k-mode-i="2">{{ T.t('mid_mode_scene', lang) }}</button>
+            <button type="button" role="radio" aria-checked="false" data-k-tabs data-k-mid-mode="image" data-k-mode-i="3">{{ T.t('mid_mode_img', lang) }}</button>
+        </div>
+        <input type="file" accept="image/jpeg,image/png,image/webp" hidden data-k-mid-image-file>
+        <textarea class="k-midnight__input" rows="4" placeholder="{{ T.t('mid_placeholder', lang) }}" maxlength="100"></textarea>
+        <div class="k-midnight__foot">
+            <span>0/100</span>
+            <button type="button" class="k-btn k-btn--primary k-btn--sm" data-k-mid-generate disabled>{{ T.t('mid_generate', lang) }}</button>
+        </div>
+    </section>
+
+    <div class="k-midnight__quick">
+        <button type="button" class="k-midnight__preset" data-k-mid-preset="hot">
+            <span>{{ T.t('mid_hot', lang) }}</span>
+            <span class="k-midnight__preset-cost">{{ T.t('mid_cost_once', lang) }}</span>
+        </button>
+        <button type="button" class="k-midnight__preset" data-k-mid-preset="random">
+            <span>{{ T.t('mid_random', lang) }}</span>
+            <span class="k-midnight__preset-cost">{{ T.t('mid_cost_once', lang) }}</span>
+        </button>
+        <button type="button" class="k-midnight__preset" data-k-mid-preset="ai">
+            <span>{{ T.t('mid_ai', lang) }}</span>
+            <span class="k-midnight__preset-cost">{{ T.t('mid_cost_once', lang) }}</span>
+        </button>
+    </div>
+
+    <div class="k-midnight__discover">
+        <button type="button" class="k-midnight__disc" data-k-mid-lists="history">
+            <span class="k-midnight__disc-ico" aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name:'clock', size:18} only %}</span>
+            <span class="k-midnight__disc-body">
+                <strong>{{ T.t('mid_hist', lang) }}</strong>
+                <span><em>{{ T.t('mid_replay', lang) }}</em><b>1 {{ T.t('mid_count', lang) }}</b></span>
+            </span>
+            <span class="k-midnight__disc-chev" aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name:'chevronR', size:16} only %}</span>
+        </button>
+        <button type="button" class="k-midnight__disc" data-k-mid-lists="watching">
+            <span class="k-midnight__disc-ico" aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name:'flame', size:18} only %}</span>
+            <span class="k-midnight__disc-body">
+                <strong>{{ T.t('mid_trending', lang) }}</strong>
+                <span><em>{{ T.t('mid_discover', lang) }}</em><b>8+ {{ T.t('mid_count', lang) }}</b></span>
+            </span>
+            <span class="k-midnight__disc-chev" aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name:'chevronR', size:16} only %}</span>
+        </button>
+    </div>
+
+    </div>
+
+    {% set _genAdsOn = ads_visible() %}
+    {% set _genAdsCfg = theme('ads') %}
+    {% set _genBanner1 = _genAdsOn ? ad_slot_rows('banner1') : [] %}
+    {% set _genAllHtml = (_genAdsOn and _genAdsCfg.all.btn|default(false)) ? ad_code_html('all') : '' %}
+    <div class="k-midnight-ai" data-k-mid-ai hidden>
+    <div class="k-midnight__gen" data-k-mid-gen hidden>
+        <div class="k-midnight__gen-ads k-midnight__gen-ads--top is-banner"
+             data-k-mid-gen-ads-top{% if _genBanner1|length == 0 %} hidden{% else %} role="region" aria-label="{{ T.t('ads_slot', lang) }}"{% endif %}>
+            {% include 'lulu/html/widget/midnight_gen_ads.twig' with {rows: _genBanner1, mode: 'banner', lang: lang} only %}
+        </div>
+        <div class="k-midnight__gen-hero">
+            <div class="k-midnight__gen-ring" data-k-mid-gen-ring aria-hidden="true"></div>
+            <div class="k-midnight__gen-copy">
+            <div class="k-midnight__gen-spin" aria-hidden="true"></div>
+            <p class="k-midnight__gen-kicker" data-k-mid-gen-status>{{ T.t('mid_gen_pref', lang) }}</p>
+            <h1 class="k-midnight__gen-title">{{ T.t('mid_gen_title', lang) }}</h1>
+            <button type="button" class="k-midnight__gen-cancel" data-k-mid-gen-cancel hidden>{{ T.t('mid_gen_cancel', lang) }}</button>
+            </div>
+        </div>
+        <div class="k-midnight__gen-ads k-midnight__gen-ads--bot is-banner"
+             data-k-mid-gen-ads-bot{% if _genAllHtml == '' %} hidden{% else %} role="region" aria-label="{{ T.t('ads_slot', lang) }}"{% endif %}>
+            {% include 'lulu/html/widget/midnight_gen_ads.twig' with {mode: 'html', html: _genAllHtml, lang: lang} only %}
+        </div>
+    </div>
+
+    <div class="k-midnight-player" data-k-mid-player hidden>
+        <div class="k-midnight-player__frame">
+            <img class="k-midnight-player__poster" data-k-mid-pl-poster alt="" draggable="false">
+            <div class="k-midnight-player__apt" data-k-mid-pl-apt hidden>
+                <div class="k-midnight-player__mount" data-k-mid-pl-mount></div>
+            </div>
+            <button type="button" class="k-midnight-player__hit k-midnight-player__hit--prev" data-k-mid-pl-prev aria-label="上一部"></button>
+            <button type="button" class="k-midnight-player__hit k-midnight-player__hit--next" data-k-mid-pl-next aria-label="下一部"></button>
+
+            <header class="k-midnight-player__top">
+                <button type="button" class="k-midnight-player__iconbtn" data-k-mid-pl-back aria-label="{{ T.t('page_back', lang) }}">{% include 'lulu/html/widget/icon.twig' with {name:'chevronL', size:20} only %}</button>
+                <h2 class="k-midnight-player__title" data-k-mid-pl-title>—</h2>
+                <button type="button" class="k-midnight-player__iconbtn" data-k-mid-pl-mute aria-label="{{ T.t('mid_feed_mute', lang) }}" aria-pressed="true">{% include 'lulu/html/widget/icon.twig' with {name:'volume', size:18} only %}</button>
+            </header>
+
+            <button type="button" class="k-midnight-player__pause" data-k-mid-pl-toggle aria-label="{{ T.t('mid_pl_play', lang) }}">
+                <span data-k-mid-pl-pause-ico aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name: 'play', size: 18} only %}</span>
+            </button>
+
+            <div class="k-midnight-player__bottom">
+                <button type="button" class="k-midnight-player__plbtn" data-k-mid-pl-similar>
+                    {% include 'lulu/html/widget/icon.twig' with {name:'sparkle', size:16} only %}
+                    <span>{{ T.t('mid_similar', lang)|default('相似推荐') }}</span>
+                </button>
+                <button type="button" class="k-midnight-player__plbtn" data-k-mid-pl-add>
+                    {% include 'lulu/html/widget/icon.twig' with {name:'listPlus', size:16} only %}
+                    <span>{{ T.t('mid_pl_add', lang) }}</span>
+                </button>
+                <div class="k-midnight-player__bar" data-k-mid-pl-bar role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                    <div class="k-midnight-player__bar-track">
+                        <i data-k-mid-pl-fill></i>
+                        <span class="k-midnight-player__bar-segs" aria-hidden="true"></span>
+                    </div>
+                    <div class="k-midnight-player__times">
+                        <span data-k-mid-pl-cur>00:00</span>
+                        <span data-k-mid-pl-dur>00:00</span>
+                    </div>
+                </div>
+                <div class="k-midnight-player__tools">
+                    <button type="button" data-k-mid-pl-rate>
+                        {% include 'lulu/html/widget/icon.twig' with {name:'gauge', size:18} only %}
+                        <span data-k-mid-pl-rate-lab>{{ T.t('mid_pl_rate', lang) }} 1x</span>
+                    </button>
+                    <button type="button" data-k-mid-pl-rew>
+                        {% include 'lulu/html/widget/icon.twig' with {name:'history', size:18} only %}
+                        <span>{{ T.t('mid_pl_rew', lang) }}</span>
+                    </button>
+                    <button type="button" class="k-midnight-player__tools-play" data-k-mid-pl-toggle-bar aria-label="{{ T.t('mid_pl_play', lang) }}">
+                        {% include 'lulu/html/widget/icon.twig' with {name:'play', size:22} only %}
+                        <span data-k-mid-pl-bar-lab>{{ T.t('mid_pl_play', lang) }}</span>
+                    </button>
+                    <button type="button" data-k-mid-pl-ff>
+                        {% include 'lulu/html/widget/icon.twig' with {name:'skipFwd', size:18} only %}
+                        <span>{{ T.t('mid_pl_ff', lang) }}</span>
+                    </button>
+                    <button type="button" data-k-mid-pl-dl>
+                        {% include 'lulu/html/widget/icon.twig' with {name:'download', size:18} only %}
+                        <span>{{ T.t('mid_feed_dl', lang) }}</span>
+                    </button>
+                    <button type="button" data-k-mid-pl-fs>
+                        {% include 'lulu/html/widget/icon.twig' with {name:'expand', size:18} only %}
+                        <span>{{ T.t('mid_pl_fs', lang) }}</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <div id="mid-feed" class="k-midnight__panel k-midnight__panel--feed" data-k-mid-panel="feed" hidden>
+        <div class="k-midnight-feed" data-k-mid-feed data-feed-url="/api/plugins/lulutheme/midnight/feed" data-feed-order="time">
+            <div class="k-midnight-feed__ambient" data-k-mid-feed-ambient aria-hidden="true"></div>
+            <div class="k-midnight-feed__stage">
+                <div class="k-midnight-feed__pager" data-k-mid-feed-pager role="list" aria-label="{{ T.t('mid_tab_feed', lang) }}"></div>
+            </div>
+
+            <div class="k-midnight-feed__switch" data-k-mid-feed-switch aria-label="动态翻页">
+                <button type="button" data-k-mid-feed-prev aria-label="上一条">{% include 'lulu/html/widget/icon.twig' with {name:'chevronU', size:18} only %}</button>
+                <span data-k-mid-feed-count>0 / 0</span>
+                <button type="button" data-k-mid-feed-next aria-label="下一条">{% include 'lulu/html/widget/icon.twig' with {name:'chevronD', size:18} only %}</button>
+            </div>
+            <div class="k-midnight-feed__empty" data-k-mid-feed-empty hidden>
+                <p class="k-midnight__empty-title">{{ T.t('mid_empty_feed', lang) }}</p>
+                <p class="k-midnight__empty-desc">{{ T.t('mid_feed_hint', lang) }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="mid-ethics" class="k-midnight__panel k-midnight__panel--ethics" data-k-mid-panel="ethics" hidden>
+        <form class="k-midnight-eth__filters" data-k-mid-eth-search role="search" onsubmit="return false;" aria-label="{{ T.t('mid_eth_search', lang) }}">
+            <div class="k-midnight-eth__search">
+                <label class="k-midnight-eth__search-box">
+                    <span class="k-midnight-eth__search-ico" aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name:'search', size:18} only %}</span>
+                    <input type="search" name="q" maxlength="200" placeholder="{{ T.t('mid_eth_ph', lang) }}" aria-label="{{ T.t('mid_eth_ph', lang) }}" autocomplete="off" data-k-mid-eth-q>
+                </label>
+                <button type="submit" class="k-btn k-btn--primary k-midnight-eth__submit" data-k-mid-eth-go>{{ T.t('mid_eth_search', lang) }}</button>
+            </div>
+            <div class="k-midnight-eth__toolbar">
+                <div class="k-midnight-eth__sort" role="group" aria-label="{{ T.t('mid_eth_sort', lang) }}">
+                    <button type="button" class="is-active" aria-pressed="true" data-k-mid-eth-order="hits">{{ T.t('sort_hot', lang) }}</button>
+                    <button type="button" aria-pressed="false" data-k-mid-eth-order="time">{{ T.t('sort_new', lang) }}</button>
+                </div>
+                <div class="k-midnight-eth__selects">
+                    <div class="k-eth-select" data-k-eth-select data-k-mid-eth-area data-value="">
+                        <button type="button" class="k-eth-select__btn" aria-haspopup="listbox" aria-expanded="false" aria-label="{{ T.t('mid_eth_area', lang) }}">
+                            <span data-k-eth-select-label>{{ T.t('mid_eth_area', lang) }}</span>
+                            {% include 'lulu/html/widget/icon.twig' with {name:'chevronD', size:16} only %}
+                        </button>
+                        <div class="k-eth-select__menu" role="listbox" hidden>
+                            <button type="button" role="option" class="is-selected" data-value="" aria-selected="true">{{ T.t('mid_eth_area', lang) }}</button>
+                            <button type="button" role="option" data-value="中国大陆" aria-selected="false">中国大陆</button>
+                            <button type="button" role="option" data-value="中国香港" aria-selected="false">中国香港</button>
+                            <button type="button" role="option" data-value="中国台湾" aria-selected="false">中国台湾</button>
+                            <button type="button" role="option" data-value="日本" aria-selected="false">日本</button>
+                            <button type="button" role="option" data-value="韩国" aria-selected="false">韩国</button>
+                            <button type="button" role="option" data-value="美国" aria-selected="false">美国</button>
+                            <button type="button" role="option" data-value="英国" aria-selected="false">英国</button>
+                            <button type="button" role="option" data-value="法国" aria-selected="false">法国</button>
+                            <button type="button" role="option" data-value="德国" aria-selected="false">德国</button>
+                            <button type="button" role="option" data-value="泰国" aria-selected="false">泰国</button>
+                            <button type="button" role="option" data-value="印度" aria-selected="false">印度</button>
+                            <button type="button" role="option" data-value="其他" aria-selected="false">其他</button>
+                        </div>
+                    </div>
+                    <div class="k-eth-select" data-k-eth-select data-k-mid-eth-year data-value="">
+                        <button type="button" class="k-eth-select__btn" aria-haspopup="listbox" aria-expanded="false" aria-label="{{ T.t('mid_eth_year', lang) }}">
+                            <span data-k-eth-select-label>{{ T.t('mid_eth_year', lang) }}</span>
+                            {% include 'lulu/html/widget/icon.twig' with {name:'chevronD', size:16} only %}
+                        </button>
+                        <div class="k-eth-select__menu" role="listbox" hidden>
+                            <button type="button" role="option" class="is-selected" data-value="" aria-selected="true">{{ T.t('mid_eth_year', lang) }}</button>
+                            {% for i in 0..40 %}{% set y = 2026 - i %}
+                            <button type="button" role="option" data-value="{{ y }}" aria-selected="false">{{ y }}年</button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="k-midnight-eth__tags" role="radiogroup" aria-label="{{ T.t('mid_eth_anime', lang) }}">
+                <button type="button" class="is-active" aria-pressed="true" data-k-mid-eth-anime="">{{ T.t('mid_eth_all', lang) }}</button>
+                <button type="button" aria-pressed="false" data-k-mid-eth-anime="only">{{ T.t('mid_eth_anime_only', lang) }}</button>
+                <button type="button" aria-pressed="false" data-k-mid-eth-anime="exclude">{{ T.t('mid_eth_anime_ex', lang) }}</button>
+            </div>
+        </form>
+        <div class="k-midnight-eth__results" aria-label="伦理影片列表">
+            <div class="k-midnight-eth__list" data-k-mid-eth-list></div>
+            <div class="k-midnight-eth__empty" data-k-mid-eth-empty hidden>
+                <p class="k-midnight__empty-title">{{ T.t('mid_empty_ethics', lang) }}</p>
+                <p class="k-midnight__empty-desc">{{ T.t('mid_ethics_hint', lang) }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+  var root = document.currentScript && document.currentScript.parentElement;
+  if (!root) return;
+  var shell = root.closest('.k-midnight-shell') || root;
+  var box = shell.querySelector('.k-midnight') || root;
+  var tabs = shell.querySelectorAll('[data-k-mid-tab]');
+  var panels = box.querySelectorAll('[data-k-mid-panel]');
+  if (!tabs.length || shell.getAttribute('data-k-mid-bound')) return;
+  shell.setAttribute('data-k-mid-bound', '1');
+  var TAB_KEY = 'k_midnight_tab_v1';
+  var TAB_IDS = { lists: 1, feed: 1, ethics: 1 };
+  function activateMidTab(id, persist) {
+    if (!TAB_IDS[id]) id = 'lists';
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-k-mid-tab') === id;
+      t.classList.toggle('is-active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    panels.forEach(function (p) {
+      p.hidden = p.getAttribute('data-k-mid-panel') !== id;
+    });
+    shell.classList.toggle('is-feed', id === 'feed');
+    shell.classList.toggle('is-ethics', id === 'ethics');
+    var sortBtn = shell.querySelector('[data-k-mid-feed-sort]');
+    if (sortBtn) sortBtn.hidden = id !== 'feed';
+    if (persist !== false) {
+      try { localStorage.setItem(TAB_KEY, id); } catch (e) {}
+    }
+  }
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function (e) {
+      e.preventDefault();
+      activateMidTab(tab.getAttribute('data-k-mid-tab') || 'lists');
+    });
+  });
+  function isMidnightPageReload() {
+    try {
+      var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      if (nav && nav.type) return nav.type === 'reload';
+      if (performance.navigation) return performance.navigation.type === 1;
+    } catch (e) {}
+    return false;
+  }
+  try {
+    var savedTab = localStorage.getItem(TAB_KEY);
+    if (isMidnightPageReload() && savedTab && TAB_IDS[savedTab] && savedTab !== 'lists') {
+      activateMidTab(savedTab, false);
+    }
+  } catch (e) {}
+  // mode radios + 滑块位置
+  var modesHost = box.querySelector('.k-midnight__modes');
+  var modes = box.querySelectorAll('.k-midnight__modes [data-k-tabs]');
+  modes.forEach(function (m) {
+    m.addEventListener('click', function () {
+      modes.forEach(function (x) {
+        var on = x === m;
+        x.classList.toggle('is-active', on);
+        x.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      if (modesHost) {
+        modesHost.setAttribute('data-k-mode', m.getAttribute('data-k-mid-mode') || 'composite');
+        modesHost.setAttribute('data-k-mode-i', m.getAttribute('data-k-mode-i') || '0');
+      }
+    });
+  });
+  // char counter + enable generate
+  var ta = box.querySelector('.k-midnight__input');
+  var counter = box.querySelector('.k-midnight__foot span');
+  var gen = box.querySelector('.k-midnight__foot .k-btn');
+  if (ta && counter && gen) {
+    var sync = function () {
+      var n = (ta.value || '').length;
+      counter.textContent = n + '/100';
+      gen.disabled = n === 0;
+    };
+    ta.addEventListener('input', sync);
+    sync();
+  }
+})();
+</script>
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+
+{% set nav_active = 'history' %}
+{% set hide_site_ads = true %}
+{% set tab_active = 'history' %}
+{% set hide_topnav_mobile = true %}
+{% set _title = T.t('member_sessions', lang) %}
+
+{% block title %}{{ _title }} - {{ site.name }}{% endblock %}
+
+{% block fragment %}
+<div class="k-page k-sess" data-k-dynamics-sessions>
+    {% include 'kanju/html/widget/library_mob_chrome.twig' with {lib_title: _title, lib_active: 'sessions'} %}
+
+    <div class="k-lib__head k-hist__head">
+        <h2 class="k-lib__head-title">
+            {{ _title }}
+            <span class="k-lib__count" data-k-sess-count>0</span>
+        </h2>
+        <div class="k-hist__tools">
+            <span class="k-sess__cloud is-active" title="{{ T.t('sess_cloud', lang) }}">{{ T.t('sess_cloud', lang) }}</span>
+            <button type="button" class="k-hist__clear" data-k-sess-clear>
+                {% include 'kanju/html/widget/icon.twig' with {name: 'trash', size: 15} only %}
+                <span>{{ T.t('hist_clear', lang) }}</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="k-hist__search">
+        <span class="k-hist__search-icon" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'search', size:15} only %}</span>
+        <input class="k-hist__search-input" type="search" data-k-sess-filter
+               placeholder="{{ T.t('hist_search_ph', lang) }}" aria-label="{{ T.t('hist_search_ph', lang) }}">
+    </div>
+    {% include 'kanju/html/widget/theme_ads.twig' with {slot: 'banner1', limit: 1} only %}
+
+    <p class="k-sess__nomatch k-lib__empty" data-k-sess-nomatch hidden>{{ T.t('hist_nomatch', lang) }}</p>
+
+    <div class="k-sess__list k-hist__list" data-k-sess-panel role="list" hidden></div>
+    <div class="k-sess__empty" data-k-sess-empty>
+        <span class="k-sess__empty-ico" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'chat', size:28} only %}</span>
+        <p class="k-sess__empty-title">{{ T.t('sess_empty', lang) }}</p>
+        <p class="k-sess__empty-desc">{{ T.t('sess_empty_d', lang) }}</p>
+        {% if ai_search_enabled|default(false) %}<a class="k-btn k-btn--primary k-btn--sm" href="/ai-chat">{{ T.t('sess_go_ai', lang) }}</a>{% endif %}
+    </div>
+    {% include 'kanju/html/widget/theme_ads.twig' with {slot: 'all'} only %}
+</div>
+{% endblock %}

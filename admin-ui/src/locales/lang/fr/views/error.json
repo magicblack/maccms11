@@ -1,0 +1,12 @@
+{
+  "404": {
+    "k509d3d": "Page introuvable",
+    "k93fa42": "Cette adresse a peut-être changé, a été supprimée, ou le chemin est incorrect.",
+    "ke40772": "Chemin demandé",
+    "k5a1367": "Retour à l'accueil",
+    "k27e0ca": "Retour à la page précédente"
+  },
+  "compNotFound": {
+    "k152093": "Le composant de route correspondant est absent côté front-end, l'affichage est impossible ; veuillez contacter le développeur ou l'administrateur !"
+  }
+}

@@ -1,0 +1,157 @@
+{% extends 'default/html/layout/base.twig' %}
+
+{% block title %}{{ read_page.title ?: theme_lang('string_chapter_n', '第{n}章', {n: read_page.page}) }} - {{ art.name }} - {{ site.name }}{% endblock %}
+
+{% block meta %}
+<meta name="description" content="{{ art.blurb|striptags|slice(0, 150) }}">
+{% endblock %}
+
+{% block body_attrs %} class="page-art-read"{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/art-read.css') }}">
+{% endblock %}
+
+{% block header %}{% endblock %}
+{% block friend_link %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div id="novel_read_page"
+     data-art-id="{{ art.id }}"
+     data-cur-page="{{ read_page.page }}"
+     data-cur-title="{{ read_page.title }}"
+     data-page-total="{{ read_page.page_count }}">
+  <header class="novel-reader-top">
+    <a class="back-btn" href="/art/{{ art.id }}" title="返回详情" data-title="art_read_back_detail" id="artBackBtn">
+      <i class="iconfont">&#xe625;</i>
+    </a>
+    <div class="title-wrap">
+      <div class="book-title">{{ art.name }}</div>
+      <div class="chapter-title">{% if read_page.title %}{{ read_page.title }}{% else %}<span data-lang="string_chapter_n" data-lang-vars="{{ {n: read_page.page}|json_encode }}">第{{ read_page.page }}章</span>{% endif %} · {{ read_page.page }}/{{ read_page.page_count }}</div>
+    </div>
+    <div class="actions">
+      <span class="icon-btn js-novel-catalog-toggle" id="novelCatalogTogglePc" title="目录" data-title="art_read_toc">
+        <i class="iconfont">&#xe640;</i>
+      </span>
+    </div>
+  </header>
+
+  <aside class="novel-catalog" id="novelCatalog" aria-hidden="true">
+    <div class="novel-catalog-mask" data-close="1"></div>
+    <div class="novel-catalog-panel" role="dialog" aria-modal="true" aria-label="目录" data-aria-label="art_read_toc">
+      <div class="novel-catalog-header">
+        <div class="novel-catalog-title">
+          <div class="t1"><span data-lang="art_read_toc">目录</span></div>
+          <div class="t2"><span data-lang="ui_fbd2b1fb73">共</span> {{ read_page.page_count }} <span data-lang="ui_13cbe1b8a3">章</span></div>
+        </div>
+        <button type="button" class="novel-catalog-close" data-close="1" aria-label="关闭" data-aria-label="string_close">×</button>
+      </div>
+      <div class="novel-catalog-progress" id="novelCatalogProgress" style="display:none;">
+        <div class="p-left">
+          <span data-lang="art_read_read_to">已读到：</span><span class="p-chapter" id="novelProgressText"></span>
+        </div>
+        <a data-lang="art_read_continue" class="p-continue" id="novelContinueBtn" href="javascript:;">继续</a>
+      </div>
+      <div class="novel-catalog-list" id="novelCatalogList">
+        {% for p in art.pages|default([]) %}
+        <a class="novel-catalog-item{% if p.page == read_page.page %} active{% endif %}" data-page="{{ p.page }}" href="/art/{{ art.id }}/{{ p.page }}">
+          <span class="c-no">{{ p.page }}</span>
+          <span class="c-title">{% if p.title %}{{ p.title }}{% else %}<span data-lang="string_chapter_n" data-lang-vars="{{ {n: p.page}|json_encode }}">第{{ p.page }}章</span>{% endif %}</span>
+          {% if p.page == read_page.page %}<span data-lang="art_read_reading" class="c-now">正在读</span>{% endif %}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </aside>
+
+  <main class="novel-reader-body">
+    <div class="novel-reader-inner">
+      <div class="novel-meta-line">
+        <span{% if not art.source_name|default('') %} data-lang="art_from_network"{% endif %}>{{ art.source_name|default('网络') }}</span>
+        <span><span data-lang="read">阅读</span> {{ art.hits|default(0) }}</span>
+        <span>{{ art.updated_at|date('Y-m-d') }}</span>
+      </div>
+      <article class="novel-content" id="novelContent">
+        {% if read_page.restricted %}
+        <div class="novel-popedom-gate">
+          {% include 'default/html/widget/popedom_gate.twig' with {kind: 'view', points: art.purchase.points|default(0), unlock_mid: 'art', unlock_id: art.id, unlock_sid: read_page.page} %}
+        </div>
+        {% else %}
+        <div>
+          {{ read_page.content|content_img_url|raw }}
+        </div>
+        {% if read_page.note %}
+        <div class="content-note">{{ read_page.note }}</div>
+        {% endif %}
+        {% endif %}
+      </article>
+    </div>
+  </main>
+
+  <nav class="novel-reader-bar">
+    <a class="bar-item" href="/art/{{ art.id }}">
+      <img class="novel-bar-img" src="/theme/default/images/art-read/icon-detail.png" width="24" height="24" alt="" decoding="async" aria-hidden="true">
+      <span data-lang="art_read_detail">详情</span>
+    </a>
+
+    {% if read_page.prev %}
+    <a class="bar-item" href="/art/{{ art.id }}/{{ read_page.prev }}">
+      <img class="novel-bar-img" src="/theme/default/images/art-read/icon-prev.png" width="24" height="24" alt="" decoding="async" aria-hidden="true">
+      <span data-lang="art_read_prev_chapter">上一章</span>
+    </a>
+    {% else %}
+    <span class="bar-item disabled">
+      <img class="novel-bar-img" src="/theme/default/images/art-read/icon-prev.png" width="24" height="24" alt="" decoding="async" aria-hidden="true">
+      <span data-lang="art_read_prev_chapter">上一章</span>
+    </span>
+    {% endif %}
+
+    {% if read_page.next %}
+    <a class="bar-item" href="/art/{{ art.id }}/{{ read_page.next }}">
+      <img class="novel-bar-img" src="/theme/default/images/art-read/icon-next.png" width="24" height="24" alt="" decoding="async" aria-hidden="true">
+      <span data-lang="art_read_next_chapter">下一章</span>
+    </a>
+    {% else %}
+    <span class="bar-item disabled">
+      <img class="novel-bar-img" src="/theme/default/images/art-read/icon-next.png" width="24" height="24" alt="" decoding="async" aria-hidden="true">
+      <span data-lang="art_read_next_chapter">下一章</span>
+    </span>
+    {% endif %}
+
+    <span class="bar-item" id="novelSettingsBarBtn" title="阅读设置" data-title="art_read_settings">
+      <img class="novel-bar-img" src="/theme/default/images/art-read/icon-font.png" width="24" height="24" alt="" decoding="async" aria-hidden="true">
+      <span data-lang="art_read_font">字体</span>
+    </span>
+  </nav>
+
+  <section class="novel-settings-sheet" id="novelSettingsSheet">
+    <div class="novel-settings-row">
+      <span data-lang="art_read_font_size" class="novel-settings-label">字号</span>
+      <div class="novel-font-controls">
+        <button type="button" class="novel-font-btn" id="fontDecrease">A-</button>
+        <span class="novel-font-size-value" id="fontSizeValue">17px</span>
+        <button type="button" class="novel-font-btn" id="fontIncrease">A+</button>
+      </div>
+    </div>
+  </section>
+
+  
+  {% include 'default/html/widget/recharge_modal.twig' ignore missing %}
+</div>
+{# 照 v10 art/read.html:476：阅读记录（type=4），sid 恒 1、nid 为当前页码；由 mac-ulog-set.js 写入 #}
+<span style="display:none" class="mac_ulog_set" data-type="4" data-mid="2" data-id="{{ art.id }}"
+    data-sid="1" data-nid="{{ read_page.page }}"></span>
+{#- ：本机观看记录（v10 art/read.html saveGuestPlayHistory，part = 当前章节标题），guest-play-history.js 读取 -#}
+<span hidden class="mac_guest_history" data-mid="2" data-name="{{ art.name }}" data-pic="{{ art.pic|img_url }}" data-part="{{ read_page.title ?: theme_lang('string_chapter_n', '第{n}章', {n: read_page.page}) }}"></span>
+{# ：点击计数标记，mac-counter.js 读取（照 v10 home.js 的 .mac_hits） #}
+<span style="display:none" class="mac_hits hits" data-mid="2" data-id="{{ art.id }}" data-type="hits"></span>
+<span style="display:none" class="mac_hits hits_day" data-mid="2" data-id="{{ art.id }}" data-type="hits_day"></span>
+<span style="display:none" class="mac_hits hits_week" data-mid="2" data-id="{{ art.id }}" data-type="hits_week"></span>
+<span style="display:none" class="mac_hits hits_month" data-mid="2" data-id="{{ art.id }}" data-type="hits_month"></span>
+{% endblock %}
+
+{% block scripts %}
+<script src="/theme/default/js/novel-reader.js"></script>
+<script defer src="/theme/default/js/guest-play-history.js"></script>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% import 'kanju/html/widget/i18n.twig' as T %}
+{% set _on = lib_active|default('plays') %}
+<nav class="k-lib__tabs" aria-label="{{ T.t('lib_tabs_label', lang) }}">
+    <a href="/user/plays" class="k-lib__tab{{ _on == 'plays' ? ' is-active' : '' }}"{% if _on == 'plays' %} aria-current="page"{% endif %}>{{ T.t('member_plays', lang) }}</a>
+    <a href="/user/favs" class="k-lib__tab{{ _on == 'favs' ? ' is-active' : '' }}"{% if _on == 'favs' %} aria-current="page"{% endif %}>{{ T.t('member_favs', lang) }}</a>
+    {% if ai_sessions_enabled|default(false) %}<a href="/user/dynamics" class="k-lib__tab{{ _on == 'sessions' ? ' is-active' : '' }}"{% if _on == 'sessions' %} aria-current="page"{% endif %}>{{ T.t('rail_sessions', lang) }}</a>{% endif %}
+</nav>

@@ -1,0 +1,38 @@
+{% import "page-builder-components/_shared/macros.twig" as pb %}
+{% set _hits = vo.vod_hits|default(0) %}
+{# data-cover-auto="fit" 由 runtime 按图片实际尺寸判断；data-cover-orient 是分类比例的首屏提示。
+   列表整块定槽时（搜索页 uniform_cover、筛选页）_vod_card_uniform_cover 为真，不再按 vo.type_id 改格子高度。 #}
+{% set _card_uniform = _vod_card_uniform_cover|default(false) %}
+{% set _vc_cover = _card_uniform ? [] : mac_type_cover(vo.type_id|default(0)) %}
+<article class="pb-vod-card" data-cover-auto="fit"{% if not _card_uniform and _vc_cover %} data-cover-orient="{{ _vc_cover.orient }}"{% endif %} data-mid="1" data-id="{{ vo.vod_id }}">
+  <a class="pb-vod-card__pic" href="{{ mac_url_vod_click(vo) }}" title="{{ vo.vod_name }}"{% if not _card_uniform and _vc_cover %} style="aspect-ratio: {{ _vc_cover.w }} / {{ _vc_cover.h }}"{% endif %}>
+    {% if vo.vod_pic|default('') %}<span class="pb-vod-card__backdrop" data-cover-backdrop aria-hidden="true"></span>{% endif %}
+    {{ pb.lazy_img(vo.vod_pic, vo.vod_name) }}
+    {% include "page-builder-components/_shared/vod_paytag.twig" %}
+    <span class="pb-vod-card__play" aria-hidden="true"></span>
+    {% if vo.vod_remarks %}
+    <span class="pb-vod-card__rm">{% include "page-builder-components/_shared/episode_remarks.twig" with {remarks: vo.vod_remarks} only %}</span>
+    {% endif %}
+    {% if vo.vod_duration|default('') %}
+    <span class="pb-vod-card__duration">{{ vo.vod_duration }}</span>
+    {% endif %}
+    {% if _hits %}
+    <span class="pb-vod-card__mask">
+      <span class="pb-vod-card__stats">
+        <span class="pb-vod-card__stat pb-vod-card__stat--hits">
+          <i class="pb-vod-card__ico pb-vod-card__ico--play" aria-hidden="true"></i>{{ _hits }}
+        </span>
+      </span>
+    </span>
+    {% endif %}
+  </a>
+  <div class="pb-vod-card__title"><a href="{{ mac_url_vod_click(vo) }}">{{ vo.vod_name }}</a></div>
+  <div class="pb-vod-card__meta">
+    {% if last_category_names is defined %}
+      {{ last_category_names[vo.type_id|default(0)]|default('—', true) }}
+    {% else %}
+      {% if vo.type.type_name %}{{ vo.type.type_name }}{% elseif vo.vod_year %}{{ vo.vod_year }}{% else %}—{% endif %}
+      {% if vo.vod_area %} · {{ vo.vod_area }}{% endif %}
+    {% endif %}
+  </div>
+</article>

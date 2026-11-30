@@ -1,0 +1,29 @@
+{# 环绕布局：左侧轮播 + 右侧列表（子块 vod_carousel + vod_list / content_feed） #}
+{# layout.props.type 为单分类；子块 type 为 0/缺省时继承 layout.type，避免混分类封面比例不一 #}
+{% set layout_type = props.type|default(0) %}
+{#- 未选分类（预设出厂为 0，各站分类 ID 不同）→ 取首个顶级视频分类，保证轮播与列表同一分类、同一封面比例 -#}
+{% if not layout_type %}
+  {% set layout_type = (mac_type({mid: 1, parent: 0, num: 1, order: 'asc', by: 'sort'}).list|default([])|first).type_id|default(0) %}
+{% endif %}
+<section class="bili-feed pb-cf" aria-label="推荐" data-lang-aria-label="string_vod_recommend" data-pb-surround-layout{% if layout_type %} data-pb-surround-type="{{ layout_type }}"{% endif %}>
+  {% for child in slots.banner|default([]) %}
+    {% set child_props = child.props|default({}) %}
+    {% set child_type = child_props.type|default(0) %}
+    {% if child_type == 0 or child_type == '0' or child_type is same as(null) or child_type is same as('') %}
+      {% set child_props = child_props|merge({type: layout_type}) %}
+    {% endif %}
+    {% include "page-builder-components/vod_carousel/template.twig" with {props: child_props} %}
+  {% endfor %}
+  {% for child in slots.feed|default([]) %}
+    {% set child_props = child.props|default({}) %}
+    {% set child_type = child_props.type|default(0) %}
+    {% if child_type == 0 or child_type == '0' or child_type is same as(null) or child_type is same as('') %}
+      {% set child_props = child_props|merge({type: layout_type}) %}
+    {% endif %}
+    {% if child.component|default('vod_list') == 'content_feed' %}
+      {% include "page-builder-components/content_feed/template.twig" with {props: child_props} %}
+    {% else %}
+      {% include "page-builder-components/vod_list/template.twig" with {props: child_props} %}
+    {% endif %}
+  {% endfor %}
+</section>

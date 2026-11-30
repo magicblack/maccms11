@@ -1,0 +1,152 @@
+{% set _foot = theme('foot') %}
+{% set _logo = theme('logo') %}
+{% set _contact = theme('contact') %}
+{% set _bnav = theme('bnav') %}
+{% set _app_dl = theme('app_dl') %}
+
+{% set _foot_bpic = (_logo['foot_bpic'] is defined and _logo['foot_bpic']) ? _logo['foot_bpic'] : '' %}
+{% set _foot_wpic = (_logo['foot_wpic'] is defined and _logo['foot_wpic']) ? _logo['foot_wpic'] : '' %}
+{% set _foot_lottie_b = (_foot_bpic ends with '.json') ? _foot_bpic|img_url : '/theme/default/asset/lottie/logo/foot-logo.json' %}
+{% set _foot_lottie_w = (_foot_wpic ends with '.json') ? _foot_wpic|img_url : '/theme/default/asset/lottie/logo/foot-logo.json' %}
+
+<ul class="extra clearfix extra-fab">
+  <li class="extra-fab-main">
+    <a href="javascript:void(0)" class="extra-toggle" title="快捷菜单" data-title="string_quick_menu">
+      <span class="m_ico"><i class="iconfont">&#xe640;</i></span>
+    </a>
+    <ul class="extra-fab-menu">
+      <li id="backtop-ico">
+        <a class="backtop" href="javascript:scroll(0,0)" title="返回顶部" data-title="string_foot_toTop">
+          <span class="top_ico"><i class="iconfont">&#xe628;</i></span>
+        </a>
+      </li>
+      {% if _contact['url'] is defined and _contact['url'] %}
+      <li>
+        <a class="extra-fab-service" href="{{ _contact['url'] }}" target="_blank" rel="noopener noreferrer" title="联系客服" data-title="string_user_contact_service" aria-label="联系客服" data-aria-label="string_user_contact_service">
+          <span class="extra-fab-service__ico">
+            <img src="/theme/default/images/contact-service.png" width="22" height="22" alt="" decoding="async">
+          </span>
+        </a>
+      </li>
+      {% endif %}
+      <li>
+        <a id="black" class="mycolor" href="javascript:void(0)" title="暗夜模式" data-title="string_foot_black">
+          <span class="m_ico theme_ico"><i class="iconfont">&#xe656;</i></span>
+        </a>
+        <a id="white" class="mycolor hide" href="javascript:void(0)" title="白昼模式" data-title="string_foot_white">
+          <span class="m_ico theme_ico"><i class="iconfont">&#xe657;</i></span>
+        </a>
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<div class="foot-wrap container">
+  
+  
+  <div class="foot-logo-region">
+    <div class="mac-logo foot-logo show-pc mac-logo--foot mac-logo--foot-pending">
+      <a title="{{ site.name }}" class="logo logo_b white_logo" href="/">
+        <span class="mac-logo-lottie" data-mac-logo-lottie="1" data-mac-logo-lottie-url="{{ _foot_lottie_b }}" aria-hidden="true"></span>
+      </a>
+      <a title="{{ site.name }}" class="logo logo_b black_logo" style="display:none;" href="/">
+        <span class="mac-logo-lottie" data-mac-logo-lottie="1" data-mac-logo-lottie-url="{{ _foot_lottie_w }}" aria-hidden="true"></span>
+      </a>
+    </div>
+  </div>
+
+  
+  <div class="fo_t show-pc">
+    <p>
+      {% for cat in categories|default([]) %}
+        <a class="color" href="{{ url_type({en: cat.en}) }}" title="{{ cat.name }}">{{ cat.name }}</a> -
+      {% endfor %}
+      <a data-lang="string_home_today_new" class="color" href="/map" title="最近更新" data-title="string_home_today_new">最近更新</a> -
+      <a data-lang="string_foot_fk1" class="color" href="/gbook" title="反馈留言" data-title="string_foot_fk1">反馈留言</a> -
+    </p>
+    
+    {% set _sc = site_config() %}
+    {% set _site_domain = (_sc['url'] is defined and _sc['url']) ? _sc['url']|replace({'http://': '', 'https://': ''})|trim('/') : site.name %}
+    <p>
+      &copy;&nbsp;{{ "now"|date("Y") }}&nbsp;{{ _site_domain }}
+      {% if _sc['email'] is defined and _sc['email'] %}
+        &nbsp;&nbsp;E-Mail：{{ _sc['email'] }}
+      {% endif %}
+    </p>
+  </div>
+</div>
+
+{% include 'default/html/widget/bottom_nav.twig' %}
+
+{% set _site_card = theme('site_card') %}
+{% set _app_legacy = _site_card['apk_url']|default('') ?: _app_dl['url']|default('') %}
+{% set _app_android = _site_card['apk_android_url']|default('') ?: _app_legacy %}
+{% set _app_ios = _site_card['apk_ios_url']|default('') ?: _app_legacy %}
+
+{% set _app_logo_legacy = _app_dl['applogo']|default('') %}
+{% set _app_logo_light = _app_dl['applogo_light']|default('') ?: (_app_logo_legacy ?: '/theme/default/images/la/logo@2x.png') %}
+{% set _app_logo_dark = _app_dl['applogo_dark']|default('') ?: (_app_logo_legacy ?: _app_logo_light) %}
+
+{% set _app_dl_home = (page.canonical|default('/')) in ['/', ''] %}
+
+{% set _app_dl_rev = _app_android ~ '|' ~ _app_ios ~ '|' ~ _app_logo_light ~ '|' ~ _app_logo_dark %}
+{% if (_app_android or _app_ios) and _app_dl_home %}
+<aside class="hidden_mb mac-app-dl-bar" id="macAppDlBar" hidden
+    data-app-android-url="{{ _app_android }}"
+    data-app-ios-url="{{ _app_ios }}"
+    data-rev="{{ _app_dl_rev }}"
+    role="region"
+    aria-label="APP">
+  <button type="button" class="mac-app-dl-bar__close js-mac-app-dl-close" aria-label="关闭" data-aria-label="string_close">
+    <span class="mac-app-dl-bar__close-x" aria-hidden="true">&times;</span>
+  </button>
+  
+  <span class="mac-app-dl-bar__logos">
+    <img class="mac-app-dl-bar__logo mac-app-dl-bar__logo--light" width="48" height="48" decoding="async" alt="" src="{{ _app_logo_light|img_url }}" />
+    <img class="mac-app-dl-bar__logo mac-app-dl-bar__logo--dark" width="48" height="48" decoding="async" alt="" src="{{ _app_logo_dark|img_url }}" />
+  </span>
+  <div class="mac-app-dl-bar__main">
+    <p class="mac-app-dl-bar__line mac-app-dl-bar__line--title"{% if not _app_dl['title']|default('') %} data-lang="string_app_dl_title"{% endif %}>{{ _app_dl['title']|default('APP独享超清加速，永久免费') }}</p>
+    <p class="mac-app-dl-bar__line mac-app-dl-bar__line--sub"{% if not _app_dl['subtitle']|default('') %} data-lang="string_app_dl_subtitle"{% endif %}>{{ _app_dl['subtitle']|default('海量高清影片抢先看') }}</p>
+  </div>
+  <a class="mac-app-dl-bar__btn" href="{{ _app_android ?: _app_ios }}" target="_blank" rel="noopener noreferrer">
+    <span{% if not _app_dl['btn']|default('') %} data-lang="string_app_dl_btn"{% endif %}>{{ _app_dl['btn']|default('立即下载') }}</span>
+  </a>
+</aside>
+<script src="/theme/default/js/app-download-bar.js"></script>
+{% endif %}
+
+{% if _foot['text'] is defined and _foot['text'] %}
+<div class="theme-foot-text">{{ _foot['text']|raw }}</div>
+{% endif %}
+
+<div class="site-copyright" role="contentinfo">
+  {% if _foot['text'] is defined and _foot['text'] %}
+  <div class="site-copyright__text">{{ _foot['text']|raw }}</div>
+  {% endif %}
+</div>
+
+<div class="infobox" style="display: none!important;">
+  <input type="hidden" id="wx_title" value="">
+  <input type="hidden" id="wx_text" value="">
+  <input type="hidden" id="wx_qrcode" value="">
+  <input type="hidden" id="version" value="">
+</div>
+
+<div id="show" style="display: none;">
+  <div class="copy-tip">
+    <p data-lang="copy_success">耶～～复制成功</p>
+  </div>
+</div>
+<div class="am-share">
+  <div class="am-share-url">
+    <span class="title_span"><span data-lang="string_share_tit">复制下方链接，去粘贴给好友吧：</span></span>
+    <span id="short" class="url_span shorturl">{{ (vod is defined ? vod.name|default('') : '') ?: (art is defined ? art.name|default('') : '') ?: (website is defined ? website.name|default('') : '') }}{% if (vod is defined and vod.name) or (art is defined and art.name) or (website is defined and website.name) %} -{% endif %}</span>
+  </div>
+  <div class="am-share-footer">
+    <span class="share_btn"><span data-lang="string_cancel">取消</span></span>
+    <span id="btn" class="copy_btn" data-clipboard-action="copy" data-clipboard-target="#short"><span data-lang="mall_copy_all">一键复制</span></span>
+  </div>
+</div>
+
+<div style="display: none;" class="mac_timming" data-file=""></div>

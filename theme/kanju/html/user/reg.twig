@@ -1,0 +1,12 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+{% set nav_active = 'home' %}
+{% set hide_site_ads = true %}
+{% set tab_active = 'home' %}
+{% set shell_layout = 'standard' %}
+{% set auth_mode = 'register' %}
+{% block title %}{{ page_title|default(T.t('pt_reg', lang)) }} - {{ site.name }}{% endblock %}
+{% block body_attrs %} data-boost data-k-auth-gate="register"{% endblock %}
+{% block fragment %}
+{% include 'kanju/html/user/_auth_gate.twig' %}
+{% endblock %}

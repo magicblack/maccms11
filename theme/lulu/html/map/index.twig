@@ -1,0 +1,72 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set nav_active = '' %}
+{% set tab_active = 'home' %}
+{% set _title = T.t('map_title', lang) %}
+{% set _items = items|default([]) %}
+{% set _pg = pagination|default({}) %}
+{% set _total = _pg.total|default(_items|length) %}
+{% set _ph = asset('images/placeholder/poster-1.svg') %}
+
+{% block title %}{{ _title }} - {{ _doc_site }}{% endblock %}
+
+{% block fragment %}
+<div class="k-page k-map">
+    <header class="k-page__bar">
+        <a class="k-page__back" href="/" aria-label="{{ T.t('page_back', lang) }}">{% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size: 18} only %}</a>
+        <span class="k-page__bar-title">{{ _title }}</span>
+    </header>
+
+    <div class="k-map__head">
+        <h1 class="k-map__title">{{ T.t('map_recent', lang) }}</h1>
+        <span class="k-map__total">共 {{ _total }} 部</span>
+    </div>
+
+    {% if _items|length %}
+    <ol class="k-map__list">
+        {% for it in _items %}
+        {% set _id = it.id|default(it.vod_id|default(0)) %}
+        {% set _name = it.name|default(it.vod_name|default('')) %}
+        {% set _series_ids = lulu_series_type_ids|default([]) %}
+        {% set _item_tid = it.type_id|default(it.type.id|default(0)) %}
+        {% if _id and _item_tid and _item_tid in _series_ids %}
+          {% set _href = '/series/' ~ _id %}
+        {% else %}
+          {% set _href = _id ? url_play(_id, 1, 1) : (it.link|default('#')) %}
+        {% endif %}
+        {% set _type = it.type.name|default(it.type_name|default('')) %}
+        {% set _time = it.time_label|default(it.time|default('')) %}
+        <li class="k-map__row">
+            <a class="k-map__link" href="{{ _href }}">
+                <span class="k-map__idx" aria-hidden="true">{{ loop.index + ((_pg.page|default(1) - 1) * (_pg.per_page|default(120))) }}</span>
+                <span class="k-map__name">{{ _name }}</span>
+                {% if _type != '' %}<span class="k-map__type">{{ _type }}</span>{% endif %}
+                {% if _time != '' %}<time class="k-map__time">{{ _time }}</time>{% endif %}
+            </a>
+        </li>
+        {% endfor %}
+    </ol>
+
+    {% if _pg.total_pages|default(1) > 1 %}
+    <nav class="k-pager" aria-label="pagination">
+        {% set _page = _pg.page|default(1) %}
+        {% set _pages = _pg.total_pages|default(1) %}
+        {% if _page > 1 %}
+        <a class="k-pager__btn" href="/map?page={{ _page - 1 }}">{% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size: 16} only %}</a>
+        {% else %}
+        <span class="k-pager__btn is-disabled">{% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size: 16} only %}</span>
+        {% endif %}
+        <span class="k-pager__now">{{ _page }} / {{ _pages }}</span>
+        {% if _page < _pages %}
+        <a class="k-pager__btn" href="/map?page={{ _page + 1 }}">{% include 'lulu/html/widget/icon.twig' with {name: 'chevronR', size: 16} only %}</a>
+        {% else %}
+        <span class="k-pager__btn is-disabled">{% include 'lulu/html/widget/icon.twig' with {name: 'chevronR', size: 16} only %}</span>
+        {% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="k-rail-empty">{{ T.t('map_empty', lang) }}</div>
+    {% endif %}
+</div>
+{% endblock %}

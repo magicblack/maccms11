@@ -1,0 +1,51 @@
+{
+  "excel": {
+    "exportModalTitle": "Exportar dados",
+    "fileType": "Tipo de arquivo",
+    "fileName": "Nome do arquivo"
+  },
+  "form": {
+    "putAway": "Recolher",
+    "unfold": "Expandir",
+    "maxTip": "O número de caracteres deve ser menor que {0}",
+    "apiSelectNotFound": "Aguarde o término do carregamento dos dados..."
+  },
+  "table": {
+    "settingDens": "Densidade",
+    "settingDensDefault": "Padrão",
+    "settingDensMiddle": "Média",
+    "settingDensSmall": "Compacta",
+    "settingColumn": "Configurações das colunas",
+    "settingColumnShow": "Exibição das colunas",
+    "settingIndexColumnShow": "Coluna de índice",
+    "settingFixedLeft": "Fixar à esquerda",
+    "settingFixedRight": "Fixar à direita",
+    "settingFullScreen": "Tela cheia",
+    "settingBordered": "Bordas",
+    "index": "N.º",
+    "total": "Total de {total} registros",
+    "noPermission": "Desculpe, você não tem permissão para esta ação.",
+    "exitFullScreen": "Sair da tela cheia",
+    "hideSearch": "Ocultar pesquisa",
+    "showSearch": "Mostrar pesquisa",
+    "export": "Exportar",
+    "onlyOneLineEdit": "Só é possível editar uma linha por vez"
+  },
+  "locale": {
+    "saveLangFailed": "O idioma foi alterado localmente, mas falhou ao salvar na conta. No próximo login o idioma da conta será restaurado"
+  },
+  "request": {
+    "loginRequired": "Faça login primeiro",
+    "failed": "A solicitação falhou",
+    "invalidResponse": "Formato de resposta inesperado"
+  },
+  "importTemplate": {
+    "examplePlayer": "Player de exemplo",
+    "exampleServerGroup": "Grupo de servidores de exemplo",
+    "exampleDownloader": "Downloader de exemplo",
+    "codeHint": "Altere code para um valor único antes de importar",
+    "exampleSite": "Site de exemplo",
+    "exampleKeywords": "palavra1,palavra2",
+    "exampleDescription": "Descrição do site"
+  }
+}

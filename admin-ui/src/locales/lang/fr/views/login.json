@@ -1,0 +1,15 @@
+{
+  "kef1990": "Console d'administration",
+  "adminAccount": "Compte administrateur",
+  "password": "Mot de passe",
+  "k402d19": "Connexion",
+  "kd118ef": "Le compte ou le mot de passe ne peut pas être vide",
+  "k04c8f7": "Connexion…",
+  "kb6076a": "Échec de la connexion",
+  "k71fa3b": "Connexion réussie",
+  "mockHint": "Mock de développement : {account} / {password}",
+  "captchaPlaceholder": "Saisissez le code",
+  "captchaRequired": "La vérification de connexion est active — saisissez les caractères",
+  "captchaInvalid": "Code incorrect — une nouvelle image a été chargée",
+  "captchaRefresh": "Cliquez pour renouveler"
+}

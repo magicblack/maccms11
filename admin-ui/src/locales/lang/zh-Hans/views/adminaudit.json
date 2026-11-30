@@ -1,0 +1,31 @@
+{
+  "k3ffbfd": "审计详情",
+  "admin": "管理员",
+  "time": "时间",
+  "k0df848": "操作审计",
+  "totalCount": "共 {n} 条",
+  "opAction": "动作",
+  "target": "目标",
+  "result": "结果",
+  "success": "成功",
+  "failed": "失败",
+  "actionPlaceholder": "动作，如 Vod/update",
+  "adminIdPlaceholder": "管理员 ID（0=系统）",
+  "ipTruncated": "来源 IP",
+  "uaCategory": "设备类别",
+  "requestSummary": "请求摘要",
+  "from": "开始日期",
+  "to": "结束日期",
+  "ua": {
+    "desktop": "桌面端",
+    "mobile": "手机",
+    "tablet": "平板",
+    "bot": "爬虫",
+    "unknown": "未知"
+  },
+  "keywordPlaceholder": "关键词（动作/账号/URI）",
+  "method": "请求方法",
+  "uri": "请求地址",
+  "httpCode": "状态码",
+  "request": "请求"
+}

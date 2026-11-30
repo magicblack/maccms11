@@ -1,0 +1,142 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block user_title %}{{ theme_lang('title_user_benefits', '我的权益') }}{% endblock %}
+{% block user_nav_title %}<span data-lang="user_my_benefits">我的权益</span>{% endblock %}
+
+{% block body_attrs %} class="user-benefits-page"{% endblock %}
+
+{% block user_css %}
+<link rel="stylesheet" href="{{ asset('css/user-benefits.css') }}">
+{% endblock %}
+
+{% block user_content %}
+<div class="m-nav">
+  <a href="/user/index" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+  <span class="mb-title" data-lang="user_benefits_page_title">我的权益</span>
+</div>
+{% set _path_tpl = '/theme/default' %}
+{% set _gid = user.primary_group.id|default(user.group_id|default(0)) %}
+{% set _is_vip = _gid >= 3 %}
+{% set _gname = user.primary_group.name|default(user.group_name|default('')) %}
+{% set _vip_end = user.vip_end_at|default('') %}
+{% set _vip_end_day = _vip_end ? (_vip_end|slice(0, 10)) : '' %}
+{#- ：v10 `user/benefits_quick_grid_cards.html:1` 金币充值 = `url('user/buy')`；本页要登录，不区分游客 -#}
+{% set _quick_cards = [
+  { href: '/user/buy', img: 'ic_1@2x', title_key: 'user_quick_recharge_title', title: '金币充值',
+    hint_key: 'user_quick_recharge_hint', hint: '最高送20%',  hint_mod: 'accent' },
+  { href: '/user/checkin', img: 'ic_2@2x', title_key: 'user_quick_sign_title', title: '每日签到',
+    hint_key: 'user_quick_sign_hint', hint: '天天领金币',    hint_mod: 'warm' },
+  { href: '/user/invite',  img: 'ic_3@2x', title_key: 'user_quick_share_title', title: '分享推广',
+    hint_key: 'user_quick_share_hint', hint: '邀请好友领VIP', hint_mod: 'warm' },
+] %}
+{% set _sections = [
+  { id: 'ub-sec-watch', head_key: 'user_benefits_section_watch', head: '观影特权', items: [
+      { t_key: 'user_benefits_item_01_title', t: '全站影视免费观看', d_key: 'user_benefits_item_01_desc', d: 'VIP用户可观看全部影片' },
+      { t_key: 'user_benefits_item_02_title', t: '专属片源',        d_key: 'user_benefits_item_02_desc', d: '提供VIP专属资源' },
+      { t_key: 'user_benefits_item_03_title', t: '热门内容抢先看',  d_key: 'user_benefits_item_03_desc', d: '热播剧/新片优先观看' },
+      { t_key: 'user_benefits_item_04_title', t: '独家内容免费看',  d_key: 'user_benefits_item_04_desc', d: '平台独播内容仅会员可看' },
+    ] },
+  { id: 'ub-sec-play', head_key: 'user_benefits_section_playback', head: '播放体验', items: [
+      { t_key: 'user_benefits_item_05_title', t: '无广告播放',    d_key: 'user_benefits_item_05_desc', d: '观影过程无广告打扰' },
+      { t_key: 'user_benefits_item_06_title', t: '高清/超清画质', d_key: 'user_benefits_item_06_desc', d: '支持更高画质播放' },
+      { t_key: 'user_benefits_item_07_title', t: '极速加载',      d_key: 'user_benefits_item_07_desc', d: '专属线路不卡顿' },
+      { t_key: 'user_benefits_item_08_title', t: '倍速播放',      d_key: 'user_benefits_item_08_desc', d: '支持0.5x - 2.0x' },
+    ] },
+  { id: 'ub-sec-feat', head_key: 'user_benefits_section_features', head: '功能权益', items: [
+      { t_key: 'user_benefits_item_09_title', t: '离线缓存', d_key: 'user_benefits_item_09_desc', d: '下载影片随时观看' },
+      { t_key: 'user_benefits_item_10_title', t: '投屏播放', d_key: 'user_benefits_item_10_desc', d: '支持电视大屏观看' },
+      { t_key: 'user_benefits_item_11_title', t: '自动连播', d_key: 'user_benefits_item_11_desc', d: '自动播放下一集' },
+      { t_key: 'user_benefits_item_12_title', t: '多端同步', d_key: 'user_benefits_item_12_desc', d: '记录实时同步' },
+    ] },
+] %}
+
+<div class="co-right co-hi user-benefits">
+  <h2 class="user-benefits__page-title" data-lang="user_benefits_page_title">我的权益</h2>
+
+  {% if _is_vip %}
+  <div class="user-benefits__hero user-benefits__hero--vip">
+    <div class="user-benefits__hero-top">
+      <div class="user-benefits__hero-main">
+        <p class="user-benefits__hero-tier" aria-label="VIP tier"><span class="user-benefits__hero-plus">PLUS</span> <span class="user-benefits__hero-tier-name">{{ _gname }}</span></p>
+        <p class="user-benefits__hero-kicker" data-lang="user_benefits_hero_vip_title">专属权益已全部解锁</p>
+        {% if _vip_end_day %}
+        <p class="user-benefits__hero-meta">
+          <span data-lang="user_benefits_valid_prefix">有效期</span>
+          <span class="user-benefits__hero-meta-sep">：</span>
+          {{ _vip_end_day }}<span class="user-benefits__hero-meta-end"> </span><span data-lang="user_expire">到期</span>
+        </p>
+        {% endif %}
+      </div>
+      <div class="user-benefits__hero-badge" aria-hidden="true"><span class="user-benefits__hero-crown"></span></div>
+    </div>
+    <div class="user-benefits__quick user-benefits__quick--in-hero">
+      {% for card in _quick_cards %}
+      <a class="user-benefits__quick-card" href="{{ card.href }}">
+        <span class="user-benefits__quick-ico" aria-hidden="true">
+          <img class="member-quick-ico member-quick-ico--light" src="{{ _path_tpl }}/images/user/{{ card.img }}.png" width="48" height="48" decoding="async" alt="">
+          <img class="member-quick-ico member-quick-ico--dark" src="{{ _path_tpl }}/images/user/{{ card.img }}-balck.png" width="48" height="48" decoding="async" alt="">
+        </span>
+        <span class="user-benefits__quick-body">
+          <span class="user-benefits__quick-title" data-lang="{{ card.title_key }}">{{ card.title }}</span>
+          <span class="user-benefits__quick-hint user-benefits__quick-hint--{{ card.hint_mod }}" data-lang="{{ card.hint_key }}">{{ card.hint }}</span>
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <div class="user-benefits__hero user-benefits__hero--guest">
+    <div class="user-benefits__hero-main">
+      <p class="user-benefits__hero-kicker" data-lang="user_benefits_hero_guest_title">开通会员享专属权益</p>
+      <p class="user-benefits__hero-lead" data-lang="user_benefits_hero_guest_hint">以下为会员权益说明，开通后立即生效</p>
+      <a class="user-benefits__hero-cta" href="/user/upgrade" data-lang="user_benefits_cta_upgrade">去开通VIP</a>
+    </div>
+  </div>
+
+  <div class="user-benefits__quick user-benefits__quick--standalone">
+    {% for card in _quick_cards %}
+    <a class="user-benefits__quick-card" href="{{ card.href }}">
+      <span class="user-benefits__quick-ico" aria-hidden="true">
+        <img class="member-quick-ico member-quick-ico--light" src="{{ _path_tpl }}/images/user/{{ card.img }}.png" width="48" height="48" decoding="async" alt="">
+        <img class="member-quick-ico member-quick-ico--dark" src="{{ _path_tpl }}/images/user/{{ card.img }}-balck.png" width="48" height="48" decoding="async" alt="">
+      </span>
+      <span class="user-benefits__quick-body">
+        <span class="user-benefits__quick-title" data-lang="{{ card.title_key }}">{{ card.title }}</span>
+        <span class="user-benefits__quick-hint user-benefits__quick-hint--{{ card.hint_mod }}" data-lang="{{ card.hint_key }}">{{ card.hint }}</span>
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="user-benefits__sections">
+    {% for section in _sections %}
+    <section class="user-benefits__section" aria-labelledby="{{ section.id }}">
+      <div class="user-benefits__section-head" id="{{ section.id }}">
+        <span data-lang="{{ section.head_key }}">{{ section.head }}</span>
+      </div>
+      <div class="user-benefits__grid">
+        {% for item in section.items %}
+        <div class="user-benefits__cell">
+          <span class="user-benefits__check" aria-hidden="true"></span>
+          <div class="user-benefits__cell-text">
+            <span class="user-benefits__cell-title" data-lang="{{ item.t_key }}">{{ item.t }}</span>
+            <span class="user-benefits__cell-desc" data-lang="{{ item.d_key }}">{{ item.d }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+
+  <div class="user-benefits__notes">
+    <p class="user-benefits__notes-title" data-lang="user_benefits_note_title">会员权益说明</p>
+    <ul class="user-benefits__notes-list">
+      <li data-lang="user_benefits_note_1">部分影片因版权限制暂不可观看</li>
+      <li data-lang="user_benefits_note_2">权益内容以实际开通为准</li>
+      <li data-lang="user_benefits_note_3">如有问题请联系客服</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{
+  "title": "AI Search Feedback",
+  "kind": "Type",
+  "rating": "Rating",
+  "feedback": "Rating",
+  "bugReport": "Bug report",
+  "up": "Helpful",
+  "down": "Not helpful",
+  "reason": "Reason",
+  "answer": "Answer",
+  "detail": "Details",
+  "user": "Member",
+  "guest": "Guest",
+  "responseId": "Response ID",
+  "updatedAt": "Updated",
+  "totalCount": "{n} in total"
+}

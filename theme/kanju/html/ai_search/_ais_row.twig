@@ -1,0 +1,49 @@
+{% import 'kanju/html/widget/i18n.twig' as T %}
+{% import 'kanju/html/widget/cover_ratio.twig' as cover %}
+{% set _href = r.id ? url_play(r.id, 1, 1) : (r.href|default('#')) %}
+{% set _pic = r.pic|default('') != '' ? r.pic : asset('images/placeholder/poster-1.svg') %}
+{% set _ver = r.badge|default('') != '' ? r.badge : '正片' %}
+<article class="k-ais__row"
+    data-k-ais-row
+    data-k-type-root="{{ r.type_root|default('') }}"
+    data-k-year="{{ r.year|default(0) }}"
+    data-k-hits="{{ r.hits|default(0) }}"
+    data-k-updated="{{ r.updated_at|default('') }}"
+    data-k-ord="{{ ord|default(0) }}"
+    data-id="{{ r.id|default(0) }}"
+    data-title="{{ r.title|default('')|e('html_attr') }}"
+    data-pic="{{ _pic|e('html_attr') }}"
+    data-href="{{ _href|e('html_attr') }}"
+    data-meta="{{ r.meta|default('')|e('html_attr') }}"
+    data-badge="{{ r.badge|default('')|e('html_attr') }}"
+    data-remarks="{{ r.remarks|default('')|e('html_attr') }}"
+    data-area="{{ r.area|default('')|e('html_attr') }}"
+    data-tags="{{ (r.tags|default([]))|join('|')|e('html_attr') }}">
+    <a class="k-ais__poster" href="{{ _href }}" data-k-ais-pip hx-boost="false"{{ cover.style_attr(r) }}>
+        <img src="{{ _pic }}" alt="{{ r.title }}" loading="lazy" decoding="async">
+        {% if r.badge is defined and r.badge %}<span class="k-ais__badge">{{ r.badge }}</span>{% endif %}
+    </a>
+    <div class="k-ais__info">
+        <button type="button" class="k-ais__more" data-k-ais-info aria-label="{{ T.t('sec_more', lang) }}">i</button>
+        <h3><a href="{{ _href }}" data-k-ais-pip hx-boost="false">{{ r.title }}</a></h3>
+        <p class="k-ais__meta">{{ r.meta }}</p>
+        <div class="k-ais__vers" aria-label="版本">
+            <span class="k-ais__ver is-active">{{ _ver }}</span>
+            {% if r.type_root|default('') != '' %}
+            <span class="k-ais__ver">{{ r.type_root }}</span>
+            {% endif %}
+        </div>
+        <p class="k-ais__tags">
+            {% for tg in r.tags|default([]) %}<span>{{ tg }}</span>{% endfor %}
+            {% if wd|default('') != '' %}<span class="k-ais__tag-query">{{ wd }}</span>{% endif %}
+        </p>
+        <div class="k-ais__ops">
+            <button type="button" class="k-ais__fav" data-k-toggle="playlist" data-k-open="playlist-picker" data-k-vod-id="{{ r.id|default(0) }}" data-k-vod-title="{{ r.title|default('')|e('html_attr') }}" aria-pressed="false" aria-label="{{ T.t('pl_title', lang) }}" title="{{ T.t('pl_title', lang) }}">
+                {% include 'kanju/html/widget/icon.twig' with {name:'listPlus', size:13} only %} {{ T.t('pl_title', lang) }}
+            </button>
+            <a class="k-ais__play" href="{{ _href }}">
+                {% include 'kanju/html/widget/icon.twig' with {name:'play', size:13} only %} {{ T.t('watch_play', lang) }}
+            </a>
+        </div>
+    </div>
+</article>

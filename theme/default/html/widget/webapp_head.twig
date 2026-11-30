@@ -1,0 +1,10 @@
+{# ：照 v10 public/include.html:63-69、user/include.html:58-64（顺序相同）。layout/base.twig 与登录/注册/找回密码页（user/_auth_head.twig）共用。 #}
+{% set _webapp = theme('logo')['webapp'] is defined and theme('logo')['webapp'] ? theme('logo')['webapp'] : '/theme/default/images/ios_fav.png' %}
+{% set _favicon = theme('logo')['icon'] is defined and theme('logo')['icon'] ? theme('logo')['icon'] : '/theme/default/images/favicon.ico' %}
+<link rel="manifest" href="/pwa/manifest.json">
+<meta name="theme-color" content="#40cc92">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon-precomposed" sizes="180x180" href="{{ _webapp|img_url }}">
+<link rel="shortcut icon" href="{{ _favicon|img_url }}" type="image/x-icon">

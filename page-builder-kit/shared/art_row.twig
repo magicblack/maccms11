@@ -1,0 +1,51 @@
+{% import "page-builder-components/_shared/macros.twig" as pb %}
+{% set compact = compact|default(false) %}
+{% set text_only = text_only|default(false) %}
+{% set novel_home = novel_home|default(false) %}
+{% set _author = a.art_author|default('')|trim %}
+{% if novel_home %}
+{% set _blurb = mac_substring(a.art_blurb|default('')|plain_text, 90) %}
+{% set _has_meta = _author or a.art_time or a.art_hits %}
+<a class="pb-art-row pb-art-row--text-only pb-art-row--novel-home" href="{{ mac_url_art_detail(a) }}" data-mid="2" data-id="{{ a.art_id }}">
+  <span class="pb-art-row__book" aria-hidden="true"></span>
+  <span class="pb-art-row__body">
+    <strong class="pb-art-row__title">{{ a.art_name }}</strong>
+    {% if _blurb %}<span class="pb-art-row__blurb">{{ _blurb }}</span>{% endif %}
+    {% if _has_meta %}
+    <em class="pb-art-row__meta">
+      {%- if _author %}{{ _author }}{% endif -%}
+      {%- if a.art_time %}{% if _author %} · {% endif %}{{ a.art_time|date('Y-m-d') }}{% endif -%}
+      {%- if a.art_hits %}{% if _author or a.art_time %} · {% endif %}<span data-lang="art_row_reads" data-lang-arg="{{ a.art_hits }}">阅读：{{ a.art_hits }}</span>{% endif -%}
+    </em>
+    {% endif %}
+  </span>
+  <span class="pb-art-row__chev" aria-hidden="true"></span>
+</a>
+{% else %}
+<div class="pb-art-row{% if compact %} pb-art-row--compact{% endif %}{% if text_only %} pb-art-row--text-only{% endif %}" data-mid="2" data-id="{{ a.art_id }}">
+  {% if not text_only %}
+  {% set _pic = a.art_pic|default('')|trim %}
+  {# 竖版书封缩略图；封面为空或失效时回退书形占位 #}
+  <div class="pb-art-row__fig"><a class="pb-art-row__cover{% if not _pic %} is-empty{% endif %}" href="{{ mac_url_art_detail(a) }}">
+    {% if _pic %}{{ pb.lazy_img(_pic, a.art_name, {broken_class: 'is-empty'}) }}{% endif %}
+    <span class="pb-art-row__ph" aria-hidden="true">{% include "page-builder-components/_shared/book_cover_empty.twig" %}</span>
+  </a></div>
+  {% endif %}
+  <div class="pb-art-row__body">
+    <h4><a href="{{ mac_url_art_detail(a) }}">{{ a.art_name }}</a></h4>
+    {% if not compact %}
+    {% set _blurb = mac_substring(a.art_blurb|default('')|plain_text, 90) %}
+    {% if _blurb %}
+    <div class="pb-art-row__blurb pb-art-row__meta">{{ _blurb }}</div>
+    {% endif %}
+    {% if _author or a.art_time or a.art_hits %}
+    <div class="pb-art-row__meta">
+      {%- if _author %}{{ _author }}{% endif -%}
+      {%- if a.art_time %}{% if _author %} · {% endif %}{{ a.art_time|date('Y-m-d') }}{% endif -%}
+      {%- if a.art_hits %}{% if _author or a.art_time %} · {% endif %}<span data-lang="art_row_reads" data-lang-arg="{{ a.art_hits }}">阅读：{{ a.art_hits }}</span>{% endif -%}
+    </div>
+    {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endif %}

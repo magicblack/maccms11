@@ -1,0 +1,64 @@
+{% set _cur = pagination.page|default(1) %}
+{% set _total = pagination.total_pages|default(0) %}
+
+{% if _total > 1 %}
+{% set _base = (lang is defined and lang != site.default_lang|default('')) ? '/' ~ lang ~ '/gbook' : '/gbook' %}
+{% set _rid_q = gbook_rid|default(0) > 0 ? 'rid=' ~ gbook_rid ~ '&' : '' %}
+{% set _page_url = _base ~ '?' ~ _rid_q ~ 'page=PAGELINK' %}
+{% set _first = _cur - 2 > 1 ? _cur - 2 : 1 %}
+{% set _last = _cur + 2 < _total ? _cur + 2 : _total %}
+
+<div class="mac-paging" data-page-url="{{ _page_url }}" data-page-total="{{ _total }}">
+  <ul class="page text_center cleafix">
+    <li class="hidden_mb">
+      <a href="{{ _base }}?{{ _rid_q }}page=1"{% if _cur == 1 %} class="btns_disad"{% endif %} data-lang="string_home">首页</a>
+    </li>
+    <li>
+      <a href="{{ _base }}?{{ _rid_q }}page={{ _cur - 1 > 0 ? _cur - 1 : 1 }}"{% if _cur == 1 %} class="btns_disad"{% endif %} data-lang="string_syy">上一页</a>
+    </li>
+    {% if _cur > 3 and _first > 1 %}
+    <li class="hidden_xs"><a href="{{ _base }}?{{ _rid_q }}page=1">1</a></li>
+    <li class="hidden_xs"><span class="btns_disad">...</span></li>
+    {% endif %}
+    {% for _num in _first.._last %}
+    <li class="hidden_xs{% if _num == _cur %} active{% endif %}">
+      <a href="{{ _base }}?{{ _rid_q }}page={{ _num }}">{{ _num }}</a>
+    </li>
+    {% endfor %}
+    {% if _last < _total %}
+    {% if _last < _total - 1 %}
+    <li class="hidden_xs"><span class="btns_disad">...</span></li>
+    {% endif %}
+    <li class="hidden_xs">
+      <a href="{{ _base }}?{{ _rid_q }}page={{ _total }}"{% if _cur == _total %} class="btns_disad"{% endif %}>{{ _total }}</a>
+    </li>
+    {% endif %}
+    <li>
+      <a href="{{ _base }}?{{ _rid_q }}page={{ _cur + 1 > _total ? _total : _cur + 1 }}"{% if _cur == _total %} class="btns_disad"{% endif %}><span data-lang="string_xyy">下一页</span></a>
+    </li>
+    <li class="page_jump hidden_xs">
+      <span class="page_jump_inner">
+        <label class="page_jump_label"><span data-lang="string_jump_to">跳至</span></label>
+        <input type="number" class="page_jump_input" min="1" max="{{ _total }}" inputmode="numeric" aria-label="页码" data-aria-label="ui_c062413324">
+        <button type="button" class="page_jump_btn"><span data-lang="string_jump">跳转</span></button>
+      </span>
+    </li>
+    <li class="hidden_mb">
+      <a href="{{ _base }}?{{ _rid_q }}page={{ _total }}"{% if _cur == _total %} class="btns_disad"{% endif %} data-lang="string_last_page">尾页</a>
+    </li>
+  </ul>
+  <div class="page_jump_row show-mobile">
+    <div class="page_jump_inner">
+      <label class="page_jump_label"><span data-lang="string_jump_to">跳至</span></label>
+      <input type="number" class="page_jump_input" min="1" max="{{ _total }}" inputmode="numeric" aria-label="页码" data-aria-label="ui_c062413324">
+      <button type="button" class="page_jump_btn"><span data-lang="string_jump">跳转</span></button>
+    </div>
+  </div>
+  <div class="page_tips hidden_mb">
+    <span data-lang="string_now">当前</span>
+    <span><span data-lang="string_is">第</span>{{ _cur }}<span data-lang="string_page">页</span></span>
+    &nbsp;/&nbsp; <span data-lang="string_zg">共有</span>{{ _total }}<span data-lang="string_page">页</span>
+  </div>
+  <script src="/theme/default/js/paging-jump.js"></script>
+</div>
+{% endif %}

@@ -1,0 +1,6 @@
+{% set _has_items = items is defined and items|length > 0 %}
+<ul class="artlist artlist--novel mac-catalog-show__list{% if not _has_items %} mac-hide{% endif %}" role="list">
+  {% for item in items|default([]) %}
+  {% include 'default/html/widget/art_box.twig' with { item: item } %}
+  {% endfor %}
+</ul>

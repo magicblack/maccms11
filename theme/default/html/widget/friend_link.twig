@@ -1,0 +1,14 @@
+{% set _fl = theme('links') %}
+
+{% if _fl['btn'] is defined and (_fl['btn'] == '1' or _fl['btn'] == 1 or _fl['btn'] == true) %}
+<link rel="stylesheet" href="/theme/default/asset/css/friendLink.css">
+<div id="link" class="block show-pc">
+  <div id="title">{{ _fl['title']|default('') }}</div>
+  
+  <ul class="js-home-lazy-section" id="js-home-link-list" data-section="friend-links" data-api-action="link/get_list" data-limit="{{ _fl['num']|default(50) }}" data-start="0">
+    {% for i in 1..5 %}<li class="home-skeleton-link-item"></li>{% endfor %}
+    <div class="clear"></div>
+  </ul>
+</div>
+<script defer src="/theme/default/js/friend-links.js"></script>
+{% endif %}

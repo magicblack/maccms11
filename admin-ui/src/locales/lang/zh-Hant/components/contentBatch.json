@@ -1,0 +1,18 @@
+{
+  "status_queued": "排隊中",
+  "status_running": "執行中",
+  "status_done": "已完成",
+  "status_failed": "失敗",
+  "status_partial": "部分完成（有跳過）",
+  "skipped": "跳過 {skipped} 部影片",
+  "skippedSample": "（範例：{ids}）",
+  "progress": "已處理 {processed} / {matched} 筆，改動 {updated} 筆",
+  "confirmPurge": "徹底刪除命中的 {n} 筆（含回收站內外），無法復原，確定？",
+  "renamePlay": "改寫播放來源",
+  "playFrom": "原播放來源",
+  "playTo": "改為",
+  "playRequired": "請選擇不同的原播放來源與目標來源",
+  "generateTags": "生成標籤",
+  "confirmGenerateTags": "用雲端服務為選取的 {n} 筆重新生成標籤（覆蓋原標籤），確定？",
+  "generateTagsResult": "生成完成：成功 {success} 筆，失敗 {failed} 筆"
+}

@@ -1,0 +1,51 @@
+{
+  "excel": {
+    "exportModalTitle": "Daten exportieren",
+    "fileType": "Dateityp",
+    "fileName": "Dateiname"
+  },
+  "form": {
+    "putAway": "Einklappen",
+    "unfold": "Ausklappen",
+    "maxTip": "Die Zeichenanzahl muss weniger als {0} betragen",
+    "apiSelectNotFound": "Bitte warten, bis die Daten geladen wurden ..."
+  },
+  "table": {
+    "settingDens": "Dichte",
+    "settingDensDefault": "Standard",
+    "settingDensMiddle": "Mittel",
+    "settingDensSmall": "Kompakt",
+    "settingColumn": "Spalteneinstellungen",
+    "settingColumnShow": "Spaltenanzeige",
+    "settingIndexColumnShow": "Indexspalte",
+    "settingFixedLeft": "Links fixieren",
+    "settingFixedRight": "Rechts fixieren",
+    "settingFullScreen": "Vollbild",
+    "settingBordered": "Rahmen",
+    "index": "Nr.",
+    "total": "Insgesamt {total} Einträge",
+    "noPermission": "Sie haben leider keine Berechtigung für diese Aktion.",
+    "exitFullScreen": "Vollbild beenden",
+    "hideSearch": "Suche ausblenden",
+    "showSearch": "Suche einblenden",
+    "export": "Exportieren",
+    "onlyOneLineEdit": "Es kann nur eine Zeile gleichzeitig bearbeitet werden"
+  },
+  "locale": {
+    "saveLangFailed": "Die Sprache wurde lokal umgeschaltet, das Speichern im Konto ist jedoch fehlgeschlagen. Beim nächsten Anmelden wird die Sprache des Kontos wiederhergestellt"
+  },
+  "request": {
+    "loginRequired": "Bitte zuerst anmelden",
+    "failed": "Anfrage fehlgeschlagen",
+    "invalidResponse": "Unerwartetes Antwortformat"
+  },
+  "importTemplate": {
+    "examplePlayer": "Beispiel-Player",
+    "exampleServerGroup": "Beispiel-Servergruppe",
+    "exampleDownloader": "Beispiel-Downloader",
+    "codeHint": "Ändern Sie code vor dem Import in einen eindeutigen Wert",
+    "exampleSite": "Beispielseite",
+    "exampleKeywords": "Stichwort1,Stichwort2",
+    "exampleDescription": "Seitenbeschreibung"
+  }
+}

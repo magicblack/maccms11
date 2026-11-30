@@ -1,0 +1,25 @@
+{#
+  分类封面槽（方案 F · TASK-cover-F6）
+  读 mac_type_cover(type_id) → mac-poster--h|v class + 可选 style（真 w/h 覆盖 --tpl-poster-*）。
+  TypeCover 空 → class 默认 mac-poster--v，style 空串（吃根上 poster_cover_vars fallback）。
+
+  用法（宏）：
+    {% import 'default/html/widget/poster_type_slot.twig' as poster_slot %}
+    {% set _poster = poster_slot.poster_class(tid)|trim %}
+    {% set _poster_style = poster_slot.poster_style(tid)|trim %}
+    <div class="... {{ _poster }}"{% if _poster_style %} style="{{ _poster_style }}"{% endif %}>
+
+  宏之间不互相调用：本仓库模板不经 _self 调宏（见 DefaultThemeTemplateSyntaxTest）。
+#}
+
+{% macro poster_class(type_id) %}
+{%- set _tc = mac_type_cover(type_id|default(0) + 0) -%}
+{{- (_tc.orient|default('v') == 'h') ? 'mac-poster--h' : 'mac-poster--v' -}}
+{% endmacro %}
+
+{% macro poster_style(type_id) %}
+{%- set _tc = mac_type_cover(type_id|default(0) + 0) -%}
+{%- if _tc.w|default(0) + 0 > 0 and _tc.h|default(0) + 0 > 0 -%}
+--tpl-poster-h-ratio:{{ _tc.w }}/{{ _tc.h }};--tpl-poster-h-pad:calc(100%*{{ _tc.h }}/{{ _tc.w }});--tpl-poster-v-ratio:{{ _tc.w }}/{{ _tc.h }};--tpl-poster-v-pad:calc(100%*{{ _tc.h }}/{{ _tc.w }})
+{%- endif -%}
+{% endmacro %}

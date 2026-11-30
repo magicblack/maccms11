@@ -1,0 +1,23 @@
+{
+  "orderStatus": "訂單狀態",
+  "searchOrderNo": "搜索訂單號",
+  "memberId": "會員 ID",
+  "memberOrder": "會員訂單",
+  "orderNo": "訂單號",
+  "amount": "金額",
+  "points": "積分",
+  "payType": "支付方式",
+  "payTime": "支付時間",
+  "downListTime": "下單時間",
+  "member": "會員",
+  "statusPending": "待支付",
+  "statusPaid": "已支付",
+  "statusCanceled": "已取消",
+  "detailTitle": "訂單詳情 · {code}",
+  "total": "共 {n} 條",
+  "deleteSelected": "刪除選取",
+  "clearAll": "清空訂單",
+  "deleteConfirm": "將刪除選取的 {n} 筆訂單（只刪訂單紀錄，不改會員積分），確定？",
+  "clearConfirm": "將清空全部訂單（只刪訂單紀錄，不改會員積分），確定？",
+  "codeFuzzyHint": "訂單號支援部分比對，輸入其中任一段即可。"
+}

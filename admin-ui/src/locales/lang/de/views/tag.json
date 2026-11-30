@@ -1,0 +1,13 @@
+{
+  "tagManage": "Tag-Verwaltung",
+  "searchTagName": "Tag-Namen suchen",
+  "deleteCheck": "Auswahl löschen",
+  "tagName": "Tag-Name",
+  "k373f31": "Anzahl Referenzen",
+  "pleaseFillTagName": "Bitte Tag-Namen eingeben",
+  "confirmDeleteSelectedTag": "Ausgewählte Tags löschen?",
+  "editTag": "Tag bearbeiten",
+  "addTag": "Tag hinzufügen",
+  "total": "Insgesamt {n} Einträge",
+  "confirmDeleteTag": "Tag \"{name}\" löschen?"
+}

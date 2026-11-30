@@ -1,0 +1,94 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+
+{% set nav_active = '' %}
+{% set tab_active = 'home' %}
+
+{% set show_topnav = false %}
+
+{% set _card = theme('site_card')|default({}) %}
+{% set _dl = theme('app_dl')|default({}) %}
+{% set _android = _card['apk_android_url']|default(_card['apk_url']|default('')) %}
+{% set _ios = _card['apk_ios_url']|default('') %}
+{% set _title = _dl['title']|default('') != '' ? _dl['title'] : T.t('dl_title', lang) %}
+{% set _sub = _dl['subtitle']|default('') != '' ? _dl['subtitle'] : T.t('dl_sub', lang) %}
+{% set _btn = _dl['btn']|default('') != '' ? _dl['btn'] : T.t('dl_btn', lang) %}
+{% set _has = (_android != '') or (_ios != '') %}
+{% set _n = (_android != '' ? 1 : 0) + (_ios != '' ? 1 : 0) %}
+
+{% block title %}{{ T.t('dl_nav', lang) }} - {{ site.name }}{% endblock %}
+
+{% block fragment %}
+<div class="k-page k-dl">
+
+    <header class="k-page__bar k-page__bar--lib">
+        <a class="k-ais__ctrl k-page__back k-ais__back k-lib__bar-back" href="/" aria-label="{{ T.t('page_back', lang) }}" title="{{ T.t('page_back', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'chevronL', size: 16} only %}</a>
+    </header>
+
+    <h1 class="k-dl__title">{{ _title }}</h1>
+    {% include 'kanju/html/widget/theme_ads.twig' with {slot: 'banner1', limit: 1} only %}
+    {% if _sub != '' %}<p class="k-dl__sub">{{ _sub }}</p>{% endif %}
+
+    {% if _has %}
+    <div class="k-dl__grid{{ _n == 1 ? ' k-dl__grid--one' : ' k-dl__grid--two' }}">
+        {% if _android != '' %}
+        <section class="k-dl__card">
+            <div class="k-dl__cardhead">
+                <span class="k-dl__icon" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'android', size:20} only %}</span>
+                <span class="k-dl__plat">{{ T.t('dl_android', lang) }}</span>
+                <span class="k-dl__ok">{{ T.t('dl_ok', lang) }}</span>
+            </div>
+            <p class="k-dl__desc">{{ T.t('dl_android_d', lang) }}</p>
+            <a class="k-btn k-btn--primary k-dl__btn" href="{{ _android }}" rel="nofollow noopener" data-external-browser-link>
+                {% include 'kanju/html/widget/icon.twig' with {name:'download', size:15} only %} {{ _btn }}
+            </a>
+        </section>
+        {% endif %}
+
+        {% if _ios != '' %}
+        <section class="k-dl__card">
+            <div class="k-dl__cardhead">
+                <span class="k-dl__icon" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'apple', size:20} only %}</span>
+                <span class="k-dl__plat">{{ T.t('dl_ios', lang) }}</span>
+                <span class="k-dl__ok">{{ T.t('dl_ok', lang) }}</span>
+            </div>
+            <p class="k-dl__desc">{{ T.t('dl_ios_d', lang) }}</p>
+            <a class="k-btn k-btn--primary k-dl__btn" href="{{ _ios }}" rel="nofollow noopener" data-external-browser-link>
+                {% include 'kanju/html/widget/icon.twig' with {name:'download', size:15} only %} {{ _btn }}
+            </a>
+        </section>
+        {% endif %}
+    </div>
+    {% else %}
+
+    <div class="k-dl__grid k-dl__grid--two" aria-hidden="true">
+        <section class="k-dl__card k-dl__card--muted">
+            <div class="k-dl__cardhead">
+                <span class="k-dl__icon">{% include 'kanju/html/widget/icon.twig' with {name:'android', size:20} only %}</span>
+                <span class="k-dl__plat">{{ T.t('dl_android', lang) }}</span>
+                <span class="k-dl__na">{{ T.t('dl_na', lang) }}</span>
+            </div>
+            <p class="k-dl__desc">{{ T.t('dl_android_d', lang) }}</p>
+        </section>
+        <section class="k-dl__card k-dl__card--muted">
+            <div class="k-dl__cardhead">
+                <span class="k-dl__icon">{% include 'kanju/html/widget/icon.twig' with {name:'apple', size:20} only %}</span>
+                <span class="k-dl__plat">{{ T.t('dl_ios', lang) }}</span>
+                <span class="k-dl__na">{{ T.t('dl_na', lang) }}</span>
+            </div>
+            <p class="k-dl__desc">{{ T.t('dl_ios_d', lang) }}</p>
+        </section>
+    </div>
+    {% endif %}
+
+    <section class="k-dl__tips">
+        <h2 class="k-dl__tips-title">{{ T.t('dl_tips_title', lang) }}</h2>
+        <ol class="k-dl__tips-list">
+            <li>{{ T.t('dl_tip_1', lang) }}</li>
+            <li>{{ T.t('dl_tip_2', lang) }}</li>
+            <li>{{ T.t('dl_tip_3', lang) }}</li>
+            <li>{{ T.t('dl_tip_4', lang) }}</li>
+        </ol>
+    </section>
+</div>
+{% endblock %}

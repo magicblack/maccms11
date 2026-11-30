@@ -1,0 +1,124 @@
+{% extends 'default/html/layout/base.twig' %}
+
+{% set _seos = theme('seos') %}
+{# ：照 v10 widget/seos.html aid 21——模板设置 arti_* 优先，否则 `seo.art.*`；keywords/description 末尾接站点名。 #}
+{% set _an = _seos.arti_name|default('') ?: maccms.seo.art.name %}
+{% set _ak = _seos.arti_key|default('') ?: maccms.seo.art.key %}
+{% set _ad = _seos.arti_des|default('') ?: maccms.seo.art.des %}
+{% block title %}{{ _an }}{% if (pagination.page ?? 1) > 1 %} - {{ theme_lang('title_page_n', '第{page}页', {page: pagination.page}) }}{% endif %} - {{ site.name }}{% endblock %}
+
+{% block meta %}
+<meta name="keywords" content="{{ _ak }},{{ site.name }}">
+<meta name="description" content="{{ _ad }},{{ site.name }}">
+{% endblock %}
+
+{% block body_attrs %} class="page-art-channel"{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/art-channel.css') }}">
+{% endblock %}
+
+{% block content %}
+{% set _type = type_root|default(null) %}
+{% set _type_href = _type and _type.en ? url_type({en: _type.en}) : '' %}
+<div id="art_channel_page" class="art-channel">
+  <div class="art-channel__body">
+    {# spike: novel_home_dock #}
+    <nav class="nv-dock art-channel__dock" aria-label="小说快捷入口" data-aria-label="ui_07e8a69ee8">
+      <a class="nv-dock__card nv-dock__card--rank" href="#art-channel-rank">
+        <span class="nv-dock__ico nv-dock__ico--rank" aria-hidden="true"></span>
+        <span class="nv-dock__text">
+          <strong data-lang="string_paihangb">排行榜</strong>
+          <em data-lang="ui_009c5f2dec">热门小说排行榜</em>
+        </span>
+        <span class="nv-dock__chev" aria-hidden="true"></span>
+      </a>
+    </nav>
+
+    {% set _type_items = type_items|default([]) %}
+    {% if _type_items|length > 0 %}
+    <nav class="art-channel__cats" aria-label="小说分类" data-aria-label="ui_c80f3009c4">
+      {% for cat in _type_items %}
+      <a class="art-channel__cat" href="{{ url_type({en: cat.en}) }}" data-channel-type-exit="1">{{ cat.name }}</a>
+      {% endfor %}
+    </nav>
+    {% elseif _type_href %}
+    <div class="art-channel__exit">
+      <a href="{{ _type_href }}" data-channel-type-exit="1"><span data-lang="ui_dddd9566b3">进入分类筛选</span>{% if _type.name %} · {{ _type.name }}{% endif %}</a>
+    </div>
+    {% endif %}
+
+    {# spike: novel_home_rank — 开放分区，无描边白框 #}
+    {% if hot_items|default([])|length > 0 %}
+    <section class="nv-sec nv-sec--rank" id="art-channel-rank" aria-labelledby="art-channel-rank-h">
+      <header class="nv-sec__head">
+        <div class="nv-sec__intro">
+          <span class="nv-sec__ico nv-sec__ico--hot" aria-hidden="true"></span>
+          <div class="nv-sec__titles">
+            <h2 data-lang="ui_b0d3018e1b" class="nv-sec__title" id="art-channel-rank-h">热门榜</h2>
+            <p data-lang="ui_65fbccb37e" class="nv-sec__sub">本周最受欢迎</p>
+          </div>
+        </div>
+        {% if _type_href %}
+        <a data-lang="string_more" class="nv-sec__more" href="{{ _type_href }}" data-channel-type-exit="1">更多</a>
+        {% endif %}
+      </header>
+      <ol class="nv-rank">
+        {% for item in hot_items %}
+        <li>
+          <a class="nv-rank__item" href="{{ url_art(item.id) }}" data-rank="{{ loop.index }}">
+            <span class="nv-rank__n" aria-hidden="true">{{ loop.index }}</span>
+            {% if item.pic|default('') %}
+            <span class="nv-rank__cover" style="background-image:url('{{ item.pic|img_url }}')" aria-hidden="true"></span>
+            {% endif %}
+            <span class="nv-rank__body">
+              <strong>{{ item.name }}</strong>
+              <em{% if not item.author|default('') and not item.remarks|default('') %} data-lang="string_art"{% endif %}>{{ item.author|default(item.remarks|default('小说')) }}</em>
+            </span>
+          </a>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endif %}
+
+    <section class="nv-sec" aria-labelledby="art-channel-latest-h">
+      <header class="nv-sec__head">
+        <div class="nv-sec__intro">
+          <div class="nv-sec__titles">
+            <h2 data-lang="ui_5e856948c5" class="nv-sec__title" id="art-channel-latest-h">最新小说</h2>
+            <p data-lang="ui_3d6a98c554" class="nv-sec__sub">刚刚上架，抢先开读</p>
+          </div>
+        </div>
+        {% if _type_href %}
+        <a data-lang="string_more" class="nv-sec__more" href="{{ _type_href }}" data-channel-type-exit="1">更多</a>
+        {% endif %}
+      </header>
+      {% if latest_items|default([])|length > 0 %}
+      <ul class="nv-grid" role="list">
+        {% for item in latest_items %}
+          {% if item.pic|default('') %}
+          <li role="listitem">
+            <a class="nv-grid__item" href="{{ url_art(item.id) }}" title="{{ item.name|e }}">
+              <span class="nv-grid__cover" style="background-image:url('{{ item.pic|img_url }}')"></span>
+              <strong>{{ item.name }}</strong>
+              <em{% if not item.author|default('') and not item.remarks|default('') %} data-lang="string_art"{% endif %}>{{ item.author|default(item.remarks|default('小说')) }}</em>
+            </a>
+          </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+      <ul class="artlist artlist--novel nv-list">
+        {% for item in latest_items %}
+          {% if not item.pic|default('') %}
+            {% include 'default/html/widget/art_box.twig' with {item: item} %}
+          {% endif %}
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="art-channel__empty"><span data-lang="ui_c977c1ef3a">暂无小说，请稍后再来</span></div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

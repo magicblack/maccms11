@@ -1,0 +1,68 @@
+{
+  "slug": "lulutheme",
+  "name": "Lulu 主题配套",
+  "version": "1.0.0",
+  "author": "maccmsAI",
+  "description": "噜噜视频/k5u 复刻主题配套插件（配置与扩展路由）",
+  "domain": null,
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/ai/create/:id",
+      "handler": [
+        "plugin\\lulutheme\\controller\\Ai",
+        "create"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/ai/cases/:id",
+      "handler": [
+        "plugin\\lulutheme\\controller\\Ai",
+        "cases"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/ai",
+      "handler": [
+        "plugin\\lulutheme\\controller\\Ai",
+        "index"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/recommended",
+      "handler": [
+        "plugin\\lulutheme\\controller\\Recommended",
+        "index"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/series",
+      "handler": [
+        "plugin\\lulutheme\\controller\\Series",
+        "index"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/series/:id",
+      "handler": [
+        "plugin\\lulutheme\\controller\\Series",
+        "show"
+      ]
+    }
+  ],
+  "files": [
+    "LuluThemePlugin.php",
+    "controller/",
+    "controller/Base.php",
+    "controller/Ai.php",
+    "controller/Recommended.php",
+    "controller/Series.php",
+    "migrations/",
+    "manifest.json"
+  ]
+}

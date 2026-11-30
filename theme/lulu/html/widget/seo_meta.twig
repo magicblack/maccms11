@@ -1,0 +1,73 @@
+{% set _sm_item = null %}
+{% set _sm_mod = '' %}
+{% for _sm_k in ['vod', 'art', 'manga', 'topic', 'actor', 'role', 'website', 'live'] %}
+  {% if _sm_item is null and attribute(_context, _sm_k) is defined and attribute(_context, _sm_k) is iterable and attribute(_context, _sm_k).id|default(0) %}
+    {% set _sm_item = attribute(_context, _sm_k) %}
+    {% set _sm_mod = _sm_k %}
+  {% endif %}
+{% endfor %}
+{% set _sm_ai = seo_ai is defined and seo_ai is iterable ? seo_ai : {} %}
+{% set _sm_des = '' %}
+{% set _sm_key = '' %}
+{% if _sm_item is not null %}
+  {% set _sm_des = _sm_ai.description|default('') %}
+  {% if _sm_des == '' %}{% set _sm_des = _sm_item.seo_des|default('') %}{% endif %}
+  {% if _sm_des == '' %}{% set _sm_des = _sm_item.blurb|default('') is iterable ? '' : _sm_item.blurb|default('') %}{% endif %}
+  {% if _sm_des == '' and _sm_mod in ['vod', 'actor', 'role'] %}{% set _sm_des = _sm_item.content|default('') is iterable ? '' : _sm_item.content|default('') %}{% endif %}
+  {% if _sm_des == '' and _sm_mod == 'website' %}{% set _sm_des = _sm_item.remarks|default('') is iterable ? '' : _sm_item.remarks|default('') %}{% endif %}
+  {% set _sm_key = _sm_ai.keywords|default('') %}
+  {% if _sm_key == '' %}{% set _sm_key = _sm_item.seo_key|default('') %}{% endif %}
+  {% if _sm_key == '' %}
+    {% set _sm_tags = _sm_item.tags|default(_sm_item.tag|default('')) %}
+    {% set _sm_key = _sm_tags is iterable ? _sm_tags|map(t => t is iterable ? t.name|default('') : t)|filter(t => t != '')|join(',') : _sm_tags %}
+  {% endif %}
+{% endif %}
+{% if type is defined and type is iterable %}
+  {% if _sm_des == '' %}{% set _sm_des = type.seo_des|default('') %}{% endif %}
+  {% if _sm_key == '' %}{% set _sm_key = type.seo_key|default('') %}{% endif %}
+{% endif %}
+{% if seo_module is defined and seo_module in ['vod', 'art', 'actor', 'role', 'plot'] %}
+  {% if _sm_des == '' %}{% set _sm_des = attribute(maccms.seo|default({}), seo_module).des|default('') %}{% endif %}
+  {% if _sm_key == '' %}{% set _sm_key = attribute(maccms.seo|default({}), seo_module).key|default('') %}{% endif %}
+{% endif %}
+
+{% set _seos = theme('seos')|default({}) %}
+{% set _slot = seo_seos|default('') %}
+{% if _slot == '' %}
+  {% if vod is defined and vod is iterable and vod.id|default(0) %}
+    {% if player_aaaa is defined and player_aaaa is iterable and player_aaaa.url|default('') != '' %}
+      {% set _slot = 'play' %}
+    {% else %}
+      {% set _slot = 'detail' %}
+    {% endif %}
+  {% elseif art is defined and art is iterable and art.id|default(0) %}
+    {% set _slot = 'artd' %}
+  {% elseif topic is defined and topic is iterable and topic.id|default(0) %}
+    {% set _slot = 'topicd' %}
+  {% elseif seo_module|default('') == 'art' or (type is defined and type is iterable and type.mid|default(0) == 2) %}
+    {% set _slot = 'arti' %}
+  {% elseif seo_seos_home|default(false) or (nav_active|default('') == 'home' and tab_active|default('') == 'home' and (type is not defined or type.id|default(0) == 0) and (vod is not defined or vod.id|default(0) == 0)) %}
+    {% set _slot = 'index' %}
+  {% endif %}
+{% endif %}
+{% set _seos_des = _slot != '' ? attribute(_seos, _slot ~ '_des')|default('') : '' %}
+{% set _seos_key = _slot != '' ? attribute(_seos, _slot ~ '_key')|default('') : '' %}
+{% if _slot in ['detail', 'play', 'down', 'artd', 'topicd'] %}
+  {% if _seos_des != '' %}{% set _sm_des = _seos_des ~ _sm_des %}{% endif %}
+  {% if _seos_key != '' %}{% set _sm_key = _sm_key != '' ? (_seos_key ~ ',' ~ _sm_key) : _seos_key %}{% endif %}
+{% else %}
+  {% if _sm_des == '' %}{% set _sm_des = _seos_des %}{% endif %}
+  {% if _sm_key == '' %}{% set _sm_key = _seos_key %}{% endif %}
+{% endif %}
+{% set _sm_site = site_config() %}
+{% if _sm_des == '' %}{% set _sm_des = _sm_site.description|default('') %}{% endif %}
+{% if _sm_key == '' %}{% set _sm_key = _sm_site.keywords|default('') %}{% endif %}
+{% set _sm_des = (_sm_des ~ '')|meta_text(150) %}
+{% set _sm_key = (_sm_key ~ '')|meta_text(200) %}
+{% if _sm_key != '' %}<meta name="keywords" content="{{ _sm_key }}">
+{% endif %}
+{% if _sm_des != '' %}<meta name="description" content="{{ _sm_des }}">
+{% endif %}
+{% if _sm_item is not null %}
+{{ social_meta(_sm_mod, _sm_item.name|default(''), _sm_des, _sm_item.pic|default('')) }}
+{% endif %}

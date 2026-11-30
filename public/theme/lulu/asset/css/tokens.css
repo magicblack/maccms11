@@ -1,0 +1,117 @@
+/* ===========================================================================
+ * lulu 主题 · 设计令牌（对齐 k5u-mirror / 噜噜视频）
+ * 源站：--site-accent #ff5d79 · --vv-color-background #0c0e15 · --site-surface #151823
+ * 前缀仍用 --k-，避免与 v11 其它主题冲突；禁止保留 kanju 薄荷绿。
+ * ========================================================================= */
+
+:root {
+    /* ── 底色 ── */
+    --k-bg: #0c0e15;
+    --k-surface: #151823;
+    --k-bg-deep: #07080d;
+    --k-bg-elevated: #1a1e2b;
+    --k-surface-1: #1a1e2b;
+    --k-hover-rgb: 36 40 56;
+    --k-composer-bg: rgb(26 30 43 / 78%);
+    --k-tabbar-bg: rgb(12 14 21 / 92%);
+
+    /* ── 主色（粉红强调，源站 --site-accent）── */
+    --k-primary: #ff5d79;
+    --k-primary-ink: #2a0710;
+    --k-primary-strong: #e64166;
+    --k-primary-soft: #ff8a67;
+    --k-primary-ice: #9c55ff;
+    --k-primary-rgb: 255 93 121;
+    --k-accent-gradient: linear-gradient(135deg, #ff8a67, #ff4d83 58%, #9c55ff);
+    --k-accent-shadow: rgb(255 93 121 / 32%);
+    --k-accent-soft: rgb(255 93 121 / 14%);
+
+    /* ── 文字 ── */
+    --k-text: #f7f7fb;
+    --k-text-muted: #9da2b3;
+    --k-text-subtle: #6f7484;
+
+    /* ── 边界 ── */
+    --k-border: rgb(255 255 255 / 10%);
+    --k-border-soft: rgb(255 255 255 / 6%);
+    --k-interactive-border: rgb(255 255 255 / 10%);
+    --k-interactive-border-hover: rgb(255 255 255 / 18%);
+    --k-panel-tint: rgb(255 255 255 / 4%);
+
+    --k-scroll-size: 6px;
+    --k-scroll-thumb: rgb(255 255 255 / 18%);
+    --k-scroll-thumb-hover: rgb(var(--k-primary-rgb) / 55%);
+    --k-scroll-track: transparent;
+
+    --k-skel-hl: rgb(255 255 255 / 14%);
+    --k-card: rgb(255 255 255 / 4%);
+    --k-card-hover: rgb(255 255 255 / 7%);
+    --k-card-inner: rgb(0 0 0 / 35%);
+    --k-tint: rgb(255 255 255 / 4%);
+
+    --k-danger: #ff5470;
+    --k-warning: #fde68a;
+    --k-warning-bg: rgb(251 191 36 / 12%);
+    --k-warning-border: rgb(253 230 138 / 30%);
+    --k-success: #a7f3d0;
+
+    --k-fs-xs: 0.625rem;
+    --k-fs-sm: 0.75rem;
+    --k-fs-md: 0.8125rem;
+    --k-fs-base: 0.875rem;
+    --k-fs-lg: 1.125rem;
+
+    --k-radius: 0.75rem;
+    --k-radius-sm: 0.5rem;
+    --k-radius-lg: 1.125rem;
+    --k-cover-ratio: 2 / 3;
+
+    --k-safe-top: max(env(safe-area-inset-top, 0px), 0px);
+    --k-safe-right: max(env(safe-area-inset-right, 0px), 0px);
+    --k-safe-bottom: max(env(safe-area-inset-bottom, 0px), 0px);
+    --k-safe-left: max(env(safe-area-inset-left, 0px), 0px);
+
+    /* 壳：源站无左侧栏；保留变量以免旧规则炸 */
+    --k-sidebar-w: 0px;
+    --k-sidebar-w-user: 0px;
+    --k-sidebar-w-collapsed: 0px;
+    --k-page-edge: 1rem;
+    --k-sidebar-content-gap: 0px;
+    --k-header-control: 2.125rem;
+    --k-header-row-h: 3.625rem;
+    --k-bottom-nav-h: 3.75rem;
+    --k-page-max: 1180px;
+
+    --k-home-gradient:
+        radial-gradient(120% 80% at 50% -10%, rgb(255 93 121 / 12%), transparent 55%),
+        linear-gradient(180deg, #0c0e15 0%, #0c0e15 100%);
+
+    --k-font: Inter, "PingFang SC", "Hiragino Sans GB", STHeiti, ui-sans-serif,
+        system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html.light {
+    /* 对齐 01-home body 背景 rgb(245,246,250) */
+    --k-bg: #f5f6fa;
+    --k-surface: #ffffff;
+    --k-bg-deep: #eef0f5;
+    --k-bg-elevated: #ffffff;
+    --k-surface-1: #ffffff;
+    --k-hover-rgb: 230 220 228;
+    --k-tabbar-bg: rgb(247 238 245 / 94%);
+    --k-composer-bg: rgb(255 255 255 / 78%);
+    --k-text: #1a1d28;
+    --k-text-muted: #6b7280;
+    --k-text-subtle: #9ca3af;
+    --k-border: rgb(40 20 36 / 10%);
+    --k-border-soft: rgb(40 20 36 / 6%);
+    --k-interactive-border: rgb(40 20 36 / 12%);
+    --k-card: #fff;
+    --k-card-hover: #fbf6fa;
+    --k-tint: rgb(24 28 42 / 5%);
+    --k-panel-tint: rgb(24 28 42 / 4%);
+    --k-home-gradient:
+        radial-gradient(120% 80% at 50% -10%, rgb(255 93 121 / 8%), transparent 55%),
+        linear-gradient(180deg, #f5f6fa 0%, #f5f6fa 100%);
+    --k-scroll-thumb: rgb(0 0 0 / 16%);
+}

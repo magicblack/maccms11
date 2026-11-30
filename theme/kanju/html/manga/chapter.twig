@@ -1,0 +1,39 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+
+{% set nav_active = 'home' %}
+{% set tab_active = 'home' %}
+
+{% set _m = manga|default({}) %}
+{% set _c = chapter|default({}) %}
+{% set _ctitle = _c.name|default('') != '' ? _c.name : T.t('read_chapter_n', lang)|replace({'{n}': _c.nid|default(1)}) %}
+
+{% block title %}{{ _ctitle }} - {{ _m.name|default('') }} - {{ site.name }}{% endblock %}
+
+{% block fragment %}
+<div class="k-page k-reader k-reader--manga">
+    <header class="k-page__bar">
+        <a class="k-page__back" href="{{ url_manga(_m.id) }}" aria-label="{{ T.t('page_back', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'chevronL', size: 18} only %}</a>
+        <span class="k-page__bar-title">{{ _m.name|default('') }}</span>
+    </header>
+
+    <article class="k-reader__body">
+        <h1 class="k-reader__title">{{ _ctitle }}</h1>
+        {% if _c.restricted|default(false) %}
+            {% include 'kanju/html/widget/unlock_gate.twig' with {mid: 'manga', id: _m.id, sid: _c.sid, nid: _c.nid, points: _m.purchase.points|default(0)} %}
+        {% else %}
+            <div class="k-reader__pages">
+                {% for p in _c.pages|default([]) %}
+                <img class="k-reader__img" src="{{ p|img_url }}" alt="{{ _ctitle }} {{ loop.index }}" loading="lazy" decoding="async">
+                {% endfor %}
+            </div>
+        {% endif %}
+    </article>
+
+    <nav class="k-reader__nav">
+        {% if _c.prev|default(null) %}<a class="k-btn" href="{{ url_manga_chapter(_m.id, {sid: _c.sid, nid: _c.prev.nid}) }}">{{ T.t('read_prev_ch', lang) }}</a>{% else %}<span class="k-btn" aria-disabled="true">{{ T.t('read_prev_ch', lang) }}</span>{% endif %}
+        <a class="k-btn" href="{{ url_manga(_m.id) }}">{{ T.t('read_toc', lang) }}</a>
+        {% if _c.next|default(null) %}<a class="k-btn k-btn--primary" href="{{ url_manga_chapter(_m.id, {sid: _c.sid, nid: _c.next.nid}) }}">{{ T.t('read_next_ch', lang) }}</a>{% else %}<span class="k-btn" aria-disabled="true">{{ T.t('read_next_ch', lang) }}</span>{% endif %}
+    </nav>
+</div>
+{% endblock %}

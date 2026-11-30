@@ -1,0 +1,106 @@
+{% extends htmx_request ? 'default/html/layout/fragment.twig' : 'default/html/layout/base.twig' %}
+
+{# ：照 v10 widget/seos.html aid 80（演员首页标题不带分页后缀）。 #}
+{% block title %}{{ maccms.seo.actor.name }} - {{ site.name }}{% endblock %}
+
+{% block meta %}
+<meta name="keywords" content="{{ maccms.seo.actor.key }}">
+<meta name="description" content="{{ maccms.seo.actor.des }}">
+{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/type-show.css') }}">
+{% if items|length > 0 %}
+<link rel="stylesheet" href="{{ asset('css/vod-type.css') }}">
+{% endif %}
+{% endblock %}
+
+{% block header %}<div class="show-pc">{% include 'default/html/widget/header.twig' %}</div>{% endblock %}
+
+{% block content %}
+
+<div id="left" class="show-mobile">
+  <div class="m-nav mobile-nav">
+    <a href="javascript:MAC.GoBack()" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+    <span class="mb-title" data-lang="string_actor_ypjx">荧屏巨星</span>
+  </div>
+</div>
+
+<div id="show_page" class="mac-catalog-show mac-catalog-show--actor mac-catalog-show--filter-collapsed" data-mid="8">
+  <div class="member-wrap">
+    <div class="container">
+      {% include 'default/html/widget/ads.twig' with {slot: 'all'} %}
+      <div class="row">
+
+        <div class="pannel mac-catalog-show__panel clearfix">
+          <div class="pannel_head clearfix">
+            <h1 data-lang="ui_696204cd45" class="title">演员</h1>
+          </div>
+
+          {# ：筛选栏照 v10 module/filter_actor.html（性别/血型/地区/星座/字母），其余条件保留在链接里。 #}
+          {% set _base = (lang == site.default_lang ? '' : '/' ~ lang) ~ '/actor' %}
+          {% set _q = list_query|default({}) %}
+          {% set _filters = [
+            {key: 'sex', label: '性别', lang: 'string_show_lx', values: ['男', '女'], value_langs: {'男': 'ui_36a4908a55', '女': 'ui_87c835a6b1'}},
+            {key: 'blood', label: '血型', lang: 'string_show_xx', values: ['A', 'B', 'AB', 'O']},
+            {key: 'area', label: '地区', lang: 'string_show_dq', value_langs: {'中国内地': 'ui_efd3c42eae', '中国港台': 'ui_109205e544', '韩国': 'ui_09540e050d', '日本': 'ui_4dbed2e657', '新加坡': 'ui_ce8a7b5b29', '美国': 'ui_1efc978309', '英国': 'ui_a6bb21be9f', '法国': 'ui_f5818fdf08', '德国': 'ui_ce40978395', '印度': 'ui_f0013374b2', '俄罗斯': 'ui_7eac3d4db8', '其他': 'ui_0d98c74797'}, values: ['中国内地', '中国港台', '韩国', '日本', '新加坡', '美国', '英国', '法国', '德国', '印度', '俄罗斯', '其他']},
+            {key: 'starsign', label: '星座', lang: 'string_show_xz', value_langs: {'白羊座': 'ui_9dcd66920a', '金牛座': 'ui_5e9741b91c', '双子座': 'ui_3bf21b931d', '巨蟹座': 'ui_f7c0b2a47c', '狮子座': 'ui_007c83ee5a', '处女座': 'ui_f404079415', '天枰座': 'ui_9df7d0aa62', '天蝎座': 'ui_3b9839bd9e', '射手座': 'ui_b86ef24593', '摩羯座': 'ui_400312e063', '水瓶座': 'ui_2d00bbfe06', '双鱼座': 'ui_54f54e013f'}, values: ['白羊座', '金牛座', '双子座', '巨蟹座', '狮子座', '处女座', '天枰座', '天蝎座', '射手座', '摩羯座', '水瓶座', '双鱼座']},
+            {key: 'letter', label: '字母', lang: 'string_show_zm', values: ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','0-9']},
+          ] %}
+          <div class="vod_all mac-actor-filter" data-testid="actor-filter">
+            {% for f in _filters %}
+            {% set _all = _q|filter((v, k) => k != f.key) %}
+            <div class="mac-catalog-filter-h-scroll" data-filter="{{ f.key }}">
+              <div class="mac-catalog-filter-h-scroll__label mac-filter-field-label"><span class="text_muted" data-lang="{{ f.lang }}">{{ f.label }}</span></div>
+              <div class="wrapper_fl mac-catalog-filter-h-scroll__track">
+                <ul class="screen_list clearfix">
+                  <li{% if (_q[f.key] ?? '') == '' %} class="hl"{% endif %}><a data-lang="string_all" href="{{ _base }}{% if _all|length %}?{{ _all|url_encode }}{% endif %}">全部</a></li>
+                  {% for v in f.values %}
+                  <li{% if (_q[f.key] ?? '') == v %} class="hl"{% endif %}><a href="{{ _base }}?{{ _all|merge({(f.key): v})|url_encode }}"{% if f.value_langs[v] is defined %} data-lang="{{ f.value_langs[v] }}"{% endif %}>{{ v }}</a></li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          {% if items|length > 0 %}
+          <ul class="vodlist vodlist_wi mac-catalog-show__grid vod-show-grid">
+            {% for item in items %}
+            {% include 'default/html/widget/vod_box.twig' with {item: item, num: loop.index0, mid: 8, variant: 'show'} %}
+            {% endfor %}
+          </ul>
+          {% else %}
+          <div class="mac-catalog-show__empty"><span data-lang="social_empty">暂无内容</span></div>
+          {% endif %}
+
+          <div class="mac-catalog-show__pager">
+            {% if pagination.total_pages > 1 %}
+            {% set paging = {
+              page_total: pagination.total_pages,
+              page_current: pagination.page,
+              page_prev: pagination.page > 1 ? pagination.page - 1 : 1,
+              page_next: pagination.page < pagination.total_pages ? pagination.page + 1 : pagination.total_pages,
+              page_url: _base ~ '?' ~ (_q|merge({page: '__PAGE__'})|url_encode),
+              pages: []
+            } %}
+            {% include 'default/html/widget/pagination.twig' %}
+            {% endif %}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{#- ：首页「推荐明星」以 HX-Request 抓本页卡片（home-sections.js 取 ul.vodlist li.vodlist_item），片段输出与整页同一套卡片 -#}
+{% block fragment %}
+<ul class="vodlist vodlist_wi mac-catalog-show__grid vod-show-grid">
+  {% for item in items|default([]) %}
+  {% include 'default/html/widget/vod_box.twig' with {item: item, num: loop.index0, mid: 8, variant: 'show'} %}
+  {% endfor %}
+</ul>
+{% endblock %}

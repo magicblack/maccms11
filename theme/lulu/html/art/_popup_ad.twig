@@ -1,0 +1,26 @@
+{% set _popup_ads = [] %}
+{% if ads_visible() %}
+  {% set _popup_ads = ad_slot_rows('弹窗广告') %}
+  {% if _popup_ads|length == 0 %}
+    {% set _popup_ads = ad_slot_rows('popup') %}
+  {% endif %}
+{% endif %}
+{% set _popup_ads = _popup_ads|filter(r => (r.image|default(r.image_mobile|default(''))) != '') %}
+{% set _popup_pad = _popup_ads|length > 0 ? _popup_ads|first : null %}
+{% if _popup_pad %}
+{% set _phref = _popup_pad.url|default('') %}
+{% set _psrc = (_popup_pad.image|default(_popup_pad.image_mobile|default('')))|img_url %}
+<section class="vv-ad-slot is-visible"
+         data-slot-code="弹窗广告"
+         data-size-preset="popup"
+         data-aspect-ratio="0.75"
+         aria-label="弹窗广告"
+         data-k-novel-popup-ad>
+  <div class="vv-ad-slot__card">
+    <button class="vv-ad-slot__close" type="button" aria-label="关闭弹窗广告" onclick="this.closest('.vv-ad-slot').hidden=true;this.closest('.vv-ad-slot').classList.remove('is-visible')">×</button>
+    <a href="{{ _phref != '' ? _phref : '#' }}"{% if _phref != '' %} rel="nofollow noopener" data-external-browser-link{% endif %}>
+      <img src="{{ _psrc }}" alt="{{ _popup_pad.note|default('广告') }}" loading="lazy" decoding="async">
+    </a>
+  </div>
+</section>
+{% endif %}

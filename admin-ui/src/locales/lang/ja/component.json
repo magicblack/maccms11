@@ -1,0 +1,51 @@
+{
+  "excel": {
+    "exportModalTitle": "データをエクスポート",
+    "fileType": "ファイル形式",
+    "fileName": "ファイル名"
+  },
+  "form": {
+    "putAway": "折りたたむ",
+    "unfold": "展開する",
+    "maxTip": "文字数は{0}文字未満にしてください",
+    "apiSelectNotFound": "データの読み込み完了までお待ちください..."
+  },
+  "table": {
+    "settingDens": "表示密度",
+    "settingDensDefault": "デフォルト",
+    "settingDensMiddle": "中間",
+    "settingDensSmall": "コンパクト",
+    "settingColumn": "列設定",
+    "settingColumnShow": "列の表示",
+    "settingIndexColumnShow": "番号列",
+    "settingFixedLeft": "左側に固定",
+    "settingFixedRight": "右側に固定",
+    "settingFullScreen": "全画面",
+    "settingBordered": "枠線",
+    "index": "番号",
+    "total": "合計 {total} 件",
+    "noPermission": "申し訳ありません。この操作の権限がありません。",
+    "exitFullScreen": "全画面を終了",
+    "hideSearch": "検索を隠す",
+    "showSearch": "検索を表示",
+    "export": "エクスポート",
+    "onlyOneLineEdit": "同時に編集できるのは1行だけです"
+  },
+  "locale": {
+    "saveLangFailed": "ローカルでは言語が切り替わりましたが、アカウントへの保存に失敗しました。次回ログイン時にアカウントの言語に戻ります"
+  },
+  "request": {
+    "loginRequired": "先にログインしてください",
+    "failed": "リクエストに失敗しました",
+    "invalidResponse": "応答の形式が正しくありません"
+  },
+  "importTemplate": {
+    "examplePlayer": "サンプルプレーヤー",
+    "exampleServerGroup": "サンプルサーバーグループ",
+    "exampleDownloader": "サンプルダウンローダー",
+    "codeHint": "インポート前に code を一意の値に変更してください",
+    "exampleSite": "サンプルサイト",
+    "exampleKeywords": "キーワード1,キーワード2",
+    "exampleDescription": "サイトの説明"
+  }
+}

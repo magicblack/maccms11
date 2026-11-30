@@ -1,0 +1,34 @@
+/* novel_home_zone：单标题带图标，对齐首页 section (plain)
+ * - cover 分组：5 列网格（默认 10 条即 2 行），复用 .pb-art-book 卡片样式
+ * - text 分组：多列纯文字序号列表（.nv-zone-txt-grid 定义在 shared/css/peers.css）
+ */
+[data-component="novel_home_zone"] .nv-zone-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+[data-component="novel_home_zone"] .nv-zone-group + .nv-zone-group--text {
+  padding-top: 14px;
+  border-top: 1px solid var(--c-border);
+}
+
+[data-component="novel_home_zone"] .nv-zone-grid {
+  display: grid;
+  gap: 20px 16px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  [data-component="novel_home_zone"] .nv-zone-grid {
+    gap: 12px 10px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  [data-component="novel_home_zone"] .nv-zone-grid {
+    gap: 12px 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,5 @@
+{# 纯文字书目列表（分类 layout=text，或 auto 下当页封面占比不足时）。入参 list；novel_home 为 true 时用小说首页行样式 #}
+{% set _atr_novel = novel_home|default(false) %}
+<div class="rows rows--art-text{% if _atr_novel %} rows--art-novel-home{% endif %}">
+  {% for a in list %}{% include "page-builder-components/_shared/art_row.twig" with {text_only: true, novel_home: _atr_novel} %}{% endfor %}
+</div>

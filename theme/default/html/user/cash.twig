@@ -1,0 +1,102 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block user_title %}{{ theme_lang('title_user_cash', '提现申请') }}{% endblock %}
+
+{% block user_nav_title %}<span data-lang="user_txsq">提现申请</span>{% endblock %}
+
+{% block user_css %}
+<link rel="stylesheet" href="{{ asset('css/user-plog.css') }}">
+{% endblock %}
+
+{% block user_content %}
+{# ：数据由 `CashService::pageData()` 给出（v10 `user/cash`）；按金额申请，记录服务端分页（`?tab=list&page=N`）。 #}
+{% set _show_list = tab == 'list' %}
+<div id="mac-user-cash-root"
+  class="member-wrap member-wrap-bg"
+  data-api-base="/api"
+  data-url-login="/user/login"
+  data-cash-ratio="{{ cash.ratio }}">
+  <div style="padding: 0.45rem;">
+    <div class="lable-wrap">
+      <div class="label-item{% if not _show_list %} active{% endif %}" data-step="1" role="button" tabindex="0">
+        <p class="p1" data-lang="user_wytx">我要提现</p>
+      </div>
+      <div class="label-item{% if _show_list %} active{% endif %}" data-step="2" role="button" tabindex="0">
+        <p class="p1" data-lang="user_txjl">提现记录</p>
+      </div>
+    </div>
+  </div>
+  <div class="m-nav">
+    <a href="/user/index" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+    <span data-lang="user_txsq" class="mb-title">提现申请</span>
+  </div>
+  <div class="co-right co-hi label-one{% if _show_list %} noshow-content{% endif %}">
+    <div id="listCon">
+      <div class="cur" style="border-color: red;border-radius: 3px;">
+        <form id="fm" name="fm" method="post" action="">
+          <p>
+            <span data-lang="user_yhmc" class="xiang">银行名称</span>
+            <input type="text" name="cash_bank_name" class="member-input" placeholder="开户行名称或支付宝微信" data-placeholder="user_place_yhmc" value="">
+          </p>
+          <p>
+            <span data-lang="user_yhzh" class="xiang">银行账号</span>
+            <input type="text" name="cash_bank_no" class="member-input" placeholder="银行卡号或支付宝微信号" data-placeholder="user_place_yhzh" value="">
+          </p>
+          <p>
+            <span data-lang="user_skxm" class="xiang">收款姓名</span>
+            <input type="text" name="cash_payee_name" class="member-input" placeholder="收款人姓名与上方账户对应" data-placeholder="user_place_skxm" value="">
+          </p>
+          <p>
+            <span data-lang="user_txje" class="xiang">提现金额</span>
+            <input type="text" name="cash_money" class="member-input" placeholder="提现金额" data-placeholder="user_txje" value="">
+          </p>
+          <p class="hui" data-cash-note>
+            <span data-lang="user_sm1">说明：1元等于</span>
+            {{ cash.ratio }}
+            <span data-lang="user_sm2">金币，最低提现金额：</span>
+            {{ cash.min_money }}
+            <span data-lang="user_sm3">元，剩余</span>
+            {{ cash.points }}
+            <span data-lang="user_sm4">金币，相当于</span>
+            {{ cash.points_money }}
+            <span data-lang="user_sm5">元；冻结</span>
+            <span data-cash-froze>{{ cash.points_froze }}</span>
+            <span data-lang="user_sm4">金币，相当于</span>
+            {{ cash.froze_money }}
+            <span data-lang="user_sm6">元；</span>
+          </p>
+          <p style="text-align: center;"><input type="button" id="btn_submit" class="search-button" data-value="user_tjsq" value="提交申请"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="co-right co-hi co-bottom co-bottom-bg label-two{% if not _show_list %} noshow-content{% endif %}">
+    <ul class="order__list clearfix" data-mac-cash-list>
+      {% for item in cash.list %}
+      <li class="order__item" data-cash-id="{{ item.id }}" data-cash-status="{{ item.status }}">
+        <div class="order__txt">
+          <p>
+            {% if item.status == 1 %}<span data-lang="user_yjtixian">已提现</span>
+            {% elseif item.status == 2 %}<span data-lang="user_cash_rejected">已驳回</span>
+            {% elseif item.status == 3 %}<span data-lang="user_cash_cancelled">已撤销</span>
+            {% else %}<span data-lang="user_tixianz">提现中</span>{% endif %}：¥{{ item.money }}
+          </p>
+          <p><span data-lang="string_vod_num">编号：</span>{{ item.id }}</p>
+          <p><span data-lang="string_jf">金币</span>：{{ item.points }}</p>
+          <p><span data-lang="string_vod_time">时间：</span>{{ item.created_at }}</p>
+        </div>
+      </li>
+      {% else %}
+      <li class="no-data-wrap"><div class="no-data"><div class="nodata-img"></div><p class="nodata-txt" data-lang="ui_d627754e79">暂无内容~~</p></div></li>
+      {% endfor %}
+    </ul>
+    <div class="member-page" data-mac-cash-page>
+      {% include "default/html/user/_pager.twig" with {pg_page: cash.page, pg_count: cash.pagecount, pg_url: '/user/cash?tab=list&'} only %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block user_scripts %}
+<script src="/theme/default/js/user-cash-api.js"></script>
+{% endblock %}

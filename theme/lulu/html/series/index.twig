@@ -1,0 +1,138 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/cover_ratio.twig' as cover %}
+
+{% set show_topnav = false %}
+{% set hide_tabbar = true %}
+{% set nav_active = 'series' %}
+{% set tab_active = 'home' %}
+
+{% set _items = series_items|default([]) %}
+{% set _total = series_total|default(0) %}
+{% set _page = series_page|default(1) %}
+{% set _pages = series_pages|default(1) %}
+{% set _kw = series_keyword|default('') %}
+{% set _series_tid = series_type_id|default(0) + 0 %}
+
+{% block title %}剧集 - {{ _doc_site }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-series.css') }}?v=1794763200">
+{% endblock %}
+
+{% block fragment %}
+{% if htmx_request %}<link rel="stylesheet" href="{{ asset('css/lulu-series.css') }}?v=1794763200">{% endif %}
+<header class="site-header site-header--compact" data-mode="section">
+    <div class="vv-page-layout site-header__inner" data-size="wide">
+        <div class="site-header__compact-bar">
+            <a class="site-header__compact-button is-back is-previous" href="/" data-k-safe-back aria-label="返回上一层" title="返回上一层">
+                {% include 'lulu/html/widget/icon.twig' with {name:'chevronL', size:20} only %}
+            </a>
+            <strong class="site-header__compact-title">剧集</strong>
+            <div class="site-header__compact-actions">
+                <a class="site-header__compact-button" href="/search" aria-label="搜索" title="搜索">
+                    {% include 'lulu/html/widget/icon.twig' with {name:'search', size:20} only %}
+                </a>
+                <button class="site-header__compact-button" type="button" data-k-theme-toggle aria-label="切换主题" title="切换主题">
+                    {% include 'lulu/html/widget/icon.twig' with {name:'moon', size:20} only %}
+                </button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="vv-page-layout series-page" data-size="wide"{% if _series_tid > 0 %}{{ cover.row_style_attr(_series_tid) }}{% else %} style="--k-cover-ratio: 16 / 9; --vv-video-card-aspect-ratio: 16 / 9;"{% endif %}>
+    <section class="vv-section-layout" data-divided="false" aria-labelledby="series-section-title">
+        <header class="vv-section-layout__header">
+            <div class="vv-section-layout__heading">
+                <div class="vv-section-layout__eyebrow">SERIES</div>
+                <h2 id="series-section-title" class="vv-section-layout__title">剧集</h2>
+            </div>
+        </header>
+
+        <div class="vv-section-layout__content">
+            <form class="series-page__search" role="search" method="get" action="/series">
+                <label for="series-keyword">搜索剧集</label>
+                <input id="series-keyword" name="keyword" type="search" maxlength="100" placeholder="搜索剧集名称" value="{{ _kw }}">
+                <button type="submit">搜索</button>
+            </form>
+
+            <div class="series-page__summary">
+                <h2>全部剧集</h2>
+                <span>{{ _total }} 部</span>
+            </div>
+
+            <section class="vv-video-list vv-video-list--grid" aria-label="剧集列表">
+                <div class="vv-collection-layout vv-collection-layout--grid vv-video-list__items" data-layout="grid" role="list" aria-label="视频网格列表">
+                    {% for it in _items %}
+                    <div class="vv-collection-layout__item vv-video-list__item" role="listitem" data-layout-index="{{ loop.index0 }}">
+                        <a class="vv-video-card" href="{{ it.href }}" aria-label="{{ it.title }}" style="--vv-video-card-aspect-ratio: var(--k-cover-ratio, 16 / 9); --vv-video-card-title-lines: 2;">
+                            <span class="vv-video-card__cover">
+                                <span class="vv-image{% if it.pic %} vv-image--loaded{% endif %}" data-state="{{ it.pic ? 'loaded' : 'empty' }}">
+                                    {% if it.pic %}
+                                    <img class="vv-image__element" src="{{ it.pic|img_url }}" alt="{{ it.title }}" loading="{{ loop.index0 < 6 ? 'eager' : 'lazy' }}" decoding="async" style="object-fit: cover;">
+                                    {% endif %}
+                                </span>
+                                {% if it.badge %}<span class="vv-video-card__category">{{ it.badge }}</span>{% endif %}
+                            </span>
+                            <span class="vv-video-card__body">
+                                <span class="vv-video-card__title">{{ it.title }}</span>
+                                <span class="vv-video-card__meta">
+                                    <span class="vv-video-card__tags">
+                                        {% if it.tag %}<span class="vv-video-card__tag">{{ it.tag }}</span>{% endif %}
+                                    </span>
+                                </span>
+                            </span>
+                        </a>
+                    </div>
+                    {% else %}
+                    <p class="series-page__empty">暂无剧集</p>
+                    {% endfor %}
+                </div>
+            </section>
+
+            {% if _pages > 1 %}
+            <nav class="vv-pagination" aria-label="分页导航">
+                {% if _page > 1 %}
+                <a class="vv-pagination__button vv-pagination__button--previous" href="/series?page={{ _page - 1 }}{% if _kw != '' %}&amp;keyword={{ _kw|url_encode }}{% endif %}" aria-label="上一页">上一页</a>
+                {% else %}
+                <button class="vv-pagination__button vv-pagination__button--previous" type="button" aria-label="上一页" disabled>上一页</button>
+                {% endif %}
+
+                <span class="vv-pagination__page vv-pagination__page--static" aria-current="page" aria-label="当前第 {{ _page }} 页，共 {{ _pages }} 页">
+                    <span>{{ _page }}</span><span aria-hidden="true">/</span><span>{{ _pages }}</span>
+                </span>
+
+                {% if _page < _pages %}
+                <a class="vv-pagination__button vv-pagination__button--next" href="/series?page={{ _page + 1 }}{% if _kw != '' %}&amp;keyword={{ _kw|url_encode }}{% endif %}" aria-label="下一页">下一页</a>
+                {% else %}
+                <button class="vv-pagination__button vv-pagination__button--next" type="button" aria-label="下一页" disabled>下一页</button>
+                {% endif %}
+            </nav>
+            {% endif %}
+        </div>
+    </section>
+
+    {% set _list_ads = ads_visible() ? (lulu_series_ads.list|default([])) : [] %}
+    {% if _list_ads|length > 0 %}
+    <section class="series-page__ads" data-lulu-series-list-ads aria-label="剧集列表广告">
+        <div class="vv-horizontal-scroller vv-ad-horizontal" tabindex="0" role="list">
+            {% for ad in _list_ads %}
+            {% set _href = ad.url|default(ad.link|default('')) %}
+            {% set _img = ad.image|default('') %}
+            {% set _label = ad.text|default(ad.note|default('')) %}
+            {% if _img != '' and _href != '' %}
+            <div class="vv-horizontal-scroller__item vv-ad-horizontal__item" role="listitem">
+                <a class="vv-ad-card__action" href="{{ _href }}" target="_blank" rel="nofollow noopener sponsored" aria-label="{{ _label != '' ? _label : '广告' }}">
+                    <span class="vv-ad-card__media">
+                        <img class="vv-image__element" src="{{ _img|img_url }}" alt="{{ _label }}" loading="lazy" decoding="async">
+                    </span>
+                    {% if _label != '' %}<strong class="vv-ad-card__title">{{ _label }}</strong>{% endif %}
+                </a>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

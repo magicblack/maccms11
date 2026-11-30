@@ -1,0 +1,111 @@
+# 两套运行时共用的后台角色：四个队列消费者 + scheduler。由 docker/frankenphp/compose.yml、docker/fpm/compose.yml
+# 用 `extends` 引入，只换 image（各自的 PHP 镜像），其余一律在这里改一处。
+#
+# 同一份代码（CMSAI_APP_DIR 挂到 /srv/cmsai）、同一个镜像，只是启动命令不同；不开端口、不写本地状态，日志走 docker logs。
+# 镜像继承的 HEALTHCHECK（frankenphp 探 Caddy 管理端口）对这些角色没有意义，统一关掉，免得永远 unhealthy。
+#
+# 队列清单由 app\common\service\queue\QueueRegistry 决定（阶段 18J），本文件不硬编码队列名——
+# 18J 之前硬编码漏了 ai.task / content_quality.rebuild / seo.push 三条，任务入队后永远没人消费，接口照常 200。
+# queue:names 只读静态注册表、不碰 DB 与缓存，容器启动时调用是安全的；取不到或取到空一律拒绝启动
+# （restart: unless-stopped 会重试），绝不以空 --queue 启动。
+#
+# 四个 worker 必须是四个独立进程（不能把队列名追加到同一个 --queue= 后面）：
+# - queue（redis 连接，retry_after=600）：buffer.flush、collect.* 等高频短任务；
+# - queue-db（db 连接，retry_after=3600）：12D 数据库备份/还原的分钟级长任务；
+# - queue-data（data 连接，retry_after=900）：12E 批量替换。
+# - queue-ai-member（redis 连接，retry_after=600）： 会员 AI 任务（ai.task.member），与 queue 隔离。
+# 混在一起会队首阻塞，或让长任务吃短的重投窗口被重复执行。queue-db、queue-data 必须保持单副本：
+# BackupTaskService / DataReplaceJob 的状态判定依赖「每个队列名只有一个消费者进程」，见
+# docs/contracts/admin-database.md「已知限制」§1、§5 与 config/queue.php 的连接注释。
+# 各自的 --timeout 都小于对应连接的 retry_after（镜像装了 pcntl，--timeout 生效）。
+
+x-worker: &worker
+  network_mode: host
+  restart: unless-stopped
+  working_dir: /srv/cmsai
+  healthcheck:
+    disable: true
+  entrypoint: ["sh", "-c"]
+  volumes:
+    - ${CMSAI_APP_DIR:?CMSAI_APP_DIR 未设置}:/srv/cmsai
+    - ./php/php.ini:/usr/local/etc/php/conf.d/zz-app.ini:ro
+  depends_on:
+    mysql:
+      condition: service_healthy
+    valkey:
+      condition: service_healthy
+
+services:
+  queue:
+    <<: *worker
+    # ：节点角色显式标记，否则节点快照 role 全回退 web；采样循环只采本容器/本机，幂等。
+    environment:
+      NODE_ROLE: queue
+    command:
+      - |
+        ( while true; do php /srv/cmsai/think metric:sample-resources || true; sleep 60; done ) &
+        Q=$$(php think queue:names --role=queue) || { echo "[queue] queue:names 执行失败，拒绝启动"; exit 1; }
+        [ -n "$$Q" ] || { echo "[queue] queue:names 返回空清单，拒绝启动"; exit 1; }
+        echo "[queue] 消费队列：$$Q"
+        exec php think queue:work redis --queue="$$Q" --tries=3 --sleep=3 --timeout=540 --memory=256
+
+  # ：会员 AI 任务专用消费者（MemberAiImageJob/MemberPlaylistJob），与 queue 一样走默认 redis 连接，
+  # 只是 --queue= 取 QueueRegistry 的 queue-ai-member 角色（恰好 ai.task.member）。与 queue 分属两个独立进程：
+  # 后台 TaskJob/ThemeAiJob/ThemeAiImageJob（ai.task）与会员任务（ai.task.member）不再共用同一进程的 --queue 清单，
+  # 避免「同队列先来先服务」下会员任务阻塞后台任务。
+  queue-ai-member:
+    <<: *worker
+    environment:
+      NODE_ROLE: queue
+    command:
+      - |
+        ( while true; do php /srv/cmsai/think metric:sample-resources || true; sleep 60; done ) &
+        Q=$$(php think queue:names --role=queue-ai-member) || { echo "[queue-ai-member] queue:names 执行失败，拒绝启动"; exit 1; }
+        [ -n "$$Q" ] || { echo "[queue-ai-member] queue:names 返回空清单，拒绝启动"; exit 1; }
+        echo "[queue-ai-member] 消费队列：$$Q"
+        exec php think queue:work redis --queue="$$Q" --tries=3 --sleep=3 --timeout=540 --memory=256
+
+  queue-db:
+    <<: *worker
+    environment:
+      NODE_ROLE: queue
+    command:
+      - |
+        ( while true; do php /srv/cmsai/think metric:sample-resources || true; sleep 60; done ) &
+        Q=$$(php think queue:names --role=queue-db) || { echo "[queue-db] queue:names 执行失败，拒绝启动"; exit 1; }
+        [ -n "$$Q" ] || { echo "[queue-db] queue:names 返回空清单，拒绝启动"; exit 1; }
+        echo "[queue-db] 消费队列：$$Q"
+        exec php think queue:work db --queue="$$Q" --tries=3 --sleep=3 --timeout=3300 --memory=256
+
+  queue-data:
+    <<: *worker
+    environment:
+      NODE_ROLE: queue
+    command:
+      - |
+        ( while true; do php /srv/cmsai/think metric:sample-resources || true; sleep 60; done ) &
+        Q=$$(php think queue:names --role=queue-data) || { echo "[queue-data] queue:names 执行失败，拒绝启动"; exit 1; }
+        [ -n "$$Q" ] || { echo "[queue-data] queue:names 返回空清单，拒绝启动"; exit 1; }
+        echo "[queue-data] 消费队列：$$Q"
+        exec php think queue:work data --queue="$$Q" --tries=3 --sleep=3 --timeout=840 --memory=256
+
+  # 定时任务角色（规范部署形态「1 × scheduler」）。整轮内容由 app\common\service\schedule\ScheduleRegistry 决定
+  # （阶段 18G），新增定时任务进注册表即生效，不必改这里。每 60 秒一轮。
+  #
+  # ：`stat_rollup_day` 曾在 `computeBehavior()` 处 OOM，`stat_day` 静默缺日。根因修复是
+  # 行为块改分片 SQL 聚合（PHP 峰值与当日组数解耦，实测 400k 组 6MiB）；这里另外把 scheduler 的 CLI
+  # 预算从镜像默认的 256M（同时也是 Web 请求上限）抬到 512M——`schedule:tick` 单进程顺序跑十余条批处理，
+  # 内容维度/留存等块仍随日基数增长，不该套用 Web 的请求预算。这是**配套**而非修复：只加内存时，
+  # 行为块峰值仍按 ≈1.3KB/组 随日流量增长，早晚再爆。
+  scheduler:
+    <<: *worker
+    environment:
+      NODE_ROLE: scheduler
+    command:
+      - |
+        while true; do
+          start=$$(date +%s)
+          php -d memory_limit=512M think schedule:tick || echo "[scheduler] schedule:tick 本轮有条目失败"
+          elapsed=$$(( $$(date +%s) - start ))
+          [ "$$elapsed" -lt 60 ] && sleep $$(( 60 - elapsed ))
+        done

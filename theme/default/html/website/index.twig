@@ -1,0 +1,117 @@
+{% extends htmx_request ? 'default/html/layout/fragment.twig' : 'default/html/layout/base.twig' %}
+
+{# 网址首页 SEO：主题配置 → 后台「网址首页」SEO（`maccms.seo.website`）→「网址首页」。 #}
+{% set _seos = theme('seos') %}
+{% set _wseo = maccms.seo.website|default({}) %}
+{% set _wn = _seos.website_name|default('') ?: (_wseo.name|default('') ?: theme_lang('title_website_home', '网址首页')) %}
+{% set _wk = _seos.website_key|default('') ?: (_wseo.key|default('') ?: theme_lang('title_website_home', '网址首页')) %}
+{% set _wd = _seos.website_des|default('') ?: (_wseo.des|default('') ?: theme_lang('title_website_home', '网址首页')) %}
+{% block title %}{{ _wn }}{% endblock %}
+
+{% block meta %}
+<meta name="keywords" content="{{ _wk }}">
+<meta name="description" content="{{ _wd }}">
+{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/website-index.css') }}">
+{% endblock %}
+
+{% block header %}<div class="show-pc">{% include 'default/html/widget/header.twig' %}</div>{% endblock %}
+
+{% block content %}
+
+<div class="show-mobile">
+  <div id="ui-nav" class="m-nav">
+    <a href="javascript:MAC.GoBack()" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+    <span class="mb-title" data-lang="website_biaoti">网址导航模块首页</span>
+  </div>
+</div>
+
+{% set breadcrumbs = [{label: '网址导航', lang: 'website_guide'}] %}
+{% include 'default/html/widget/breadcrumb.twig' %}
+
+{% if items|length > 0 %}
+<div class="ui-box ui-qire fn-clear show-pc" id="qire-lasted">
+  <div class="ui-title fn-clear">
+    <div class="table-head lasted-time"><span data-lang="string_home_today_new">最近更新</span></div>
+    <div class="table-head"><span data-lang="mall_goods_type">类型</span></div>
+    <div class="table-head lasted-tags"><span data-lang="website_bq">标签</span></div>
+    <div class="table-head lasted-type"><span data-lang="string_role_gxsj">更新时间</span></div>
+  </div>
+  <div class="ui-cnt">
+    <ul class="lasted-list fn-clear website-list">
+      {% for item in items %}
+      <li>
+        <div class="table-body lasted-tit fn-left">
+          <h5 class="show-tipinfo"><a href="{{ url_website(item.id) }}">{{ item.name }}</a><em></em></h5>
+        </div>
+        <div class="table-body lasted-type fn-left"><span>{{ item.lang|default('') }}</span></div>
+        <div class="table-body lasted-tags fn-left"><span>{{ item.area|default('') }}</span></div>
+        <div class="table-body lasted-time fn-right">{{ item.updated_at|date('Y-m-d') }}</div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<div class="show-mobile" id="qire-lasted">
+  <ul class="website-list">
+    {% for item in items %}
+    <div class="table-wrap">
+      <div class="table-con">
+        <p data-lang="ui_4aa226add6" class="left">网站名称</p>
+        <a class="right" href="{{ url_website(item.id) }}">{{ item.name }}</a>
+      </div>
+      <div class="table-con type">
+        <p data-lang="ui_295bb704f5" class="left">语言</p>
+        <a class="right" href="{{ url_website(item.id) }}">{{ item.lang|default('') }}</a>
+      </div>
+      <div class="table-con sign">
+        <p data-lang="string_show_dq" class="left">地区</p>
+        <a class="right" href="{{ url_website(item.id) }}">{{ item.area|default('') }}</a>
+      </div>
+      <div class="table-con">
+        <p data-lang="string_role_gxsj" class="left">更新时间</p>
+        <p class="right">{{ item.updated_at|date('Y-m-d') }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </ul>
+</div>
+
+<span style="display:none" class="mac_referer" alt="获取并记录网址导航来路" data-alt="ui_58b93639f3"></span>
+{% endif %}
+
+<div class="no_list">
+  <div class="no-data">
+    <div class="nodata-img"></div>
+    <p class="nodata-txt" data-lang="ui_d627754e79">暂无内容~~</p>
+  </div>
+</div>
+<script>
+(function () {
+  var lists = document.querySelectorAll('.website-list');
+  for (var i = 0; i < lists.length; i++) {
+    if (lists[i].children.length > 0) return;
+  }
+  var box = document.querySelector('.no_list');
+  if (box) box.style.display = 'block';
+})();
+</script>
+
+{% if pagination.total_pages > 1 %}
+{% set paging = {
+  page_total: pagination.total_pages,
+  page_current: pagination.page,
+  page_prev: pagination.page > 1 ? pagination.page - 1 : 1,
+  page_next: pagination.page < pagination.total_pages ? pagination.page + 1 : pagination.total_pages,
+  page_url: (lang == site.default_lang ? '' : '/' ~ lang) ~ '/website?page=__PAGE__',
+  pages: []
+} %}
+{% include 'default/html/widget/pagination.twig' %}
+{% endif %}
+
+{% endblock %}
+
+{% block fragment %}{% endblock %}

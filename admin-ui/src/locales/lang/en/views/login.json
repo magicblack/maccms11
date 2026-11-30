@@ -1,0 +1,15 @@
+{
+  "kef1990": "Super Console",
+  "adminAccount": "Administrator Account",
+  "password": "Password",
+  "k402d19": "Login",
+  "kd118ef": "Account and password cannot be empty",
+  "k04c8f7": "Logging in...",
+  "kb6076a": "Login failed",
+  "k71fa3b": "Login successful",
+  "mockHint": "Dev mock: {account} / {password}",
+  "captchaPlaceholder": "Enter the code",
+  "captchaRequired": "Login captcha is enabled — enter the characters shown",
+  "captchaInvalid": "Wrong captcha — a new one has been loaded",
+  "captchaRefresh": "Click to refresh"
+}

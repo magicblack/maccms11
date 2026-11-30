@@ -1,0 +1,80 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set nav_active = 'home' %}
+{% set tab_active = 'home' %}
+{% set _title = theme('gbook').title|default('') != '' ? theme('gbook').title : T.t('gbook_title', lang) %}
+{% set gbook_max_len = (gbook.content_max_len|default(0)) > 0 ? gbook.content_max_len : 200 %}
+
+{% block title %}{{ _title }} - {{ _doc_site }}{% endblock %}
+
+{% block fragment %}
+<div class="k-page k-gbook">
+  <header class="k-page__bar">
+    <a class="k-page__back" href="/" aria-label="{{ T.t('page_back', lang) }}">{% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size: 18} only %}</a>
+    <span class="k-page__bar-title">{{ _title }}</span>
+  </header>
+
+  <section class="k-formcard k-gbook__compose">
+    <header class="k-formcard__head">
+      <h1 class="k-formcard__title">{{ _title }}</h1>
+      <p class="k-formcard__desc">{{ T.t('gbook_hint', lang) }}</p>
+    </header>
+    <form class="k-form gbook_form" data-k-gbook-form
+          data-max-len="{{ gbook_max_len }}"
+          data-need-login="{{ gbook.login|default(false) ? 1 : 0 }}"
+          data-verify="{{ gbook.verify|default(false) ? 1 : 0 }}"
+          data-rid="{{ gbook_rid|default(0) }}">
+      <label class="k-field">
+        <span>{{ T.t('gbook_content_label', lang) }}</span>
+        <textarea class="gbook_content" name="gbook_content" rows="4" maxlength="{{ gbook_max_len }}"
+                  placeholder="{{ T.t('gbook_content_ph', lang) }}" required></textarea>
+      </label>
+      <div class="k-form__actions" style="justify-content:space-between;align-items:center">
+        <span class="k-gbook__remain">{{ T.t('gbook_remain', lang) }} <em class="gbook_remaining">{{ gbook_max_len }}</em></span>
+        {% if gbook.verify|default(false) %}
+        <div class="k-gbook__captcha">
+          <input type="text" name="verify" class="k-ov__input" placeholder="{{ T.t('gbook_captcha', lang) }}" autocomplete="off">
+          <img data-gbook-captcha alt="" title="{{ T.t('gbook_captcha_refresh', lang) }}">
+          <input type="hidden" name="captcha_id" value="">
+        </div>
+        {% endif %}
+        <button type="button" class="k-btn k-btn--primary gbook_submit" data-k-gbook-submit>{{ T.t('gbook_submit', lang) }}</button>
+      </div>
+      <p class="k-form__err" data-k-gbook-err hidden></p>
+    </form>
+  </section>
+
+  <div class="k-gbook__meta">
+    <h2>{{ T.t('gbook_list_title', lang) }}</h2>
+    <em>{{ T.t('gbook_total', lang) }} {{ pagination.total|default(items|default([])|length) }}</em>
+  </div>
+
+  {% set _items = items|default([]) %}
+  {% if _items|length %}
+  <ul class="k-gbook__list">
+    {% for item in _items %}
+    <li class="k-gbook__item" id="gbook-{{ item.id }}">
+      <div class="k-gbook__item-head">
+        <strong>{% if (item.user_id|default(0)) > 0 %}{{ item.user_name|default('') }}{% else %}{{ item.user_name|default('')|raw }}{% endif %}</strong>
+        <time datetime="{{ item.created_at|default('') }}">{{ item.created_at|default('') }}</time>
+      </div>
+      <p class="k-gbook__item-body">{{ item.content|default('')|raw }}</p>
+      {% if item.reply|default('') %}
+      <div class="k-gbook__reply">
+        <strong>{{ T.t('gbook_admin', lang) }}</strong>
+        <p>{{ item.reply|raw }}</p>
+      </div>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="k-rail-empty">{{ T.t('gbook_empty', lang) }}</div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset('js/forms.js') }}?v=1793300000" defer></script>
+{% endblock %}

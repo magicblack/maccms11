@@ -1,0 +1,112 @@
+<link rel="stylesheet" href="/theme/default/asset/css/share.css">
+{% set _force_home = share_force_home|default('0')|trim == '1' %}
+{% set _ui = user_info|default({}) %}
+{% if _ui is not iterable or _ui is empty %}
+  {% set _ui = (user is defined and user is iterable) ? user : {} %}
+{% endif %}
+{% set _uid = _ui.user_id|default(_ui.id|default(0)) %}
+{% set _code = _ui.user_invite_code|default(_ui.invite_code|default(''))|trim %}
+{% set _count = _ui.user_invite_count|default(_ui.invite_count|default(0)) %}
+{% set _is_guest = _uid > 0 ? false : true %}
+{% set _site = site_config() %}
+{% set _site_url = (_site['url'] is defined and _site['url']) ? _site['url']|trim('/') : '' %}
+
+{% set _here = (page is defined and page.canonical is defined and page.canonical) ? page.canonical : '/' %}
+{% if _force_home %}
+  {% set _link = _site_url ~ '/' %}
+{% elseif _is_guest %}
+  {% set _link = _site_url ~ _here %}
+{% elseif _code != '' %}
+  {% set _link = _site_url ~ '/user/reg?invite_code=' ~ (_code|url_encode) %}
+{% else %}
+  {% set _link = '' %}
+{% endif %}
+{% set _code_display = _code != '' ? _code : '—' %}
+{% set _info_label = (_is_guest or _force_home) ? '分享网址' : '我的邀请码' %}{% set _info_label_lang = (_is_guest or _force_home) ? 'ui_7fadd09834' : 'ui_6015d54045' %}
+{% set _info_value = (_is_guest or _force_home) ? _link : _code_display %}
+<div class="share-drop-wrap"
+     data-invite-link="{{ _link }}"
+     data-invite-code="{{ _code }}"
+     data-invite-code-display="{{ _code_display }}"
+     data-share-force-home="{{ _force_home ? 1 : 0 }}"
+     data-share-mid="0"
+     data-share-rid="0"
+     data-share-record-url="/api/share"
+     data-share-login-url="/user/login"
+     data-is-guest="{{ _is_guest ? 1 : 0 }}"
+     data-invite-count="{{ _count }}">
+  <div class="invite-share-panel">
+    <div class="invite-topbar">
+      <div class="invite-close" role="button" tabindex="0" aria-label="返回" data-aria-label="auth_back">
+        <i class="iconfont ico-right" aria-hidden="true">&#xe625;</i>
+      </div>
+      <div class="invite-topbar-title"><span data-lang="ui_2c0acdc259">分享邀请</span></div>
+      {% if not _is_guest %}
+      <a data-lang="promotionRecord" class="invite-record-link js-invite-record" href="/user/invite" data-href="/user/invite">推广记录</a>
+      {% endif %}
+    </div>
+
+    <div class="invite-scroll">
+      <div class="invite-card">
+        <span class="invite-notch invite-notch-left"></span>
+        <span class="invite-notch invite-notch-right"></span>
+        <div class="invite-site"{% if not site.name|default('') %} data-lang="ui_6dd44f3b44"{% endif %}>{{ site.name|default('本站') }}</div>
+        {% if not _is_guest %}
+        <div class="invite-count"><span data-lang="ui_7bb4691388">累计邀请</span> <b class="invite-count-num">{{ _count }}</b> <span data-lang="ui_465afe3c11">人</span></div>
+        {% endif %}
+        <div class="invite-qr-wrap">
+          <div class="share-qrcode invite-qr"></div>
+        </div>
+        <div class="invite-code">
+          <span class="invite-code-label" data-lang="{{ _info_label_lang }}">{{ _info_label }}</span>
+          <span class="invite-code-val">{{ _info_value }}</span>
+        </div>
+      </div>
+
+      <div class="invite-actions">
+        <button data-lang="ui_cd4fbcefd3" type="button" class="invite-btn invite-btn-primary js-invite-save">保存二维码</button>
+        <button type="button" class="invite-btn invite-btn-ghost copy_btn js-invite-copy" data-lang="{{ _is_guest ? 'string_site_card_copy_url' : 'ui_24b5121aa4' }}">{{ _is_guest ? '复制网址' : '复制推广链接' }}</button>
+      </div>
+
+      <div class="invite-steps">
+        <div class="invite-steps-hd"><span data-lang="ui_b61385011d">邀请步骤</span></div>
+        <div class="invite-vip-note"><span data-lang="ui_2dd75438b3">VIP限时特惠，畅看全场</span></div>
+        <div class="invite-step">
+          <div class="invite-step-title"><span data-lang="ui_863a858313">第一步</span></div>
+          <div class="invite-step-desc" data-lang="{{ _is_guest ? 'ui_590c453d79' : 'ui_9ffb7ac4c6' }}">{{ _is_guest ? '点击保存推广图片，或复制网址' : '点击保存推广图片，或复制推广链接' }}</div>
+        </div>
+        <div class="invite-step invite-step--channels">
+          <div class="invite-step-title"><span data-lang="ui_9757f2c59c">第二步</span></div>
+          <div class="invite-step-desc" data-lang="{{ _is_guest ? 'ui_590c453d79' : 'ui_9ffb7ac4c6' }}">{{ _is_guest ? '点击保存推广图片，或复制网址' : '点击保存推广图片，或复制推广链接' }}</div>
+          <div class="invite-steps-section-label"><span data-lang="ui_f3be8643dc">常用社交软件：</span></div>
+          <div class="invite-app-icons" aria-label="常用社交软件" data-aria-label="ui_e86fb8a243">
+            <button type="button" class="invite-app-icon" data-share-platform="weixin"><img src="/theme/default/images/share/weixin.png" width="48" height="48" loading="lazy" alt="微信" data-alt="string_weixin"></button>
+            <button type="button" class="invite-app-icon" data-share-platform="qq"><img src="/theme/default/images/share/qq.png" width="48" height="48" loading="lazy" alt="QQ"></button>
+            <button type="button" class="invite-app-icon" data-share-platform="weibo"><img src="/theme/default/images/share/weibo.png" width="48" height="48" loading="lazy" alt="微博" data-alt="string_weibo"></button>
+            <button type="button" class="invite-app-icon" data-share-platform="douyin"><img src="/theme/default/images/share/douyin.png" width="48" height="48" loading="lazy" alt="抖音" data-alt="ui_277a984f92"></button>
+            <button type="button" class="invite-app-icon" data-share-platform="xiaohongshu"><img src="/theme/default/images/share/xiaohongshu.png" width="48" height="48" loading="lazy" alt="小红书" data-alt="ui_ae26bb04cc"></button>
+            <button type="button" class="invite-app-icon" data-share-platform="kuaishou"><img src="/theme/default/images/share/kuaishou.png" width="48" height="48" loading="lazy" alt="快手" data-alt="ui_f32c0a2a49"></button>
+            <button type="button" class="invite-app-icon" data-share-platform="momo"><img src="/theme/default/images/share/mm.png" width="48" height="48" loading="lazy" alt="陌陌" data-alt="ui_0eca1b1fa6"></button>
+            <button type="button" class="invite-app-icon" data-share-platform="tantan"><img src="/theme/default/images/share/tt.png" width="48" height="48" loading="lazy" alt="探探" data-alt="ui_ac925f6c89"></button>
+            <button type="button" class="invite-app-icon" data-share-platform="tieba"><img src="/theme/default/images/share/tieba.png" width="48" height="48" loading="lazy" alt="百度贴吧" data-alt="ui_bb5decd586"></button>
+            <button type="button" class="invite-app-icon" data-share-platform="bilibili"><img src="/theme/default/images/share/bzhan.png" width="48" height="48" loading="lazy" alt="哔哩哔哩" data-alt="ui_502d807529"></button>
+            <button type="button" class="invite-app-icon" data-share-platform="zhihu"><img src="/theme/default/images/share/zhihu.png" width="48" height="48" loading="lazy" alt="知乎" data-alt="ui_d2fca57b9a"></button>
+          </div>
+          <div class="invite-steps-section-label"><span data-lang="ui_9d8eac0882">各类游戏公共频道：</span></div>
+          <div class="invite-app-icons invite-app-icons--games" aria-label="游戏社区" data-aria-label="ui_3fa4b627e1">
+            <span class="invite-app-icon"><img src="/theme/default/images/share/wangzhe.png" width="48" height="48" loading="lazy" alt="王者荣耀" data-alt="ui_ccb61d96c8"></span>
+            <span class="invite-app-icon"><img src="/theme/default/images/share/heping.png" width="48" height="48" loading="lazy" alt="和平精英" data-alt="ui_11d6e5c3b8"></span>
+            <span class="invite-app-icon"><img src="/theme/default/images/share/dandan.png" width="48" height="48" loading="lazy" alt="蛋仔派对" data-alt="ui_86c65cc95d"></span>
+          </div>
+        </div>
+        <div class="invite-step">
+          <div class="invite-step-title"><span data-lang="ui_207e30c0e7">第三步</span></div>
+          <div class="invite-step-desc"><span data-lang="ui_1436298862">被邀请用户下载并打开 APP，即可绑定推荐关系，您即可获得相应推荐奖励。</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/theme/default/js/stem-jquery.qrcode.js?v=202604161"></script>
+<script src="/theme/default/js/share-bridge.js"></script>
+<script src="/theme/default/js/share.js?v=2026100601"></script>

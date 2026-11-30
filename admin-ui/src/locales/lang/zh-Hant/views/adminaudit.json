@@ -1,0 +1,31 @@
+{
+  "k3ffbfd": "審計詳情",
+  "admin": "管理員",
+  "time": "時間",
+  "k0df848": "操作審計",
+  "totalCount": "共 {n} 條",
+  "opAction": "動作",
+  "target": "目標",
+  "result": "結果",
+  "success": "成功",
+  "failed": "失敗",
+  "actionPlaceholder": "動作，如 Vod/update",
+  "adminIdPlaceholder": "管理員 ID（0=系統）",
+  "ipTruncated": "來源 IP",
+  "uaCategory": "設備類別",
+  "requestSummary": "請求摘要",
+  "from": "開始日期",
+  "to": "結束日期",
+  "ua": {
+    "desktop": "桌面端",
+    "mobile": "手機",
+    "tablet": "平板",
+    "bot": "爬蟲",
+    "unknown": "未知"
+  },
+  "keywordPlaceholder": "關鍵字（動作/帳號/URI）",
+  "method": "請求方法",
+  "uri": "請求位址",
+  "httpCode": "狀態碼",
+  "request": "請求"
+}

@@ -1,0 +1,15 @@
+{
+  "kef1990": "Súper consola",
+  "adminAccount": "Cuenta de administrador",
+  "password": "Contraseña",
+  "k402d19": "Iniciar sesión",
+  "kd118ef": "La cuenta o la contraseña no pueden estar vacías",
+  "k04c8f7": "Iniciando sesión…",
+  "kb6076a": "Error al iniciar sesión",
+  "k71fa3b": "Sesión iniciada correctamente",
+  "mockHint": "Mock de desarrollo: {account} / {password}",
+  "captchaPlaceholder": "Introduce el código",
+  "captchaRequired": "La verificación de acceso está activa: introduce los caracteres",
+  "captchaInvalid": "Código incorrecto: se cargó una imagen nueva",
+  "captchaRefresh": "Haz clic para renovar"
+}

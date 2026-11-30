@@ -1,0 +1,61 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block body_attrs %} class="page-user-ulog"{% endblock %}
+
+{% block user_title %}{{ theme_lang('title_user_ulog', '我的记录') }}{% endblock %}
+
+{% block user_nav_title %}<span data-lang="ui_5695c0d707">我的记录</span>{% endblock %}
+
+{% block user_css %}
+<link rel="stylesheet" href="{{ asset('css/user-plog.css') }}">
+{% endblock %}
+
+{% block user_content %}
+{# ：v10 `user/ulog`（v10 出厂主题不带此模板）。数据由 `UserCenterPages::ulog()` 给出，mid/type 筛选照 v10。 #}
+{% set ulog_items = records.items|default([]) %}
+{% set _mid_names = {1: '视频', 2: '文章', 3: '专题', 8: '演员'} %}{% set _mid_langs = {1: 'ui_7fcf42edf5', 2: 'ui_c75625dccf', 3: 'string_topic', 8: 'ui_696204cd45'} %}
+{% set _type_names = {1: '浏览', 2: '收藏', 3: '想看', 4: '播放', 5: '下载'} %}{% set _type_langs = {1: 'string_topic_feed_views', 2: 'string_fav', 3: 'ui_6b2d91d510', 4: 'string_vod_bofang', 5: 'string_play_xz1'} %}
+<div class="m-nav mac-plog-mnav">
+  <a href="/user/index" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+  <span data-lang="ui_5695c0d707" class="mb-title">我的记录</span>
+</div>
+<div class="co-right co-right-bg" data-mac-user-ulog-page data-mid="{{ mid }}" data-type="{{ type }}">
+  <h2 data-lang="ui_5695c0d707" class="mac-plog-page-title">我的记录</h2>
+  <div class="filter-tabs">
+    <a href="/user/ulog{{ type ? '?type=' ~ type : '' }}" class="{{ mid == 0 ? 'active' : '' }}" data-lang="string_all">全部</a>
+    {% for m, name in _mid_names %}
+    <a href="/user/ulog?mid={{ m }}{{ type ? '&type=' ~ type : '' }}" class="{{ mid == m ? 'active' : '' }}" data-lang="{{ _mid_langs[m] }}">{{ name }}</a>
+    {% endfor %}
+  </div>
+  <div class="filter-tabs">
+    <a href="/user/ulog{{ mid ? '?mid=' ~ mid : '' }}" class="{{ type == 0 ? 'active' : '' }}" data-lang="string_all">全部</a>
+    {% for t, name in _type_names %}
+    <a href="/user/ulog?{{ mid ? 'mid=' ~ mid ~ '&' : '' }}type={{ t }}" class="{{ type == t ? 'active' : '' }}" data-lang="{{ _type_langs[t] }}">{{ name }}</a>
+    {% endfor %}
+  </div>
+  <ul class="data__list mac-plog-list clearfix">
+    {% for row in ulog_items %}
+    <li class="mac-ulog-item" data-ulog-id="{{ row.id }}">
+      <div class="mac-plog-txt">
+        <h4><span{% if _mid_langs[row.mid] is defined %} data-lang="{{ _mid_langs[row.mid] }}"{% endif %}>{{ _mid_names[row.mid]|default('') }}</span> <span{% if _type_langs[row.type] is defined %} data-lang="{{ _type_langs[row.type] }}"{% endif %}>{{ _type_names[row.type]|default('') }}</span> #{{ row.rid }}</h4>
+        <p><span data-lang="string_vod_time">时间：</span>{{ row.created_at }}</p>
+      </div>
+    </li>
+    {% else %}
+    <li class="mac-plog-no-data-li no-data-wrap">
+      <div class="no-data">
+        <div class="nodata-img"></div>
+        <p class="nodata-txt" data-lang="ui_d627754e79">暂无内容~~</p>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <script type="application/json" data-records-json>{{ records|default({items: []})|json_encode|raw }}</script>
+  {% set _q = (mid ? 'mid=' ~ mid ~ '&' : '') ~ (type ? 'type=' ~ type ~ '&' : '') %}
+  {% set _pages = records.per_page|default(0) > 0 ? ((records.total + records.per_page - 1) // records.per_page) : 0 %}
+  <div class="member-page">
+    {% if records.page|default(1) > 1 %}<a href="/user/ulog?{{ _q }}page={{ records.page - 1 }}" data-lang="string_syy">上一页</a>{% endif %}
+    {% if records.page|default(1) < _pages %}<a href="/user/ulog?{{ _q }}page={{ records.page + 1 }}" data-lang="string_xyy">下一页</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

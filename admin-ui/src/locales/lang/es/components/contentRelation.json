@@ -1,0 +1,17 @@
+{
+  "pick": "Buscar datos",
+  "title_vod": "Seleccionar vídeos",
+  "title_art": "Seleccionar artículos",
+  "title_manga": "Seleccionar cómics",
+  "confirm": "Añadir selección",
+  "keyword": "Palabra clave del nombre",
+  "type": "Categoría",
+  "status": "Estado",
+  "statusOn": "Aprobado",
+  "statusOff": "Pendiente",
+  "name": "Nombre",
+  "loadFailed": "No se pudo cargar la lista",
+  "noneSelected": "Seleccione al menos un elemento primero",
+  "added": "Se añadieron {n} elemento(s)",
+  "allExist": "Todos los elementos seleccionados ya están en la lista"
+}

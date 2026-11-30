@@ -1,0 +1,17 @@
+{
+  "title": "AI 作品探しのフィードバック",
+  "kind": "種類",
+  "rating": "評価",
+  "feedback": "評価",
+  "bugReport": "不具合報告",
+  "up": "役に立った",
+  "down": "役に立たなかった",
+  "reason": "理由",
+  "answer": "対象の回答",
+  "detail": "補足情報",
+  "user": "会員",
+  "guest": "ゲスト",
+  "responseId": "レスポンス ID",
+  "updatedAt": "更新日時",
+  "totalCount": "全 {n} 件"
+}

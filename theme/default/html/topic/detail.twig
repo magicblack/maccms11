@@ -1,0 +1,147 @@
+{% extends htmx_request ? 'default/html/layout/fragment.twig' : 'default/html/layout/base.twig' %}
+
+{% set _seos = theme('seos') %}
+{% set _tdn = _seos.topicd_name|default('') %}
+{% block title %}{{ (topic.seo_title ?: topic.name) ~ (_tdn != '' ? '_' ~ _tdn : '') ~ ' - ' ~ site.name }}{% endblock %}
+
+{% block meta %}
+{% set _meta_desc = topic.seo_des|default(_seos.topicd_des|default('')) %}
+<meta name="description" content="{{ _meta_desc }}">
+{# ：Open Graph / Twitter Card / JSON-LD（v10 widget/seos.html） #}
+{{ social_meta('topic', topic.seo_title ?: topic.name, _meta_desc ?: topic.blurb|default(''), topic.pic|default('')) }}
+<meta name="keywords" content="{{ topic.seo_key|default(_seos.topicd_key|default('')) }}">
+{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/topic-detail.css') }}?v=2026100602">
+{% endblock %}
+
+{% block body_attrs %} id="topicDetailPage" class="topic-detail-body topic_wrap"{% endblock %}
+
+{% block content %}
+
+<div class="topic-detail-root" data-detail-id="{{ topic.id|default(0) }}">
+
+  <div class="topic-detail-hero">
+    {% if topic.pic %}
+    <img class="topic-detail-hero-img" src="{{ topic.pic|img_url }}" alt="{{ topic.name }}" width="1200" height="360" loading="lazy" decoding="async">
+    {% endif %}
+    <div class="topic-detail-hero-scrim" aria-hidden="true"></div>
+    <header class="topic-detail-appbar" role="banner">
+      <button type="button" class="topic-detail-appbar-back" id="topicDetailAppbarBack" title="返回" data-title="auth_back" aria-label="返回" data-aria-label="auth_back">
+        <i class="iconfont" aria-hidden="true">&#xe625;</i>
+      </button>
+      <p class="topic-detail-appbar-title" id="topicDetailAppbarTitle">{{ topic.name }}</p>
+      <span class="topic-detail-appbar-spacer" aria-hidden="true"></span>
+    </header>
+    <span data-lang="string_topic_feed_badge" class="topic-detail-hero-badge">合集</span>
+  </div>
+
+  <main class="topic-detail-main" id="topicDetailMain">
+    <div class="topic-detail-inner">
+      <h1 class="topic-detail-title">{{ topic.name }}{% if topic.sub %} <small>{{ topic.sub }}</small>{% endif %}</h1>
+      <p class="topic-detail-meta">
+        <span data-lang="string_topic_feed_badge">合集</span><span class="topic-detail-meta-sep">：</span><span>{{ items|default([])|length }}</span><span data-lang="string_yingpian">个影片</span>
+      </p>
+      {% if topic.blurb %}
+      <div class="topic-detail-desc">{{ topic.blurb|em_replace }}</div>
+      {% endif %}
+
+      <div class="topic-detail-stats" aria-label="专题数据" data-aria-label="ui_885fc7fb3a">
+        <div class="topic-detail-stat">
+          <span class="topic-detail-stat-ico topic-detail-stat-ico--eye" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" focusable="false"><path fill="currentColor" d="M12 5C7 5 2.73 8.11 1 12c1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7zm0 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+          </span>
+          <span class="topic-detail-stat-val" data-mac-hits="hits">{{ topic.hits }}</span>
+        </div>
+        <a class="topic-detail-stat topic-detail-stat--up js-topic-stat-up digg_link" href="javascript:;" role="button" aria-label="点赞专题" data-aria-label="ui_ebefeb0370" data-id="{{ topic.id|default('') }}" data-mid="3" data-type="up">
+          <span class="topic-detail-stat-ico topic-detail-stat-ico--dashed topic-detail-stat-ico--like" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" focusable="false"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </span>
+          <span class="topic-detail-stat-val digg_num">{{ topic.up|default(0) }}</span>
+        </a>
+        <a class="topic-detail-stat topic-detail-stat--fav js-topic-stat-fav mac_ulog" href="javascript:;" role="button" tabindex="0" aria-label="收藏专题" data-aria-label="ui_3e45b19be2" data-id="{{ topic.id|default('') }}" data-mid="3" data-type="2" data-uid="">
+          <span class="topic-detail-stat-ico topic-detail-stat-ico--dashed topic-detail-stat-ico--fav" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" focusable="false"><path fill="currentColor" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          </span>
+          <span class="topic-detail-stat-val">{{ topic.fav|default(0) }}</span>
+        </a>
+      </div>
+
+      <hr class="topic-detail-divider">
+
+      {% if topic.content %}
+      <div class="topic-detail-desc topic-detail-desc--plain">
+        {{ topic.content|content_img_url|raw }}
+      </div>
+      <hr class="topic-detail-divider">
+      {% endif %}
+
+      <section class="topic-detail-vod-section" aria-labelledby="topicDetailVodHeading">
+        <h2 data-lang="string_topic_include" class="topic-detail-vod-heading" id="topicDetailVodHeading">该专题包含的影片</h2>
+
+        {% include 'default/html/widget/ads.twig' with {slot: 'all'} %}
+
+        {% if items|default([])|length > 0 %}
+        {% set _lazy = (theme('lazy') is defined and theme('lazy') ? theme('lazy') : '/theme/default/images/load.gif')|install_path %}
+        <ul class="vodlist vodlist_wi topic-detail-vod-grid">
+          {% set _playlink = theme('playlink').btn|default(false) %}
+          {% for item in items %}
+          {% set _thumb = item.pic_thumb|default(item.pic)|img_url %}
+          {% if item.mid == 1 %}
+            {% set _href = _playlink ? url_play(item.id, 1, 1) : url_vod(item.id) %}
+          {% else %}
+            {% set _href = url_art(item.id) %}
+          {% endif %}
+          <li class="vodlist_item mac-poster--v">
+            <a href="{{ _href }}" class="vodlist_thumb lazyload" title="{{ item.name }}" data-original="{{ _thumb }}"{% if _lazy %} style="background-image:url('{{ _lazy }}')"{% endif %}>
+              <span class="mac_badge_top_right"></span>
+              <span class="mac_badge_bottom_right"></span>
+              <span class="play hidden_xs"></span>
+            </a>
+            <div class="vodlist_titbox">
+              <div class="vodlist_title"><a href="{{ _href }}">{{ item.name }}</a></div>
+              {% if item.hits %}<div class="vodlist_sub">{{ item.hits }} <span data-lang="ui_a97907d085">次观看</span></div>{% endif %}
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="topic-detail-empty" role="status">
+          <p class="topic-detail-empty-icon" aria-hidden="true"></p>
+          <p data-lang="string_type_no_data" class="topic-detail-empty-txt">暂无</p>
+        </div>
+        {% endif %}
+      </section>
+
+      {% if pagination is defined and pagination.total_pages > 1 %}
+      {% set paging = {
+        page_total: pagination.total_pages,
+        page_current: pagination.page,
+        page_prev: pagination.page > 1 ? pagination.page - 1 : 1,
+        page_next: pagination.page < pagination.total_pages ? pagination.page + 1 : pagination.total_pages,
+        page_url: '?page=__PAGE__&limit=' ~ pagination.limit,
+        pages: pagination.pages|default([])
+      } %}
+      {% include 'default/html/widget/pagination.twig' %}
+      {% endif %}
+    </div>
+  </main>
+
+  
+  <div class="topic-detail-friend-wrap">
+    {% include 'default/html/widget/friend_link.twig' %}
+  </div>
+
+</div>
+
+{# ：点击计数标记，mac-counter.js 读取（照 v10 home.js 的 .mac_hits） #}
+<span style="display:none" class="mac_hits hits" data-mid="3" data-id="{{ topic.id }}" data-type="hits"></span>
+<span style="display:none" class="mac_hits hits_day" data-mid="3" data-id="{{ topic.id }}" data-type="hits_day"></span>
+<span style="display:none" class="mac_hits hits_week" data-mid="3" data-id="{{ topic.id }}" data-type="hits_week"></span>
+<span style="display:none" class="mac_hits hits_month" data-mid="3" data-id="{{ topic.id }}" data-type="hits_month"></span>
+{% endblock %}
+
+{% block friend_link %}{% endblock %}
+
+{% block fragment %}{% endblock %}

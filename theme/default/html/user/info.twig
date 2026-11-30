@@ -1,0 +1,210 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block body_attrs %} class="user-info-page-wrap"{% endblock %}
+
+{% block user_title %}{{ theme_lang('title_user_info', '我的资料') }}{% endblock %}
+
+{% block user_nav_title %}<span data-lang="user_my_info">我的资料</span>{% endblock %}
+
+{% block user_css %}
+<link rel="stylesheet" href="{{ asset('css/user-info.css') }}">
+{% endblock %}
+
+{% block user_content %}
+<div class="m-nav">
+  <a href="/user/index" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+  <span data-lang="user_my_info" class="mb-title">我的资料</span>
+</div>
+
+<div class="co-right co-right-bg">
+  <div id="tab">
+    <div id="listCon">
+      <div class="cur member-profile-form">
+        <div class="user-info-stats" aria-label="账户概览" data-aria-label="ui_03259bc3b7">
+          <div class="user-info-stats__deck">
+            <div class="user-info-stats__card">
+              <div class="user-info-stats__head">
+                <span class="user-info-stats__ico user-info-stats__ico--points" role="img" aria-hidden="true"></span>
+                <span data-lang="string_jf" class="user-info-stats__label">金币</span>
+              </div>
+              <span class="user-info-stats__val user-info-stats__val--metric member-profile-form__metric">{{ user.points|default(0) }}</span>
+            </div>
+            <div class="user-info-stats__card">
+              <div class="user-info-stats__head">
+                <span class="user-info-stats__ico user-info-stats__ico--time" role="img" aria-hidden="true"></span>
+                <span data-lang="user_expire" class="user-info-stats__label">到期</span>
+              </div>
+              {% if user.group_id is defined and user.group_id < 3 %}
+              <span data-lang="user_valid" class="user-info-stats__val user-info-stats__val--accent">永久有效</span>
+              {% else %}
+              <span class="user-info-stats__val user-info-stats__val--metric member-profile-form__metric">{{ user.end_time|default('') }}</span>
+              {% endif %}
+            </div>
+            <div class="user-info-stats__card">
+              <div class="user-info-stats__head">
+                <span class="user-info-stats__ico user-info-stats__ico--group" role="img" aria-hidden="true"></span>
+                <span data-lang="mall_vip_group" class="user-info-stats__label">会员组</span>
+              </div>
+              <span class="user-info-stats__val user-info-stats__val--group">
+                {% if user.group_id is defined and user.group_id < 3 %}{{ user.group_name|default('') }}{% else %}<i class="iconfont user_vip member-profile-form__vip-ico" aria-hidden="true">&#xe638;</i> {{ user.group_name|default('') }}{% endif %}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <form id="fm" name="fm" method="post" action="/api/user/profile">
+          <div class="user-info-sheet">
+            <h3 data-lang="user_personal_info" class="user-info-sheet__title">个人信息</h3>
+            <div class="user-info-sheet__body">
+              <p class="user-info-row user-info-row--static">
+                <span data-lang="user_name" class="user-info-row__label xiang">用户名</span>
+                <span class="user-info-row__value member-field-text">{{ user.name|default('') }}</span>
+              </p>
+              <p class="user-info-row user-info-row--field">
+                <span data-lang="user_nickname" class="user-info-row__label xiang">昵称</span>
+                <span class="user-info-row__control">
+                  <input type="text" name="nick_name" class="member-input user-info-row__input" value="{{ user.nick_name|default('') }}" placeholder="请输入昵称" data-placeholder="user_place_nc">
+                  <i class="iconfont user-info-row__chev" aria-hidden="true">&#xe625;</i>
+                </span>
+              </p>
+              <p class="user-info-row user-info-row--field">
+                <span class="user-info-row__label xiang">QQ</span>
+                <span class="user-info-row__control">
+                  <input type="text" name="qq" class="member-input user-info-row__input" value="{{ user.qq|default('') }}" placeholder="请输入QQ号码" data-placeholder="user_place_qq">
+                  <i class="iconfont user-info-row__chev" aria-hidden="true">&#xe625;</i>
+                </span>
+              </p>
+
+              {# ：v10 资料页的密保问题 / 答案（找回密码按密保用）。问题回显，答案不回显，留空保存 = 不改密保。 #}
+              <p class="user-info-row user-info-row--field" data-info-question>
+                <span data-lang="user_mbwt" class="user-info-row__label xiang">密保问题</span>
+                <span class="user-info-row__control">
+                  <input type="text" name="user_question" class="member-input user-info-row__input" value="{{ user.question|default('') }}" maxlength="255" placeholder="请输入密保问题" data-placeholder="string_login_srmbwt">
+                  <i class="iconfont user-info-row__chev" aria-hidden="true">&#xe625;</i>
+                </span>
+              </p>
+              <p class="user-info-row user-info-row--field" data-info-answer>
+                <span data-lang="user_mbda" class="user-info-row__label xiang">密保答案</span>
+                <span class="user-info-row__control">
+                  <input type="text" name="user_answer" class="member-input user-info-row__input" value="" maxlength="255" autocomplete="off" placeholder="{{ user.question|default('') != '' ? '已设置，留空不修改' : '请输入密保答案' }}" data-placeholder="{{ user.question|default('') != '' ? 'ui_65d7bb4532' : 'string_login_srmbda' }}">
+                  <i class="iconfont user-info-row__chev" aria-hidden="true">&#xe625;</i>
+                </span>
+              </p>
+
+              {% if user.email is defined and user.email %}
+              <p class="user-info-row user-info-row--bind">
+                <span data-lang="user_place_email1" class="user-info-row__label xiang">邮箱</span>
+                <span class="user-info-row__control user-info-row__control--bind">
+                  <span class="member-field-text user-info-row__bind-text">{{ user.email }}</span>
+                  <a data-lang="user_unbound" class="bind-a btn_unbind user-info-row__bind-action" ac="email" href="javascript:;">解绑</a>
+                  <i class="iconfont user-info-row__chev" aria-hidden="true">&#xe625;</i>
+                </span>
+              </p>
+              {% else %}
+              <p class="user-info-row user-info-row--bind">
+                <span data-lang="user_place_email1" class="user-info-row__label xiang">邮箱</span>
+                <span class="user-info-row__control user-info-row__control--bind">
+                  <a data-lang="user_binding" class="bind-a user-info-row__bind-action" href="/user/bind?ac=email">绑定</a>
+                  <i class="iconfont user-info-row__chev" aria-hidden="true">&#xe625;</i>
+                </span>
+              </p>
+              {% endif %}
+
+              {% if user.phone is defined and user.phone %}
+              <p class="user-info-row user-info-row--bind">
+                <span data-lang="user_phone" class="user-info-row__label xiang">手机</span>
+                <span class="user-info-row__control user-info-row__control--bind">
+                  <span class="member-field-text user-info-row__bind-text">{{ user.phone }}</span>
+                  <a data-lang="user_unbound" class="bind-a btn_unbind user-info-row__bind-action" ac="phone" href="javascript:;">解绑</a>
+                  <i class="iconfont user-info-row__chev" aria-hidden="true">&#xe625;</i>
+                </span>
+              </p>
+              {% else %}
+              <p class="user-info-row user-info-row--bind">
+                <span data-lang="user_phone" class="user-info-row__label xiang">手机</span>
+                <span class="user-info-row__control user-info-row__control--bind">
+                  <a data-lang="user_binding" class="bind-a user-info-row__bind-action" href="/user/bind?ac=phone">绑定</a>
+                  <i class="iconfont user-info-row__chev" aria-hidden="true">&#xe625;</i>
+                </span>
+              </p>
+              {% endif %}
+
+              {# ：v10 `ajax_info.html:56-70` 的登录信息与访问推广链接。 #}
+              <p class="user-info-row user-info-row--static" data-info-reg-time>
+                <span class="user-info-row__label xiang" data-lang="user_zctime">注册时间</span>
+                <span class="user-info-row__value member-field-text">{{ user.reg_time|default('') }}</span>
+              </p>
+              <p class="user-info-row user-info-row--static" data-info-last-login>
+                <span class="user-info-row__label xiang" data-lang="user_scdl">上次登录</span>
+                <span class="user-info-row__value member-field-text">{{ user.last_login_at|default('') }}</span>
+              </p>
+              <p class="user-info-row user-info-row--static" data-info-login-count>
+                <span class="user-info-row__label xiang" data-lang="user_dlcs">登录次数</span>
+                <span class="user-info-row__value member-field-text">{{ user.login_count|default(0) }}</span>
+              </p>
+              <p class="user-info-row user-info-row--static">
+                <span class="user-info-row__label xiang" data-lang="user_dlIp">登录IP</span>
+                <span class="user-info-row__value member-field-text">{{ user.login_ip|default('') }}</span>
+              </p>
+              <p class="user-info-row user-info-row--static">
+                <span class="user-info-row__label xiang" data-lang="user_dlshijian">登录时间</span>
+                <span class="user-info-row__value member-field-text">{{ user.login_at|default('') }}</span>
+              </p>
+              {% if visit_link|default('') is not empty %}
+              <p class="user-info-row user-info-row--static" data-info-visit-link>
+                <span class="user-info-row__label xiang" data-lang="user_fwlink">访问链接</span>
+                <span class="user-info-row__value member-field-text">{{ visit_link }}</span>
+              </p>
+              {% endif %}
+
+              <a class="user-info-row user-info-row--nav" href="/user/invite" target="_blank" rel="noopener noreferrer">
+                <span data-lang="promotionRecord" class="user-info-row__label">推广记录</span>
+                <span class="user-info-row__trail"><i class="iconfont user-info-row__chev" aria-hidden="true">&#xe625;</i></span>
+              </a>
+            </div>
+
+            <div class="pwd-fields user-info-pwd-fields" id="pwdFields">
+              <p class="user-info-row user-info-row--field">
+                <span data-lang="ui_01e94436d1" class="user-info-row__label xiang">原密码</span>
+                <span class="auth-pwd-group member-pwd-field user-info-row__control user-info-row__control--pwd">
+                  <input type="password" id="info_user_pwd" name="user_pwd" class="member-input user-info-row__input" placeholder="请输入原始密码" data-placeholder="user_place_ysmm">
+                  <span class="auth-pwd-eye" data-target="#info_user_pwd" role="button" tabindex="0" aria-label="显示或隐藏密码" data-aria-label="auth_pwd_toggle_aria"></span>
+                </span>
+              </p>
+              <p class="user-info-row user-info-row--field">
+                <span data-lang="user_xmm" class="user-info-row__label xiang">新密码</span>
+                <span class="auth-pwd-group member-pwd-field user-info-row__control user-info-row__control--pwd">
+                  <input type="password" id="info_user_pwd1" name="user_pwd1" class="member-input user-info-row__input" placeholder="请输入新密码" data-placeholder="user_place_xmm">
+                  <span class="auth-pwd-eye" data-target="#info_user_pwd1" role="button" tabindex="0" aria-label="显示或隐藏密码" data-aria-label="auth_pwd_toggle_aria"></span>
+                </span>
+              </p>
+              <p class="user-info-row user-info-row--field">
+                <span data-lang="string_login_qrmm" class="user-info-row__label xiang">确认密码</span>
+                <span class="auth-pwd-group member-pwd-field user-info-row__control user-info-row__control--pwd">
+                  <input type="password" id="info_user_pwd2" name="user_pwd2" class="member-input user-info-row__input" placeholder="请重复新密码" data-placeholder="user_place_cfmm">
+                  <span class="auth-pwd-eye" data-target="#info_user_pwd2" role="button" tabindex="0" aria-label="显示或隐藏密码" data-aria-label="auth_pwd_toggle_aria"></span>
+                </span>
+              </p>
+            </div>
+          </div>
+
+          <div class="user-info-sheet-after">
+            <button type="button" class="user-info-btn user-info-btn--secondary pwd-toggle" id="pwdToggle">
+              <span data-lang="ui_7fc88aeeda">修改密码</span>
+            </button>
+
+            <p class="user-info-actions">
+              <input type="button" id="btn_submit" class="search-button user-info-btn user-info-btn--primary" data-value="string_save" value="保存">
+            </p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block user_scripts %}
+<script src="/theme/default/js/user-profile-api.js"></script>
+<script src="/theme/default/js/user-bind-api.js"></script>
+{% endblock %}

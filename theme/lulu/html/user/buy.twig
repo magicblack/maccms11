@@ -1,0 +1,259 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set hide_tabbar = true %}
+{% set show_topnav = false %}
+{% set hide_site_ads = true %}
+{% set hide_site_footer = true %}
+{% set _title = '钱包充值' %}
+{% set _pay = pay|default({}) %}
+{% set _points = _pay.user_points|default(user.user_points|default(user.points|default(0))) %}
+{% set _min = _pay.min|default(1) %}
+
+{% set _display_min = 30 %}
+{% set _scale = _pay.scale|default(1) %}
+{% set _methods = _pay.pay_types|default([]) %}
+{% set _logged = _pay.is_login|default((user.user_id|default(user.id|default(0))) > 0) %}
+{% set _pay_enabled = pay_enabled|default(true) and _pay.enabled|default(true) %}
+{% set _methods = _pay_enabled ? _methods : [] %}
+
+{% set _tiers = [
+  {amount: 30},
+  {amount: 50},
+  {amount: 100},
+  {amount: 300},
+  {amount: 500},
+  {amount: 1000}
+] %}
+{% set _default_amount = 100 %}
+{% if _default_amount < _min %}{% set _default_amount = _min %}{% endif %}
+
+{% block title %}{{ _title }} - {{ _doc_site }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-mine.css') }}?v=1794762903">
+<link rel="stylesheet" href="{{ asset('css/lulu-user-pay.css') }}?v=1794765400">
+{% endblock %}
+
+{% block fragment %}
+<header class="mine-shell-header" data-mine-compact-bar>
+  <div class="mine-shell-header__inner">
+    <div class="site-header__compact-bar">
+      <a class="site-header__compact-button is-back is-previous" href="/user/plog" aria-label="返回上一层" title="返回上一层">
+        {% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size: 20} only %}
+      </a>
+      <strong class="site-header__compact-title">钱包充值</strong>
+      <div class="site-header__compact-actions">
+        <button class="site-header__compact-button" type="button" data-k-theme-toggle aria-label="切换主题" title="切换主题">
+          {% include 'lulu/html/widget/icon.twig' with {name: 'moon', size: 20} only %}
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="vv-page-layout recharge-page" data-size="content"
+     data-mine-buy
+     data-min="{{ _min }}"
+     data-scale="{{ _scale }}"
+     data-logged="{{ _logged ? '1' : '0' }}"
+     data-has-pay="{{ _methods|length ? '1' : '0' }}"
+     data-pay-disabled="{{ _pay_enabled ? '0' : '1' }}"
+     data-display-min="{{ _display_min }}">
+  <header class="recharge-page__header">
+    <div>
+      <h1>钱包充值</h1>
+      <p>{% if _pay_enabled %}选择金额与支付方式{% else %}支付功能已关闭{% endif %}</p>
+    </div>
+    {% if _pay_enabled %}
+    <a href="/user/plog" class="recharge-page__wallet-link">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 0 0-2.25-2.25H15a3 3 0 1 1-6 0H5.25A2.25 2.25 0 0 0 3 12m18 0v6a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 9m18 0V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v3"/></svg>
+      我的钱包
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+    </a>
+    {% endif %}
+  </header>
+
+  <div class="recharge-page__shell">
+  <div class="recharge-page__layout">
+    {% if not _pay_enabled %}
+    <section class="recharge-page__card recharge-page__checkout" aria-label="支付状态">
+      <div class="vv-page-state vv-page-state--neutral">
+        <h2 class="vv-page-state__title">支付功能已关闭</h2>
+        <p class="vv-page-state__description">如需充值，请联系站点管理员开启支付功能。已有金币仍可正常使用。</p>
+      </div>
+    </section>
+    {% else %}
+    <section class="recharge-page__card recharge-page__checkout" aria-label="充值信息">
+      <div class="recharge-page__balance">
+        <span>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 0 0-2.25-2.25H15a3 3 0 1 1-6 0H5.25A2.25 2.25 0 0 0 3 12m18 0v6a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 9m18 0V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v3"/></svg>
+          当前余额
+        </span>
+        <span><strong>{{ _points }}</strong><small>{{ T.t('member_points', lang) }}</small></span>
+      </div>
+
+      <h2 class="recharge-page__section-title">支付方式</h2>
+      <div class="recharge-page__choices recharge-page__channels" role="group" aria-label="支付方式" data-mine-channels>
+        {% if _methods|length %}
+          {% for m in _methods %}
+          <button type="button" data-payment="{{ m.code }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}">
+            <span class="recharge-page__channel-label">
+              {% if m.icon|default('') %}
+              <span class="vv-image vv-image--loaded recharge-page__channel-icon" data-state="loaded">
+                <img class="vv-image__element" src="{{ m.icon }}" alt="" loading="eager" style="object-fit:contain" width="28" height="28">
+              </span>
+              {% elseif m.code == 'alipay' %}
+              <span class="vv-image vv-image--loaded recharge-page__channel-icon" data-state="loaded">
+                <img class="vv-image__element" src="{{ asset('images/pay/alipay.png') }}" alt="" loading="eager" style="object-fit:contain" width="28" height="28">
+              </span>
+              {% elseif m.code == 'weixin' %}
+              <span class="vv-image vv-image--loaded recharge-page__channel-icon" data-state="loaded">
+                <img class="vv-image__element" src="{{ asset('images/pay/wechat.png') }}" alt="" loading="eager" style="object-fit:contain" width="28" height="28">
+              </span>
+              {% endif %}
+              <span>{{ m.name }}</span>
+            </span>
+            <span class="recharge-page__selection" aria-hidden="true">{% if loop.first %}{% include 'lulu/html/widget/icon.twig' with {name: 'check', size: 18} only %}{% endif %}</span>
+          </button>
+          {% endfor %}
+        {% else %}
+          <p class="recharge-page__empty" data-payment-none>暂无可用的支付方式</p>
+        {% endif %}
+      </div>
+
+      <form class="recharge-page__form" data-mine-buy-form action="/user/buy" method="post">
+        <div class="recharge-page__amount-heading">
+          <h2>充值金额</h2>
+          <small>请选择充值档位</small>
+        </div>
+        <p class="recharge-page__limits">单笔最低 {{ _display_min }}，最高 1000</p>
+        <div class="recharge-page__choices recharge-page__amounts" role="group" aria-label="快捷充值金额" data-mine-amounts>
+          {% for t in _tiers %}
+          {% if t.amount >= _min %}
+          <button type="button" data-amount="{{ t.amount }}" aria-pressed="{{ t.amount == _default_amount ? 'true' : 'false' }}">
+            <span class="recharge-page__amount-value"><strong>{{ t.amount }}</strong></span>
+            <small>充值金额</small>
+          </button>
+          {% endif %}
+          {% endfor %}
+        </div>
+        <p id="recharge-amount-validation" class="recharge-page__validation" role="status" data-mine-validation></p>
+        <div class="recharge-page__confirmation">
+          <span>本次充值金额</span>
+          <strong data-mine-confirm>{{ _default_amount }}</strong>
+        </div>
+        <input type="hidden" name="price" value="{{ _default_amount }}" data-mine-price>
+        {% set _first_pay = _methods|length ? _methods[0].code|default('') : '' %}
+        <input type="hidden" name="payment" value="{{ _first_pay }}" data-mine-payment>
+        <button class="recharge-page__primary" type="submit" data-mine-submit{% if not _methods|length %} disabled aria-disabled="true" title="暂无可用的支付方式"{% endif %}>
+          创建充值订单
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+        </button>
+        <p id="recharge-amount-hint" class="recharge-page__hint">到账金币以实际订单和钱包记录为准。</p>
+      </form>
+
+      <a class="recharge-page__orders-link" href="/user/orders">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+        查看充值记录
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></svg>
+      </a>
+
+      {% if _pay.card.enabled|default(false) %}
+      <p class="recharge-page__hint" style="margin-top:16px">
+        也可使用充值卡：
+        <a href="{{ _pay.card.url }}" target="_blank" rel="noopener noreferrer">购买充值卡</a>
+        · <a href="/user/cards">卡密兑换</a>
+      </p>
+      {% endif %}
+    </section>
+    {% endif %}
+  </div>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.querySelector('[data-mine-buy]');
+  if (!root) return;
+  var min = Number(root.getAttribute('data-min') || '1') || 1;
+  var logged = root.getAttribute('data-logged') === '1';
+  var priceInput = root.querySelector('[data-mine-price]');
+  var payInput = root.querySelector('[data-mine-payment]');
+  var confirmEl = root.querySelector('[data-mine-confirm]');
+  var validation = root.querySelector('[data-mine-validation]');
+  var form = root.querySelector('[data-mine-buy-form]');
+  function setPressed(group, el) {
+    group.querySelectorAll('button').forEach(function (b) {
+      var on = b === el;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var sel = b.querySelector('.recharge-page__selection');
+      if (sel) sel.innerHTML = on ? '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>' : '';
+    });
+  }
+  var hasPay = root.getAttribute('data-has-pay') === '1';
+  var channels = root.querySelector('[data-mine-channels]');
+  if (channels) {
+    channels.addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-payment]');
+      if (!btn || btn.disabled) return;
+      setPressed(channels, btn);
+      if (payInput) payInput.value = btn.getAttribute('data-payment') || '';
+    });
+  }
+  if (!hasPay && payInput) payInput.value = '';
+  var amounts = root.querySelector('[data-mine-amounts]');
+  if (amounts) {
+    amounts.addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-amount]');
+      if (!btn) return;
+      setPressed(amounts, btn);
+      var v = btn.getAttribute('data-amount') || '';
+      if (priceInput) priceInput.value = v;
+      if (confirmEl) confirmEl.textContent = v;
+      if (validation) validation.textContent = '';
+    });
+  }
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!hasPay) {
+        if (validation) validation.textContent = '暂无可用的支付方式';
+        return;
+      }
+      if (!logged) {
+        location.href = '/user/login?redirect=' + encodeURIComponent('/user/buy');
+        return;
+      }
+      var price = (priceInput && priceInput.value || '').replace(/^\s+|\s+$/g, '');
+      var n = Number(price);
+      if (!price || !isFinite(n) || n < min) {
+        if (validation) validation.textContent = '请选择不低于 ' + min + ' 的充值金额';
+        return;
+      }
+      var body = new URLSearchParams({ price: String(price) });
+      var opts = {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded' },
+        credentials: 'same-origin',
+        body: body.toString()
+      };
+      var Auth = window.MacUserAuth;
+      var p = Auth && typeof Auth.apiFetch === 'function' ? Auth.apiFetch('/user/buy', opts) : fetch('/user/buy', opts);
+      p.then(function (r) { return r.json(); }).then(function (r) {
+        if (r && r.code === 1 && r.data && r.data.url) {
+          var next = r.data.url;
+          var pref = payInput && payInput.value ? String(payInput.value) : '';
+          if (pref) next += (next.indexOf('?') >= 0 ? '&' : '?') + 'payment=' + encodeURIComponent(pref);
+          location.href = next;
+          return;
+        }
+        if (validation) validation.textContent = (r && r.msg) || '创建订单失败';
+      }).catch(function () {
+        if (validation) validation.textContent = '网络错误，请稍后重试';
+      });
+    });
+  }
+})();
+</script>
+
+<section class="vv-ad-slot" data-slot-code="弹窗广告" data-size-preset="popup" data-aspect-ratio="0.75" aria-label="弹窗广告"></section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{
+  "title": "Enregistrements PV",
+  "memberId": "ID de membre",
+  "visitorId": "ID de visiteur",
+  "route": "Route",
+  "columnRoute": "Route",
+  "columnContent": "Contenu",
+  "columnVisitor": "ID de visiteur",
+  "columnUserId": "ID de membre",
+  "columnStay": "Durée (ms)",
+  "columnPrevPath": "Chemin précédent",
+  "columnReferer": "Référent",
+  "columnTime": "Heure",
+  "totalCount": "{n} enregistrements au total",
+  "rangeRequired": "Veuillez sélectionner une période",
+  "rangeInvalid": "Période invalide",
+  "rangeTooLong": "La période ne peut pas dépasser {n} jours"
+}

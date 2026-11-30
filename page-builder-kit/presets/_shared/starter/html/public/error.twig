@@ -1,0 +1,19 @@
+{# ：前台错误状态页（500/429/403/422/404，app\common\service\StatusPageService 渲染）。
+   变量：status、kind、title、tip、retry_after、texts（全部文案，已按页面语言取好）、trace_id、lang。没有本模板时用 PHP 内建页。
+   不输出异常消息、路径或任何技术信息。 #}
+{% extends "html/public/_status.twig" %}
+{% block status_title %}{{ title }}{% endblock %}
+{% block status_code %}{% endblock %}
+{% block status_msg %}{{ title }}{% endblock %}
+{% block status_sub %}{{ tip }}{% if texts.retry_after %} {{ texts.retry_after }}{% endif %}{% endblock %}
+{% block status_actions %}
+<p class="status-page__act">
+  <a class="btn" href="{{ maccms.path }}">{{ texts.home }}</a>
+  {% if texts.second_action == 'retry' %}
+  <a class="btn ghost" href="javascript:location.reload();">{{ texts.second }}</a>
+  {% else %}
+  <a class="btn ghost" href="javascript:history.back();">{{ texts.second }}</a>
+  {% endif %}
+</p>
+{% if trace_id %}<p class="status-page__sub">{{ texts.trace_label }}：{{ trace_id }}</p>{% endif %}
+{% endblock %}

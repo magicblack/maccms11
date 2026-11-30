@@ -1,0 +1,77 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block body_attrs %} class="page-user-pay"{% endblock %}
+
+{% block user_title %}{{ theme_lang('title_user_pay', '确认订单') }}{% endblock %}
+
+{% block user_nav_title %}<span data-lang="string_pay_qrdd">确认订单</span>{% endblock %}
+
+{% block user_content %}
+{# ：v10 `user/pay`。选支付方式后 AJAX 提交 `POST /user/gopay`（过 CSRF）：失败给 JSON，成功返回跳转页或微信二维码页。 #}
+<div class="m-nav">
+  <a href="/user/index" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+  <span class="mb-title" data-lang="string_pay_qrdd">确认订单</span>
+</div>
+<div class="co-right co-right-bg pay-container" data-mac-user-pay data-order-code="{{ order.code }}" data-order-id="{{ order.id }}">
+  <h2 data-lang="string_pay_qrdd">确认订单</h2>
+  <div class="order-summary">
+    <div class="order-row"><span class="order-label" data-lang="string_pay_ddbh">订单编号</span><span class="order-value">{{ order.code }}</span></div>
+    <div class="order-row"><span class="order-label" data-lang="string_pay_ddje">订单金额</span><span class="order-value price">{{ order.price }}<span data-lang="user_yuan">元</span></span></div>
+  </div>
+  {% if order.status == 1 %}
+  <p data-lang="ui_ba31650b73" class="mac-pay-status-hint" data-order-paid>该订单已支付完成</p>
+  {% else %}
+  <form method="post" action="/user/gopay" id="payForm" onsubmit="return false;">
+    <input type="hidden" name="order_id" value="{{ order.id }}">
+    <input type="hidden" name="order_code" value="{{ order.code }}">
+    <div class="pm-section-title" data-lang="string_pay_zffs"><span data-lang="string_pay_zffs">支付方式</span></div>
+    <div class="pm-grid" id="payment_grid">
+      {% for method in pay.pay_types %}
+      <label class="pm-item" data-payment="{{ method.code }}"><input type="radio" name="payment" value="{{ method.code }}"{{ loop.first ? ' checked' : '' }}> {{ method.name }}</label>
+      {% if method.sub_types is defined and method.sub_types %}
+      <select name="paytype" data-paytype-for="{{ method.code }}">
+        {% for t in method.sub_types %}<option value="{{ t.value }}"{% if t.label_key|default('') %} data-lang="{{ t.label_key }}"{% endif %}>{{ t.label }}</option>{% endfor %}
+      </select>
+      {% endif %}
+      {% else %}
+      <p data-lang="string_pay_no_method" class="pm-empty" data-payment-none>暂无可用的支付方式</p>
+      {% endfor %}
+    </div>
+    <p class="error-tip" id="pay_tip"></p>
+    <button data-lang="ui_936de2c404" type="button" id="btn_submit" class="pay-confirm-btn" data-value="string_submit">确认支付</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block user_scripts %}
+{% if order.status != 1 %}
+<script>
+(function () {
+  'use strict';
+  var Auth = window.MacUserAuth;
+  var form = document.getElementById('payForm');
+  function tip(msg) { var el = document.getElementById('pay_tip'); if (el) { el.textContent = msg || ''; el.style.display = msg ? 'block' : 'none'; } }
+  document.getElementById('btn_submit').addEventListener('click', function () {
+    var body = new URLSearchParams();
+    var checked = form.querySelector('input[name="payment"]:checked');
+    if (!checked) { tip('请选择支付方式'); return; }
+    body.append('order_id', form.order_id.value);
+    body.append('order_code', form.order_code.value);
+    body.append('payment', checked.value);
+    var sub = form.querySelector('select[data-paytype-for="' + checked.value + '"]');
+    if (sub) body.append('paytype', sub.value);
+    var opts = { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() };
+    var p = Auth && typeof Auth.apiFetch === 'function' ? Auth.apiFetch('/user/gopay', opts) : fetch('/user/gopay', Object.assign({ credentials: 'same-origin' }, opts));
+    p.then(function (r) {
+      var ct = r.headers.get('Content-Type') || '';
+      return r.text().then(function (text) { return { json: ct.indexOf('json') !== -1, text: text }; });
+    }).then(function (res) {
+      if (res.json) { var j = JSON.parse(res.text); tip(j.msg || '支付发起失败'); return; }
+      document.open(); document.write(res.text); document.close();
+    }).catch(function () { tip('网络错误'); });
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

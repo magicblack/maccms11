@@ -1,0 +1,70 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block user_title %}{{ theme_lang('title_user_popedom', '我的权限') }}{% endblock %}
+{% block user_nav_title %}<span data-lang="user_jurisdiction">我的权限</span>{% endblock %}
+
+{% block user_css %}
+<link rel="stylesheet" href="{{ asset('css/user-popedom.css') }}">
+{% endblock %}
+
+{% block user_content %}
+{% set _labels = {'list': '列表页', 'detail': '内容页', 'play': '播放页', 'down': '下载页', 'trysee': '试看'} %}{#- i18n-ignore：与下一行 _langkeys 逐项对应 -#}
+{% set _langkeys = {'list': 'page_type', 'detail': 'page_detail', 'play': 'page_play', 'down': 'page_down', 'trysee': 'try_see'} %}
+<div class="m-nav">
+  <a href="/user/index" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+  <span class="mb-title" data-lang="user_jurisdiction">我的权限</span>
+</div>
+<div class="co-right co-right-bg">
+  <div id="tab">
+    <div class="user-info">
+      <ul class="fn-clear">
+        <li><a href="/user/index" data-lang="user_base_info">基本资料</a></li>
+        <li><a href="/user/info" data-lang="user_change_info">修改资料</a></li>
+        <li class="cur" data-lang="user_jurisdiction">我的权限</li>
+      </ul>
+    </div>
+    <div id="listCon">
+      <div class="cur">
+        <p class="hui">
+          <i class="iconfont i-you i-sm">&#xe65b;</i>
+          <span data-lang="user_yqx">表示用户有访问权限，</span>
+          <i class="iconfont i-wu i-sm">&#xe65a;</i>
+          <span data-lang="user_mqx">表示无访问权限，若你想要提升访问权限可选择升级会员组</span>
+        </p>
+        {% for type in types|default([]) %}
+        <p>
+          <span class="quanxian">{{ type.name|default('') }}</span>
+          <span class="qx-ico"></span>
+        </p>
+        <p>
+          {% for action, allowed in type.popedom|default({}) %}
+          {% if allowed %}
+          <span class="you"><i class="iconfont i-you">&#xe65b;</i>
+          {% else %}
+          <span class="wu"><i class="iconfont i-wu">&#xe65a;</i>
+          {% endif %}
+          <span data-lang="{{ _langkeys[action]|default(action) }}">{{ _labels[action]|default(action) }}</span></span>
+          {% endfor %}
+        </p>
+          {% for child in type.children|default([]) %}
+        <p>
+          <span class="quanxian">{{ child.name|default('') }}</span>
+          <span class="qx-ico"></span>
+        </p>
+        <p class="qx-list">
+            {% for action, allowed in child.popedom|default({}) %}
+            {% if allowed %}
+          <span class="you"><i class="iconfont i-you">&#xe65b;</i>
+            {% else %}
+          <span class="wu"><i class="iconfont i-wu">&#xe65a;</i>
+            {% endif %}
+            <span data-lang="{{ _langkeys[action]|default(action) }}">{{ _labels[action]|default(action) }}</span></span>
+            {% endfor %}
+        </p>
+          {% endfor %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

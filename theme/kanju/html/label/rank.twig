@@ -1,0 +1,169 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+{% import 'kanju/html/widget/cover_ratio.twig' as cover %}
+
+{% set nav_active = '' %}
+{% set tab_active = 'home' %}
+{% set show_topnav = false %}
+
+{% set _title = page_title|default(T.t('trend_title', lang)) %}
+{% set _sub = T.t('trend_sub', lang) %}
+{% set _direct = items|default(list|default([])) %}
+{% set _has_rank = rank_rows is defined %}
+{% set _use_tabs = _direct|length == 0 and _has_rank %}
+{% set _ph = asset('images/placeholder/poster-1.svg') %}
+{% set _dims = [
+  {key: 'week',  label: T.t('trend_week', lang),  heat: 'hits_week'},
+  {key: 'month', label: T.t('trend_month', lang), heat: 'hits_month'},
+  {key: 'all',   label: T.t('trend_all', lang),   heat: 'hits'}
+] %}
+
+{% block title %}{{ _title }} - {{ site.name }}{% endblock %}
+
+{% block fragment %}
+<div class="k-page k-trend" data-k-trend{% if _use_tabs %} data-k-trend-tabs{% endif %}>
+    <header class="k-page__bar">
+        <a class="k-page__back" href="/" aria-label="{{ T.t('page_back', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'chevronL', size: 18} only %}</a>
+        <span class="k-page__bar-title">{{ _title }}</span>
+    </header>
+
+    <h1 class="k-trend__title">{{ _title }}</h1>
+    <p class="k-trend__sub">{{ _sub }}</p>
+
+{% if _use_tabs %}
+    <div class="k-trend__tabs" role="tablist" aria-label="{{ _title }}">
+        {% for dim in _dims %}
+        <button type="button" class="k-trend__tab{{ loop.first ? ' is-active' : '' }}"
+                role="tab" data-k-trend-tab="{{ dim.key }}"
+                aria-selected="{{ loop.first ? 'true' : 'false' }}">{{ dim.label }}</button>
+        {% endfor %}
+    </div>
+
+    {% for dim in _dims %}
+    {% set _flat = [] %}
+    {% set _seen = [] %}
+    {% for row in rank_rows[dim.key]|default([]) %}
+      {% set _tname = row.type.name|default('') %}
+      {% for it in row.items|default([]) %}
+        {% set _iid = it.id|default(0) %}
+        {% if _iid not in _seen %}
+          {% if _iid %}{% set _seen = _seen|merge([_iid]) %}{% endif %}
+          {% set _flat = _flat|merge([it|merge({type_label: _tname})]) %}
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
+    <div class="k-trend__panel" data-k-trend-panel="{{ dim.key }}" role="tabpanel"{% if not loop.first %} hidden{% endif %}>
+        {% if _flat|length == 0 %}
+        <div class="k-rail-empty">{{ T.t('trend_empty', lang) }}</div>
+        {% else %}
+        <div class="k-trend__grid">
+            {% for it in _flat|slice(0, 24) %}
+            {% set _id = it.id|default(it.vod_id|default(0)) %}
+            {% set _name = it.name|default(it.vod_name|default('')) %}
+            {% set _href = _id ? url_play(_id, 1, 1) : (_name != '' ? url_search({wd: _name}) : '/vod') %}
+            {% set _pic = it.pic|default('') %}
+            {% set _badge = it.remarks|default(it.badge|default('')) %}
+            {% set _hn = attribute(it, dim.heat)|default(it.hits|default(0)) %}
+            {% if _hn >= 10000 %}{% set _heat = ('%.1f'|format(_hn / 10000)) ~ '万' %}
+            {% elseif _hn > 0 %}{% set _heat = _hn %}
+            {% else %}{% set _heat = '' %}{% endif %}
+            {% set _year = it.year|default('') %}
+            {% set _type = it.type_label|default(it.area|default('')) %}
+            {% set _meta = [_year, _type]|filter(v => v not in ['', 0, '0', null])|join(' · ') %}
+            {% set _tag = it.area|default('') %}
+            <a class="k-trend__card" href="{{ _href }}" title="{{ _name }}">
+                <span class="k-trend__poster"{{ cover.style_attr(it) }}>
+                    <img src="{{ _pic != '' ? _pic : _ph }}" alt="{{ _name }}" loading="lazy" decoding="async">
+                    {% if _badge != '' %}<span class="k-trend__badge">{{ _badge }}</span>{% endif %}
+                    {% if _heat != '' %}<span class="k-trend__heat">{{ T.t('trend_heat', lang) }} {{ _heat }}</span>{% endif %}
+                </span>
+                <strong class="k-trend__name">{{ _name }}</strong>
+                {% if _meta != '' %}<em class="k-trend__meta">{{ _meta }}</em>{% endif %}
+                {% if _tag != '' and _tag != _type %}<span class="k-trend__tag">{{ _tag }}</span>{% endif %}
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+
+{% else %}
+    {% if _direct|length == 0 %}
+    <div class="k-rail-empty">{{ T.t('trend_empty', lang) }}</div>
+    {% else %}
+    <div class="k-trend__grid">
+        {% for it in _direct|slice(0, 24) %}
+        {% set _id = it.id|default(it.vod_id|default(0)) %}
+        {% set _name = it.name|default(it.title|default(it.vod_name|default(''))) %}
+        {% set _href = it.href|default(_id ? url_play(_id, 1, 1) : (_name != '' ? url_search({wd: _name}) : '/vod')) %}
+        {% set _pic = it.pic|default('') %}
+        {% set _badge = it.badge|default(it.remarks|default('')) %}
+        {% set _hn = it.hits|default(it.heat|default(0)) %}
+        {% if _hn is same as(_hn + 0) and _hn >= 10000 %}{% set _heat = ('%.1f'|format(_hn / 10000)) ~ '万' %}
+        {% elseif _hn is same as(_hn + 0) and _hn > 0 %}{% set _heat = _hn %}
+        {% elseif _hn and _hn is not iterable %}{% set _heat = _hn %}
+        {% else %}{% set _heat = '' %}{% endif %}
+        {% set _year = it.year|default('') %}
+        {% set _type = it.type|default(it.area|default('')) %}
+        {% set _meta = [_year, _type]|filter(v => v not in ['', 0, '0', null])|join(' · ') %}
+        <a class="k-trend__card" href="{{ _href }}" title="{{ _name }}">
+            <span class="k-trend__poster"{{ cover.style_attr(it) }}>
+                <img src="{{ _pic != '' ? _pic : _ph }}" alt="{{ _name }}" loading="lazy" decoding="async">
+                {% if _badge != '' %}<span class="k-trend__badge">{{ _badge }}</span>{% endif %}
+                {% if _heat != '' %}<span class="k-trend__heat">{{ T.t('trend_heat', lang) }} {{ _heat }}</span>{% endif %}
+            </span>
+            <strong class="k-trend__name">{{ _name }}</strong>
+            {% if _meta != '' %}<em class="k-trend__meta">{{ _meta }}</em>{% endif %}
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+{% endif %}
+</div>
+
+{% if _use_tabs %}
+<script>
+(function () {
+  var root = document.currentScript && document.currentScript.parentElement;
+  if (!root || !root.hasAttribute('data-k-trend-tabs')) {
+    root = document.querySelector('[data-k-trend-tabs]');
+  }
+  if (!root || root.getAttribute('data-k-bound')) return;
+  root.setAttribute('data-k-bound', '1');
+
+  function setTab(key) {
+    var tabs = root.querySelectorAll('[data-k-trend-tab]');
+    var panels = root.querySelectorAll('[data-k-trend-panel]');
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute('data-k-trend-tab') === key;
+      tabs[i].classList.toggle('is-active', on);
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    for (var j = 0; j < panels.length; j++) {
+      panels[j].hidden = panels[j].getAttribute('data-k-trend-panel') !== key;
+    }
+    try {
+      var url = new URL(window.location.href);
+      if (key === 'week') url.searchParams.delete('dim');
+      else url.searchParams.set('dim', key);
+      var next = url.pathname + (url.search || '') + (url.hash || '');
+      var cur = window.location.pathname + window.location.search + window.location.hash;
+      if (next !== cur) history.replaceState(null, '', next);
+    } catch (e) {}
+  }
+
+  root.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-k-trend-tab]');
+    if (!t || !root.contains(t)) return;
+    e.preventDefault();
+    setTab(t.getAttribute('data-k-trend-tab') || 'week');
+  });
+
+  try {
+    var dim = new URLSearchParams(window.location.search).get('dim');
+    if (dim === 'month' || dim === 'all' || dim === 'week') setTab(dim);
+  } catch (e) {}
+})();
+</script>
+{% endif %}
+{% endblock %}

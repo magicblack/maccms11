@@ -1,0 +1,63 @@
+{% set _item_id = item_id|default(0) %}
+{% if not _item_id and item_id_key|default('') and _context[item_id_key] is defined %}
+  {% set _item_id = _context[item_id_key] %}
+{% endif %}
+{% set _verify = comment_verify is defined ? (comment_verify ? 1 : 0) : (comment_config().verify ? 1 : 0) %}
+{% set _login = comment_login is defined ? (comment_login ? 1 : 0) : (comment_config().login ? 1 : 0) %}
+<div class="mac_comment comm_list comm_list_box" data-id="{{ _item_id }}" data-mid="{{ mid|default(1) }}" data-comment-login="{{ _login }}" data-comment-verify="{{ _verify }}"{% if ssr_items is defined %} data-comment-ssr="1"{% endif %}>
+  <div class="part_rows_fa">
+    <form class="comment_form cmt_form clearfix">
+      <input type="hidden" name="comment_pid" value="0">
+      <div class="input_wrap clearfix">
+        <textarea class="comment_content" name="comment_content" data-placeholder="string_pinglun_wenm" placeholder="文明发言，共建和谐社会"></textarea>
+        <div class="smt fr clearfix">
+          <div class="comm_tips fl"> <span data-lang="string_pinglun_shuru">还可以输入</span> <span class="comment_remaining">200</span> <span data-lang="string_pinglun_zi">字</span> </div>
+          <input class="comment_submit cmt_post fr" data-value="string_pinglun_fabu" type="button" value="发布">
+          {% if _verify %}
+          <input type="text" name="verify" data-placeholder="user_yanzhengma" placeholder="验证码" class="verify fr">
+          <img class="comm-code fr" data-comment-captcha data-title="string_pinglun_kan" alt="" title="看不清楚? 换一张！">
+          <input type="hidden" name="captcha_id" value="">
+          {% endif %}
+        </div>
+      </div>
+    </form>
+  </div>
+  {% if ssr_items is defined %}
+  {# ：独立评论页服务端渲染首屏（content 已是 HTML 实体转义后的文本，同 comments.js 的 emReplace 口径），
+     分页走页面链接，不交给 comments.js 拉取。详情页不传 ssr_items，行为不变。 #}
+  <ul class="part_rows comment_list_rows comment_list_ssr"{% if ssr_items is empty %} style="display:none"{% endif %}>
+    {% for item in ssr_items %}
+    <li class="comm_each line_top margin cmt-thread" data-comment-id="{{ item.id }}">
+      <div class="cmt-body">
+        <div class="cmt-meta"><strong class="cmt-name text_line">{{ item.user_name }}</strong></div>
+        <div class="cmt-text comm_content">{{ item.content|em_replace|raw }}</div>
+        <div class="cmt-footer"><time class="cmt-time part_tips">{{ item.created_at }}</time></div>
+      </div>
+      <div class="comm_cont cmt-replies">
+        {% for child in item.replies|default([]) %}
+        <div class="comm_reply comm_reply_child comm_tops cmt-reply-item" data-comment-id="{{ child.id }}">
+          <div class="cmt-body">
+            <div class="cmt-meta"><strong class="cmt-name text_line">{{ child.user_name }}</strong></div>
+            <div class="cmt-text comm_content">{{ child.content|em_replace|raw }}</div>
+            <div class="cmt-footer"><time class="cmt-time part_tips">{{ child.created_at }}</time></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="no-message"{% if ssr_items is not empty %} style="display:none"{% endif %}>
+    <div class="message-img"></div>
+    <p data-lang="string_pinglun_zanwu">暂无留言</p>
+  </div>
+  {% else %}
+  <ul class="part_rows comment_list_rows" style="display:none"></ul>
+  <div class="comment_list_pages"></div>
+  <div class="no-message">
+    <div class="message-img"></div>
+    <p data-lang="string_pinglun_zanwu">暂无留言</p>
+  </div>
+  {% endif %}
+</div>
+<script defer src="/theme/default/js/comments.js"></script>

@@ -1,0 +1,18 @@
+{
+  "title": "PV記録",
+  "memberId": "会員ID",
+  "visitorId": "訪問者ID",
+  "route": "ルート",
+  "columnRoute": "ルート",
+  "columnContent": "コンテンツ",
+  "columnVisitor": "訪問者ID",
+  "columnUserId": "会員ID",
+  "columnStay": "滞在(ms)",
+  "columnPrevPath": "前のパス",
+  "columnReferer": "参照元",
+  "columnTime": "時間",
+  "totalCount": "全 {n} 件",
+  "rangeRequired": "期間を選択してください",
+  "rangeInvalid": "期間が無効です",
+  "rangeTooLong": "期間は {n} 日を超えられません"
+}

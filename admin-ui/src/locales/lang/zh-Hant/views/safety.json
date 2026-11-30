@@ -1,0 +1,237 @@
+{
+  "title": "安全巡檢",
+  "tabCheckup": "安全體檢",
+  "tabFile": "文件安全檢測",
+  "tabData": "數據掛馬檢測",
+  "refresh": "重新檢測",
+  "summary": "共 {total} 項 · 高風險 {risk} · 提醒 {warn} · 正常 {ok}",
+  "columnLevel": "級別",
+  "columnItem": "檢查項",
+  "columnValue": "當前值",
+  "columnAction": "操作",
+  "level": {
+    "ok": "正常",
+    "warn": "提醒",
+    "risk": "高風險"
+  },
+  "secret": {
+    "empty": "未設置",
+    "placeholder": "仍是佔位值",
+    "set": "已設置"
+  },
+  "yes": "是",
+  "no": "否",
+  "unset": "未配置",
+  "fix": "一鍵修復",
+  "fixed": "已修復",
+  "fixFailed": "修復失敗",
+  "fixAllRecommended": "修復全部推薦項",
+  "enableAllSecurity": "一鍵開啟全部安全項",
+  "fixAllRecommendedConfirm": "對目前檢測中未通過、可自動修復的項目全部執行修復，確定繼續？",
+  "enableAllSecurityConfirm": "開啟後台操作稽核、介面與頁面防爬蟲限頻、基線安全回應標頭；稽核加密金鑰為空時一併產生。確定繼續？",
+  "batchFixed": "已修復 {n} 項設定",
+  "batchNothing": "沒有需要修復的項目",
+  "scan": "立即檢測",
+  "scanning": "檢測中…",
+  "scanStarted": "已開始檢測",
+  "scanFailed": "檢測失敗",
+  "baseline": "基線清單",
+  "baselineReady": "已生成",
+  "baselineMissing": "尚未生成",
+  "baselineMissingHint": "尚未產生基線清單。用發佈腳本部署的站點自帶清單；手動部署的，請在程式目錄執行 php think integrity:manifest --bundle 產生。",
+  "manifestFiles": "清單文件數",
+  "scannedFiles": "已檢測",
+  "modifiedCount": "被修改",
+  "missingCount": "缺失",
+  "extraCount": "多餘",
+  "finishedAt": "完成時間",
+  "neverScannedHint": "還沒有檢測過，點「立即檢測」開始。",
+  "failedHint": "上次檢測失敗，可重新檢測。",
+  "diffKind": "類型",
+  "diffPath": "文件",
+  "diff": {
+    "modified": "被修改",
+    "missing": "缺失",
+    "extra": "多餘"
+  },
+  "noDiff": "沒有發現差異",
+  "status": {
+    "never_scanned": "尚未檢測",
+    "queued": "排隊中",
+    "running": "檢測中",
+    "done": "已完成",
+    "failed": "檢測失敗"
+  },
+  "alreadyOn": "已開啟",
+  "malware": {
+    "scan": "開始掃描",
+    "scanning": "掃描中…",
+    "scanStarted": "已開始掃描",
+    "scanFailed": "掃描發起失敗",
+    "scanRunning": "已有掃描正在進行，請稍後再試",
+    "scanResultTitle": "最近一次掃描",
+    "hitCount": "命中行數",
+    "computing": "統計中",
+    "truncated": "部分表的候選行數達到上限，結果可能不全",
+    "startedAt": "開始時間",
+    "finishedAt": "完成時間",
+    "noScan": "還沒有掃描過，點「開始掃描」開始。",
+    "noHit": "沒有發現可疑內容",
+    "hitTable": "命中記錄",
+    "hitTableId": "ID",
+    "hitTableName": "數據表",
+    "hitColumn": "字段",
+    "hitRow": "行標識",
+    "hitPattern": "匹配模式",
+    "hitPreview": "內容預覽",
+    "pattern": {
+      "script_tag": "腳本標籤",
+      "iframe_tag": "內嵌框架",
+      "tp_php_block": "模板代碼塊",
+      "tp_expr": "模板表達式"
+    },
+    "clean": "清洗命中內容",
+    "cleaning": "清洗中…",
+    "cleanConfirm": "將把本次掃描命中的內容按已知模式剝離，清洗前會留存原值以便回溯。確定繼續？",
+    "cleanStarted": "已開始清洗",
+    "cleanFailed": "清洗髮起失敗",
+    "cleanStale": "掃描結果已變化，請重新掃描後再清洗",
+    "cleanResultTitle": "最近一次清洗",
+    "cleanedCount": "已清理",
+    "skippedCount": "已跳過",
+    "unresolvedCount": "仍命中",
+    "skippedHint": "內容在掃描後已被改動，不再命中，未做處理。",
+    "unresolvedHint": "按已知模式未能完全剝離，仍需人工處理。",
+    "cleanRowTable": "處理明細",
+    "cleanRowOutcome": "結果",
+    "cleanRowBefore": "處理前預覽",
+    "outcome": {
+      "cleaned": "已清理",
+      "unresolved": "仍需人工處理"
+    },
+    "failed": "失敗",
+    "errorDetail": "失敗原因",
+    "historyTitle": "掃描記錄",
+    "historyTime": "發起時間",
+    "historyStatus": "狀態",
+    "historyHits": "命中行數"
+  },
+  "checkup": {
+    "app_debug": {
+      "ok": "APP_DEBUG 已關閉",
+      "risk": "正式環境應關閉 APP_DEBUG（於 .env 設定，需人工修改後重啟服務，無法自動修復）"
+    },
+    "secret_db_password": {
+      "empty": "資料庫密碼為空，存在未授權存取風險，請在 .env 設定後重啟服務（無法自動修復）",
+      "placeholder": "資料庫密碼疑似仍為範例佔位值，請人工改為真實憑據（無法自動修復）",
+      "set": "資料庫密碼已設定"
+    },
+    "secret_cache_password": {
+      "empty": "Valkey 密碼為空，存在未授權存取風險，請在 .env 設定後重啟服務（無法自動修復）",
+      "placeholder": "Valkey 密碼疑似仍為範例佔位值，請人工改為真實憑據（無法自動修復）",
+      "set": "Valkey 密碼已設定"
+    },
+    "secret_s3_key": {
+      "empty": "物件儲存 Access Key為空，存在未授權存取風險，請在 .env 設定後重啟服務（無法自動修復）",
+      "placeholder": "物件儲存 Access Key疑似仍為範例佔位值，請人工改為真實憑據（無法自動修復）",
+      "set": "物件儲存 Access Key已設定"
+    },
+    "secret_s3_secret": {
+      "empty": "物件儲存 Secret Key為空，存在未授權存取風險，請在 .env 設定後重啟服務（無法自動修復）",
+      "placeholder": "物件儲存 Secret Key疑似仍為範例佔位值，請人工改為真實憑據（無法自動修復）",
+      "set": "物件儲存 Secret Key已設定"
+    },
+    "secret_meili_master_key": {
+      "empty": "Meilisearch 鑑權金鑰為空，存在未授權存取風險，請在 .env 設定後重啟服務（無法自動修復）",
+      "placeholder": "Meilisearch 鑑權金鑰疑似仍為範例佔位值，請人工改為真實憑據（無法自動修復）",
+      "set": "Meilisearch 鑑權金鑰已設定"
+    },
+    "security_anomaly_auto_block_enabled": {
+      "on": "異常存取自動封鎖已開啟",
+      "off": "異常存取自動封鎖目前關閉，建議開啟"
+    },
+    "security_headers_baseline_enabled": {
+      "on": "基線安全回應標頭已開啟",
+      "off": "基線安全回應標頭目前關閉，建議開啟"
+    },
+    "security_xss_input_filter_enabled": {
+      "on": "入參 XSS 過濾已開啟",
+      "off": "入參 XSS 過濾目前關閉，建議開啟"
+    },
+    "security_admin_audit_enabled": {
+      "on": "後台操作稽核已開啟",
+      "off": "後台操作稽核目前關閉，建議開啟"
+    },
+    "security_anti_scrape_api_enabled": {
+      "on": "介面防爬蟲限頻已開啟",
+      "off": "介面防爬蟲限頻目前關閉，建議開啟"
+    },
+    "security_anti_scrape_index_enabled": {
+      "on": "頁面防爬蟲限頻已開啟",
+      "off": "頁面防爬蟲限頻目前關閉，建議開啟"
+    },
+    "security_csp_mode": {
+      "enforce": "內容安全策略（CSP）已開啟（強制模式）",
+      "report_only": "內容安全策略（CSP）目前為僅報告模式，尚未真正阻止違規內容，建議改為強制模式",
+      "off": "內容安全策略（CSP）目前關閉，建議開啟；若未額外填寫策略內容，開啟後將自動套用系統內建的預設安全策略"
+    },
+    "secret_admin_audit_crypto_secret": {
+      "set": "後台操作稽核加密金鑰已設定",
+      "empty": "後台操作稽核加密金鑰為空，建議產生隨機金鑰（產生後不可更換，否則已加密的稽核記錄無法解密）"
+    },
+    "security_trusted_proxies": "「可信代理」反向代理情境下用於辨識真實用戶端 IP 的代理位址（IP/CIDR，逗號分隔）。維運裁量參數，無統一建議值，可在安全設定中調整",
+    "security_csp_policy": "「CSP 策略內容」內容安全策略的策略字串；留空則使用系統內建預設策略。維運裁量參數，無統一建議值，可在安全設定中調整",
+    "security_csp_report_uri": "「CSP 報告位址」瀏覽器回報 CSP 違規時的接收 URL，可空。維運裁量參數，無統一建議值，可在安全設定中調整",
+    "security_xss_filter_admin": "「後台 XSS 過濾」是否對後台請求入參也做 XSS 清洗。維運裁量參數，無統一建議值，可在安全設定中調整",
+    "security_xss_skip_json": "「跳過 JSON 體 XSS 過濾」JSON 請求體是否跳過 XSS 清洗。維運裁量參數，無統一建議值，可在安全設定中調整",
+    "security_anti_scrape_api_window_sec": "「接口防爬視窗（秒）」API 全局限頻的統計時間窗。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_anti_scrape_api_max": "「接口防爬閾值」API 全局限頻視窗內允許的最大請求次數。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_anti_scrape_api_search_window_sec": "「接口搜尋防爬視窗（秒）」帶搜尋參數的 API 請求限頻時間窗。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_anti_scrape_api_search_max": "「接口搜尋防爬閾值」搜尋類 API 在視窗內允許的最大請求次數。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_anti_scrape_api_exempt": "「接口防爬豁免路由」逗號分隔的 controller/action，命中則不計入 API 限頻。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_anti_scrape_index_window_sec": "「頁面防爬視窗（秒）」前台搜尋類 XHR 限頻的統計時間窗。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_anti_scrape_index_max": "「頁面防爬閾值」前台搜尋類 XHR 在視窗內允許的最大請求次數。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_admin_login_verify": "「後台登入驗證碼」後台登入是否強制校驗圖形驗證碼。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_admin_audit_get": "「稽核記錄 GET」是否把後台 GET 請求也寫入操作稽核。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_admin_audit_encrypt": "「稽核載荷加密」操作稽核載荷是否 AES 加密儲存。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_admin_audit_extra_redact": "「稽核追加脫敏」額外脫敏的參數名片段（空白/逗號/直線分隔）。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_password_attempt_limit": "「存取密碼嘗試上限」內容存取密碼校驗是否疊加短時次數上限。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_anomaly_block_duration_seconds": "「異常封鎖時長」自動封鎖後 IP 保持封鎖的秒數。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_anomaly_throttle_duration_seconds": "「異常降速時長」超閾值後對該 IP 降速的秒數。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_anomaly_ip_whitelist": "「異常偵測 IP 白名單」不參與異常偵測與自動封鎖的 IP/CIDR 清單。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_anomaly_high_freq_threshold_count": "「高頻存取閾值」判定高頻異常的請求次數閾值。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_anomaly_high_freq_window_minutes": "「高頻存取視窗（分鐘）」高頻異常統計的時間窗。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_anomaly_sensitive_path_threshold_count": "「敏感路徑探測閾值」敏感路徑探測異常的次數閾值。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_anomaly_sensitive_path_window_minutes": "「敏感路徑視窗（分鐘）」敏感路徑探測統計的時間窗。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_anomaly_sensitive_path_patterns": "「敏感路徑模式」視為敏感路徑探測的 URL 片段清單。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_anomaly_login_bruteforce_threshold_count": "「登入爆破閾值」判定登入爆破的失敗次數閾值。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_anomaly_ua_threshold_count": "「異常 UA 閾值」判定異常 User-Agent 行為的次數閾值。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_anomaly_ua_window_minutes": "「異常 UA 視窗（分鐘）」異常 UA 統計的時間窗。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_anomaly_track_enabled": "「異常存取追蹤」是否啟用存取異常追蹤任務。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_anomaly_err4_threshold_count": "「4xx 異常閾值」單 IP 一分鐘內 4xx 次數閾值。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_anomaly_track_max_ip": "「追蹤每輪最大 IP 數」異常追蹤每類每輪最多處理的 IP 數。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "security_anomaly_retain_days": "「異常記錄保留天數」access_anomaly 清理時的預設保留天數。維運裁量參數，無統一建議值，可在安全配置中調整",
+    "host_local": "{service} host 設定為本機位址",
+    "host_remote": "{service} host 設定為 {host}，非本機位址，請確認該服務的網路暴露面符合預期（.env 內設定，無法自動修復）",
+    "s3_no_endpoint": "物件儲存未設定自訂 endpoint，無法判斷是否為本機位址",
+    "runtime_writable": {
+      "ok": "runtime/ 可寫",
+      "risk": "runtime/ 不可寫，應用可能無法正常運作（檔案系統權限問題，無法自動修復）"
+    },
+    "public_upload_residue": {
+      "no_dir": "public/storage 不存在（目前使用物件儲存，無本機上傳殘留風險）",
+      "clean": "public/storage 下未發現可執行的上傳殘留",
+      "found": "public/storage 下發現 {count} 個可執行副檔名檔案，需人工核查並刪除（不屬於落庫 config 項，無法自動修復）"
+    },
+    "site_url_local": {
+      "empty": "站點 URL 未設定，產生的連結與回呼位址可能不正確，請在網站參數裡填寫對外存取位址",
+      "local": "站點 URL 指向本機或內網位址，外部訪客與第三方回呼將無法到達，請改為對外存取位址",
+      "ok": "站點 URL 為對外存取位址"
+    },
+    "site_url_scheme": {
+      "unparseable": "站點 URL 未設定或協定無法解析，無法比對",
+      "match": "設定協定與本次存取協定一致（{scheme}）",
+      "mismatch": "已設定的站點 URL 協定為 {site}，與本次存取協定不一致，請確認反向代理/憑證設定是否符合預期"
+    }
+  }
+}

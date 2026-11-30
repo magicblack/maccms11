@@ -1,0 +1,18 @@
+{
+  "status_queued": "Em fila",
+  "status_running": "Em execução",
+  "status_done": "Concluído",
+  "status_failed": "Falhou",
+  "status_partial": "Parcialmente concluído (ignorados)",
+  "skipped": "{skipped} vídeos ignorados",
+  "skippedSample": " (exemplo: {ids})",
+  "progress": "Processados {processed} / {matched}, alterados {updated}",
+  "confirmPurge": "Eliminar definitivamente os {n} itens encontrados (dentro e fora da reciclagem)? Não é possível anular.",
+  "renamePlay": "Reescrever fonte de reprodução",
+  "playFrom": "Fonte original",
+  "playTo": "Alterar para",
+  "playRequired": "Escolha duas fontes de reprodução diferentes",
+  "generateTags": "Gerar etiquetas",
+  "confirmGenerateTags": "Gerar novamente as etiquetas dos {n} itens selecionados com o serviço na nuvem (as atuais são substituídas)?",
+  "generateTagsResult": "Concluído: {success} com sucesso, {failed} falhados"
+}

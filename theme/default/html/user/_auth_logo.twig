@@ -1,0 +1,14 @@
+{% set _logo = theme('logo') %}
+{% set _logo_dark = theme('color') is defined and theme('color')['ms'] is defined and theme('color')['ms'] == 'black' %}
+{% set _logo_w = (_logo['wpic'] is defined and _logo['wpic']) ? _logo['wpic'] : '' %}
+{% set _logo_b = (_logo['bpic'] is defined and _logo['bpic']) ? _logo['bpic'] : '' %}
+{% set _lottie_w = (_logo_w ends with '.json') ? _logo_w|img_url : '/theme/default/asset/lottie/logo/logo.json' %}
+{% set _lottie_b = (_logo_b ends with '.json') ? _logo_b|img_url : '/theme/default/asset/lottie/logo/logo-black.json' %}
+<div class="mac-logo mac-logo--head-pending">
+  <a title="{{ site.name }}" class="logo logo_b white_logo"{% if _logo_dark %} style="display:none;"{% endif %} href="/">
+    <span class="mac-logo-lottie" data-mac-logo-lottie="1" data-mac-logo-lottie-url="{{ _lottie_w }}" aria-hidden="true"></span>
+  </a>
+  <a title="{{ site.name }}" class="logo logo_b black_logo"{% if not _logo_dark %} style="display:none;"{% endif %} href="/">
+    <span class="mac-logo-lottie" data-mac-logo-lottie="1" data-mac-logo-lottie-url="{{ _lottie_b }}" aria-hidden="true"></span>
+  </a>
+</div>

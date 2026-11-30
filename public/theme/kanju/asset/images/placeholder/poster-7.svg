@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600" role="img" aria-label="占位海报">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1">
+<stop offset="0" stop-color="hsl(280 22% 18%)"/><stop offset="1" stop-color="hsl(280 28% 8%)"/>
+</linearGradient>
+<radialGradient id="blob" cx="0.52" cy="0.34" r="0.48">
+<stop offset="0" stop-color="hsl(280 58% 52%)" stop-opacity="0.95"/>
+<stop offset="0.55" stop-color="hsl(320 48% 36%)" stop-opacity="0.55"/>
+<stop offset="1" stop-color="hsl(280 30% 14%)" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="blob2" cx="0.22" cy="0.72" r="0.4">
+<stop offset="0" stop-color="hsl(320 40% 40%)" stop-opacity="0.35"/>
+<stop offset="1" stop-color="hsl(280 20% 10%)" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="vignette" x1="0" y1="0.45" x2="0" y2="1">
+<stop offset="0" stop-color="rgb(0 0 0 / 0%)"/><stop offset="1" stop-color="rgb(0 0 0 / 55%)"/>
+</linearGradient>
+</defs>
+<rect width="400" height="600" fill="url(#bg)"/>
+<ellipse cx="210" cy="200" rx="130" ry="160" fill="url(#blob)"/>
+<ellipse cx="90" cy="430" rx="110" ry="90" fill="url(#blob2)"/>
+<rect width="400" height="600" fill="url(#vignette)"/>
+</svg>

@@ -1,0 +1,17 @@
+{
+  "pick": "查詢資料",
+  "title_vod": "選擇影片",
+  "title_art": "選擇文章",
+  "title_manga": "選擇漫畫",
+  "confirm": "選擇返回",
+  "keyword": "名稱關鍵字",
+  "type": "分類",
+  "status": "狀態",
+  "statusOn": "已審核",
+  "statusOff": "未審核",
+  "name": "名稱",
+  "loadFailed": "列表載入失敗",
+  "noneSelected": "請先勾選要新增的內容",
+  "added": "新增成功，新增 {n} 項",
+  "allExist": "所選內容都已在列表中"
+}

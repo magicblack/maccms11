@@ -1,0 +1,15 @@
+{
+  "kef1990": "Super-Konsole",
+  "adminAccount": "Administratorkonto",
+  "password": "Passwort",
+  "k402d19": "Anmelden",
+  "kd118ef": "Konto oder Passwort darf nicht leer sein",
+  "k04c8f7": "Anmeldung läuft…",
+  "kb6076a": "Anmeldung fehlgeschlagen",
+  "k71fa3b": "Anmeldung erfolgreich",
+  "mockHint": "Dev-Mock: {account} / {password}",
+  "captchaPlaceholder": "Code eingeben",
+  "captchaRequired": "Die Login-Verifizierung ist aktiv – Zeichen eingeben",
+  "captchaInvalid": "Falscher Code – ein neues Bild wurde geladen",
+  "captchaRefresh": "Zum Aktualisieren klicken"
+}

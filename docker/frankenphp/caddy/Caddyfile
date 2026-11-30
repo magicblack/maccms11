@@ -1,0 +1,28 @@
+{
+	skip_install_trust
+	admin off
+	email {$ACME_EMAIL}
+
+	servers {
+		timeouts {
+			# 读请求头
+			read_header 10s
+			# 读请求体：要容纳 100M 上传，给宽松值
+			read_body 300s
+			# 写响应：等价于原先想要的 max_execution_time 300
+			write 300s
+			# 空闲连接
+			idle 5m
+		}
+	}
+
+	# PHP 线程数写死（issue #1393）：classic 模式下一个请求从头到尾占一个线程，SSE 长连接（sse.max_lifetime_sec，出厂 300 秒）同样如此。
+	# 不写时默认 2×CPU，4 核只有 8 个线程，匿名开 8 条 SSE 整站就不响应了（与 fpm 的 #1119 同一类问题）。
+	# SSE 能占的线程数由 compose 里的 PHP_SSE_POOL_MAX_CONNECTIONS（60）封顶，剩下的至少 36 个线程留给普通页面，
+	# 对应 fpm 一套的 www 池 32 + sse 池 64（docker/fpm/php-fpm/zz-cmsai.conf）。改这里时两边一起改。
+	frankenphp {
+		num_threads 96
+	}
+}
+
+import /etc/frankenphp/sites/*.caddy

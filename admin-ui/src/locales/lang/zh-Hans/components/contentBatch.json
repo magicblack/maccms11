@@ -1,0 +1,18 @@
+{
+  "status_queued": "排队中",
+  "status_running": "执行中",
+  "status_done": "已完成",
+  "status_failed": "失败",
+  "status_partial": "部分完成（有跳过）",
+  "skipped": "跳过 {skipped} 部影片",
+  "skippedSample": "（样例：{ids}）",
+  "progress": "已处理 {processed} / {matched} 条，改动 {updated} 条",
+  "confirmPurge": "彻底删除命中的 {n} 条（含回收站内外），不可恢复，确定？",
+  "renamePlay": "改写播放来源",
+  "playFrom": "原播放来源",
+  "playTo": "改为",
+  "playRequired": "请选择不同的原播放来源与目标来源",
+  "generateTags": "生成标签",
+  "confirmGenerateTags": "用云服务为选中的 {n} 条重新生成标签（覆盖原标签），确定？",
+  "generateTagsResult": "生成完成：成功 {success} 条，失败 {failed} 条"
+}

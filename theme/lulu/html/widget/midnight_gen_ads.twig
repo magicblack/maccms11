@@ -1,0 +1,28 @@
+{% import 'lulu/html/widget/i18n.twig' as T %}
+{% set _mode = mode|default('banner') %}
+{% set _rows = rows|default([]) %}
+{% set _html = html|default('') %}
+{% set _fb = label_fallback|default(T.t('ads_slot', lang)) %}
+{% if _mode == 'html' %}
+  {% if _html != '' %}
+  <div class="k-midnight__gen-banner k-midnight__gen-banner--html">{{ _html|raw }}</div>
+  {% endif %}
+{% elseif _mode == 'banner' %}
+  {% for ad in _rows %}
+  {% set _href = ad.url|default('') %}
+  {% set _note = ad.note|default('') %}
+  {% set _h = ad.height|default('')|trim %}
+  <a class="k-midnight__gen-banner" href="{{ _href != '' ? _href : '#' }}"{% if _href != '' %} rel="nofollow noopener" target="_blank" data-external-browser-link{% endif %} title="{{ _note != '' ? _note : _fb }}">
+    {{ ad_pic_html(ad.image|default(''), ad.image_mobile|default(''), '', _note != '' ? _note : _fb, _h)|raw }}
+  </a>
+  {% endfor %}
+{% else %}
+  {% for ad in _rows %}
+  {% set _href = ad.url|default('') %}
+  {% set _label = ad.text|default('') != '' ? ad.text : ad.note|default('') %}
+  <a href="{{ _href != '' ? _href : '#' }}"{% if _href != '' %} rel="nofollow noopener" target="_blank" data-external-browser-link{% endif %} aria-label="{{ _label != '' ? _label : _fb }}">
+    <img src="{{ ad.image|default('')|img_url }}" alt="" loading="lazy" decoding="async">
+    <em>{{ _label != '' ? _label : _fb }}</em>
+  </a>
+  {% endfor %}
+{% endif %}

@@ -1,0 +1,142 @@
+{# 升级会员套餐面板：`/user/upgrade` 的「升级VIP」页签与 `user/ajax_upgrade` 弹窗片段共用。入参 `groups`。 #}
+<div class="user-buy-upgrade-panel user-buy-upgrade-panel--upgrade">
+  <div class="co-right co-hi co-upgrade-hero">
+    <div id="listCon">
+      <div class="upgrade-dark-card member-overview">
+        <div class="upgrade-dark-card__top">
+          <div class="upgrade-dark-card__copy">
+            <p class="upgrade-dark-card__title">
+              <span data-lang="string_user_upgrade_hero_title_l1" class="upgrade-dark-card__title-line">解锁更多专属权益</span>
+              <span data-lang="string_user_upgrade_hero_title_l2" class="upgrade-dark-card__title-line">选择下方套餐立即升级</span>
+            </p>
+            <p data-lang="string_user_upgrade_hero_sub" class="overview-sub upgrade-dark-card__sub">支持金币开通，金币不足时可直接充值并完成支付</p>
+          </div>
+          <div class="upgrade-dark-card__art" aria-hidden="true">
+            <img src="/theme/default/images/upgrade/upgrade-hero.png" width="140" height="120" alt="" decoding="async" />
+          </div>
+        </div>
+        <div class="overview-metrics upgrade-dark-card__metrics">
+          <div class="metric-item">
+            <div class="metric-label">
+              <span class="metric-icon metric-icon-img"><img src="/theme/default/images/upgrade/metric-time.png" width="20" height="20" alt="" decoding="async" /></span>
+              <span data-lang="user_qixian">到期时间</span>
+            </div>
+            <div class="metric-value metric-value-expire js-upgrade-metric-expire">--</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-label">
+              <span class="metric-icon metric-icon-img"><img src="/theme/default/images/upgrade/metric-crown.png" width="20" height="20" alt="" decoding="async" /></span>
+              <span data-lang="string_user_hydj">会员等级</span>
+            </div>
+            <div class="metric-value js-upgrade-metric-level">--</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="co-right co-hi co-bottom co-upgrade-plans">
+    <form action="" method="post" name="form3" id="form3">
+      <div id="mac-user-seckill" class="mac-user-seckill" data-mount="buy-upgrade" hidden></div>
+      <div class="sjhy-ts upgrade-hint-line">
+        <p data-lang="string_user_upgrade_hint" class="upgrade-hint-line__text">选择您需要的会员组及时长，直接购买开通会员权益</p>
+      </div>
+      <div class="upgrade-groups js-upgrade-groups">
+        {% for group in groups|default([]) %}
+        {% set gid = group.group_id|default(group.id) %}
+        {% set gname = group.group_name|default(group.name) %}
+        {% set pday = group.points_day|default(0) %}
+        {% set pweek = group.points_week|default(0) %}
+        {% set pmonth = group.points_month|default(0) %}
+        {% set pyear = group.points_year|default(0) %}
+        <div class="group-block" data-group-id="{{ gid }}">
+          <div class="group-head group-head--vip-chip">
+            <div class="group-vip-chip">
+              <span class="group-vip-chip__text">{{ gname }}</span>
+            </div>
+          </div>
+          <ul class="shengji group-plans group-plans--grid">
+            <li data-index="0" class="shengji-item">
+              <a class="grade" href="javascript:;" data-id="{{ gid }}" data-name="{{ gname }}" data-points="{{ pday }}" data-long="day">
+                <div class="plan-card-head">
+                  <span data-lang="string_user_bt" class="plan-tag">包天</span>
+                  <p data-lang="string_user_24xs" class="time">24小时</p>
+                </div>
+                <div class="plan-card-body">
+                  {% if pday == 0 %}
+                  <p class="point point--stack is-free"><span data-lang="ui_61de5a3256" class="point-money">免费开通</span></p>
+                  {% else %}
+                  <p class="point point--stack"><span class="point-money">{{ pday }}<span data-lang="string_jf" class="point-money__unit">金币</span></span></p>
+                  {% endif %}
+                </div>
+                <div class="plan-card-foot">
+                  <span class="point-pill{% if pday == 0 %} is-free{% endif %}">{{ pday }}<span data-lang="string_jf">金币</span></span>
+                </div>
+              </a>
+            </li>
+            <li data-index="1" class="shengji-item">
+              <a class="grade" href="javascript:;" data-id="{{ gid }}" data-name="{{ gname }}" data-points="{{ pweek }}" data-long="week">
+                <div class="plan-card-head">
+                  <span data-lang="string_user_bz" class="plan-tag">包周</span>
+                  <p data-lang="string_user_7t" class="time">7天</p>
+                </div>
+                <div class="plan-card-body">
+                  {% if pweek == 0 %}
+                  <p class="point point--stack is-free"><span data-lang="ui_61de5a3256" class="point-money">免费开通</span></p>
+                  {% else %}
+                  <p class="point point--stack"><span class="point-money">{{ pweek }}<span data-lang="string_jf" class="point-money__unit">金币</span></span></p>
+                  {% endif %}
+                </div>
+                <div class="plan-card-foot">
+                  <span class="point-pill{% if pweek == 0 %} is-free{% endif %}">{{ pweek }}<span data-lang="string_jf">金币</span></span>
+                </div>
+              </a>
+            </li>
+            <li data-index="2" class="shengji-item{% if loop.first %} select-vip{% endif %}">
+              <img class="plan-ribbon plan-ribbon--hot" src="/theme/default/images/upgrade/ribbon-hot.png" width="52" height="52" alt="" decoding="async" />
+              <a class="grade" href="javascript:;" data-id="{{ gid }}" data-name="{{ gname }}" data-points="{{ pmonth }}" data-long="month">
+                <div class="plan-card-head">
+                  <span data-lang="string_user_by" class="plan-tag">包月</span>
+                  <p data-lang="string_user_30t" class="time">30天</p>
+                </div>
+                <div class="plan-card-body">
+                  {% if pmonth == 0 %}
+                  <p class="point point--stack is-free"><span data-lang="ui_61de5a3256" class="point-money">免费开通</span></p>
+                  {% else %}
+                  <p class="point point--stack"><span class="point-money">{{ pmonth }}<span data-lang="string_jf" class="point-money__unit">金币</span></span></p>
+                  {% endif %}
+                </div>
+                <div class="plan-card-foot">
+                  <span class="point-pill{% if pmonth == 0 %} is-free{% endif %}">{{ pmonth }}<span data-lang="string_jf">金币</span></span>
+                </div>
+              </a>
+            </li>
+            <li data-index="3" class="shengji-item">
+              <img class="plan-ribbon plan-ribbon--value" src="/theme/default/images/upgrade/ribbon-value.png" width="52" height="52" alt="" decoding="async" />
+              <a class="grade" href="javascript:;" data-id="{{ gid }}" data-name="{{ gname }}" data-points="{{ pyear }}" data-long="year">
+                <div class="plan-card-head">
+                  <span data-lang="string_user_bn" class="plan-tag">包年</span>
+                  <p data-lang="string_user_365t" class="time">365天</p>
+                </div>
+                <div class="plan-card-body">
+                  {% if pyear == 0 %}
+                  <p class="point point--stack is-free"><span data-lang="ui_61de5a3256" class="point-money">免费开通</span></p>
+                  {% else %}
+                  <p class="point point--stack"><span class="point-money">{{ pyear }}<span data-lang="string_jf" class="point-money__unit">金币</span></span></p>
+                  {% endif %}
+                </div>
+                <div class="plan-card-foot">
+                  <span class="point-pill{% if pyear == 0 %} is-free{% endif %}">{{ pyear }}<span data-lang="string_jf">金币</span></span>
+                </div>
+              </a>
+            </li>
+          </ul>
+        </div>
+        {% else %}
+        <p data-lang="string_upgrade_no_plans" class="upgrade-groups-loading js-upgrade-groups-loading text_muted">暂无可购买的会员套餐</p>
+        {% endfor %}
+      </div>
+    </form>
+    <div id="mac-user-coupon-panel-vip" class="mac-user-coupon-panel" data-scene="vip" data-mount="buy-upgrade" hidden></div>
+  </div>
+  <div class="submit-vip" role="button" tabindex="0"><span data-lang="string_submit">确认</span></div>
+</div>

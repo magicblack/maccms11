@@ -1,0 +1,31 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block body_attrs %} class="page-user-payment-weixin"{% endblock %}
+
+{% block user_title %}{{ theme_lang('title_user_payment_weixin', '微信支付') }}{% endblock %}
+
+{% block user_nav_title %}<span data-lang="ui_bffe28c8b7">微信支付</span>{% endblock %}
+
+{% block user_content %}
+{# ：v10 `user/payment_weixin`。`payment.code_url` 是微信统一下单返回的二维码内容，页内渲染成二维码。 #}
+<div class="co-right co-right-bg" data-mac-payment-weixin data-code-url="{{ payment.code_url }}">
+  <h2 data-lang="string_mac_dkwx">打开微信，扫码支付</h2>
+  <p><span data-lang="string_pay_ddbh">订单编号</span>：{{ payment.out_trade_no }}</p>
+  <p><span data-lang="string_pay_ddje">订单金额</span>：{{ payment.total_fee }}<span data-lang="user_yuan">元</span></p>
+  <div id="weixin_qrcode"></div>
+  <p><a href="/user/orders" data-lang="user_recharge_record">充值记录</a></p>
+</div>
+{% endblock %}
+
+{% block user_scripts %}
+<script src="/theme/default/js/stem-jquery.qrcode.js"></script>
+<script>
+(function () {
+  'use strict';
+  var host = document.querySelector('[data-mac-payment-weixin]');
+  if (host && window.jQuery && jQuery.fn.qrcode) {
+    jQuery('#weixin_qrcode').qrcode({ width: 200, height: 200, text: host.getAttribute('data-code-url') });
+  }
+})();
+</script>
+{% endblock %}

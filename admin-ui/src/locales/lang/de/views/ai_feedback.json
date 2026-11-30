@@ -1,0 +1,17 @@
+{
+  "title": "Feedback zur KI-Filmsuche",
+  "kind": "Art",
+  "rating": "Bewertung",
+  "feedback": "Bewertung",
+  "bugReport": "Fehlermeldung",
+  "up": "Hilfreich",
+  "down": "Nicht hilfreich",
+  "reason": "Grund",
+  "answer": "Antwort",
+  "detail": "Einzelheiten",
+  "user": "Mitglied",
+  "guest": "Gast",
+  "responseId": "Antwort-ID",
+  "updatedAt": "Aktualisiert",
+  "totalCount": "Insgesamt {n}"
+}

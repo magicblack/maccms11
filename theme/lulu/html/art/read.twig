@@ -1,0 +1,78 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set nav_active = 'novels' %}
+{% set tab_active = 'novels' %}
+{% set show_topnav = false %}
+{% set hide_tabbar = true %}
+
+{% set _a = art|default({}) %}
+{% set _p = read_page|default({}) %}
+{% set _ptitle = _p.title|default('') != '' ? _p.title : T.t('read_chapter_n', lang)|replace({'{n}': _p.page|default(1)}) %}
+{% set _page = _p.page|default(1) %}
+{% set _pcnt = _p.page_count|default(1) %}
+{% set _pages = _a.pages|default([]) %}
+
+{% set seo_seos = 'artd' %}
+{% set _seos = theme('seos')|default({}) %}
+{% set _adn = _seos.artd_name|default('') %}
+{% block title %}{{ (seo_ai.title|default('')) ?: (_ptitle ~ ' - ' ~ _a.name|default('') ~ (_adn != '' ? '_' ~ _adn : '') ~ ' - ' ~ _doc_site) }}{% endblock %}
+
+{% block meta %}
+{% set _rk = _a.tags|default([]) %}
+{% set _rk = _rk is iterable ? _rk|join(',') : _rk %}
+{% if _rk != '' %}<meta name="keywords" content="{{ _rk }}">
+{% endif %}
+<meta name="description" content="{{ (_a.name|default('') ~ ' ' ~ _ptitle)|meta_text(150) }}">
+{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-novels.css') }}?v=1794764500">
+{% endblock %}
+
+{% block fragment %}
+<div class="novel-reader-page" data-lulu-reader-theme="paper" data-k-novel-css="{{ asset('css/lulu-novels.css') }}?v=1794764500">
+    <header class="lulu-novel-compact lulu-novel-compact--reader" data-mode="reader" role="banner">
+        <div class="lulu-novel-compact__inner">
+            <div class="lulu-novel-compact__bar">
+                <a class="lulu-novel-compact__btn is-back" href="{{ url_art(_a.id) }}" data-lulu-reader-back hx-push-url="false" hx-replace-url="true" aria-label="{{ T.t('page_back', lang) }}" title="{{ T.t('page_back', lang) }}">
+                    {% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size:22} only %}
+                </a>
+                <div class="lulu-novel-compact__titles">
+                    <span class="lulu-novel-compact__book">{{ _a.name|default('') }}</span>
+                    <strong class="lulu-novel-compact__chapter">{{ _ptitle }}</strong>
+                </div>
+                <span class="lulu-novel-compact__progress" data-lulu-reader-progress>0%</span>
+            </div>
+        </div>
+    </header>
+
+    <article class="novel-reader-page__body">
+        <h1 class="novel-reader-page__title">{{ _ptitle }}</h1>
+        {% if _p.restricted|default(false) %}
+            {% include 'lulu/html/widget/unlock_gate.twig' with {mid: 'art', id: _a.id, sid: _p.page, nid: 0, points: _a.purchase.points|default(0)} %}
+        {% else %}
+            <div class="novel-reader-page__content">{{ _p.content|default('')|content_img_url|raw }}</div>
+            {% if _p.note|default('') != '' %}<p class="novel-reader-page__note">{{ _p.note }}</p>{% endif %}
+        {% endif %}
+    </article>
+
+    <nav class="lulu-novel-reader__bar" aria-label="阅读操作">
+        {% if _p.prev|default(null) %}<a class="lulu-novel-reader__bar-item" href="/art/{{ _a.id }}/{{ _p.prev }}">{{ T.t('read_prev', lang) }}</a>{% else %}<span class="lulu-novel-reader__bar-item is-disabled" aria-disabled="true">{{ T.t('read_prev', lang) }}</span>{% endif %}
+        {% include 'lulu/html/art/_reader_tools.twig' %}
+        {% if _p.next|default(null) %}<a class="lulu-novel-reader__bar-item" href="/art/{{ _a.id }}/{{ _p.next }}">{{ T.t('read_next', lang) }}</a>{% else %}<span class="lulu-novel-reader__bar-item is-disabled" aria-disabled="true">{{ T.t('read_next', lang) }}</span>{% endif %}
+    </nav>
+{% include 'lulu/html/art/_reader_toc_drawer.twig' with {
+  toc_kind: 'art',
+  toc_work: _a.name|default(''),
+  toc_unit: '章',
+  toc_pages: _pages,
+  toc_current: _page,
+  toc_art_id: _a.id,
+  toc_fallback_total: _pcnt
+} %}
+{% include 'lulu/html/art/_reader_prefs.twig' %}
+</div>
+{% include 'lulu/html/art/_reader_toc_replace.twig' %}
+{% include 'lulu/html/art/_novel_softnav.twig' %}
+{% endblock %}

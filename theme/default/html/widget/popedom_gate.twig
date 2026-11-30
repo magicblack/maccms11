@@ -1,0 +1,82 @@
+{% set _kind = kind|default('view') %}
+{% set _points = (points|default(0)) + 0 %}
+{% set _whole = whole|default(false) %}
+{% set _buy = _points > 0 %}
+{% set _unlock_mid = unlock_mid|default(mid|default('')) %}
+{% set _unlock_id = unlock_id|default(id|default(0)) %}
+{# ：当前集/页/话（影片 sid/nid、文章页码作 sid、漫画 sid/nid），按集/页/话计价时购买要带上；整部计价时服务端忽略。 #}
+{% set _unlock_sid = unlock_sid|default(0) %}
+{% set _unlock_nid = unlock_nid|default(0) %}
+{% if _unlock_mid is empty %}
+  {% if _kind == 'play' or _kind == 'down' %}
+    {% set _unlock_mid = 'vod' %}
+  {% else %}
+    {% set _unlock_mid = unlock_mid|default('art') %}
+  {% endif %}
+{% endif %}
+{% if _unlock_id == 0 %}
+  {% if vod is defined and vod.id is defined %}{% set _unlock_id = vod.id %}
+  {% elseif art is defined and art.id is defined %}{% set _unlock_id = art.id %}
+  {% elseif manga is defined and manga.id is defined %}{% set _unlock_id = manga.id %}
+  {% endif %}
+{% endif %}
+{% if _unlock_mid == 'art' and manga is defined and manga.id is defined and art is not defined %}
+  {% set _unlock_mid = 'manga' %}
+{% endif %}
+
+<link rel="stylesheet" href="{{ asset('css/widget-popedom_upgrade_gate.css') }}">
+
+<div class="popedom-upgrade-gate" data-need-points="{{ _points }}" data-buy-enabled="{{ _buy ? 1 : 0 }}"
+  data-unlock-mid="{{ _unlock_mid }}"
+  data-unlock-dimension="{{ _kind }}"
+  data-unlock-id="{{ _unlock_id }}"
+  data-unlock-sid="{{ _unlock_sid }}"
+  data-unlock-nid="{{ _unlock_nid }}">
+  <div class="popedom-upgrade-gate-inner player_popeom">
+    <div class="popedom-upgrade-gate__icon" aria-hidden="true">
+      <img class="popedom-upgrade-gate__icon-img popedom-upgrade-gate__icon-img--light" src="/theme/default/images/home/popedom-upgrade@2x.png" alt="" width="88" height="88" decoding="async" />
+      <img class="popedom-upgrade-gate__icon-img popedom-upgrade-gate__icon-img--dark" src="/theme/default/images/home/popedom-upgrade@2x-balck.png" alt="" width="88" height="88" decoding="async" />
+    </div>
+
+    {% if _kind == 'down' %}
+      {% if _whole %}
+    <p data-lang="ui_15f8d0f44d" class="popedom-upgrade-title">整部下载需付费</p>
+    <p data-lang="ui_55b2614f26" class="popedom-upgrade-subtitle">支付一次，解锁本片全部下载地址</p>
+      {% else %}
+    <p data-lang="ui_d672098313" class="popedom-upgrade-title">本集下载需付费</p>
+    <p data-lang="ui_21776b84b8" class="popedom-upgrade-subtitle">购买后即可获取本集下载地址</p>
+      {% endif %}
+    {% else %}
+    <p data-lang="ui_2a94f39fce" class="popedom-upgrade-title">这部分内容需要会员才能观看哦～</p>
+    <p data-lang="ui_03c15ccbd2" class="popedom-upgrade-subtitle">开通会员即可畅享全部精彩内容，感谢您的支持</p>
+    {% endif %}
+
+    <div class="popedom-upgrade-hints">
+      {% if _buy %}
+      <p class="popedom-upgrade-hint-line"><span data-lang="ui_690d4677b9">可选选择金币单次购买（</span>{{ _points }}<span data-lang="ui_903f2a1a00">金币）</span></p>
+        {% if _kind == 'down' %}
+          {% if _whole %}
+      <p data-lang="ui_3e8c62e747" class="popedom-upgrade-hint-line">或升级会员畅享整站下载权益</p>
+          {% else %}
+      <p data-lang="ui_3defc5e84f" class="popedom-upgrade-hint-line">或升级会员畅享下载权益</p>
+          {% endif %}
+        {% else %}
+      <p data-lang="ui_32c10178c3" class="popedom-upgrade-hint-line">或升级会员畅看全站内容</p>
+        {% endif %}
+      {% else %}
+        {% if _kind == 'down' %}
+      <p data-lang="ui_5c968fd314" class="popedom-upgrade-hint-line">本内容需会员下载，请升级会员后即可下载</p>
+        {% else %}
+      <p data-lang="ui_2f5fde1f7c" class="popedom-upgrade-hint-line">本内容需会员观看，请升级会员后即可观看</p>
+        {% endif %}
+      {% endif %}
+    </div>
+
+    <div class="popedom-upgrade-actions">
+      {% if _buy %}
+      <a class="qrgm js-popedom-buy-btn" href="/user/index" data-lang="play_qrgm" data-points="{{ _points }}">确认购买</a>
+      {% endif %}
+      <a class="mscz js-popedom-upgrade-btn" href="/user/upgrade" data-lang="user_upgrade">升级会员</a>
+    </div>
+  </div>
+</div>

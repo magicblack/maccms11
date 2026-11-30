@@ -1,0 +1,157 @@
+/* user_bind_panel — 与 member.css 表单栈一致，手机/邮箱行内联发码按钮 */
+
+.page-member--bind .bind-page-desc {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--c-text-muted);
+}
+
+.page-member--bind .bind-tip {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+  background: var(--c-surface-2);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--c-text-muted);
+}
+
+.page-member--bind .member-form--bind {
+  max-width: 440px;
+}
+
+.page-member--bind .member-form__field--bind-to {
+  margin-bottom: 14px;
+}
+
+/* 手机/邮箱 + 获取验证码 */
+.page-member--bind .bind-inline {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+}
+
+.page-member--bind .bind-inline > input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.page-member--bind .bind-send {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--c-accent);
+  border-radius: 8px;
+  background: var(--c-surface, #fff);
+  color: var(--c-accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background var(--dur, 0.15s) var(--ease, ease), border-color var(--dur, 0.15s) var(--ease), color var(--dur, 0.15s) var(--ease);
+}
+
+.page-member--bind .bind-send:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--c-accent) 10%, var(--c-surface));
+  border-color: var(--c-accent-hover, var(--c-accent));
+  color: var(--c-accent-hover, var(--c-accent));
+}
+
+.page-member--bind .bind-send:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.page-member--bind .member-form__actions .member-form__submit {
+  min-width: 140px;
+}
+
+/* 已绑定只读态 */
+.page-member--bind .bind-readonly-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+  background: var(--c-surface-2);
+}
+
+.page-member--bind .bind-readonly-row__label {
+  flex: 0 0 72px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-text);
+}
+
+.page-member--bind .bind-readonly-row__value {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.page-member--bind .member-form__static {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+  background: var(--c-surface, #fff);
+  color: var(--c-text);
+  font-size: 14px;
+  line-height: 44px;
+}
+
+.page-member--bind .bind-readonly-actions {
+  margin-top: 0;
+}
+
+.page-member--bind .bind-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 140px;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+  background: var(--c-surface-2);
+  color: var(--c-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.page-member--bind .bind-back-btn:hover {
+  border-color: var(--c-accent-border-strong, var(--c-accent));
+  color: var(--c-accent);
+}
+
+@media (max-width: 560px) {
+  .page-member--bind .bind-inline {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .page-member--bind .bind-send {
+    width: 100%;
+  }
+
+  .page-member--bind .bind-readonly-row__label {
+    flex: 1 1 100%;
+  }
+}

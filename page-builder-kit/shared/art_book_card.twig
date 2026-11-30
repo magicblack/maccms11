@@ -1,0 +1,20 @@
+{% import "page-builder-components/_shared/macros.twig" as pb %}
+{% set _loading = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="48" height="48"%3E%3C/svg%3E' %}
+{% set _pic = a.art_pic|default('')|trim %}
+{% set _ab_cover = mac_type_cover(a.type_id|default(0)) %}
+<a class="pb-art-book" href="{{ mac_url_art_detail(a) }}" title="{{ a.art_name }}"{% if _ab_cover %} data-cover-auto="fit" data-cover-orient="{{ _ab_cover.orient }}"{% endif %}>
+  {# 封面为空或加载失败（源站失效）时统一回退书形占位，避免空白格；无上下文页逐条 TypeCover 定槽 #}
+  <span class="pb-art-book__cover{% if not _pic %} is-empty{% endif %}"{% if _ab_cover %} style="aspect-ratio: {{ _ab_cover.w }} / {{ _ab_cover.h }}"{% endif %}>
+    {% if _pic %}
+    {{ pb.lazy_img(_pic, a.art_name, {class: 'pb-art-book__img', placeholder: _loading, broken_class: 'is-empty'}) }}
+    {% endif %}
+    <span class="pb-art-book__ph" aria-hidden="true">{% include "page-builder-components/_shared/book_cover_empty.twig" %}</span>
+    {% if a.art_remarks|default('') %}
+    <i class="pb-art-book__badge">{% include "page-builder-components/_shared/chapter_remarks.twig" with {remarks: a.art_remarks, rm_limit: 8} only %}</i>
+    {% endif %}
+    {% include "page-builder-components/_shared/paytag.twig" with {pts: a.art_points|default(0), vip: a.type_is_vip_exclusive|default(0)} only %}
+  </span>
+  <strong class="pb-art-book__title">{{ a.art_name }}</strong>
+  {% set _author = a.art_author|default('')|trim %}
+  <em class="pb-art-book__meta">{{ _author }}</em>
+</a>

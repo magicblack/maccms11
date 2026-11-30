@@ -1,0 +1,1067 @@
+[
+    {
+        "id": "1",
+        "title": "menu.1.title",
+        "icon": "xe625",
+        "items": [
+            {
+                "id": "11",
+                "title": "menu.1.11",
+                "controller": "index",
+                "action": "welcome",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "12",
+                "title": "menu.1.12",
+                "controller": "index",
+                "action": "quickmenu",
+                "param": "",
+                "icon": ""
+            }
+        ]
+    },
+    {
+        "id": "2",
+        "title": "menu.2.title",
+        "icon": "xe62e",
+        "items": [
+            {
+                "id": "21",
+                "title": "menu.2.21",
+                "controller": "system",
+                "action": "config",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "211",
+                "title": "menu.2.211",
+                "controller": "system",
+                "action": "configuser",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "2111",
+                "title": "menu.2.2111",
+                "controller": "system",
+                "action": "configuseraccess",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "2112",
+                "title": "menu.2.2112",
+                "controller": "system",
+                "action": "configanalytics",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "213",
+                "title": "menu.2.213",
+                "controller": "system",
+                "action": "configupload",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "215",
+                "title": "menu.2.215",
+                "controller": "system",
+                "action": "configaisearch",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "216",
+                "title": "menu.2.216",
+                "controller": "meilisearch",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "2161",
+                "title": "menu.2.2161",
+                "controller": "system",
+                "action": "searchconfig",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "217",
+                "title": "menu.2.217",
+                "controller": "system",
+                "action": "configassistant",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "218",
+                "title": "menu.2.218",
+                "controller": "system",
+                "action": "configthemeai",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "219",
+                "title": "menu.2.219",
+                "controller": "system",
+                "action": "configaicontent",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "24",
+                "title": "menu.2.24",
+                "controller": "system",
+                "action": "configcollect",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "27",
+                "title": "menu.2.27",
+                "controller": "system",
+                "action": "configconnect",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "291",
+                "title": "menu.2.291",
+                "controller": "system",
+                "action": "configemail",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "292",
+                "title": "menu.2.292",
+                "controller": "system",
+                "action": "configsms",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "293",
+                "title": "menu.2.293",
+                "controller": "system",
+                "action": "configpush",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "2910",
+                "title": "menu.2.2910",
+                "controller": "timming",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "2920",
+                "title": "menu.2.2920",
+                "controller": "domain",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "295",
+                "title": "menu.2.295",
+                "controller": "api_doc",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            }
+        ]
+    },
+    {
+        "id": "3",
+        "title": "menu.3.title",
+        "icon": "xe64b",
+        "items": [
+            {
+                "id": "31",
+                "title": "menu.3.31",
+                "controller": "type",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "32",
+                "title": "menu.3.32",
+                "controller": "topic",
+                "action": "data",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "33",
+                "title": "menu.3.33",
+                "controller": "link",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "34",
+                "title": "menu.3.34",
+                "controller": "gbook",
+                "action": "data",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "35",
+                "title": "menu.3.35",
+                "controller": "comment",
+                "action": "data",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "36",
+                "title": "menu.3.36",
+                "controller": "chatroom",
+                "action": "data",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "37",
+                "title": "menu.3.37",
+                "controller": "danmaku",
+                "action": "data",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "39",
+                "title": "menu.3.39",
+                "controller": "task",
+                "action": "data",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "3904",
+                "title": "menu.3.3904",
+                "controller": "task",
+                "action": "log",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "3910",
+                "title": "menu.3.3910",
+                "controller": "sign_milestone",
+                "action": "data",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "38",
+                "title": "menu.3.38",
+                "controller": "annex",
+                "action": "data",
+                "param": "",
+                "icon": ""
+            }
+        ]
+    },
+    {
+        "id": "5",
+        "title": "menu.5.title",
+        "icon": "xe616",
+        "items": [
+            {
+                "id": "51",
+                "title": "menu.5.51",
+                "controller": "art",
+                "action": "data",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "52",
+                "title": "menu.5.52",
+                "controller": "art",
+                "action": "info",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "53",
+                "title": "menu.5.53",
+                "controller": "art",
+                "action": "data",
+                "param": "lock=1",
+                "icon": ""
+            },
+            {
+                "id": "54",
+                "title": "menu.5.54",
+                "controller": "art",
+                "action": "data",
+                "param": "status=0",
+                "icon": ""
+            },
+            {
+                "id": "59",
+                "title": "menu.5.59",
+                "controller": "art",
+                "action": "batch",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "591",
+                "title": "menu.5.591",
+                "controller": "art",
+                "action": "data",
+                "param": "repeat=1",
+                "icon": ""
+            }
+        ]
+    },
+    {
+        "id": "13",
+        "title": "menu.13.title",
+        "icon": "xe616",
+        "items": [
+            {
+                "id": "131",
+                "title": "menu.13.131",
+                "controller": "manga",
+                "action": "data",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "132",
+                "title": "menu.13.132",
+                "controller": "manga",
+                "action": "info",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "133",
+                "title": "menu.13.133",
+                "controller": "manga",
+                "action": "data",
+                "param": "lock=1",
+                "icon": ""
+            },
+            {
+                "id": "134",
+                "title": "menu.13.134",
+                "controller": "manga",
+                "action": "data",
+                "param": "status=0",
+                "icon": ""
+            },
+            {
+                "id": "139",
+                "title": "menu.13.139",
+                "controller": "manga",
+                "action": "batch",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "1391",
+                "title": "menu.13.1391",
+                "controller": "manga",
+                "action": "data",
+                "param": "repeat=1",
+                "icon": ""
+            },
+            {
+                "id": "1392",
+                "title": "menu.13.1392",
+                "controller": "manga",
+                "action": "data",
+                "param": "url=1",
+                "icon": ""
+            },
+            {
+                "id": "1393",
+                "title": "menu.13.1393",
+                "controller": "manga",
+                "action": "data",
+                "param": "points=1",
+                "icon": ""
+            }
+        ]
+    },
+    {
+        "id": "4",
+        "title": "menu.4.title",
+        "icon": "xe639",
+        "items": [
+            {
+                "id": "41",
+                "title": "menu.4.41",
+                "controller": "vodserver",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "42",
+                "title": "menu.4.42",
+                "controller": "vodplayer",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "43",
+                "title": "menu.4.43",
+                "controller": "voddowner",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "44",
+                "title": "menu.4.44",
+                "controller": "vod",
+                "action": "data",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "45",
+                "title": "menu.4.45",
+                "controller": "vod",
+                "action": "info",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "46",
+                "title": "menu.4.46",
+                "controller": "vod",
+                "action": "data",
+                "param": "url=1",
+                "icon": ""
+            },
+            {
+                "id": "47",
+                "title": "menu.4.47",
+                "controller": "vod",
+                "action": "data",
+                "param": "lock=1",
+                "icon": ""
+            },
+            {
+                "id": "48",
+                "title": "menu.4.48",
+                "controller": "vod",
+                "action": "data",
+                "param": "status=0",
+                "icon": ""
+            },
+            {
+                "id": "483",
+                "title": "menu.4.483",
+                "controller": "vod",
+                "action": "data",
+                "param": "status=2",
+                "icon": ""
+            },
+            {
+                "id": "485",
+                "title": "menu.4.485",
+                "controller": "vod",
+                "action": "data",
+                "param": "status=3",
+                "icon": ""
+            },
+            {
+                "id": "486",
+                "title": "menu.4.486",
+                "controller": "vod",
+                "action": "data",
+                "param": "status=4",
+                "icon": ""
+            },
+            {
+                "id": "484",
+                "title": "menu.4.484",
+                "controller": "vod_audit_rule",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "481",
+                "title": "menu.4.481",
+                "controller": "vod",
+                "action": "data",
+                "param": "points=1",
+                "icon": ""
+            },
+            {
+                "id": "482",
+                "title": "menu.4.482",
+                "controller": "vod",
+                "action": "data",
+                "param": "plot=1",
+                "icon": ""
+            },
+            {
+                "id": "49",
+                "title": "menu.4.49",
+                "controller": "vod",
+                "action": "batch",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "491",
+                "title": "menu.4.491",
+                "controller": "vod",
+                "action": "data",
+                "param": "repeat=1",
+                "icon": ""
+            },
+            {
+                "id": "495",
+                "title": "menu.4.495",
+                "controller": "actor",
+                "action": "data",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "496",
+                "title": "menu.4.496",
+                "controller": "role",
+                "action": "data",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "497",
+                "title": "menu.4.497",
+                "controller": "vodplayfail",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "498",
+                "title": "menu.4.498",
+                "controller": "aifeedback",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            }
+        ]
+    },
+    {
+        "id": "12",
+        "title": "menu.12.title",
+        "icon": "xe616",
+        "items": [
+            {
+                "id": "121",
+                "title": "menu.12.121",
+                "controller": "website",
+                "action": "data",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "122",
+                "title": "menu.12.122",
+                "controller": "website",
+                "action": "info",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "123",
+                "title": "menu.12.123",
+                "controller": "website",
+                "action": "data",
+                "param": "lock=1",
+                "icon": ""
+            },
+            {
+                "id": "124",
+                "title": "menu.12.124",
+                "controller": "website",
+                "action": "data",
+                "param": "status=0",
+                "icon": ""
+            },
+            {
+                "id": "129",
+                "title": "menu.12.129",
+                "controller": "website",
+                "action": "batch",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "1291",
+                "title": "menu.12.1291",
+                "controller": "website",
+                "action": "data",
+                "param": "repeat=1",
+                "icon": ""
+            }
+        ]
+    },
+    {
+        "id": "6",
+        "title": "menu.6.title",
+        "icon": "xe62c",
+        "items": [
+            {
+                "id": "61",
+                "title": "menu.6.61",
+                "controller": "admin",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "62",
+                "title": "menu.6.62",
+                "controller": "group",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "63",
+                "title": "menu.6.63",
+                "controller": "user",
+                "action": "data",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "64",
+                "title": "menu.6.64",
+                "controller": "card",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "641",
+                "title": "menu.6.641",
+                "controller": "mall_goods",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "65",
+                "title": "menu.6.65",
+                "controller": "order",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "66",
+                "title": "menu.6.66",
+                "controller": "ulog",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "662",
+                "title": "menu.6.662",
+                "controller": "stat_pv",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "661",
+                "title": "menu.6.661",
+                "controller": "user_access_log",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "67",
+                "title": "menu.6.67",
+                "controller": "plog",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "671",
+                "title": "menu.6.671",
+                "controller": "analytics",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "69",
+                "title": "menu.6.69",
+                "controller": "notify",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "672",
+                "title": "menu.6.672",
+                "controller": "adminaudit",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "673",
+                "title": "menu.6.673",
+                "controller": "ai_annotation",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "675",
+                "title": "menu.6.675",
+                "controller": "ai_task",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "674",
+                "title": "menu.6.674",
+                "controller": "content_quality",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "68",
+                "title": "menu.6.68",
+                "controller": "cash",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "691",
+                "title": "menu.6.691",
+                "controller": "coupon",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "692",
+                "title": "menu.6.692",
+                "controller": "seckill",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            }
+        ]
+    },
+    {
+        "id": "7",
+        "title": "menu.7.title",
+        "icon": "xe72d",
+        "items": [
+            {
+                "id": "71",
+                "title": "menu.7.71",
+                "controller": "template",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "72",
+                "title": "menu.7.72",
+                "controller": "template",
+                "action": "ads",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "73",
+                "title": "menu.7.73",
+                "controller": "template",
+                "action": "wizard",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "74",
+                "title": "menu.7.74",
+                "controller": "tpl_config",
+                "action": "theme",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "75",
+                "title": "menu.7.75",
+                "controller": "theme_design",
+                "action": "design",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "76",
+                "title": "menu.7.76",
+                "controller": "template_market",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "77",
+                "title": "menu.7.77",
+                "controller": "theme_gen",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            }
+        ]
+    },
+    {
+        "id": "8",
+        "title": "menu.8.title",
+        "icon": "xe63e",
+        "items": [
+            {
+                "id": "81",
+                "title": "menu.8.81",
+                "controller": "make",
+                "action": "opt",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "82",
+                "title": "menu.8.82",
+                "controller": "make",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "821",
+                "title": "menu.8.821",
+                "controller": "make",
+                "action": "index?ac2=wap",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "83",
+                "title": "menu.8.83",
+                "controller": "make",
+                "action": "map",
+                "param": "",
+                "icon": ""
+            }
+        ]
+    },
+    {
+        "id": "9",
+        "title": "menu.9.title",
+        "icon": "xe727",
+        "items": [
+            {
+                "id": "93",
+                "title": "menu.9.93",
+                "controller": "collect",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "94",
+                "title": "menu.9.94",
+                "controller": "cj",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "95",
+                "title": "menu.9.95",
+                "controller": "resource_hub",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "9305",
+                "title": "menu.9.9305",
+                "controller": "resource_check",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            }
+        ]
+    },
+    {
+        "id": "10",
+        "title": "menu.10.title",
+        "icon": "xe621",
+        "items": [
+            {
+                "id": "101",
+                "title": "menu.10.101",
+                "controller": "database",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "102",
+                "title": "menu.10.102",
+                "controller": "database",
+                "action": "sql",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "103",
+                "title": "menu.10.103",
+                "controller": "database",
+                "action": "rep",
+                "param": "",
+                "icon": ""
+            }
+        ]
+    },
+    {
+        "id": "11",
+        "title": "menu.11.title",
+        "icon": "xe621",
+        "items": [
+            {
+                "id": "111",
+                "title": "menu.11.111",
+                "controller": "addon",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "112",
+                "title": "menu.11.112",
+                "controller": "urlsend",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "113",
+                "title": "menu.11.113",
+                "controller": "safety",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            }
+        ]
+    },
+    {
+        "id": "14",
+        "title": "menu.14.title",
+        "icon": "xe62b",
+        "items": [
+            {
+                "id": "141",
+                "title": "menu.14.141",
+                "controller": "live",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "142",
+                "title": "menu.14.142",
+                "controller": "live",
+                "action": "category",
+                "param": "",
+                "icon": ""
+            }
+        ]
+    },
+    {
+        "id": "15",
+        "title": "menu.15.title",
+        "icon": "xe621",
+        "items": [
+            {
+                "id": "151",
+                "title": "menu.15.151",
+                "controller": "monitor",
+                "action": "index",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "152",
+                "title": "menu.15.152",
+                "controller": "monitor",
+                "action": "realtime",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "153",
+                "title": "menu.15.153",
+                "controller": "monitor",
+                "action": "setting",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "154",
+                "title": "menu.15.154",
+                "controller": "monitor",
+                "action": "rule",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "155",
+                "title": "menu.15.155",
+                "controller": "monitor",
+                "action": "event",
+                "param": "",
+                "icon": ""
+            },
+            {
+                "id": "156",
+                "title": "menu.15.156",
+                "controller": "monitor",
+                "action": "access",
+                "param": "",
+                "icon": ""
+            }
+        ]
+    }
+]

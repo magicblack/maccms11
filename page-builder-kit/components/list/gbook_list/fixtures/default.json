@@ -1,0 +1,8 @@
+{
+    "props": {
+        "title": "",
+        "paging": true,
+        "pageurl": "gbook\/index"
+    },
+    "context": []
+}

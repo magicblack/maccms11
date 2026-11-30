@@ -1,0 +1,46 @@
+{
+  "title": "Cache prewarm",
+  "types": "Page types",
+  "types_": {
+    "home": "Home",
+    "type": "Category",
+    "vod": "Video detail",
+    "art": "Article detail",
+    "manga": "Manga detail",
+    "actor": "Actor detail",
+    "role": "Role detail",
+    "topic": "Topic detail",
+    "website": "Website detail",
+    "live": "Live detail"
+  },
+  "forceRefresh": "Force refresh",
+  "forceRefreshTip": "Whether this run overwrites existing cache; unset uses the configured default (currently {def}).",
+  "start": "Warm now",
+  "started": "Prewarm started",
+  "startFailed": "Failed to start prewarm",
+  "staticDisabled": "Static generation is off — turn on “Enable static generation” on this page first.",
+  "status": "Status",
+  "statuses": {
+    "queued": "Queued",
+    "running": "Warming",
+    "done": "Done",
+    "failed": "Failed"
+  },
+  "planned": "Planned",
+  "success": "Success",
+  "failed": "Failed",
+  "createdAt": "Requested at",
+  "startedAt": "Started",
+  "finishedAt": "Finished",
+  "siteScope": "Sites",
+  "siteScopePlaceholder": "Leave empty for all sites",
+  "siteScopeTip": "Warms each site separately: the default site plus every site with a bound domain. Empty means all.",
+  "siteScopeAll": "All sites",
+  "siteScopeDefault": "Default site",
+  "wapSkipReason": "Mobile skip reason",
+  "wapSkip_": {
+    "no_mobile_presentation": "The site has no mobile presentation (no WAP domain and no mobile template)"
+  },
+  "typesRun": "Page types for this run",
+  "typesRunTip": "Applies to this warm-up only; change the persistent default with “Warm-up page types” above."
+}

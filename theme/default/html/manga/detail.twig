@@ -1,0 +1,219 @@
+{% extends 'default/html/layout/base.twig' %}
+
+{% block title %}{{ (seo_ai.title|default('')) ?: (manga.name ~ ' - ' ~ site.name) }}{% endblock %}
+
+{% block meta %}
+<meta name="description" content="{{ (seo_ai.description|default('')) ?: (manga.blurb|striptags|slice(0, 150)) }}">
+{% if seo_ai.keywords|default('') %}<meta name="keywords" content="{{ seo_ai.keywords }}">{% endif %}
+<meta name="keywords" content="{{ manga.tags|default([])|join(',') }}">
+{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/content-detail-app.css') }}">
+<link rel="stylesheet" href="{{ asset('css/manga-detail.css') }}">
+{% endblock %}
+
+{% block body_attrs %} class="manga-detail-csr-body" data-detail-id="{{ manga.id }}"{% endblock %}
+
+{% block content %}
+
+{% import 'default/html/widget/poster_type_slot.twig' as poster_slot %}
+{% set _tid = manga.type_id|default(0) %}
+{% set _poster = poster_slot.poster_class(_tid)|trim %}
+{% set _poster_style = poster_slot.poster_style(_tid)|trim %}
+{% set _lazy = (theme('lazy')|default('/theme/default/images/load.gif'))|img_url|install_path %}
+
+{% set _sources = manga.chapter_sources|default([]) %}
+{% set _ep_total = 0 %}
+{% for src in _sources %}{% set _ep_total = _ep_total + (src.chapters|default([])|length) %}{% endfor %}
+{% set _first_src = _sources|first %}
+{% set _first_ch = _first_src ? (_first_src.chapters|default([])|first) : null %}
+
+<div id="manga_detail_page" class="content-detail-app {{ _poster }}"{% if _poster_style %} style="{{ _poster_style }}"{% endif %}>
+  {% include 'default/html/widget/ads.twig' with {slot: 'banner1'} %}
+  <div class="container">
+    {% include 'default/html/widget/ads.twig' with {slot: 'icon1'} %}
+    {% include 'default/html/widget/ads.twig' with {slot: 'all'} %}
+
+    <div class="pannel article_box content-detail-panel">
+      <div class="content-detail-app-main">
+        <div class="content-detail-hero-wrap">
+          <div class="content-detail-hero">
+            <a class="content-detail-hero-link js-manga-hero-link" href="{{ _first_ch ? url_manga_chapter(manga.id, {sid: _first_src.sid, nid: _first_ch.nid}) : 'javascript:;' }}" title="{{ manga.name }}">
+              
+              <img class="content-detail-hero-img lazyload js-manga-hero-img"{% if not manga.pic %} style="display:none"{% endif %} src="{{ _lazy }}" data-original="{{ manga.pic ? manga.pic|img_url : '' }}" alt="{{ manga.name }}">
+              <div class="content-detail-hero-placeholder js-manga-hero-placeholder"{% if manga.pic %} style="display:none"{% endif %}>漫</div>
+              <span class="mac_badge_top_right js-manga-hero-badge"></span>
+              <span class="cd-badge cd-badge-count js-manga-chapter-badge">{% if _ep_total > 0 %}{{ _ep_total }}<span data-lang="ui_65abb08852">话</span>{% endif %}</span>
+              <span class="mac_badge_bottom_right js-manga-serial-badge"></span>
+            </a>
+          </div>
+        </div>
+
+        <div class="content-detail-main-stack">
+          <div class="content-detail-body">
+            <h1 class="content-detail-title js-manga-title">{{ manga.name }}{% if manga.sub %} <small>{{ manga.sub }}</small>{% endif %}</h1>
+            
+            {% set _sep = {',': ' ', '，': ' ', '、': ' '} %}
+            {% set _raw = [] %}
+            {% for c in manga.classes|default([]) %}{% set _raw = _raw|merge([c.name|default(c)]) %}{% endfor %}
+            {% for t in manga.tags|default([]) %}{% set _raw = _raw|merge([t.name|default(t)]) %}{% endfor %}
+            {% set _seen = [] %}
+            <div class="manga-tags content-detail-tags js-manga-tags">
+              {% for _f in _raw %}
+                {% for _t in _f|replace(_sep)|split(' ') %}
+                  {% set _tt = _t|trim %}
+                  {% if _tt and _tt not in _seen %}
+                    {% set _seen = _seen|merge([_tt]) %}
+                    <span class="cd-tag">{{ _tt }}</span>
+                  {% endif %}
+                {% endfor %}
+              {% endfor %}
+            </div>
+            <div id="js-manga-rating" class="manga-detail-rating-mount content-detail-rating-wrap"></div>
+            <div class="content-detail-meta-grid">
+              <div class="cdm-cell"><span class="cdm-label" data-lang="string_show_leixing">类型</span><span class="cdm-val js-manga-type-name">{{ type.name|default('') }}</span></div>
+              <div class="cdm-cell"><span class="cdm-label" data-lang="string_art_author">作者</span><span class="cdm-val js-manga-author">{% if manga.author|default('')|trim %}{{ manga.author }}{% else %}—{% endif %}</span></div>
+              <div class="cdm-cell"><span class="cdm-label" data-lang="read">阅读</span><span class="cdm-val js-manga-hits" data-mac-hits="hits">{{ manga.hits|default(0) }}</span></div>
+              <div class="cdm-cell"><span class="cdm-label" data-lang="content_detail_meta_time">时间</span><span class="cdm-val js-manga-date">{{ manga.mtime|default(manga.updated_at|default('')) }}</span></div>
+            </div>
+            <div class="content-detail-btns content-detail-btns--manga">
+              {% if _first_ch %}
+              <a class="cdb-primary cdb-primary--icon js-manga-read-btn" href="{{ url_manga_chapter(manga.id, {sid: _first_src.sid, nid: _first_ch.nid}) }}"><span class="cdb-btn-ico cdb-btn-ico--read" aria-hidden="true"></span><span data-lang="manga_read_now">立即阅读</span></a>
+              {% endif %}
+              <a class="cdb-fav mac_ulog js-manga-fav cdb-fav--icon" data-type="2" data-mid="12" data-id="{{ manga.id }}" data-uid="" href="javascript:;"><span class="cdb-btn-ico cdb-btn-ico--fav" aria-hidden="true"></span><span class="js-manga-fav-label" data-lang="art_add_fav">加入收藏</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="content-detail-intro-vod content-detail-intro-before-playlist">
+      <h2 data-lang="string_vod_introduction">剧情介绍</h2>
+      <div class="content_desc context clearfix">
+        {% if manga.access_restricted %}
+        <span data-lang="ui_b00200f6f2" class="js-manga-intro-short">本作当前受限（会员组权限不足 / 需要密码 / 需要积分解锁），章节内容不可见。</span>
+        {% else %}
+        <span class="js-manga-intro-short">{{ manga.blurb|default('')|filter_html|raw }}</span>
+        {% endif %}
+        
+        <a href="javascript:void(0);" class="show_btn" onclick="showdiv(this);"><i class="line_bg"></i><i class="iconfont" aria-hidden="true">&#xe63a;</i><em class="hidden_xs">&nbsp; <span data-lang="string_vod_expand">展开全部</span> </em></a>
+      </div>
+      <div class="content_desc full_text clearfix" style="display:none;">
+        {% if manga.access_restricted %}
+        <span data-lang="ui_b00200f6f2" class="js-manga-intro-full">本作当前受限（会员组权限不足 / 需要密码 / 需要积分解锁），章节内容不可见。</span>
+        {% else %}
+        <span class="js-manga-intro-full">{{ manga.blurb|default('')|filter_html|raw }}</span>
+        {% endif %}
+        <a href="javascript:void(0);" class="hidden_btn" onclick="hidediv(this);"><i class="iconfont" aria-hidden="true">&#xe628;</i><em class="hidden_xs">&nbsp;<span data-lang="string_vod_pull">收起全部</span></em></a>
+      </div>
+    </section>
+
+    {% if _ep_total > 0 %}
+    {% set _last_src = _sources|last %}
+    {% set _last_ch = _last_src ? (_last_src.chapters|default([])|last) : null %}
+    <div class="content-detail-rows js-manga-detail-rows">
+      <a class="content-detail-row content-detail-row--boxed js-manga-row-latest" href="{{ _last_ch ? url_manga_chapter(manga.id, {sid: _last_src.sid, nid: _last_ch.nid}) : 'javascript:;' }}">
+        <span class="cdr-icon cdr-icon--img"><img src="/theme/default/images/content-detail/icon-recent.png" width="22" height="22" alt="" loading="lazy" decoding="async"></span>
+        <div class="cdr-main">
+          <div class="cdr-label" data-lang="content_detail_recent_update"><span data-lang="string_home_today_new">最近更新</span></div>
+          <div class="cdr-sub js-manga-latest-sub">{{ _last_ch ? _last_ch.name : '' }}</div>
+        </div>
+        <span class="cdr-right js-manga-latest-date">{{ manga.mtime|default(manga.updated_at|default('')) }}</span>
+      </a>
+    </div>
+
+    <div class="pannel article_box clearfix" id="manga-toc-panel">
+      <div class="pannel_head pannel_head--vod-playlist content-detail-playlist-head">
+        <h3 class="title" data-lang="string_vod_playlist">播放列表</h3>
+        <div class="vod-playlist-head-center">
+          <div class="player_infotip player_infotip--marquee js-manga-toc-marquee" data-marquee-ready="1">
+            <div class="player_infotip__viewport">
+              <div class="player_infotip__track js-manga-toc-marquee-track">
+                {% for src in _sources %}
+                <span class="player_infotip__chunk"><i class="iconfont player_infotip__ico">&#xe62d;</i> <span data-lang="ui_eb8939e202">来源：</span><span class="player_infotip__name">{{ src.name }}</span><span class="player_infotip__dot"> | </span><span data-lang="art_read_chapter_total">共</span> {{ src.chapters|default([])|length }} <span data-lang="ui_65abb08852">话</span></span>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="play_source content-detail-play-source">
+        <div class="js-manga-toc-content">
+          <div class="play_source_tab list_scroll clearfix" id="MangaNumTab">
+            {% for src in _sources %}
+            <a href="javascript:void(0);" class="{{ loop.first ? 'active' : '' }}" data-manga-cnt="{{ src.chapters|default([])|length }}">{{ src.name }}</a>
+            {% endfor %}
+          </div>
+          <div class="js-manga-play-source-body">
+            {% for src in _sources %}
+            {% set _chapters = src.chapters|default([]) %}
+            {% set _collapsible = _chapters|length > 6 %}
+            <div class="play_list_box {{ loop.first ? 'show' : 'hide' }}">
+              <div class="playlist_notfull{{ _collapsible ? ' playlist_notfull--collapsible is-collapsed' : '' }}">
+                <ul class="content_playlist list_scroll">
+                  {% for ch in _chapters %}
+                  <li><a href="{{ url_manga_chapter(manga.id, {sid: src.sid, nid: ch.nid}) }}" title="{{ manga.name }} {{ ch.name }}">{{ ch.name }}</a></li>
+                  {% endfor %}
+                </ul>
+                {% if _collapsible %}
+                <button type="button" class="vod-playlist-expand js-vod-playlist-expand" aria-expanded="false"><i class="iconfont vod-playlist-expand-ico">&#xe63a;</i> <span class="vod-playlist-expand-label" data-lang="string_play_zkqb">展开全部</span></button>
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% include 'default/html/widget/comments_section.twig' with {mid: 12, item_id: manga.id} %}
+
+    
+    <div class="content-detail-guess" data-manga-id="{{ manga.id }}" data-type-id="{{ manga.type_id|default(0) }}">
+      <div class="pannel clearfix content-detail-panel">
+        <div class="content-detail-guess-head">
+          <h3 class="title" data-lang="vod_guess">猜你喜欢</h3>
+          <a href="javascript:;" class="content-detail-guess-refresh" role="button"><i class="iconfont">&#xe62a;</i> <span data-lang="content_guess_refresh">换一换</span></a>
+        </div>
+        <div class="content-detail-guess-scroll"></div>
+      </div>
+    </div>
+  </div>
+
+  <span class="mac_hits hits content-detail-hit-tracker" data-mid="12" data-id="{{ manga.id }}" data-type="hits"></span>
+  <span class="mac_hits hits_day content-detail-hit-tracker" data-mid="12" data-id="{{ manga.id }}" data-type="hits_day"></span>
+  <span class="mac_hits hits_week content-detail-hit-tracker" data-mid="12" data-id="{{ manga.id }}" data-type="hits_week"></span>
+  <span class="mac_hits hits_month content-detail-hit-tracker" data-mid="12" data-id="{{ manga.id }}" data-type="hits_month"></span>
+{% endblock %}
+
+{% block scripts %}
+<script defer src="/theme/default/js/mac-catalog-media.js"></script>
+<script defer src="/theme/default/js/mac-home-card-render.js"></script>
+<script defer src="/theme/default/js/manga-detail-guess.js"></script>
+<script>
+// 一致（页签 `#MangaNumTab a` 与 `.play_list_box` 同序对应；展开按钮切换
+// `.playlist_notfull` 的 `is-collapsed`，并把文案换成「收起全部」）。
+jQuery(function(){
+  var $tabs = jQuery('#MangaNumTab a');
+  var $boxes = jQuery('#manga-toc-panel .play_list_box');
+  $tabs.on('click', function(){
+    var i = $tabs.index(this);
+    $tabs.removeClass('active').eq(i).addClass('active');
+    $boxes.each(function(j){ jQuery(this).toggleClass('show', j === i).toggleClass('hide', j !== i); });
+  });
+  jQuery('#manga-toc-panel').on('click', '.js-vod-playlist-expand', function(){
+    var box = jQuery(this).closest('.playlist_notfull');
+    box.toggleClass('is-collapsed');
+    var collapsed = box.hasClass('is-collapsed');
+    jQuery(this).attr('aria-expanded', collapsed ? 'false' : 'true');
+    jQuery(this).find('.vod-playlist-expand-label').text(collapsed ? '展开全部' : '收起全部');
+  });
+});
+</script>
+{% endblock %}
+
+{% block friend_link %}
+<div class="content-detail-friendlink-wrap show-pc">{% include 'default/html/widget/friend_link.twig' %}</div>
+{% endblock %}

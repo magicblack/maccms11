@@ -1,0 +1,31 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+
+{% set nav_active = nav_active|default('history') %}
+{% set tab_active = tab_active|default('history') %}
+{% set hide_site_ads = true %}
+{% set _title = page_title|default(member_title|default(T.t('pt_member', lang))) %}
+
+{% block title %}{{ _title }} - {{ site.name }}{% endblock %}
+
+{% block fragment %}
+<div class="k-page">
+
+    <header class="k-page__bar">
+        <span class="k-page__bar-title">{{ _title }}</span>
+    </header>
+
+    {% set _items = items|default([]) %}
+    {% if _items|length %}
+    <div class="k-grid">
+        {% for it in _items %}
+        {% include 'kanju/html/widget/content_card.twig' with {it: it} %}
+        {% endfor %}
+    </div>
+    {% elseif body_html is defined and body_html != '' %}
+    <div class="k-panel">{{ body_html|raw }}</div>
+    {% else %}
+    <div class="k-rail-empty">{{ empty_text|default('这里会显示你的' ~ _title) }}</div>
+    {% endif %}
+</div>
+{% endblock %}

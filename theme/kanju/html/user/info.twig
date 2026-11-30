@@ -1,0 +1,127 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+
+{% set nav_active = 'history' %}
+{% set hide_site_ads = true %}
+{% set tab_active = 'history' %}
+{% set _title = T.t('member_info', lang) %}
+
+{% block title %}{{ _title }} - {{ site.name }}{% endblock %}
+
+{% block fragment %}
+<div class="k-page">
+  <header class="k-page__bar">
+    <span class="k-page__bar-title">{{ _title }}</span>
+  </header>
+
+  <div class="k-formpage">
+    <div class="k-formstats" aria-label="{{ T.t('member_info_stats', lang) }}">
+      <div class="k-formstats__card">
+        <span class="k-formstats__label">{{ T.t('member_points', lang) }}</span>
+        <span class="k-formstats__val">{{ user.points|default(0) }}</span>
+      </div>
+      <div class="k-formstats__card">
+        <span class="k-formstats__label">{{ T.t('member_group', lang) }}</span>
+        <span class="k-formstats__val">{{ user.group_name|default('—') }}</span>
+      </div>
+      <div class="k-formstats__card">
+        <span class="k-formstats__label">{{ T.t('member_expire', lang) }}</span>
+        <span class="k-formstats__val">{% if user.group_id is defined and user.group_id < 3 %}{{ T.t('member_forever', lang) }}{% else %}{{ user.end_time|default(user.vip_end_at|default('—')) }}{% endif %}</span>
+      </div>
+    </div>
+
+    <section class="k-formcard" style="margin-top:1rem">
+      <header class="k-formcard__head">
+        <h1 class="k-formcard__title">{{ T.t('member_info_personal', lang) }}</h1>
+        <p class="k-formcard__desc">{{ T.t('member_hub_info_d', lang) }}</p>
+      </header>
+
+      <form hx-boost="false" id="fm" class="k-form" method="post" action="/api/user/profile" data-k-profile-form>
+        <div class="k-form__row">
+          <span class="k-form__label">{{ T.t('member_username', lang) }}</span>
+          <span class="k-form__static">{{ user.name|default('') }}</span>
+        </div>
+        <div class="k-form__row k-form__row--stack">
+          <label class="k-form__label" for="info_nick">{{ T.t('member_nick', lang) }}</label>
+          <div class="k-form__control">
+            <input id="info_nick" type="text" name="nick_name" value="{{ user.nick_name|default('') }}" placeholder="{{ T.t('member_nick_ph', lang) }}" maxlength="40">
+          </div>
+        </div>
+        <div class="k-form__row k-form__row--stack">
+          <label class="k-form__label" for="info_qq">QQ</label>
+          <div class="k-form__control">
+            <input id="info_qq" type="text" name="qq" value="{{ user.qq|default('') }}" placeholder="{{ T.t('member_qq_ph', lang) }}" inputmode="numeric" maxlength="15">
+          </div>
+        </div>
+        <div class="k-form__row k-form__row--stack">
+          <label class="k-form__label" for="info_q">{{ T.t('member_question', lang) }}</label>
+          <div class="k-form__control">
+            <input id="info_q" type="text" name="user_question" value="{{ user.question|default('') }}" maxlength="255" placeholder="{{ T.t('member_question_ph', lang) }}">
+          </div>
+        </div>
+        <div class="k-form__row k-form__row--stack">
+          <label class="k-form__label" for="info_a">{{ T.t('member_answer', lang) }}</label>
+          <div class="k-form__control">
+            <input id="info_a" type="text" name="user_answer" value="" maxlength="255" autocomplete="off"
+                   placeholder="{{ user.question|default('') != '' ? T.t('member_answer_keep', lang) : T.t('member_answer_ph', lang) }}">
+            <p class="k-form__hint">{{ T.t('member_answer_hint', lang) }}</p>
+          </div>
+        </div>
+
+        <div class="k-form__row">
+          <span class="k-form__label">{{ T.t('member_email', lang) }}</span>
+          <div class="k-form__bind">
+            {% if user.email|default('') %}
+            <span class="k-form__static">{{ user.email }}</span>
+            <a href="/user/unbind?ac=email">{{ T.t('member_unbind', lang) }}</a>
+            {% else %}
+            <span class="k-form__static">—</span>
+            <a href="/user/bind?ac=email">{{ T.t('member_bind', lang) }}</a>
+            {% endif %}
+          </div>
+        </div>
+        <div class="k-form__row">
+          <span class="k-form__label">{{ T.t('member_phone', lang) }}</span>
+          <div class="k-form__bind">
+            {% if user.phone|default('') %}
+            <span class="k-form__static">{{ user.phone }}</span>
+            <a href="/user/unbind?ac=phone">{{ T.t('member_unbind', lang) }}</a>
+            {% else %}
+            <span class="k-form__static">—</span>
+            <a href="/user/bind?ac=phone">{{ T.t('member_bind', lang) }}</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="k-form__actions">
+          <button type="button" class="k-btn k-btn--ghost" id="pwdToggle" data-k-pwd-toggle>{{ T.t('member_pwd_toggle', lang) }}</button>
+          <button type="button" class="k-btn k-btn--primary" id="btn_submit" data-k-profile-save>{{ T.t('member_save', lang) }}</button>
+          <a class="k-btn k-btn--ghost" href="/user/portrait">{{ T.t('member_portrait_go', lang) }}</a>
+        </div>
+
+        <div class="k-form__pwdbox" id="pwdFields" hidden>
+          <div class="k-form__row k-form__row--stack">
+            <label class="k-form__label" for="info_user_pwd">{{ T.t('member_pwd_old', lang) }}</label>
+            <div class="k-form__control"><input id="info_user_pwd" type="password" name="user_pwd" autocomplete="current-password" placeholder="{{ T.t('member_pwd_old_ph', lang) }}"></div>
+          </div>
+          <div class="k-form__row k-form__row--stack">
+            <label class="k-form__label" for="info_user_pwd1">{{ T.t('member_pwd_new', lang) }}</label>
+            <div class="k-form__control"><input id="info_user_pwd1" type="password" name="user_pwd1" autocomplete="new-password" minlength="8" placeholder="{{ T.t('member_pwd_new_ph', lang) }}"></div>
+          </div>
+          <div class="k-form__row k-form__row--stack">
+            <label class="k-form__label" for="info_user_pwd2">{{ T.t('member_pwd_new2', lang) }}</label>
+            <div class="k-form__control"><input id="info_user_pwd2" type="password" name="user_pwd2" autocomplete="new-password" minlength="8" placeholder="{{ T.t('member_pwd_new2_ph', lang) }}"></div>
+          </div>
+        </div>
+
+        <p class="k-form__err" data-k-profile-err hidden></p>
+        <p class="k-form__ok" data-k-profile-ok hidden></p>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset('js/forms.js') }}?v=1794642007" defer></script>
+{% endblock %}

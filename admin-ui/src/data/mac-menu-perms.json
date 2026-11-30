@@ -1,0 +1,404 @@
+{
+  "11": [],
+  "12": [
+    "config.read",
+    "config_scope.quickmenu"
+  ],
+  "21": [
+    "config.read",
+    "config_scope.site"
+  ],
+  "211": [
+    "config.read",
+    "config_scope.user",
+    "config_scope.social"
+  ],
+  "2111": [
+    "config.read",
+    "config_scope.monitor"
+  ],
+  "2112": [
+    "config.read",
+    "config_scope.analytics"
+  ],
+  "213": [
+    "config.read",
+    "config_scope.upload"
+  ],
+  "215": [
+    "config.read",
+    "config_scope.ai_search"
+  ],
+  "216": [
+    "meili.read"
+  ],
+  "2161": [
+    "config.read",
+    "config_scope.search"
+  ],
+  "217": [
+    "config.read",
+    "config_scope.admin_assistant"
+  ],
+  "218": [
+    "config.read",
+    "config_scope.theme_ai"
+  ],
+  "219": [
+    "config.read",
+    "config_scope.ai_content"
+  ],
+  "24": [
+    "config.read",
+    "config_scope.collect"
+  ],
+  "27": [
+    "config.read",
+    "config_scope.oauth"
+  ],
+  "291": [
+    "config.read",
+    "config_scope.mail"
+  ],
+  "292": [
+    "config.read",
+    "config_scope.sms"
+  ],
+  "293": [
+    "config.read",
+    "config_scope.webpush"
+  ],
+  "2910": [
+    "custom_schedule_task.read"
+  ],
+  "2920": [
+    "site.read",
+    "site.update",
+    "domain.read",
+    "domain.update"
+  ],
+  "295": [
+    "api_doc.read",
+    "open_app.read"
+  ],
+  "31": [
+    "type.read"
+  ],
+  "32": [
+    "topic.read"
+  ],
+  "33": [
+    "link.read"
+  ],
+  "34": [
+    "gbook.read"
+  ],
+  "35": [
+    "comment.read"
+  ],
+  "36": [
+    "chatroom.read"
+  ],
+  "37": [
+    "danmaku.read"
+  ],
+  "39": [
+    "task.read"
+  ],
+  "3904": [
+    "task_log.read"
+  ],
+  "3910": [
+    "sign.read"
+  ],
+  "38": [
+    "annex.read"
+  ],
+  "51": [
+    "art.read"
+  ],
+  "52": [
+    "art.read",
+    "art.create",
+    "art.update",
+    "content_i18n.translate"
+  ],
+  "53": [
+    "art.read"
+  ],
+  "54": [
+    "art.read"
+  ],
+  "59": [
+    "art.update"
+  ],
+  "591": [
+    "art.read"
+  ],
+  "131": [
+    "manga.read"
+  ],
+  "132": [
+    "manga.read",
+    "manga.create",
+    "manga.update",
+    "content_i18n.translate"
+  ],
+  "133": [
+    "manga.read"
+  ],
+  "134": [
+    "manga.read"
+  ],
+  "139": [
+    "manga.update"
+  ],
+  "1391": [
+    "manga.read"
+  ],
+  "1392": [
+    "manga.read"
+  ],
+  "1393": [
+    "manga.read"
+  ],
+  "41": [
+    "play_server.read"
+  ],
+  "42": [
+    "player.read"
+  ],
+  "43": [
+    "downloader.read"
+  ],
+  "44": [
+    "vod.read"
+  ],
+  "45": [
+    "vod.read",
+    "vod.create",
+    "vod.update",
+    "content_i18n.translate"
+  ],
+  "46": [
+    "vod.read"
+  ],
+  "47": [
+    "vod.read"
+  ],
+  "48": [
+    "vod.read"
+  ],
+  "483": [
+    "vod.read"
+  ],
+  "485": [
+    "vod.read"
+  ],
+  "486": [
+    "vod.read"
+  ],
+  "484": [
+    "vod_audit_rule.read"
+  ],
+  "481": [
+    "vod.read"
+  ],
+  "482": [
+    "vod.read"
+  ],
+  "49": [
+    "vod.update"
+  ],
+  "491": [
+    "vod.read"
+  ],
+  "495": [
+    "actor.read"
+  ],
+  "496": [
+    "role.read"
+  ],
+  "497": [
+    "playfail.read"
+  ],
+  "498": [
+    "ai_feedback.read"
+  ],
+  "121": [
+    "website.read"
+  ],
+  "122": [
+    "website.read",
+    "website.create",
+    "website.update",
+    "content_i18n.translate"
+  ],
+  "123": [
+    "website.read"
+  ],
+  "124": [
+    "website.read"
+  ],
+  "129": [
+    "website.update"
+  ],
+  "1291": [
+    "website.read"
+  ],
+  "61": [
+    "admin.read"
+  ],
+  "62": [
+    "user_group.read"
+  ],
+  "63": [
+    "user.read"
+  ],
+  "64": [
+    "card.read"
+  ],
+  "641": [
+    "mall.read"
+  ],
+  "65": [
+    "order.read"
+  ],
+  "66": [
+    "user_record.read"
+  ],
+  "662": [
+    "analytics.read"
+  ],
+  "661": [
+    "security.read",
+    "access_log.read"
+  ],
+  "67": [
+    "points.read"
+  ],
+  "671": [
+    "analytics.read"
+  ],
+  "69": [
+    "notify.read"
+  ],
+  "672": [
+    "audit.read"
+  ],
+  "673": [
+    "ai_suggestion.read"
+  ],
+  "674": [
+    "content_quality.read"
+  ],
+  "675": [
+    "ai_suggestion.read"
+  ],
+  "68": [
+    "cash.read"
+  ],
+  "691": [
+    "coupon.read"
+  ],
+  "692": [
+    "seckill.read"
+  ],
+  "71": [
+    "template.read",
+    "template.file.read"
+  ],
+  "72": [
+    "template.ads.read",
+    "template.ads.write"
+  ],
+  "73": [
+    "template.read"
+  ],
+  "74": [
+    "theme_display.read"
+  ],
+  "75": [
+    "theme_design.read"
+  ],
+  "76": [
+    "template_market.read"
+  ],
+  "77": [
+    "theme_ai.generate"
+  ],
+  "81": [
+    "page_cache.read"
+  ],
+  "82": [
+    "page_cache.read"
+  ],
+  "821": [
+    "page_cache.read"
+  ],
+  "83": [
+    "sitemap.read",
+    "sitemap.update"
+  ],
+  "93": [
+    "collect.read"
+  ],
+  "94": [
+    "cj.read"
+  ],
+  "95": [
+    "ext.read"
+  ],
+  "9305": [
+    "resource_check.read"
+  ],
+  "101": [
+    "database.read"
+  ],
+  "102": [
+    "*"
+  ],
+  "103": [
+    "data.replace"
+  ],
+  "111": [
+    "plugin.read",
+    "plugin_market.read"
+  ],
+  "112": [
+    "seo_push.read"
+  ],
+  "113": [
+    "security.read",
+    "security.checkup",
+    "security.file",
+    "security.data"
+  ],
+  "141": [
+    "live.read"
+  ],
+  "142": [
+    "live_category.read"
+  ],
+  "151": [
+    "monitor.read",
+    "metric.read"
+  ],
+  "152": [
+    "metric.read"
+  ],
+  "153": [
+    "config.read",
+    "config_scope.monitor",
+    "monitor.read"
+  ],
+  "154": [
+    "alert.read"
+  ],
+  "155": [
+    "alert.read"
+  ],
+  "156": [
+    "security.access"
+  ]
+}

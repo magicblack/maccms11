@@ -1,0 +1,374 @@
+/* rank_list — 带封面的完整排行榜 */
+
+.layout.rank .pbs-main {
+  max-width: 960px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.layout.rank .pb-sec-heading {
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+
+.pb-rank-list {
+  margin: 0;
+  padding: 18px 18px 10px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--c-surface, #fff);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.pb-rank-period .pb-rank-list {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.pb-rank-list__title {
+  margin: 0 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--c-text, #18191c);
+  line-height: 1.3;
+}
+
+.pb-rank-list__ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pb-rank-list__item {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.pb-rank-list__item:last-child {
+  border-bottom: 0;
+}
+
+.pb-rank-list__link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 88px;
+  padding: 12px 6px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.pb-rank-list__link:hover {
+  background: var(--c-accent-soft);
+}
+
+.pb-rank-list__link:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+.pb-rank-list__no {
+  flex: 0 0 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #c9ccd0;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.pb-rank-list__item:nth-child(1) .pb-rank-list__no {
+  background: linear-gradient(135deg, #ff6b6b, #e11d48);
+  box-shadow: 0 2px 6px rgba(225, 29, 72, 0.28);
+}
+
+.pb-rank-list__item:nth-child(2) .pb-rank-list__no {
+  background: linear-gradient(135deg, #ffb347, #ff9212);
+  box-shadow: 0 2px 6px rgba(255, 146, 18, 0.25);
+}
+
+.pb-rank-list__item:nth-child(3) .pb-rank-list__no {
+  background: linear-gradient(135deg, #ffe08a, #ffc85c);
+  color: #5c4200;
+  box-shadow: 0 2px 6px rgba(255, 200, 92, 0.3);
+}
+
+.pb-rank-list__poster {
+  position: relative;
+  flex: 0 0 120px;
+  width: 120px;
+  aspect-ratio: 69 / 40;
+  height: auto;
+  border-radius: 8px;
+  overflow: hidden;
+  background:
+    linear-gradient(145deg, #f0f2f5 0%, #e2e6eb 100%);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+}
+
+.pb-rank-list__poster-backdrop,
+.pb-rank-list__fill-backdrop {
+  display: none;
+}
+
+/* 漫画排行：竖版封面统一 56px */
+.pb-rank-list[data-mid="12"] .pb-rank-list__poster {
+  flex-basis: 56px;
+  width: 56px;
+  aspect-ratio: 3 / 4;
+}
+
+/* vod / 非 mid=12：竖版也不再缩窄（曾用 data-cover-natural=v / --portrait → 56px，
+   导致同榜条目宽窄不一）。默认 .pb-rank-list__poster 已是 120px；窄屏 media/container
+   统一缩宽，不按朝向分支。漫画 mid=12 仍走上方 56px。 */
+
+/* 小说排行：纯标题行 */
+.pb-rank-list[data-mid="2"] .pb-rank-list__link {
+  min-height: 64px;
+  gap: 12px;
+}
+
+.pb-rank-list[data-mid="2"] .pb-rank-list__name {
+  -webkit-line-clamp: 3;
+}
+
+.pb-rank-list__poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.25s ease;
+}
+
+.pb-rank-list__poster img.is-fallback {
+  object-fit: contain;
+  padding: 10px;
+  opacity: 0.75;
+  background: #f4f5f7;
+}
+
+.pb-rank-list__link:hover .pb-rank-list__poster img:not(.is-fallback) {
+  transform: scale(1.04);
+}
+
+.pb-rank-list__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pb-rank-list__name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--c-text, #18191c);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.2s ease;
+}
+
+.pb-rank-list__link:hover .pb-rank-list__name {
+  color: var(--c-accent);
+}
+
+.pb-rank-list__meta {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--c-text-muted, #9499a0);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pb-rank-list__empty {
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--c-text-muted, #9499a0);
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-rank-list__link,
+  .pb-rank-list__name,
+  .pb-rank-list__poster img {
+    transition: none;
+  }
+
+  .pb-rank-list__link:hover .pb-rank-list__poster img {
+    transform: none;
+  }
+}
+
+@container pb-col (max-width: 520px) {
+  .pb-rank-list__link {
+    gap: 8px;
+    min-height: 72px;
+    padding: 8px 2px;
+  }
+
+  .pb-rank-list__poster {
+    flex-basis: 80px;
+    width: 80px;
+  }
+
+  .pb-rank-list[data-mid="12"] .pb-rank-list__poster {
+    flex-basis: 48px;
+    width: 48px;
+  }
+}
+
+@media (max-width: 640px) {
+  .pb-rank-list {
+    padding: 14px 12px 6px;
+    border-radius: 10px;
+  }
+
+  .pb-rank-list__link {
+    gap: 10px;
+    min-height: 76px;
+    padding: 8px 2px;
+  }
+
+  .pb-rank-list__poster {
+    flex-basis: 96px;
+    width: 96px;
+    border-radius: 6px;
+  }
+
+  .pb-rank-list[data-mid="12"] .pb-rank-list__poster {
+    flex-basis: 52px;
+    width: 52px;
+  }
+
+  .pb-rank-list__name {
+    font-size: 14px;
+  }
+}
+
+/* fill：侧栏补位推荐（script.js 按相邻栏高度裁剪；堆叠时 hidden） */
+.pb-rank-list__fill {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--c-border, rgba(0, 0, 0, 0.06));
+}
+
+.pb-rank-list__fill[hidden],
+.pb-rank-list__fill-item[hidden] {
+  display: none !important;
+}
+
+.pb-rank-list__fill-title {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--c-text, #18191c);
+}
+
+.pb-rank-list__fill-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 10px;
+}
+
+.pb-rank-list__fill-link {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.pb-rank-list__fill-link:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.pb-rank-list__fill-thumb {
+  display: block;
+  position: relative;
+  /* 横槽固定 69:40；竖图 contain + 虚化底 */
+  aspect-ratio: 69 / 40;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--c-surface-2, linear-gradient(145deg, #f0f2f5 0%, #e2e6eb 100%));
+}
+
+.pb-rank-list__fill-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.25s ease;
+}
+
+.pb-rank-list__fill-thumb img.is-fallback {
+  object-fit: contain;
+  padding: 10px;
+  opacity: 0.75;
+}
+
+.pb-rank-list__fill-link:hover .pb-rank-list__fill-thumb img:not(.is-fallback) {
+  transform: scale(1.04);
+}
+
+.pb-rank-list__fill-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--c-text, #18191c);
+  transition: color 0.2s ease;
+}
+
+.pb-rank-list__fill-link:hover .pb-rank-list__fill-name {
+  color: var(--c-accent);
+}
+
+/* 栏位堆叠（手机/窄屏）：补位不显示，JS 未运行时同样兜底 */
+@media (max-width: 900px) {
+  .pb-rank-list__fill {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-rank-list__link,
+  .pb-rank-list__name,
+  .pb-rank-list__poster img,
+  .pb-rank-list__fill-name,
+  .pb-rank-list__fill-thumb img {
+    transition: none;
+  }
+
+  .pb-rank-list__link:hover .pb-rank-list__poster img,
+  .pb-rank-list__fill-link:hover .pb-rank-list__fill-thumb img {
+    transform: none;
+  }
+}

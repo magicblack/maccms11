@@ -1,0 +1,18 @@
+{
+  "status_queued": "대기 중",
+  "status_running": "실행 중",
+  "status_done": "완료",
+  "status_failed": "실패",
+  "status_partial": "부분 완료(건너뜀 있음)",
+  "skipped": "{skipped}개 건너뜀",
+  "skippedSample": " (샘플: {ids})",
+  "progress": "처리 {processed} / {matched}건, 변경 {updated}건",
+  "confirmPurge": "일치하는 {n}건(휴지통 안팎 포함)을 영구 삭제합니다. 되돌릴 수 없습니다. 계속할까요?",
+  "renamePlay": "재생 소스 변경",
+  "playFrom": "원래 재생 소스",
+  "playTo": "변경 대상",
+  "playRequired": "서로 다른 재생 소스 두 개를 선택하세요",
+  "generateTags": "태그 생성",
+  "confirmGenerateTags": "선택한 {n}건의 태그를 클라우드 서비스로 다시 생성합니다(기존 태그는 교체됨). 계속할까요?",
+  "generateTagsResult": "완료: 성공 {success}건, 실패 {failed}건"
+}

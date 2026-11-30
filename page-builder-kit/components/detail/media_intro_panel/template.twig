@@ -1,0 +1,16 @@
+{% set p = props|default({}) %}
+{% set content = '' %}
+{% if obj.vod_content|default('') %}
+  {% set content = obj.vod_content %}
+{% elseif obj.art_content|default('') %}
+  {% set content = obj.art_content %}
+{% elseif obj.manga_content|default('') %}
+  {% set content = obj.manga_content %}
+{% endif %}
+{% if content %}
+<section class="pb-media-intro media-panel media-panel--cinema" id="{{ p.id|default('media-intro') }}">
+  {% set _mi_title = p.title|default('剧情简介') %}{% set _mi_lang = p.title_lang|default(p.title is defined ? '' : 'string_vod_synopsis') %}
+  <h2 class="media-panel__title"{% if _mi_lang and mac_i18n_key(_mi_title, _mi_lang) %} data-lang="{{ _mi_lang }}"{% endif %}>{{ _mi_title }}</h2>
+  <div class="media-panel__body">{{ content|raw }}</div>
+</section>
+{% endif %}

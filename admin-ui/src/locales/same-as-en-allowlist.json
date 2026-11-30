@@ -1,0 +1,1989 @@
+{
+  "api.art.from": [
+    "fr"
+  ],
+  "api.common.mod.art": [
+    "fr"
+  ],
+  "api.common.mod.manga": [
+    "de"
+  ],
+  "api.common.mod.vod": [
+    "de"
+  ],
+  "api.gbook.message": [
+    "fr"
+  ],
+  "api.mail.typeSms": [
+    "ja",
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "component.table.settingDensSmall": [
+    "fr"
+  ],
+  "components.adminAssistant.roleAssistant": [
+    "fr"
+  ],
+  "components.configFields.action": [
+    "fr"
+  ],
+  "components.configFields.alipay": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "components.configFields.aliyun": [
+    "de",
+    "pt"
+  ],
+  "components.configFields.area": [
+    "de"
+  ],
+  "components.configFields.art": [
+    "fr"
+  ],
+  "components.configFields.baidu": [
+    "de",
+    "es",
+    "fr",
+    "ko",
+    "pt"
+  ],
+  "components.configFields.baidufast": [
+    "de",
+    "fr"
+  ],
+  "components.configFields.code": [
+    "de",
+    "fr"
+  ],
+  "components.configFields.codepay": [
+    "pt"
+  ],
+  "components.configFields.desc": [
+    "fr"
+  ],
+  "components.configFields.descInfo": [
+    "fr"
+  ],
+  "components.configFields.detail": [
+    "de"
+  ],
+  "components.configFields.dictFieldDes": [
+    "fr"
+  ],
+  "components.configFields.dictFieldShow": [
+    "de"
+  ],
+  "components.configFields.director": [
+    "es"
+  ],
+  "components.configFields.doubanId": [
+    "ko"
+  ],
+  "components.configFields.epay": [
+    "es",
+    "fr",
+    "pt"
+  ],
+  "components.configFields.image": [
+    "fr"
+  ],
+  "components.configFields.local": [
+    "es",
+    "fr",
+    "pt"
+  ],
+  "components.configFields.name": [
+    "de"
+  ],
+  "components.configFields.pinyin": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "components.configFields.playColorSlot1": [
+    "de"
+  ],
+  "components.configFields.playColorSlot2": [
+    "de"
+  ],
+  "components.configFields.port": [
+    "de",
+    "fr"
+  ],
+  "components.configFields.publicModule": [
+    "fr"
+  ],
+  "components.configFields.qcloud": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "components.configFields.qiniu": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "components.configFields.redisDb": [
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "components.configFields.server": [
+    "de"
+  ],
+  "components.configFields.site": [
+    "fr",
+    "pt"
+  ],
+  "components.configFields.source": [
+    "fr"
+  ],
+  "components.configFields.status": [
+    "de"
+  ],
+  "components.configFields.tag": [
+    "de",
+    "fr"
+  ],
+  "components.configFields.text": [
+    "de"
+  ],
+  "components.configFields.url": [
+    "es",
+    "fr",
+    "pt"
+  ],
+  "components.configFields.version": [
+    "de",
+    "fr"
+  ],
+  "components.configFields.vod": [
+    "es"
+  ],
+  "components.configFields.watermarkModeImage": [
+    "fr"
+  ],
+  "components.configFields.watermarkModeText": [
+    "de"
+  ],
+  "components.configFields.watermarkPosition1": [
+    "de",
+    "fr"
+  ],
+  "components.configFields.watermarkPosition2": [
+    "de",
+    "fr"
+  ],
+  "components.configFields.watermarkPosition3": [
+    "de",
+    "fr"
+  ],
+  "components.configFields.watermarkPosition4": [
+    "de",
+    "fr"
+  ],
+  "components.configFields.watermarkPosition5": [
+    "de",
+    "fr"
+  ],
+  "components.configFields.watermarkPosition6": [
+    "de",
+    "fr"
+  ],
+  "components.configFields.watermarkPosition7": [
+    "de",
+    "fr"
+  ],
+  "components.configFields.watermarkPosition8": [
+    "de",
+    "fr"
+  ],
+  "components.configFields.watermarkPosition9": [
+    "de",
+    "fr"
+  ],
+  "components.configFields.wechat": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "components.configFields.zhapay": [
+    "es",
+    "fr",
+    "pt"
+  ],
+  "components.contentI18n.field.alias": [
+    "de",
+    "es",
+    "fr"
+  ],
+  "components.contentI18n.field.area": [
+    "de"
+  ],
+  "components.contentI18n.field.content": [
+    "fr"
+  ],
+  "components.contentI18n.field.name": [
+    "de"
+  ],
+  "components.contentI18n.field.state": [
+    "de"
+  ],
+  "components.contentI18n.field.version": [
+    "de",
+    "fr"
+  ],
+  "components.contentI18n.pageN": [
+    "fr"
+  ],
+  "components.contentI18n.pages": [
+    "fr"
+  ],
+  "components.imageLocalize.date": [
+    "fr"
+  ],
+  "components.imageLocalize.datePlaceholder": [
+    "de",
+    "ja",
+    "ko",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "components.imageLocalize.status": [
+    "de"
+  ],
+  "components.layoutGlobal.colorCyan": [
+    "fr"
+  ],
+  "components.layoutGlobal.kindAction": [
+    "fr"
+  ],
+  "components.layoutGlobal.kindMenu": [
+    "fr",
+    "pt"
+  ],
+  "components.pageCacheWarm.siteScope": [
+    "fr",
+    "pt"
+  ],
+  "components.pageCacheWarm.status": [
+    "de"
+  ],
+  "components.panels.common.action": [
+    "fr"
+  ],
+  "components.panels.common.module": [
+    "fr"
+  ],
+  "components.panels.common.moduleArt": [
+    "fr"
+  ],
+  "components.panels.common.moduleManga": [
+    "de"
+  ],
+  "components.panels.common.moduleVod": [
+    "de",
+    "es"
+  ],
+  "components.panels.common.status": [
+    "de"
+  ],
+  "components.panels.common.type": [
+    "fr"
+  ],
+  "components.panels.feed.typeChat": [
+    "de",
+    "es"
+  ],
+  "components.panels.macTypePicker.tabArt": [
+    "fr"
+  ],
+  "components.panels.macTypePicker.tabManga": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "components.panels.macTypePicker.tabVod": [
+    "de"
+  ],
+  "components.panels.mailLog.typeSms": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "components.panels.mallOrder.colPoints": [
+    "fr"
+  ],
+  "components.panels.paymentCallback.detail": [
+    "de"
+  ],
+  "components.panels.paymentCallback.verify": [
+    "fr"
+  ],
+  "components.panels.playUrlEditor.playerLabel": [
+    "de",
+    "pt"
+  ],
+  "components.panels.playUrlEditor.urlLabel": [
+    "es",
+    "fr",
+    "pt"
+  ],
+  "components.panels.pm.statusNormal": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "components.panels.pushQueue.cursor": [
+    "es",
+    "pt"
+  ],
+  "components.rowFields.status": [
+    "de"
+  ],
+  "layout.setting.animation": [
+    "de",
+    "fr"
+  ],
+  "layout.setting.tabs": [
+    "de"
+  ],
+  "layout.setting.triggerHover": [
+    "de"
+  ],
+  "menu.11.title": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "menu.12.title": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "menu.13.title": [
+    "de"
+  ],
+  "menu.14.title": [
+    "de"
+  ],
+  "menu.2.title": [
+    "de"
+  ],
+  "menu.4.42": [
+    "pt"
+  ],
+  "menu.4.title": [
+    "de",
+    "es"
+  ],
+  "menu.5.title": [
+    "fr"
+  ],
+  "menu.6.691": [
+    "fr"
+  ],
+  "routes.dashboard.dashboard": [
+    "de"
+  ],
+  "views.actor.field.alias": [
+    "de",
+    "es",
+    "fr"
+  ],
+  "views.actor.image": [
+    "fr"
+  ],
+  "views.actor.k2560b3": [
+    "de"
+  ],
+  "views.addon.cloud.auditTarget": [
+    "de"
+  ],
+  "views.addon.cloud.signature": [
+    "fr"
+  ],
+  "views.addon.cloud.versions": [
+    "fr"
+  ],
+  "views.addon.index.auditAction": [
+    "fr"
+  ],
+  "views.addon.index.fields.contentTypeTag": [
+    "de",
+    "fr"
+  ],
+  "views.addon.index.hooksLabel": [
+    "de",
+    "es",
+    "pt"
+  ],
+  "views.addon.index.kf731cc": [
+    "es",
+    "fr"
+  ],
+  "views.addon.index.version": [
+    "de"
+  ],
+  "views.adminaudit.opAction": [
+    "fr"
+  ],
+  "views.adminaudit.ua.bot": [
+    "de"
+  ],
+  "views.adminaudit.ua.desktop": [
+    "de"
+  ],
+  "views.adminaudit.ua.mobile": [
+    "fr"
+  ],
+  "views.adminaudit.ua.tablet": [
+    "de",
+    "pt"
+  ],
+  "views.ai_annotation.article": [
+    "fr"
+  ],
+  "views.ai_annotation.manga": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.ai_annotation.typeTag": [
+    "de"
+  ],
+  "views.ai_annotation.video": [
+    "de",
+    "es"
+  ],
+  "views.ai_task.copyTags": [
+    "de"
+  ],
+  "views.ai_task.fieldGenre": [
+    "de",
+    "fr"
+  ],
+  "views.ai_task.kind": [
+    "fr"
+  ],
+  "views.ai_task.kindTag": [
+    "de",
+    "fr"
+  ],
+  "views.ai_task.midArt": [
+    "fr"
+  ],
+  "views.ai_task.midManga": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.ai_task.midVod": [
+    "de"
+  ],
+  "views.aivideo.thOp": [
+    "fr"
+  ],
+  "views.aivideo.thStatus": [
+    "de"
+  ],
+  "views.analytics.dim.browser": [
+    "de"
+  ],
+  "views.analytics.dim.region": [
+    "de"
+  ],
+  "views.analytics.sessionCount": [
+    "fr"
+  ],
+  "views.annex.k4a63ed": [
+    "fr"
+  ],
+  "views.annex.type": [
+    "fr"
+  ],
+  "views.annex.typeImage": [
+    "fr"
+  ],
+  "views.art.filterItem": [
+    "de"
+  ],
+  "views.art.image": [
+    "fr"
+  ],
+  "views.art.info.color": [
+    "es"
+  ],
+  "views.art.info.k369abf": [
+    "de"
+  ],
+  "views.art.info.points": [
+    "fr"
+  ],
+  "views.art.info.source": [
+    "fr"
+  ],
+  "views.card.points": [
+    "fr"
+  ],
+  "views.cash.points": [
+    "fr"
+  ],
+  "views.chatroom.statusNormal": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.cj.colUrl.k1c09ed": [
+    "fr"
+  ],
+  "views.cj.colUrl.kfbd2b1": [
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.cj.colUrl.link": [
+    "de",
+    "pt"
+  ],
+  "views.cj.info.article": [
+    "fr"
+  ],
+  "views.cj.info.manga": [
+    "de"
+  ],
+  "views.cj.info.midArticle": [
+    "fr"
+  ],
+  "views.cj.info.midManga": [
+    "de",
+    "es",
+    "fr"
+  ],
+  "views.cj.info.midVideo": [
+    "de"
+  ],
+  "views.cj.info.start": [
+    "de"
+  ],
+  "views.cj.info.video": [
+    "de",
+    "es"
+  ],
+  "views.class.kfac54c": [
+    "fr"
+  ],
+  "views.collect.browse.extra": [
+    "fr"
+  ],
+  "views.collect.browse.name": [
+    "de"
+  ],
+  "views.collect.run.k5fccd0": [
+    "fr"
+  ],
+  "views.collect.run.kac0077": [
+    "fr"
+  ],
+  "views.comment.k23eb0e": [
+    "de"
+  ],
+  "views.comment.kfac54c": [
+    "fr"
+  ],
+  "views.common.action": [
+    "fr"
+  ],
+  "views.common.detail": [
+    "de"
+  ],
+  "views.common.name": [
+    "de"
+  ],
+  "views.common.status": [
+    "de"
+  ],
+  "views.content_quality.module": [
+    "fr"
+  ],
+  "views.content_quality.moduleArt": [
+    "fr"
+  ],
+  "views.content_quality.moduleManga": [
+    "de",
+    "es",
+    "fr"
+  ],
+  "views.content_quality.moduleVod": [
+    "de"
+  ],
+  "views.content_quality.scoreUnit": [
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.coupon.type": [
+    "fr"
+  ],
+  "views.danmaku.colorBracket": [
+    "es"
+  ],
+  "views.danmaku.statusNormal": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.dashboard.welcome.contentArt": [
+    "fr"
+  ],
+  "views.dashboard.welcome.contentManga": [
+    "de"
+  ],
+  "views.dashboard.welcome.contentVod": [
+    "de",
+    "es"
+  ],
+  "views.dashboard.welcome.exception": [
+    "es"
+  ],
+  "views.dashboard.welcome.k190980": [
+    "de"
+  ],
+  "views.dashboard.welcome.kfd6e80": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.database.index.colExtra": [
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.database.index.colType": [
+    "fr"
+  ],
+  "views.database.index.k6c1b19": [
+    "de"
+  ],
+  "views.database.index.k7ca6ad": [
+    "fr"
+  ],
+  "views.database.index.selectedTables": [
+    "fr"
+  ],
+  "views.database.index.type": [
+    "fr"
+  ],
+  "views.database.rep.article": [
+    "fr"
+  ],
+  "views.database.rep.cover": [
+    "de"
+  ],
+  "views.database.rep.ke92734": [
+    "fr"
+  ],
+  "views.database.rep.kfbd2b1": [
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.database.rep.manga": [
+    "de"
+  ],
+  "views.database.rep.video": [
+    "de",
+    "es"
+  ],
+  "views.database.sql.logAdmin": [
+    "de"
+  ],
+  "views.database.sql.logError": [
+    "es"
+  ],
+  "views.database.sql.logStatus": [
+    "de"
+  ],
+  "views.gbook.gbook2": [
+    "fr"
+  ],
+  "views.gbook.k23eb0e": [
+    "de"
+  ],
+  "views.gbook.type": [
+    "fr"
+  ],
+  "views.group.midArt": [
+    "fr"
+  ],
+  "views.group.midManga": [
+    "de",
+    "es",
+    "pt"
+  ],
+  "views.group.midVod": [
+    "de"
+  ],
+  "views.link.backCheckUrlPlaceholder": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.link.link": [
+    "de",
+    "pt"
+  ],
+  "views.link.type": [
+    "fr"
+  ],
+  "views.live.content": [
+    "de"
+  ],
+  "views.live.source": [
+    "fr"
+  ],
+  "views.make.map.columnDomain": [
+    "de"
+  ],
+  "views.make.map.columnGenerated": [
+    "de"
+  ],
+  "views.make.map.columnUrlCount": [
+    "de",
+    "pt"
+  ],
+  "views.make.opt.k10d247": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt"
+  ],
+  "views.make.opt.k9e5ea3": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt"
+  ],
+  "views.make.opt.ka3f4a5": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt"
+  ],
+  "views.mall_goods.k0eac88": [
+    "es",
+    "fr"
+  ],
+  "views.mall_goods.points": [
+    "fr"
+  ],
+  "views.mall_goods.type": [
+    "fr"
+  ],
+  "views.manga.batch.cover": [
+    "de"
+  ],
+  "views.manga.batch.filterItem": [
+    "de"
+  ],
+  "views.manga.batch.k5e02aa": [
+    "de",
+    "fr"
+  ],
+  "views.manga.batch.kf98b9a": [
+    "de",
+    "fr"
+  ],
+  "views.manga.batch.manga": [
+    "de"
+  ],
+  "views.manga.batch.source": [
+    "fr"
+  ],
+  "views.manga.cover": [
+    "de"
+  ],
+  "views.manga.info.color": [
+    "es"
+  ],
+  "views.manga.info.picScreenshot": [
+    "de"
+  ],
+  "views.manga.info.source": [
+    "fr"
+  ],
+  "views.monitor.access.filterActive": [
+    "de"
+  ],
+  "views.monitor.access.filterIpSegment": [
+    "de",
+    "fr"
+  ],
+  "views.monitor.access.filterSource": [
+    "fr"
+  ],
+  "views.monitor.access.ipOrCidr": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.monitor.access.ipSegment": [
+    "de",
+    "fr"
+  ],
+  "views.monitor.access.scan": [
+    "de",
+    "fr"
+  ],
+  "views.monitor.access.source.manual": [
+    "es",
+    "pt"
+  ],
+  "views.monitor.access.sourceLabel": [
+    "fr"
+  ],
+  "views.monitor.access.status": [
+    "de"
+  ],
+  "views.monitor.event.filterStatus": [
+    "de"
+  ],
+  "views.monitor.event.start": [
+    "de"
+  ],
+  "views.monitor.event.status": [
+    "de"
+  ],
+  "views.monitor.rule.aggregateCount": [
+    "fr"
+  ],
+  "views.monitor.rule.channelLabels.dingtalk": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt"
+  ],
+  "views.monitor.rule.channelLabels.serverchan": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt"
+  ],
+  "views.monitor.rule.channelLabels.telegram": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.monitor.rule.channelLabels.webhook": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.monitor.rule.channelLabels.wecom": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt"
+  ],
+  "views.monitor.rule.item": [
+    "fr"
+  ],
+  "views.monitor.setting.dingtalkToken": [
+    "de"
+  ],
+  "views.monitor.setting.serverchanKey": [
+    "de"
+  ],
+  "views.notify.link": [
+    "de",
+    "pt"
+  ],
+  "views.notify.type": [
+    "fr"
+  ],
+  "views.notify.typeSystem": [
+    "de"
+  ],
+  "views.notify.typeVip": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.order.points": [
+    "fr"
+  ],
+  "views.plog.bizTypes.sign_in": [
+    "de"
+  ],
+  "views.resource_check.colModule": [
+    "fr"
+  ],
+  "views.resource_check.colMsg": [
+    "fr"
+  ],
+  "views.resource_check.date": [
+    "fr"
+  ],
+  "views.resource_check.link_logs": [
+    "de"
+  ],
+  "views.resource_check.m_actor": [
+    "es"
+  ],
+  "views.resource_check.m_art": [
+    "fr"
+  ],
+  "views.resource_check.m_manga": [
+    "de",
+    "es",
+    "fr"
+  ],
+  "views.resource_check.m_vod": [
+    "de"
+  ],
+  "views.resource_check.m_website": [
+    "de"
+  ],
+  "views.resource_check.module": [
+    "fr"
+  ],
+  "views.resource_hub.kd95995": [
+    "de"
+  ],
+  "views.resource_hub.midArticle": [
+    "fr"
+  ],
+  "views.resource_hub.midManga": [
+    "de"
+  ],
+  "views.resource_hub.midVideo": [
+    "de",
+    "es"
+  ],
+  "views.role.image": [
+    "fr"
+  ],
+  "views.role.video": [
+    "de",
+    "es"
+  ],
+  "views.safety.columnAction": [
+    "fr"
+  ],
+  "views.safety.diffKind": [
+    "fr"
+  ],
+  "views.safety.level.ok": [
+    "fr",
+    "pt"
+  ],
+  "views.safety.malware.cleanRowTable": [
+    "de"
+  ],
+  "views.safety.malware.historyStatus": [
+    "de"
+  ],
+  "views.safety.malware.hitTableName": [
+    "fr"
+  ],
+  "views.sign_milestone.kfd6e80": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.stat_pv.columnRoute": [
+    "de",
+    "fr"
+  ],
+  "views.stat_pv.route": [
+    "de",
+    "fr"
+  ],
+  "views.system.apidoc.usageDate": [
+    "fr"
+  ],
+  "views.system.bufferconfig.k052861": [
+    "pt"
+  ],
+  "views.system.config.components.systemSitemapPanel.k190980": [
+    "de"
+  ],
+  "views.system.config.components.systemSitemapPanel.k9123f5": [
+    "de",
+    "es"
+  ],
+  "views.system.config.components.systemSitemapPanel.kd42b5b": [
+    "de"
+  ],
+  "views.system.configaicontent.languages.de-de": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.system.configaicontent.languages.en-us": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.system.configaicontent.languages.es-es": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.system.configaicontent.languages.fr-fr": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.system.configaicontent.languages.pt-pt": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.system.configaicontent.pluginTypeTag": [
+    "de",
+    "fr"
+  ],
+  "views.system.configaicontent.providers.claude": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.system.configaicontent.providers.deepseek": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.system.configaicontent.providers.gemini": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.system.configaicontent.providers.glm": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.system.configaicontent.providers.openai": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.system.configaicontent.sections.modelPrompt": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.system.configcollect.article": [
+    "fr"
+  ],
+  "views.system.configcollect.coverJ": [
+    "de"
+  ],
+  "views.system.configcollect.legacyTypes.actor": [
+    "es"
+  ],
+  "views.system.configcollect.legacyTypes.art": [
+    "fr"
+  ],
+  "views.system.configcollect.legacyTypes.manga": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.system.configcollect.legacyTypes.vod": [
+    "de"
+  ],
+  "views.system.configcollect.manga": [
+    "de"
+  ],
+  "views.system.configcollect.nameA": [
+    "de"
+  ],
+  "views.system.configcollect.v10.letter.content": [
+    "de"
+  ],
+  "views.system.configcollect.v10.letter.director": [
+    "es"
+  ],
+  "views.system.configcollect.v10.letter.douban_id": [
+    "ko"
+  ],
+  "views.system.configcollect.v10.letter.type": [
+    "fr"
+  ],
+  "views.system.configcollect.video": [
+    "de",
+    "es"
+  ],
+  "views.system.configconnect.oauthAppId": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.system.configemail.kc76cfe": [
+    "de",
+    "fr"
+  ],
+  "views.system.configupload.ftp.port": [
+    "de",
+    "fr"
+  ],
+  "views.system.configupload.qiniu.bucket": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.system.configupload.s3.endpoint": [
+    "es",
+    "pt"
+  ],
+  "views.system.configupload.s3.region": [
+    "de"
+  ],
+  "views.system.configupload.sections.image": [
+    "fr"
+  ],
+  "views.system.configupload.uomg.openid": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.system.configupload.uomg.type": [
+    "fr"
+  ],
+  "views.system.configupload.uomg.typeOptions.360": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt"
+  ],
+  "views.system.configupload.uomg.typeOptions.ali": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt"
+  ],
+  "views.system.configupload.uomg.typeOptions.jd": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt"
+  ],
+  "views.system.configupload.uomg.typeOptions.juejin": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt"
+  ],
+  "views.system.configupload.uomg.typeOptions.sina": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt"
+  ],
+  "views.system.configupload.upyun.username": [
+    "de"
+  ],
+  "views.system.configupload.weibo.cookie": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.system.configupload.weibo.sizeOptions.bmiddle": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.system.configupload.weibo.sizeOptions.large": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.system.configupload.weibo.sizeOptions.orj360": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.system.configupload.weibo.sizeOptions.orj480": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.system.configupload.weibo.sizeOptions.small": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.system.configupload.weibo.sizeOptions.square": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.system.configupload.weibo.sizeOptions.thumb150": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.system.domain.bindType": [
+    "fr"
+  ],
+  "views.system.domain.boundDomain": [
+    "de"
+  ],
+  "views.system.domain.desc": [
+    "fr"
+  ],
+  "views.system.domain.import": [
+    "de"
+  ],
+  "views.system.domain.importMode": [
+    "fr"
+  ],
+  "views.system.domain.k190980": [
+    "de"
+  ],
+  "views.system.meilisearch.stateOk": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.system.timming.customDescription": [
+    "fr"
+  ],
+  "views.task.k45235f": [
+    "fr"
+  ],
+  "views.task.kfd6e80": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.task.log.date": [
+    "fr"
+  ],
+  "views.task.log.k45235f": [
+    "fr"
+  ],
+  "views.task.log.points": [
+    "fr"
+  ],
+  "views.task.points": [
+    "fr"
+  ],
+  "views.task.taskDesc": [
+    "fr"
+  ],
+  "views.task.type": [
+    "fr"
+  ],
+  "views.template.ads.desc": [
+    "fr"
+  ],
+  "views.template.index.type": [
+    "fr"
+  ],
+  "views.template.wizard.categories.art": [
+    "fr"
+  ],
+  "views.template.wizard.categories.link": [
+    "de"
+  ],
+  "views.template.wizard.categories.tag": [
+    "de",
+    "fr"
+  ],
+  "views.template.wizard.categories.type": [
+    "fr"
+  ],
+  "views.template.wizard.categories.vod": [
+    "de"
+  ],
+  "views.template.wizard.linkTypeFont": [
+    "de"
+  ],
+  "views.template.wizard.linkTypeLogo": [
+    "de",
+    "es",
+    "fr",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.template.wizard.mid": [
+    "fr"
+  ],
+  "views.template.wizard.v10.art": [
+    "fr"
+  ],
+  "views.template.wizard.v10.color": [
+    "es"
+  ],
+  "views.template.wizard.v10.content": [
+    "de"
+  ],
+  "views.template.wizard.v10.director": [
+    "es"
+  ],
+  "views.template.wizard.v10.en": [
+    "de",
+    "pt"
+  ],
+  "views.template.wizard.v10.link": [
+    "de"
+  ],
+  "views.template.wizard.v10.logo": [
+    "de",
+    "fr"
+  ],
+  "views.template.wizard.v10.name": [
+    "de"
+  ],
+  "views.template.wizard.v10.paging": [
+    "fr"
+  ],
+  "views.template.wizard.v10.type": [
+    "fr"
+  ],
+  "views.template.wizard.v10.url": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt"
+  ],
+  "views.template.wizard.v10.vod": [
+    "de"
+  ],
+  "views.theme_design.design.aiFonts.notoSansSc": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.theme_design.design.aiFonts.yahei": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.theme_design.design.components.tdLivePreviewCard.k2828b7": [
+    "de"
+  ],
+  "views.theme_design.design.components.tdLivePreviewCard.mobile": [
+    "fr"
+  ],
+  "views.theme_design.design.steps.appearanceStep.colorAccent": [
+    "fr"
+  ],
+  "views.theme_design.design.steps.appearanceStep.colorSurface": [
+    "fr"
+  ],
+  "views.theme_design.design.steps.appearanceStep.colorSurface2": [
+    "fr"
+  ],
+  "views.theme_design.design.steps.appearanceStep.colorText": [
+    "de"
+  ],
+  "views.theme_design.design.steps.appearanceStep.link": [
+    "de",
+    "pt"
+  ],
+  "views.theme_design.design.steps.homepageStep.ctArt": [
+    "fr"
+  ],
+  "views.theme_design.design.steps.homepageStep.ctManga": [
+    "de",
+    "es",
+    "fr"
+  ],
+  "views.theme_design.design.steps.homepageStep.ctVod": [
+    "de"
+  ],
+  "views.theme_design.design.steps.publishStep.k2828b7": [
+    "de"
+  ],
+  "views.theme_design.design.steps.publishStep.mobile": [
+    "fr"
+  ],
+  "views.theme_design.design.steps.publishStep.newIntro": [
+    "fr"
+  ],
+  "views.theme_design.pageBuilder.componentPalette.k31a76e": [
+    "de",
+    "es",
+    "pt"
+  ],
+  "views.theme_design.pageBuilder.componentPalette.k5aefca": [
+    "de",
+    "pt"
+  ],
+  "views.theme_design.pageBuilder.pageBuilder.k8a95a6": [
+    "fr"
+  ],
+  "views.theme_design.pageBuilder.traits.pb_trait_ads_grid_item_cover": [
+    "de"
+  ],
+  "views.theme_design.pageBuilder.traits.pb_trait_ads_grid_item_href": [
+    "de"
+  ],
+  "views.theme_design.pageBuilder.traits.pb_trait_bind_actor": [
+    "es"
+  ],
+  "views.theme_design.pageBuilder.traits.pb_trait_bind_live": [
+    "de"
+  ],
+  "views.theme_design.pageBuilder.traits.pb_trait_bind_manga": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.theme_design.pageBuilder.traits.pb_trait_bind_vod": [
+    "de"
+  ],
+  "views.theme_design.pageBuilder.traits.pb_trait_bind_website": [
+    "de"
+  ],
+  "views.theme_design.pageBuilder.traits.pb_trait_bottom_nav_item_href": [
+    "de"
+  ],
+  "views.theme_design.pageBuilder.traits.pb_trait_channel_compact": [
+    "fr"
+  ],
+  "views.theme_design.pageBuilder.traits.pb_trait_footer_variant": [
+    "de"
+  ],
+  "views.theme_design.pageBuilder.traits.pb_trait_footer_variant_compact": [
+    "fr"
+  ],
+  "views.theme_design.pageBuilder.traits.pb_trait_icon_book": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.theme_design.pageBuilder.traits.pb_trait_icon_broadcast": [
+    "de"
+  ],
+  "views.theme_design.pageBuilder.traits.pb_trait_icon_newspaper": [
+    "de"
+  ],
+  "views.theme_design.pageBuilder.traits.pb_trait_layout": [
+    "de"
+  ],
+  "views.theme_design.pageBuilder.traits.pb_trait_member_visual_minimal": [
+    "de",
+    "fr"
+  ],
+  "views.theme_design.pageBuilder.traits.pb_trait_paging": [
+    "fr"
+  ],
+  "views.theme_design.pageBuilder.traits.trait_auth_layout_minimal": [
+    "de",
+    "fr"
+  ],
+  "views.theme_design.pageBuilder.traits.trait_desc": [
+    "fr"
+  ],
+  "views.theme_design.pageBuilder.traits.trait_icon_film": [
+    "de",
+    "fr"
+  ],
+  "views.theme_design.pageBuilder.traits.trait_image": [
+    "fr"
+  ],
+  "views.theme_design.pageBuilder.traits.trait_logo": [
+    "de",
+    "es",
+    "fr",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.theme_gen.index.color_accent": [
+    "fr"
+  ],
+  "views.theme_gen.index.color_surface": [
+    "fr"
+  ],
+  "views.theme_gen.index.color_surface_2": [
+    "fr"
+  ],
+  "views.theme_gen.index.color_text": [
+    "de"
+  ],
+  "views.theme_gen.index.detectModeImage": [
+    "fr"
+  ],
+  "views.theme_gen.index.detectModeText": [
+    "de"
+  ],
+  "views.theme_gen.index.detectModeUrl": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt"
+  ],
+  "views.theme_gen.index.detectUrlPlaceholder": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.theme_gen.index.resultVersion": [
+    "de",
+    "fr"
+  ],
+  "views.topic.info.color": [
+    "es"
+  ],
+  "views.tpl_config.theme.fields.seoArtDescription": [
+    "fr"
+  ],
+  "views.tpl_config.theme.fields.seoArtDetailDescription": [
+    "fr"
+  ],
+  "views.tpl_config.theme.fields.seoDownDescription": [
+    "fr"
+  ],
+  "views.tpl_config.theme.fields.seoPlayDescription": [
+    "fr"
+  ],
+  "views.tpl_config.theme.fields.seoTopicDescription": [
+    "fr"
+  ],
+  "views.tpl_config.theme.fields.seoTopicDetailDescription": [
+    "fr"
+  ],
+  "views.tpl_config.theme.fields.seoVodDescription": [
+    "fr"
+  ],
+  "views.tpl_config.theme.fields.seoWebsiteDescription": [
+    "fr"
+  ],
+  "views.tpl_config.theme.options.style1": [
+    "fr"
+  ],
+  "views.tpl_config.theme.options.style2": [
+    "fr"
+  ],
+  "views.tpl_config.theme.options.style3": [
+    "fr"
+  ],
+  "views.tpl_config.theme.options.style4": [
+    "fr"
+  ],
+  "views.tpl_config.theme.sections.rankModule": [
+    "es",
+    "pt"
+  ],
+  "views.tpl_config.theme.tabs.homeTab.moduleLabel": [
+    "fr"
+  ],
+  "views.tpl_config.theme.tabs.navTab.link": [
+    "de"
+  ],
+  "views.tpl_config.theme.v10Keys.col_action": [
+    "fr"
+  ],
+  "views.tpl_config.theme.v10Keys.col_note": [
+    "fr"
+  ],
+  "views.tpl_config.theme.v10Keys.slot_banner1": [
+    "de",
+    "es"
+  ],
+  "views.type.duplicatesParent": [
+    "fr"
+  ],
+  "views.type.info.cover": [
+    "de"
+  ],
+  "views.type.info.director": [
+    "es"
+  ],
+  "views.type.info.k2560b3": [
+    "de"
+  ],
+  "views.type.info.k6dc7a7": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.type.info.kfac54c": [
+    "fr"
+  ],
+  "views.type.info.version": [
+    "de",
+    "fr"
+  ],
+  "views.type.k6dc7a7": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.type.kfac54c": [
+    "fr"
+  ],
+  "views.ulog.article": [
+    "fr"
+  ],
+  "views.ulog.download": [
+    "de"
+  ],
+  "views.ulog.kfac54c": [
+    "fr"
+  ],
+  "views.ulog.points": [
+    "fr"
+  ],
+  "views.ulog.type": [
+    "fr"
+  ],
+  "views.ulog.video": [
+    "de",
+    "es"
+  ],
+  "views.urlsend.index.batchDomainCol": [
+    "de"
+  ],
+  "views.urlsend.index.batchSiteCol": [
+    "fr",
+    "pt"
+  ],
+  "views.urlsend.index.endpoints.baidu": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt"
+  ],
+  "views.urlsend.index.endpoints.bing": [
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "views.user.data.k23eb0e": [
+    "de"
+  ],
+  "views.user.data.k525f13": [
+    "fr"
+  ],
+  "views.user.data.kfd6e80": [
+    "de",
+    "es",
+    "fr",
+    "pt"
+  ],
+  "views.user.data.points": [
+    "fr"
+  ],
+  "views.user.data.profileLevel0": [
+    "fr"
+  ],
+  "views.user.data.type": [
+    "fr"
+  ],
+  "views.user.info.sectionPoints": [
+    "fr"
+  ],
+  "views.user_access_log.risk.action": [
+    "fr"
+  ],
+  "views.user_access_log.risk.action_down": [
+    "de"
+  ],
+  "views.user_access_log.risk.normal": [
+    "de",
+    "es",
+    "pt"
+  ],
+  "views.user_access_log.risk.status": [
+    "de"
+  ],
+  "views.user_access_log.statusCode": [
+    "de"
+  ],
+  "views.vod.batch.cover": [
+    "de"
+  ],
+  "views.vod.batch.filterItem": [
+    "de"
+  ],
+  "views.vod.batch.k5e02aa": [
+    "de",
+    "fr"
+  ],
+  "views.vod.batch.kf98b9a": [
+    "de",
+    "fr"
+  ],
+  "views.vod.cover": [
+    "de"
+  ],
+  "views.vod.info.director": [
+    "es"
+  ],
+  "views.vod.info.downPrefix": [
+    "de",
+    "pt"
+  ],
+  "views.vod.info.k2560b3": [
+    "de"
+  ],
+  "views.vod.info.k369abf": [
+    "de"
+  ],
+  "views.vod.info.k6600c1": [
+    "es",
+    "pt"
+  ],
+  "views.vod.info.kdaac75": [
+    "es"
+  ],
+  "views.vod.info.points": [
+    "fr"
+  ],
+  "views.vod.player": [
+    "de",
+    "pt"
+  ],
+  "views.vod_audit_rule.hitAction": [
+    "fr"
+  ],
+  "views.vod_audit_rule.hitVideo": [
+    "de"
+  ],
+  "views.vod_audit_rule.kc500cf": [
+    "fr"
+  ],
+  "views.vod_audit_rule.kd1d904": [
+    "fr"
+  ],
+  "views.vod_audit_rule.type": [
+    "fr"
+  ],
+  "views.voddowner.code": [
+    "de",
+    "fr"
+  ],
+  "views.voddowner.k7613bc": [
+    "de",
+    "pt"
+  ],
+  "views.vodplayer.code": [
+    "de",
+    "fr"
+  ],
+  "views.vodplayer.k0eda7c": [
+    "de",
+    "pt"
+  ],
+  "views.vodserver.code": [
+    "de",
+    "fr"
+  ],
+  "views.website.batch.filterItem": [
+    "de"
+  ],
+  "views.website.batch.image": [
+    "fr"
+  ],
+  "views.website.image": [
+    "fr"
+  ],
+  "views.website.info.color": [
+    "es"
+  ],
+  "views.website.info.k2560b3": [
+    "de"
+  ],
+  "views.website.k19906d": [
+    "de"
+  ]
+}

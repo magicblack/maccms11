@@ -1,0 +1,12 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+{% set nav_active = 'home' %}
+{% set hide_site_ads = true %}
+{% set tab_active = 'home' %}
+{% set shell_layout = 'standard' %}
+{% set auth_mode = 'register' %}
+{% block title %}{{ page_title|default(T.t('pt_reg', lang)) }} - {{ _doc_site }}{% endblock %}
+{% block body_attrs %} data-boost data-k-auth-gate="register"{% endblock %}
+{% block fragment %}
+{% include 'lulu/html/user/_auth_gate.twig' %}
+{% endblock %}

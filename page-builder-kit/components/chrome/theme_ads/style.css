@@ -1,0 +1,714 @@
+/* theme_ads: icon1 marquee (from default ads-ads_icon1.css)
+ * Fix: when duplicated track is narrower than viewport (few icons), left-aligned
+ * max-content leaves a large right gap on play page. Detect via JS → .is-centered:
+ * hide the aria-hidden clone, stop animation, flex-center the single group.
+ */
+@keyframes ads_icon1-marquee-x {
+  0% { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.ads_icon1-marquee {
+  box-sizing: border-box;
+  margin: 10px auto 0;
+  overflow: hidden;
+  padding: 10px 0;
+  width: 100%;
+  max-width: var(--wrap, 1400px);
+}
+.bstem .ads_icon1-marquee {
+  background: hsla(0, 0%, 100%, 0.06);
+}
+.ads_icon1-marquee-viewport {
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  overflow: hidden;
+  width: 100%;
+}
+.ads_icon1-marquee-track {
+  animation: ads_icon1-marquee-x 45s linear infinite;
+  display: flex;
+  width: -webkit-max-content;
+  width: -moz-max-content;
+  width: max-content;
+  will-change: transform;
+}
+.ads_icon1-marquee-track:hover {
+  animation-play-state: paused;
+}
+.ads_icon1-marquee-group {
+  align-items: flex-start;
+  display: flex;
+  flex-shrink: 0;
+  gap: 20px;
+  padding: 0 12px;
+}
+.ads_icon1-marquee-item {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  text-align: center;
+  width: 72px;
+}
+.ads_icon1-marquee-item a {
+  color: inherit;
+  display: block;
+  text-decoration: none;
+}
+.ads_icon1-marquee-item img {
+  border-radius: var(--tpl-radius);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  display: block;
+  height: 56px;
+  margin: 0 auto;
+  object-fit: cover;
+  width: 56px;
+}
+.ads_icon1-marquee-item span {
+  color: var(--tpl-text-muted);
+  display: block;
+  font-size: 11px;
+  line-height: 1.25;
+  margin-top: 6px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bstem .ads_icon1-marquee-item span {
+  color: hsla(0, 0%, 100%, 0.7);
+}
+/* Few icons: track narrower than content — center, no scroll */
+.ads_icon1-marquee.is-centered .ads_icon1-marquee-viewport {
+  display: flex;
+  justify-content: center;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+.ads_icon1-marquee.is-centered .ads_icon1-marquee-track {
+  animation: none;
+  will-change: auto;
+}
+.ads_icon1-marquee.is-centered .ads_icon1-marquee-group[aria-hidden="true"] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ads_icon1-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
+    width: 100%;
+  }
+  .ads_icon1-marquee-group[aria-hidden="true"] {
+    display: none;
+  }
+  .ads_icon1-marquee-group {
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    justify-content: center;
+    padding: 0 8px;
+    width: 100%;
+  }
+}
+
+/* icon1 静态格：首页频道下单行、地图四列、播放条内联 */
+.ads_icon1_grid {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
+  overflow-x: auto;
+  width: 100%;
+  max-width: var(--wrap, 1400px);
+  margin: 8px auto 0;
+  padding: 0;
+  box-sizing: border-box;
+  scrollbar-width: none;
+}
+.ads_icon1_grid::-webkit-scrollbar { display: none; }
+.ads_icon1_grid__item {
+  flex: 0 0 56px;
+  width: 56px;
+  box-sizing: border-box;
+}
+.ads_icon1_grid__item a { display: block; text-align: center; }
+.ads_icon1_grid__item img {
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.ads_icon1_grid__item span {
+  display: block;
+  margin-top: 4px;
+  color: var(--c-text-muted, #666);
+  font-size: 10px;
+  line-height: 1.2;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 首页 / 详情频道区：与主栏同宽，图标+文案纵向居中，均分一行 */
+.ads_icon1_grid--channel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+  gap: 10px 12px;
+  justify-items: center;
+  align-items: start;
+  width: 100%;
+  max-width: var(--wrap, 1400px);
+  margin: 0 auto 10px;
+  padding: 0 var(--gutter, 16px);
+  overflow: visible;
+  box-sizing: border-box;
+  scrollbar-width: none;
+}
+.ads_icon1_grid--channel::-webkit-scrollbar {
+  display: none;
+}
+.ads_icon1_grid--channel .ads_icon1_grid__item {
+  flex: none;
+  width: 100%;
+  max-width: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ads_icon1_grid--channel .ads_icon1_grid__item a {
+  display: block;
+  width: 56px;
+  text-align: center;
+  line-height: 0;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.ads_icon1_grid--channel .ads_icon1_grid__item img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--c-surface-2, rgba(0, 0, 0, 0.06));
+}
+.ads_icon1_grid--channel .ads_icon1_grid__item span {
+  width: 100%;
+  max-width: 72px;
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+/* 影视/漫画/小说详情 hero 区：icon1 与上下留少量间距 */
+.pb-manga-detail.cinema-stage > .ads_icon1_grid--channel,
+.pb-art-detail.cinema-stage > .ads_icon1_grid--channel,
+.pb-vod-detail.cinema-stage > .ads_icon1_grid--channel {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.pb-site-map .ads_icon1_grid,
+.ads_icon1_grid--grid4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 12px;
+  overflow: visible;
+  margin: 0 0 16px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--c-surface, #fff);
+  border: 1px solid var(--c-border, rgba(0, 0, 0, 0.08));
+  justify-items: center;
+}
+.pb-site-map .ads_icon1_grid__item,
+.ads_icon1_grid--grid4 .ads_icon1_grid__item {
+  flex: none;
+  width: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.pb-site-map .ads_icon1_grid__item img,
+.ads_icon1_grid--grid4 .ads_icon1_grid__item img {
+  width: 56px;
+  height: 56px;
+  max-width: 100%;
+  object-fit: cover;
+}
+.pbs-vod-player__actions .ads_icon1_grid,
+.ads_icon1_grid--inline {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  overflow-x: auto;
+}
+.pbs-vod-player__actions .ads_icon1_grid__item,
+.ads_icon1_grid--inline .ads_icon1_grid__item {
+  flex: 0 0 40px;
+  width: 40px;
+}
+.pbs-vod-player__actions .ads_icon1_grid__item img,
+.ads_icon1_grid--inline .ads_icon1_grid__item img {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+}
+.pbs-vod-player__actions .ads_icon1_grid__item span,
+.ads_icon1_grid--inline .ads_icon1_grid__item span {
+  display: none;
+}
+
+/* 播放条：窗口只放 4 个 40px 图标（间距 8px）。超过 4 个走跑马灯，宽度保持四个。 */
+.pbs-vod-player__actions .ads_icon1-marquee,
+.ads_icon1-marquee--inline {
+  flex: 0 0 184px;
+  width: 184px;
+  max-width: 184px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.ads_icon1-marquee--inline .ads_icon1-marquee-viewport {
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+.ads_icon1-marquee--inline .ads_icon1-marquee-track {
+  animation-duration: 16s;
+}
+.ads_icon1-marquee--inline .ads_icon1-marquee-group {
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 0;
+}
+.ads_icon1-marquee--inline .ads_icon1-marquee-item {
+  width: 40px;
+}
+.ads_icon1-marquee--inline .ads_icon1-marquee-item img {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  box-shadow: none;
+}
+.ads_icon1-marquee--inline .ads_icon1-marquee-item span {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ads_icon1-marquee--inline .ads_icon1-marquee-track {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    max-width: none;
+    width: max-content;
+  }
+  .ads_icon1-marquee--inline .ads_icon1-marquee-group {
+    flex-wrap: nowrap;
+    width: max-content;
+  }
+}
+
+/* theme_ads: banner1（#1484 主栏宽；展示高度对齐 v10 default ads_banner1：有 ad_data.height 则写 inline height） */
+.pb-theme-ads-banner1 + .layout {
+  margin-top: 16px;
+}
+.pb-theme-ads-banner1__link {
+  display: block;
+}
+.pb-theme-ads-banner1__img {
+  display: block;
+  width: 100%;
+}
+.pb-theme-ads-banner1__img picture,
+.pb-theme-ads-banner1__img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+.ads_icon1__pic {
+  display: block;
+  line-height: 0;
+}
+.ads_icon1__pic picture,
+.ads_icon1__pic img {
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto;
+  object-fit: cover;
+  border-radius: var(--tpl-radius, 8px);
+}
+.ads_icon1-marquee--inline .ads_icon1__pic img,
+.ads_icon1_grid--inline .ads_icon1__pic img {
+  width: 40px;
+  height: 40px;
+}
+
+/* banner1：首页在 header_decor；列表在 channel_strip 下；详情在章节/目录区块上、播放页选集下（组件内）。 */
+.pbs-main [data-component="theme_ads"][data-slot="banner1"],
+.pb-ads-above-footer [data-component="theme_ads"][data-slot="banner1"],
+.rank-theme-boards > [data-component="theme_ads"][data-slot="banner1"],
+.pbs-wrap [data-component="theme_ads"][data-slot="all"],
+.pbs-main [data-component="theme_ads"][data-slot="all"] {
+  display: none !important;
+}
+.pbs-wrap > [data-component="theme_ads"][data-slot="banner1"],
+body.page-manga-home .pbs-shell__main > [data-component="theme_ads"][data-slot="banner1"],
+body.page-novel-home .pbs-shell__main > [data-component="theme_ads"][data-slot="banner1"],
+.pb-header-decor--banner1-host [data-component="theme_ads"][data-slot="banner1"] {
+  display: block !important;
+  width: 100%;
+  max-width: var(--wrap, 1400px);
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+body.page-manga-home .pbs-shell__main > [data-component="theme_ads"][data-slot="banner1"] {
+  margin-top: 0;
+  margin-bottom: 8px;
+  padding: 0 var(--gutter, 16px);
+}
+body.page-novel-home .pbs-shell__main > [data-component="theme_ads"][data-slot="banner1"] {
+  margin-top: 0;
+  margin-bottom: 8px;
+  padding: 0 var(--gutter, 16px);
+}
+.pb-vod-detail > [data-component="theme_ads"][data-slot="banner1"],
+.pb-manga-detail > [data-component="theme_ads"][data-slot="banner1"],
+.pb-art-detail > [data-component="theme_ads"][data-slot="banner1"],
+.pb-topic-detail > [data-component="theme_ads"][data-slot="banner1"],
+.pbs-vod-player > [data-component="theme_ads"][data-slot="banner1"],
+.manga-player > [data-component="theme_ads"][data-slot="banner1"],
+body.page-novel-read .novel-player__read-banner > [data-component="theme_ads"][data-slot="banner1"],
+body.page-manga-play .manga-player__read-banner > [data-component="theme_ads"][data-slot="banner1"] {
+  display: block !important;
+  width: 100%;
+  max-width: var(--wrap, 1400px);
+  margin: 12px auto;
+  padding: 0 var(--gutter, 16px);
+  box-sizing: border-box;
+}
+body.page-novel-read .novel-player__read-banner > [data-component="theme_ads"][data-slot="banner1"],
+body.page-manga-play .manga-player__read-banner > [data-component="theme_ads"][data-slot="banner1"] {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* 阅读页 all 通栏：layout 页脚区不输出，嵌在阅读器内、操作条上方（文档流，非 fixed） */
+.novel-player__read-all-ad:not(:has([data-component="theme_ads"][data-slot="all"])),
+.manga-player__read-all-ad:not(:has([data-component="theme_ads"][data-slot="all"])) {
+  display: none;
+}
+body.page-novel-read .novel-player__read-all-ad,
+body.page-manga-play .manga-player__read-all-ad {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body.page-novel-read .novel-player__read-all-ad [data-component="theme_ads"][data-slot="all"],
+body.page-manga-play .manga-player__read-all-ad [data-component="theme_ads"][data-slot="all"] {
+  display: block !important;
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+}
+body.page-novel-read .novel-player__read-all-ad .ads_w img,
+body.page-manga-play .manga-player__read-all-ad .ads_w img {
+  display: block;
+  width: 100%;
+  height: auto !important;
+  max-height: none !important;
+  object-fit: contain !important;
+}
+
+.pb-ads-above-footer {
+  width: 100%;
+  max-width: var(--wrap, 1400px);
+  margin-top: auto;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+.pb-ads-above-footer [data-component="theme_ads"][data-slot="all"] {
+  display: block !important;
+  margin: 0;
+}
+.pb-ads-above-footer + .pb-site-footer,
+.pb-ads-above-footer ~ .pb-site-footer,
+body .pb-site-footer {
+  margin-top: 0;
+}
+
+/* theme_ads: double / bottom floating (from default public-head-early) */
+.hl_ads_double img{width:100%;height:100%;object-fit:cover;display:block;}
+/* 垂直居中并留出底部安全区（移动端底栏/tabbar 约 56-64px），避免浮层压住底部导航。
+   原 `top:60%` 在 600px 高的对联上会一路顶到视口底部，正好盖住移动端 tabbar。 */
+.hl_ads_double{
+  display:block;
+  overflow:hidden;
+  position:fixed;
+  top:50%;
+  transform:translateY(-50%);
+  max-height:calc(100vh - 160px);
+  z-index:999999998;
+}
+@media (max-width: 768px) {
+  .hl_ads_double {
+    top:50%;
+    transform:translateY(-50%);
+    max-height:calc(100vh - 180px);
+  }
+}
+#LeftDiv .close_ads_lbtn,#LeftDiv.hl_ads_double{left:0}
+#RightDiv.hl_ads_double{right:0}
+.hl_bottom_ads{bottom:0;color:var(--tpl-text);left:0;position:fixed;width:100%;z-index:999}
+.bottom_ads_box,.hl_bottom_ads{display:block}
+/* 关闭 ×：桌面 32×32；H5（≤768px）28×28 */
+.close_ads_btn,.close_ads_lbtn,.close_ads_rbtn{
+  align-items:center;
+  background:rgba(0,0,0,.4);
+  box-sizing:border-box;
+  color:var(--tpl-text-on-inverse, #fff);
+  display:flex;
+  font-size:18px;
+  font-weight:700;
+  height:32px;
+  justify-content:center;
+  line-height:1;
+  position:absolute;
+  right:0;
+  text-align:center;
+  text-decoration:none;
+  top:0;
+  width:32px;
+  z-index:2;
+}
+@media (max-width: 768px){
+  .close_ads_btn,.close_ads_lbtn,.close_ads_rbtn{
+    font-size:16px;
+    height:28px;
+    min-height:28px;
+    min-width:28px;
+    width:28px;
+  }
+}
+.foot.foot_stem{padding-bottom:120px}
+.foot_stem .extra{bottom:110px}
+html.mac-app-dl-visible .foot.foot_nav.foot_stem{padding-bottom:232px}
+.foot.foot_nav.foot_stem{padding-bottom:180px}
+.foot_nav.foot_stem .hl_bottom_ads{bottom:1.35rem}
+.foot_nav.foot_stem .extra{bottom:180px}
+
+/* PB 移动端底栏：底飘抬到菜单上方。
+   运营素材常自带 #bottom-float-ad { position:fixed;bottom:0;z-index:999999 }，
+   必须把内部 fixed 打回 relative，再抬父级 bottom。 */
+:root {
+  --pb-bottom-chrome-h: calc(72px + env(safe-area-inset-bottom, 0px));
+  --pb-bottom-float-ad-max: 120px;
+}
+#bottom_ads.hl_bottom_ads #bottom-float-ad,
+#bottom_ads.hl_bottom_ads [style*="position:fixed"],
+#bottom_ads.hl_bottom_ads [style*="position: fixed"] {
+  position: relative !important;
+  bottom: auto !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  z-index: 1 !important;
+}
+@media (max-width: 640px) {
+  html.has-pb-bottom-nav #bottom_ads.hl_bottom_ads,
+  body:has(.pb-bottom-nav) #bottom_ads.hl_bottom_ads,
+  html.has-pb-bottom-nav .hl_bottom_ads,
+  body:has(.pb-bottom-nav) .hl_bottom_ads {
+    bottom: var(--pb-bottom-chrome-h) !important;
+    transform: none !important;
+    z-index: 900;
+    max-height: var(--pb-bottom-float-ad-max) !important;
+    overflow: hidden;
+  }
+  .bottom_ads_box {
+    overflow: hidden;
+  }
+}
+@media (max-width: 960px) {
+  body.np2-app #bottom_ads.hl_bottom_ads,
+  body.np2-app .hl_bottom_ads[data-slot="bottom"],
+  body:has(.np2-tabbar) #bottom_ads.hl_bottom_ads,
+  body.np2-app.foot_nav.foot_stem #bottom_ads.hl_bottom_ads,
+  html.foot_nav.foot_stem body.np2-app #bottom_ads.hl_bottom_ads {
+    bottom: var(--pb-bottom-chrome-h) !important;
+    transform: none !important;
+    z-index: 900;
+    max-height: var(--pb-bottom-float-ad-max) !important;
+    overflow: hidden;
+  }
+  body.np2-app .bottom_ads_box,
+  body:has(.np2-tabbar) .bottom_ads_box {
+    overflow: hidden;
+  }
+}
+
+/* 小说/漫画播放页：地飘在专属操作条之上，操作条始终可点 */
+html.has-hl-bottom-ads body.page-novel-read .novel-player__bar,
+html.has-hl-bottom-ads body.page-manga-play .manga-player__bar {
+  z-index: 960;
+}
+html.has-hl-bottom-ads body.page-novel-read #bottom_ads.hl_bottom_ads,
+html.has-hl-bottom-ads body.page-manga-play #bottom_ads.hl_bottom_ads {
+  bottom: var(--pb-bottom-chrome-h, calc(58px + env(safe-area-inset-bottom, 0px))) !important;
+  z-index: 950 !important;
+}
+@media (max-width: 820px) {
+  html.has-hl-bottom-ads body.page-novel-read #bottom_ads.hl_bottom_ads,
+  html.has-hl-bottom-ads body.page-manga-play #bottom_ads.hl_bottom_ads {
+    max-height: var(--pb-bottom-float-ad-max) !important;
+    overflow: hidden;
+  }
+}
+@media (min-width: 821px) {
+  .hl_bottom_ads,
+  .bottom_ads_box {
+    max-height: none !important;
+    overflow: visible;
+  }
+  html.has-hl-bottom-ads body.page-novel-read #bottom_ads.hl_bottom_ads,
+  html.has-hl-bottom-ads body.page-manga-play #bottom_ads.hl_bottom_ads {
+    bottom: var(--pb-bottom-chrome-h, calc(64px + env(safe-area-inset-bottom, 0px))) !important;
+    max-height: none !important;
+    overflow: visible;
+  }
+}
+
+/* 视频搜索页：ads.search_v 列表栏图（频道条下、横幅1 上） */
+.pbs-wrap > [data-component="theme_ads"][data-slot="search_v"] {
+  display: block;
+  width: 100%;
+  max-width: var(--wrap, 1400px);
+  margin: 0 auto 8px;
+  padding: 0;
+  box-sizing: border-box;
+}
+.pbs-wrap > [data-component="theme_ads"][data-slot="search_v"] .pb-search-v-ad {
+  max-width: 100%;
+}
+.pbs-wrap > [data-component="theme_ads"][data-slot="search_v"] .pb-search-v-ad img {
+  border-radius: var(--radius-lg, 8px);
+}
+
+.pb-search-v-ad {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  line-height: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.pb-search-v-ad img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  border-radius: 0;
+}
+.pb-search-v-ad__title,
+.pb-search-v-ad__sub {
+  display: block;
+  line-height: 1.3;
+}
+.pb-search-v-ad__title {
+  font-size: 14px;
+  font-weight: 600;
+}
+.pb-search-v-ad__title em {
+  margin-right: 6px;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 500;
+}
+.pb-search-v-ad__sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--c-text-muted, #666);
+}
+
+/* theme_ads: play（播放页选集后的图文卡片；对齐 v10 play_vlist，与选集同宽居中） */
+.pb-theme-ads-play {
+  box-sizing: border-box;
+  margin: 0;
+  width: 100%;
+  max-width: var(--wrap, 1400px);
+  margin-left: auto;
+  margin-right: auto;
+}
+.pbs-vod-player .pb-theme-ads-play {
+  padding: 12px 16px;
+  border: 1px solid var(--c-border, rgba(0, 0, 0, 0.06));
+  border-radius: var(--radius-lg, 8px);
+  background: var(--c-surface, #fff);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.pb-theme-ads-play a {
+  align-items: center;
+  color: inherit;
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+  text-decoration: none;
+  width: 100%;
+}
+.pb-theme-ads-play__pic {
+  border-radius: var(--tpl-radius, 6px);
+  flex: 0 0 120px;
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--c-surface-2, #f1f2f3);
+}
+.pb-theme-ads-play__pic img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+.pb-theme-ads-play__tip {
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 3px;
+  color: #fff;
+  font-size: 11px;
+  left: 4px;
+  line-height: 1;
+  padding: 3px 5px;
+  position: absolute;
+  top: 4px;
+}
+.pb-theme-ads-play__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  justify-content: center;
+  min-width: 0;
+}
+.pb-theme-ads-play__text strong {
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pb-theme-ads-play__text em {
+  color: var(--tpl-text-muted, var(--c-text-muted, #61666d));
+  font-size: 12px;
+  font-style: normal;
+}

@@ -1,0 +1,7 @@
+{#
+  /vod/show 全站影片筛选列表：数据同频道页（`type` 为 id=0 的虚拟分类行、`channel_base`、`children`），
+  列表、筛选、分页沿用 type/index 的 channel_base 分支，只换标题。
+#}
+{% extends 'default/html/type/index.twig' %}
+
+{% block title %}{{ maccms.seo.vod.name }}{% if (pagination.page ?? 1) > 1 %} - {{ theme_lang('title_page_n', '第{page}页', {page: pagination.page}) }}{% endif %} - {{ site.name }}{% endblock %}

@@ -1,0 +1,107 @@
+{% extends htmx_request ? 'default/html/layout/fragment.twig' : 'default/html/layout/base.twig' %}
+
+{#- v10 `gbook/index.html:25`：`theme.gbook.title` 非空时替换「我要留言」 -#}
+{% set _gbook_title = theme('gbook').title|default('') ?: '我要留言' %}{% set _gbook_title_lang = _gbook_title == '我要留言' ? 'string_gbook_wyly' : (_gbook_title == '留言' ? 'string_ly' : '') %}
+{% block title %}{{ _gbook_title }} - {{ site.name }}{% endblock %}
+
+{#- ：v10 `widget/seos.html` aid 4 -#}
+{% block meta %}
+<meta name="keywords" content="{{ site_config().keywords|default('') }}">
+<meta name="description" content="{{ site_config().description|default('') }}">
+{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/gbook-index.css') }}">
+{% endblock %}
+
+{% block body_attrs %} id="graypage"{% endblock %}
+
+{% block header %}<div class="show-pc">{% include 'default/html/widget/header.twig' %}</div>{% endblock %}
+
+{% block friend_link %}{% endblock %}
+
+{% block content %}
+
+<div id="left" class="show-mobile">
+  <div class="m-nav">
+    <a href="javascript:MAC.GoBack()" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+    <span class="mb-title"{% if _gbook_title_lang %} data-lang="{{ _gbook_title_lang }}"{% endif %}>{{ _gbook_title }}</span>
+  </div>
+</div>
+
+<div class="member-wrap">
+  <div class="container white_pal">
+    {% include 'default/html/widget/ads.twig' with {slot: 'all'} %}
+
+    <div class="input_row">
+      <div class="pannel clearfix">
+        <div class="mac_msg_r">
+          {# content_max_len 为 0＝服务端不限，输入框照 v10 出厂模板按 200 字提示 #}
+          {% set gbook_max_len = (gbook.content_max_len|default(0)) > 0 ? gbook.content_max_len : 200 %}
+          <form class="gbook_form gbook_font" data-gbook-form
+                data-max-len="{{ gbook_max_len }}"
+                data-need-login="{{ gbook.login ? 1 : 0 }}"
+                data-verify="{{ gbook.verify ? 1 : 0 }}"
+                data-rid="{{ gbook_rid|default(0) }}">
+            <textarea class="gbook_content" name="gbook_content"
+                      data-placeholder="string_gbook_srly"
+                      placeholder="输入留言内容"></textarea>
+            <div class="show-mobile zishu">
+              <span class="is_zishu">0</span>/<span>{{ gbook_max_len }}</span>
+            </div>
+            <div class="msg_code">
+              <div class="remaining_w">
+                <span data-lang="string_gbook_ts">提示：还可输入</span>
+                <span class="gbook_remaining remaining">{{ gbook_max_len }}</span>
+                <span data-lang="string_pinglun_zi">字</span>
+              </div>
+              {% if gbook.verify %}
+              
+              <input type="text" name="verify" data-placeholder="user_yanzhengma" placeholder="验证码" class="verify">
+              <img class="comm-code" data-gbook-captcha alt="" title="看不清楚? 换一张！" data-title="string_pinglun_kan">
+              <input type="hidden" name="captcha_id" value="">
+              {% endif %}
+              <input type="button" data-value="string_gbook_tjly" class="gbook_submit submit_btn" value="提交留言">
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="commlist_row">
+      <div class="comm_list pannel clearfix">
+        <div class="pannel_head clearfix">
+          <span class="pull_right">
+            <span data-lang="string_vod_zg">共</span>&nbsp;
+            <span class="mycol">{{ pagination.total|default(0) }}</span>&nbsp;
+            <span data-lang="string_gbook_tly">条留言，当前第</span>&nbsp;<span class="mycol">{{ pagination.page|default(1) }}</span>&nbsp;<span data-lang="string_page">页</span>
+          </span>
+          <h2 class="title"><span data-lang="message">留言</span></h2>
+        </div>
+        <ul class="part_rows">
+          {% for item in items|default([]) %}
+          {% include 'default/html/widget/gbook_item.twig' with {item: item} %}
+          {% else %}
+          <li class="text_center text_black" data-lang="string_gbook_mrly">还没有人留言哎！</li>
+          {% endfor %}
+        </ul>
+        {% include 'default/html/widget/gbook_paging.twig' with {pagination: pagination, gbook_rid: gbook_rid|default(0)} %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block fragment %}
+<ul class="part_rows">
+  {% for item in items|default([]) %}
+  {% include 'default/html/widget/gbook_item.twig' with {item: item} %}
+  {% else %}
+  <li class="text_center text_black" data-lang="string_gbook_mrly">还没有人留言哎！</li>
+  {% endfor %}
+</ul>
+{% endblock %}
+
+{% block scripts %}
+<script defer src="/theme/default/js/gbook.js"></script>
+{% endblock %}

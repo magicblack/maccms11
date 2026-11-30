@@ -1,0 +1,45 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+
+{% set nav_active = 'home' %}
+{% set tab_active = 'home' %}
+
+{% set _a = art|default({}) %}
+{% set _p = read_page|default({}) %}
+{% set _ptitle = _p.title|default('') != '' ? _p.title : T.t('read_chapter_n', lang)|replace({'{n}': _p.page|default(1)}) %}
+
+{% block title %}{{ _ptitle }} - {{ _a.name|default('') }} - {{ site.name }}{% endblock %}
+
+{% block meta %}
+{% set _rk = _a.tags|default([]) %}
+{% set _rk = _rk is iterable ? _rk|join(',') : _rk %}
+{% if _rk != '' %}<meta name="keywords" content="{{ _rk }}">
+{% endif %}
+<meta name="description" content="{{ (_a.name|default('') ~ ' ' ~ _ptitle)|meta_text(150) }}">
+{% endblock %}
+
+{% block fragment %}
+<div class="k-page k-reader">
+    <header class="k-page__bar">
+        <a class="k-page__back" href="{{ url_art(_a.id) }}" aria-label="{{ T.t('page_back', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'chevronL', size: 18} only %}</a>
+        <span class="k-page__bar-title">{{ _a.name|default('') }}</span>
+    </header>
+
+    <article class="k-reader__body">
+        <h1 class="k-reader__title">{{ _ptitle }}</h1>
+        <p class="k-reader__meta">{{ _p.page|default(1) }} / {{ _p.page_count|default(1) }}</p>
+        {% if _p.restricted|default(false) %}
+            {% include 'kanju/html/widget/unlock_gate.twig' with {mid: 'art', id: _a.id, sid: _p.page, nid: 0, points: _a.purchase.points|default(0)} %}
+        {% else %}
+            <div class="k-detail__content k-reader__content">{{ _p.content|default('')|content_img_url|raw }}</div>
+            {% if _p.note|default('') != '' %}<p class="k-reader__note">{{ _p.note }}</p>{% endif %}
+        {% endif %}
+    </article>
+
+    <nav class="k-reader__nav">
+        {% if _p.prev|default(null) %}<a class="k-btn" href="/art/{{ _a.id }}/{{ _p.prev }}">{{ T.t('read_prev', lang) }}</a>{% else %}<span class="k-btn" aria-disabled="true">{{ T.t('read_prev', lang) }}</span>{% endif %}
+        <a class="k-btn" href="{{ url_art(_a.id) }}">{{ T.t('read_toc', lang) }}</a>
+        {% if _p.next|default(null) %}<a class="k-btn k-btn--primary" href="/art/{{ _a.id }}/{{ _p.next }}">{{ T.t('read_next', lang) }}</a>{% else %}<span class="k-btn" aria-disabled="true">{{ T.t('read_next', lang) }}</span>{% endif %}
+    </nav>
+</div>
+{% endblock %}

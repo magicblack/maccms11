@@ -1,0 +1,761 @@
+/* ==========================================================================
+ * lulu · 热门/排行 Browse 专页（对照 k5u-mirror 02-rank BrowsePage / VideoList / Pagination）
+ * 类名前缀：lulu-rank / lulu-browse / lulu-rank-card / lulu-rank-adcard
+ * 令牌复用 tokens.css 的 --k-*（本文件不改 tokens / shell / chrome）
+ * ========================================================================== */
+
+.lulu-rank {
+  --lulu-browse-card-min: 150px;
+  --lulu-rank-card-aspect: 1.7777777777777777;
+  --lulu-rank-card-radius: 16px;
+  --lulu-rank-card-pad: 12px;
+  --lulu-rank-title-size: 0.9rem;
+  --lulu-rank-carousel-radius: 14px;
+  --lulu-rank-gutter: 12px; /* 源站顶通 x12 / w366 @390 */
+  --lulu-rank-page-max: var(--k-page-max, 1180px);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--lulu-rank-page-max);
+  margin-left: auto;
+  margin-right: auto;
+  /* 底留白：有壳层底浮时由 #app-main 统一承担 ads 距，此处只留呼吸距 */
+  padding: 12px var(--lulu-rank-gutter) calc(16px + env(safe-area-inset-bottom, 0px));
+  color: var(--k-text);
+}
+
+/* 顶栏背景铺满视口；内层与下方专页同一 --k-page-max 对齐。不改 chrome/shell。 */
+#app-main:has(> .lulu-rank__header),
+#app-main:has(> .lulu-rank) {
+  width: 100% !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-top: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* 有壳层底浮时：ads 避让已由 shell #app-main 统一承担；
+   此处只留极小呼吸距，禁止再叠 ads-h（短列表会半屏空白） */
+html.has-k-bottom-ads .lulu-rank,
+html:has(#bottom_ads:not([hidden])) .lulu-rank {
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* ── section 模式 compact 头（对照 02-rank site-header data-mode=section）── */
+.lulu-rank__header.site-header--compact {
+  --lulu-rank-gutter: 12px;
+  --lulu-rank-page-max: var(--k-page-max, 1180px);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  width: 100%;
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+  background: var(--k-surface, #151823);
+  /* 源站 compact 无底边；加 border 会 +1px 顶高 */
+  border-bottom: 0;
+}
+html.light .lulu-rank__header.site-header--compact {
+  background: #fff;
+}
+
+.lulu-rank__header .site-header__inner {
+  width: 100%;
+  max-width: var(--lulu-rank-page-max, 1180px);
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 var(--lulu-rank-gutter, 12px);
+  box-sizing: border-box;
+}
+
+.lulu-rank__header .site-header__compact-bar {
+  display: grid;
+  min-height: 56px;
+  align-items: center;
+  grid-template-columns: 84px minmax(0, 1fr) 84px;
+}
+
+.lulu-rank__header .site-header__compact-navigation {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  overflow-x: auto;
+  align-items: center;
+  padding: 0 10px;
+  gap: 20px;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 10px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 10px), transparent);
+  scrollbar-width: none;
+  grid-row: 1;
+  grid-column: 2;
+}
+
+.lulu-rank__header .site-header__compact-navigation::-webkit-scrollbar {
+  display: none;
+}
+
+.lulu-rank__header .site-header__compact-navigation a {
+  position: relative;
+  flex: none;
+  padding: 18px 0 15px;
+  color: var(--k-text-muted, var(--vv-color-muted, #9ca3af));
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lulu-rank__header .site-header__compact-navigation a.is-active,
+.lulu-rank__header .site-header__compact-navigation a[aria-current="page"] {
+  color: var(--k-text, var(--vv-color-text, #f4f5f7));
+  font-weight: 750;
+}
+
+.lulu-rank__header .site-header__compact-navigation a.is-active::after,
+.lulu-rank__header .site-header__compact-navigation a[aria-current="page"]::after {
+  position: absolute;
+  right: 18%;
+  bottom: 8px;
+  left: 18%;
+  height: 2px;
+  border-radius: 99px;
+  background: var(--k-primary, var(--site-accent, #ff5d79));
+  content: "";
+}
+
+.lulu-rank__header .site-header__compact-actions {
+  display: flex;
+  justify-self: end;
+  gap: 6px;
+  grid-row: 1;
+  grid-column: 3;
+}
+
+.lulu-rank__header .site-header__compact-button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--k-text, var(--vv-color-text, #f4f5f7));
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.lulu-rank__header .site-header__compact-button.is-back {
+  justify-self: start;
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.lulu-rank__header .site-header__compact-button.is-back svg {
+  width: 22px;
+  height: 22px;
+}
+
+.lulu-rank__header .site-header__compact-button:not(.is-back) svg {
+  width: 20px;
+  height: 20px;
+}
+
+.lulu-rank__header .site-header__compact-button:hover,
+.lulu-rank__header .site-header__compact-button:focus-visible {
+  background: var(--k-tint, var(--site-accent-soft, rgba(255, 93, 121, 0.12)));
+  color: var(--k-primary, var(--site-accent-strong, #ff5d79));
+  outline: none;
+}
+
+.lulu-rank-footer {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid color-mix(in srgb, var(--k-border, #2a2d36) 70%, transparent);
+}
+
+.lulu-rank-footer__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lulu-rank-footer__title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--k-text);
+}
+
+.lulu-rank-footer__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  color: var(--k-text-muted);
+  font-size: 0.82rem;
+}
+
+.lulu-rank-footer__telegram {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lulu-rank-footer__telegram:hover {
+  color: var(--k-primary);
+}
+
+.lulu-rank__browse,
+.lulu-browse {
+  min-width: 0;
+}
+
+.lulu-browse__section {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.lulu-browse__content {
+  min-width: 0;
+}
+
+/* ── 顶通幻灯片（browse-page__top-slideshow）── */
+.lulu-browse__top-slideshow {
+  margin-bottom: 16px;
+  border-radius: var(--lulu-rank-carousel-radius);
+  overflow: hidden;
+}
+
+.lulu-browse__carousel {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  user-select: none;
+}
+
+.lulu-browse__carousel-viewport {
+  overflow: auto hidden;
+  width: 100%;
+  border-radius: inherit;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lulu-browse__carousel-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.lulu-browse__carousel-track {
+  display: flex;
+  width: 100%;
+  gap: 0;
+}
+
+.lulu-browse__carousel-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+/* 源站 vv-ad-carousel__indicators（对齐 lulu-latest.css） */
+.lulu-browse__carousel-indicators,
+.lulu-browse__carousel .vv-ad-carousel__indicators {
+  position: absolute;
+  right: 0;
+  bottom: 8px;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.lulu-browse__carousel-indicator,
+.lulu-browse__carousel-indicators button,
+.lulu-browse__carousel .vv-ad-carousel__indicators button {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 55%);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.lulu-browse__carousel-indicator.lulu-browse__carousel-indicator--active,
+.lulu-browse__carousel-indicators button.lulu-browse__carousel-indicator--active,
+.lulu-browse__carousel-indicators button.vv-ad-carousel__indicator--active,
+.lulu-browse__carousel .vv-ad-carousel__indicators button.vv-ad-carousel__indicator--active {
+  width: 20px;
+  height: 7px;
+  background: var(--k-primary, #ff5d79);
+}
+
+.lulu-rank-adcard--banner .lulu-rank-adcard__media--banner {
+  aspect-ratio: 4 / 1;
+  border-radius: var(--lulu-rank-carousel-radius);
+}
+
+/* P1：carousel 内隐藏广告标题（对齐 last.twig） */
+.lulu-browse__carousel .lulu-rank-adcard__title {
+  display: none !important;
+}
+
+/* P1：源站 body .vv-ad-card__badge { display:none } —— 顶通+插页角标默认隐藏，DOM 可留 */
+.lulu-browse__carousel .lulu-rank-adcard__badge,
+.lulu-rank-adcard__badge {
+  display: none !important;
+}
+
+
+/* ── 视频宫格 ── */
+.lulu-browse__grid {
+  display: grid;
+  /* 写死 2/3/4/6 列，避开 auto-fill 的 5 列；20 条视频 + 最多 4 张宫格广告卡 = 24 格 */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 521px) {
+  .lulu-browse__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 700px) {
+  .lulu-browse__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .lulu-browse__grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.lulu-browse__item {
+  min-width: 0;
+}
+
+/* ── 16:9 视频卡 ── */
+.lulu-rank-card {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--lulu-rank-card-radius);
+  background: var(--k-surface);
+  color: var(--k-text);
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 8%);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.lulu-rank-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgb(15 23 42 / 12%);
+}
+
+.lulu-rank-card:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--k-primary) 45%, transparent);
+  outline-offset: 3px;
+}
+
+.lulu-rank-card__cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--lulu-rank-card-aspect);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--k-text-muted) 12%, transparent);
+}
+
+.lulu-rank-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lulu-rank-card__category {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  max-width: calc(100% - 24px);
+  padding: 3px 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #0f172ab8;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.lulu-rank-card__body {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+  min-height: 3.85em;
+  padding: var(--lulu-rank-card-pad);
+}
+
+.lulu-rank-card__title {
+  display: -webkit-box;
+  min-width: 0;
+  min-height: 2.8em;
+  overflow: hidden;
+  color: var(--k-text);
+  font-size: var(--lulu-rank-title-size);
+  font-weight: 650;
+  line-height: 1.4;
+  word-break: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.lulu-rank-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 1.35em;
+  color: var(--k-text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.lulu-rank-card__tags {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.lulu-rank-card__tag {
+  max-width: 100%;
+  padding: 2px 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--k-primary) 8%, transparent);
+  color: var(--k-primary);
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── 插页广告卡 ── */
+.lulu-browse__inserted-ad,
+.lulu-rank-adcard {
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--lulu-rank-card-radius);
+  background: var(--k-surface);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 8%);
+}
+
+.lulu-rank-adcard__action {
+  display: grid;
+  align-content: start;
+  gap: 0;
+  height: 100%;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lulu-rank-adcard__media {
+  position: relative;
+  display: grid;
+  width: 100%;
+  aspect-ratio: var(--lulu-rank-card-aspect);
+  place-items: center;
+  overflow: hidden;
+  border-radius: 0;
+  background: #171a21;
+}
+
+.lulu-rank-adcard__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lulu-rank-adcard__badge {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #00000094;
+  color: #fff;
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.lulu-rank-adcard__title {
+  display: -webkit-box;
+  min-height: 3.85em;
+  overflow: hidden;
+  padding: var(--lulu-rank-card-pad);
+  color: var(--k-text);
+  font-size: var(--lulu-rank-title-size);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* ── 分页（对齐 lulu-latest：页码可点输入）── */
+.lulu-browse__pager {
+  --lulu-pager-h: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  margin: 18px 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lulu-browse__pager-btn,
+.lulu-browse__pager-page,
+.lulu-browse__pager-page-input {
+  height: var(--lulu-pager-h);
+  border: 1px solid var(--k-border);
+  border-radius: var(--k-radius-sm, 0.5rem);
+  background: var(--k-surface);
+  color: var(--k-text);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.lulu-browse__pager-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 76px;
+  padding: 0 16px;
+  font-weight: 650;
+}
+
+.lulu-browse__pager-page {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 92px;
+  padding: 0 8px;
+  color: var(--k-primary);
+  font-weight: 700;
+}
+
+.lulu-browse__pager-page-input {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 92px;
+  padding: 0 8px;
+  border-color: var(--k-primary);
+  color: var(--k-text-muted);
+  cursor: text;
+}
+
+.lulu-browse__pager-input {
+  min-width: 0;
+  width: 38px;
+  padding: 2px 3px;
+  border: 0;
+  border-bottom: 1px solid var(--k-primary);
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--k-text);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.lulu-browse__pager-input::-webkit-inner-spin-button,
+.lulu-browse__pager-input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.lulu-browse__pager-total {
+  flex: none;
+  white-space: nowrap;
+}
+
+.lulu-browse__pager-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.46;
+}
+
+.lulu-browse__pager-btn:not(:disabled):hover,
+.lulu-browse__pager-page:hover {
+  border-color: var(--k-primary);
+  background: color-mix(in srgb, var(--k-primary) 7%, var(--k-surface));
+  color: var(--k-primary);
+}
+
+.lulu-browse__pager-btn:focus-visible,
+.lulu-browse__pager-page:focus-visible,
+.lulu-browse__pager-input:focus-visible {
+  outline: 2px solid var(--k-primary);
+  outline-offset: 2px;
+}
+
+.lulu-browse__empty {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--k-text-muted);
+}
+
+.lulu-browse__empty-title {
+  margin: 0 0 0.35rem;
+  color: var(--k-text);
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.lulu-browse__empty-desc {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+@media (min-width: 900px) {
+  .lulu-rank {
+    --lulu-browse-card-min: 160px;
+    --lulu-rank-title-size: 0.85rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .lulu-rank {
+    --lulu-browse-card-min: 170px;
+  }
+}
+
+@media (max-width: 640px) {
+  .lulu-rank {
+    --lulu-rank-carousel-radius: 12px;
+    --lulu-rank-card-pad: 9px;
+    --lulu-rank-title-size: 0.82rem;
+    --lulu-rank-card-radius: 12px;
+    padding-block-start: 12px;
+  }
+
+  .lulu-browse__top-slideshow {
+    margin-bottom: 12px;
+  }
+
+  .lulu-rank-card__body {
+    gap: 5px;
+  }
+
+  .lulu-rank-card__meta {
+    font-size: 0.7rem;
+  }
+
+  .lulu-rank-card__category {
+    top: 6px;
+    left: 6px;
+    padding: 2px 6px;
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .lulu-browse__pager {
+    --lulu-pager-h: 36px;
+    gap: 8px;
+  }
+
+  .lulu-browse__pager-btn {
+    min-width: 66px;
+    padding: 0 12px;
+  }
+
+  .lulu-browse__pager-page,
+  .lulu-browse__pager-page-input {
+    width: 78px;
+  }
+
+  .lulu-browse__pager-input {
+    width: 32px;
+  }
+
+  .lulu-rank__header .site-header__compact-bar {
+    min-height: 50px;
+    grid-template-columns: 76px minmax(0, 1fr) 76px;
+  }
+
+  .lulu-rank__header .site-header__compact-navigation {
+    padding: 0 7px;
+    gap: 17px;
+  }
+
+  .lulu-rank__header .site-header__compact-navigation a {
+    padding: 16px 0 13px;
+    font-size: 11px;
+  }
+
+  .lulu-rank__header .site-header__compact-navigation a.is-active::after,
+  .lulu-rank__header .site-header__compact-navigation a[aria-current="page"]::after {
+    bottom: 6px;
+  }
+
+  .lulu-rank__header .site-header__compact-button {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lulu-rank-card,
+  .lulu-browse__pager-btn,
+  .lulu-browse__pager-page,
+  .lulu-browse__carousel-indicator,
+  .lulu-browse__carousel-indicators button {
+    transition: none;
+  }
+}

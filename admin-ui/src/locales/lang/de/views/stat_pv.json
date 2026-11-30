@@ -1,0 +1,18 @@
+{
+  "title": "PV-Aufzeichnungen",
+  "memberId": "Mitglieds-ID",
+  "visitorId": "Besucher-ID",
+  "route": "Route",
+  "columnRoute": "Route",
+  "columnContent": "Inhalt",
+  "columnVisitor": "Besucher-ID",
+  "columnUserId": "Mitglieds-ID",
+  "columnStay": "Verweildauer (ms)",
+  "columnPrevPath": "Vorheriger Pfad",
+  "columnReferer": "Referrer",
+  "columnTime": "Zeit",
+  "totalCount": "Insgesamt {n} Einträge",
+  "rangeRequired": "Bitte Zeitraum wählen",
+  "rangeInvalid": "Ungültiger Zeitraum",
+  "rangeTooLong": "Zeitraum darf {n} Tage nicht überschreiten"
+}

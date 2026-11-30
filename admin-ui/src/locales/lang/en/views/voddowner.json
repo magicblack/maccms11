@@ -1,0 +1,18 @@
+{
+  "import": "Import",
+  "k3e2741": "Enable Parsing",
+  "k32b112": "Disable Parsing",
+  "export": "Export",
+  "code": "Code",
+  "k5e68f5": "Window",
+  "current": "Current",
+  "k3b50a2": "New Window",
+  "kdb5fb2": "Parse Status",
+  "k2b3e9e": "Separate API",
+  "k61e640": "Import Downloaders",
+  "kf47098": "Click or drag an export file here",
+  "k0ebe4d": "or paste the exported content",
+  "k7613bc": "Downloader",
+  "editDownloader": "Edit Downloader",
+  "addDownloader": "Add Downloader"
+}

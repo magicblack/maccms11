@@ -1,0 +1,12 @@
+{
+  "404": {
+    "k509d3d": "Seite nicht gefunden",
+    "k93fa42": "Diese Adresse wurde möglicherweise geändert oder gelöscht, oder der Pfad wurde falsch eingegeben.",
+    "ke40772": "Angeforderter Pfad",
+    "k5a1367": "Zur Startseite",
+    "k27e0ca": "Zurück zur vorherigen Seite"
+  },
+  "compNotFound": {
+    "k152093": "Für die aktuelle Route fehlt die zugehörige Frontend-Komponente, daher kann die Seite nicht angezeigt werden. Bitte den Entwickler oder Administrator kontaktieren!"
+  }
+}

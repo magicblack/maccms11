@@ -1,0 +1,71 @@
+{#- ：存的是布尔；`default` 会把 false 当空值换成默认，不能用 -#}
+{%- set _play_chatroom_enabled = theme('play').chatroom is not same as(false) -%}
+{%- set _play_vod_id = vod.id|default(0) -%}
+{%- set _play_sid = episode.sid|default(source.sid|default(1)) -%}
+{%- set _play_nid = episode.nid|default(1) -%}
+{%- set _play_from = source.flag|default('') -%}
+{%- set _play_uid = user_info.user_id|default(0) -%}
+{%- set _play_api_base = '/api' -%}
+<div class="play-but-social" id="macPlaySocialToolbar">
+    {% if _play_chatroom_enabled %}
+    <button type="button" class="mac-play-chat-launch" id="macPlayChatOpenPc">
+        <span class="mac-play-chat-launch__txt" data-lang="string_play_chat_room">聊天室</span>
+        <svg class="mac-play-chat-launch__ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+    </button>
+    {% endif %}
+    <div class="mac-play-dm-toolbar">
+        <div class="mac-play-dm-toolbar__track">
+            <button type="button" class="mac-play-dm-toolbar__sheet-open" id="macPlayDmSheetOpen">
+                <span class="mac-play-dm-toolbar__sheet-open-txt mac-play-dm-toolbar__sheet-open-txt--long" data-lang="string_play_dm_placeholder">输入弹幕内容</span>
+                <span class="mac-play-dm-toolbar__sheet-open-txt mac-play-dm-toolbar__sheet-open-txt--short" data-lang="string_play_dm_input_short">输入弹幕</span>
+            </button>
+            <div class="mac-play-dm-toolbar__field">
+                <input type="text" id="macPlayDanmakuInput" class="mac-play-dm-toolbar__input" maxlength="200" autocomplete="off" data-lang-placeholder="string_play_dm_placeholder" placeholder="" />
+                <button type="button" class="mac-play-dm-toolbar__submit" id="macPlayDanmakuSubmit" data-lang="string_play_dm_submit">发送</button>
+            </div>
+            <button type="button" class="mac-play-dm-toggle is-dm-on" data-mac-play-action="toggle-danmaku">
+                <img class="mac-play-dm-toggle__pic mac-play-dm-toggle__pic--on" src="/theme/default/images/vod-play-dm-on@2x.png" width="56" height="56" decoding="async" draggable="false" />
+                <img class="mac-play-dm-toggle__pic mac-play-dm-toggle__pic--off" src="/theme/default/images/vod-play-dm-off@2x.png" width="56" height="56" decoding="async" draggable="false" />
+            </button>
+        </div>
+    </div>
+</div>
+<script type="application/json" id="vod-play-social-config">{{ {enabled: true, chatEnabled: _play_chatroom_enabled, apiBase: _play_api_base, vodId: _play_vod_id, sid: _play_sid, nid: _play_nid, playerFrom: _play_from, userId: _play_uid, loginUrl: '/user/login', needLoginHint: '请先登录'}|json_encode|raw }}</script>
+<div class="mac-play-chat-panel" id="macPlayChatPanel">
+    <div class="mac-play-chat-panel__head">
+        <span class="mac-play-chat-panel__title mac-play-chat-panel__title--pc" data-lang="string_play_chat_title">本片讨论</span>
+        <div class="mac-play-chat-panel__tabs" id="macPlaySocialTabBar" role="tablist">
+            <button type="button" class="mac-play-chat-panel__tab {% if not _play_chatroom_enabled %}is-active{% endif %}" role="tab" aria-selected="{% if not _play_chatroom_enabled %}true{% else %}false{% endif %}" id="macPlaySocialTabDm" data-mac-play-social-tab="dm" data-lang="string_play_dm_sheet_title">发弹幕</button>
+            {% if _play_chatroom_enabled %}
+            <button type="button" class="mac-play-chat-panel__tab is-active" role="tab" aria-selected="true" id="macPlaySocialTabChat" data-mac-play-social-tab="chat" data-lang="string_play_chat_room">聊天室</button>
+            {% endif %}
+        </div>
+        <button type="button" class="mac-play-chat-panel__close" id="macPlayChatClose">
+            <span class="mac-play-chat-panel__close-sr" data-lang="string_close">关闭</span>
+            <img class="mac-play-chat-panel__close-img" src="/theme/default/images/login/popup_close.png" width="22" height="22" alt="" decoding="async" draggable="false" />
+        </button>
+    </div>
+    {% if _play_chatroom_enabled %}
+    <div class="mac-play-chat-panel__pane mac-play-chat-panel__pane--chat is-active" id="macPlaySocialPaneChat" role="tabpanel" aria-labelledby="macPlaySocialTabChat">
+        <div class="mac-play-chat-panel__list" id="macPlayChatList"></div>
+        <div class="mac-play-chat-panel__foot">
+            <div class="mac-play-chat-panel__footRow">
+                <input type="text" id="macPlayChatInput" class="mac-play-chat-panel__input" maxlength="500" autocomplete="off" data-lang-placeholder="string_play_social_say" placeholder="" />
+                <button type="button" class="mac-play-chat-panel__send" id="macPlayChatSend" data-lang="string_play_chat_send">发送</button>
+            </div>
+            <p class="mac-play-dm-panel__err" id="macPlayChatErr" role="alert"></p>
+        </div>
+    </div>
+    {% endif %}
+    <div class="mac-play-chat-panel__pane mac-play-chat-panel__pane--dm {% if not _play_chatroom_enabled %}is-active{% endif %}" id="macPlaySocialPaneDm" role="tabpanel" aria-labelledby="macPlaySocialTabDm">
+        <div class="mac-play-chat-panel__dmRow">
+            <input type="text" id="macPlayDanmakuDrawerInput" class="mac-play-chat-panel__dmInput" maxlength="200" autocomplete="off" data-lang-placeholder="string_play_social_say" placeholder="" />
+            <button type="button" class="mac-play-chat-panel__dmSend" id="macPlayDanmakuDrawerSubmit" data-lang="string_play_dm_submit">发送</button>
+        </div>
+    </div>
+</div>
+<div class="mac-play-chat-backdrop" id="macPlayChatBackdrop"></div>
+<div class="mac-play-failover-toast is-visible" role="status" hidden></div>
+<script defer src="/theme/default/js/mac-play-chat.js"></script>

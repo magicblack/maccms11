@@ -1,0 +1,13 @@
+{
+  "tagManage": "Gestión de etiquetas",
+  "searchTagName": "Buscar nombre de etiqueta",
+  "deleteCheck": "Eliminar selección",
+  "tagName": "Nombre de la etiqueta",
+  "k373f31": "Número de referencias",
+  "pleaseFillTagName": "Introduzca el nombre de la etiqueta",
+  "confirmDeleteSelectedTag": "¿Eliminar las etiquetas seleccionadas?",
+  "editTag": "Editar etiqueta",
+  "addTag": "Añadir etiqueta",
+  "total": "{n} en total",
+  "confirmDeleteTag": "¿Eliminar la etiqueta \"{name}\"?"
+}

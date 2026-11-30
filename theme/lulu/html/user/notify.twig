@@ -1,0 +1,41 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set nav_active = 'history' %}
+{% set hide_site_ads = true %}
+{% set tab_active = 'history' %}
+{% set _title = T.t('notify_title', lang) %}
+{% set _list = list|default(notify.items|default(items|default([]))) %}
+
+{% block title %}{{ _title }} - {{ _doc_site }}{% endblock %}
+
+{% block fragment %}
+<div class="k-page k-notify">
+    <header class="k-page__bar">
+        <a class="k-page__back" href="/" aria-label="{{ T.t('page_back', lang) }}">{% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size: 18} only %}</a>
+        <span class="k-page__bar-title">{{ _title }}</span>
+    </header>
+
+    {% if _list|length %}
+    <ul class="k-notify__list">
+        {% for it in _list %}
+        <li class="k-notify__item">
+            <strong>{{ it.title|default(it.name|default(T.t('notify_untitled', lang))) }}</strong>
+            {% if it.content|default(it.body|default('')) != '' %}
+            <p>{{ it.content|default(it.body) }}</p>
+            {% endif %}
+            {% if it.time|default(it.created_at|default('')) != '' %}
+            <time>{{ it.time|default(it.created_at) }}</time>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <div class="k-notify__empty">
+        <span class="k-notify__ico" aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name:'bell', size:28} only %}</span>
+        <p class="k-notify__empty-title">{{ T.t('notify_empty', lang) }}</p>
+        <p class="k-notify__empty-desc">{{ T.t('notify_empty_d', lang) }}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set hide_tabbar = true %}
+{% set show_topnav = false %}
+{% set hide_site_ads = true %}
+{% set hide_site_footer = true %}
+{% set _title = '我的钱包' %}
+{% set _u = user|default({}) %}
+{% set _points = _u.user_points|default(_u.points|default(0)) %}
+{% set _rows = plog.list|default(list|default([])) %}
+{% set _total = plog.total|default(_rows|length) %}
+{% set _page = plog.page|default(1) %}
+{% set _pagecount = plog.pagecount|default(__PAGING__.pagecount|default(1)) %}
+{% set _filter = filter|default(param.filter|default('')) %}
+
+{% block title %}{{ _title }} - {{ _doc_site }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-mine.css') }}?v=1794764700">
+{% endblock %}
+
+{% block fragment %}
+<header class="mine-shell-header" data-mine-compact-bar>
+  <div class="mine-shell-header__inner">
+    <div class="site-header__compact-bar">
+      <a class="site-header__compact-button is-back is-previous" href="/user/index" aria-label="返回上一层" title="返回上一层">
+        {% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size: 20} only %}
+      </a>
+      <strong class="site-header__compact-title">我的钱包</strong>
+      <div class="site-header__compact-actions">
+        <button class="site-header__compact-button" type="button" data-k-theme-toggle aria-label="切换主题" title="切换主题">
+          {% include 'lulu/html/widget/icon.twig' with {name: 'moon', size: 20} only %}
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="vv-page-layout wallet-page" data-size="content">
+  <header class="wallet-page__header">
+    <h1>我的钱包</h1>
+    <p>管理余额，查看每一笔收支</p>
+  </header>
+
+  <div class="wallet-page__shell">
+  <div class="wallet-page__layout">
+    <section class="wallet-page__balance" aria-labelledby="wallet-balance-title">
+      <div class="wallet-page__balance-heading">
+        <span id="wallet-balance-title">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="mine-icon" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 0 0-2.25-2.25H15a3 3 0 1 1-6 0H5.25A2.25 2.25 0 0 0 3 12m18 0v6a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 9m18 0V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v3"/></svg>
+          当前余额
+        </span>
+        <button type="button" onclick="location.reload()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+          刷新
+        </button>
+      </div>
+      <span class="wallet-page__balance-copy">
+        <strong>{{ _points }}</strong><em>{{ T.t('member_points', lang) }}</em>
+      </span>
+      <div class="wallet-page__balance-actions">
+        {% if pay_enabled|default(true) %}
+        <a href="/user/buy" class="wallet-page__recharge">
+          钱包充值
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+        </a>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="wallet-page__records" aria-labelledby="wallet-records-title">
+      <header>
+        <div>
+          <h2 id="wallet-records-title">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+            收支明细
+          </h2>
+        </div>
+        <small>共 {{ _total }} 条</small>
+      </header>
+
+      {% if _rows|length %}
+      <div class="wallet-page__list-head" aria-hidden="true">
+        <span>收支项目</span>
+        <span>时间</span>
+        <span>金额</span>
+      </div>
+      <ul class="wallet-page__list" aria-label="钱包收支明细">
+        {% for row in _rows %}
+        {% set _pts = row.plog_points|default(0) %}
+        <li class="{% if _pts > 0 %}is-income{% else %}is-expense{% endif %}">
+          <span class="wallet-page__record-icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+          </span>
+          <span class="wallet-page__record-copy">
+            <strong>{{ row.plog_type_text|default('积分变动') }}</strong>
+            {% if row.plog_remarks|default('') %}<small>{{ row.plog_remarks }}</small>{% endif %}
+          </span>
+          {% if row.plog_time|default(0) %}<time class="wallet-page__record-time" datetime="{{ row.plog_time|date('c') }}">{{ row.plog_time|date('Y-m-d H:i') }}</time>{% endif %}
+          <span class="wallet-page__record-amount">
+            <span class="wallet-page__amount{% if _pts > 0 %} is-income{% else %} is-expense{% endif %}">{% if _pts > 0 %}+{% endif %}{{ _pts }}</span>
+            <small>{{ T.t('member_points', lang) }}</small>
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% if _pagecount > 1 %}
+      <nav class="wallet-page__pagination" aria-label="收支明细分页">
+        {% if _page > 1 %}
+        <a href="/user/plog?{% if _filter %}filter={{ _filter }}&amp;{% endif %}page={{ _page - 1 }}">上一页</a>
+        {% endif %}
+        <span>{{ _page }} / {{ _pagecount }}</span>
+        {% if _page < _pagecount %}
+        <a href="/user/plog?{% if _filter %}filter={{ _filter }}&amp;{% endif %}page={{ _page + 1 }}">下一页</a>
+        {% endif %}
+      </nav>
+      {% endif %}
+      {% else %}
+      <section class="vv-page-state vv-page-state--neutral vv-data-state">
+        <h2 class="vv-page-state__title">暂无收支记录</h2>
+        <p class="vv-page-state__description">余额变动后，可在这里查看每一笔收支。</p>
+      </section>
+      {% endif %}
+    </section>
+  </div>
+  </div>
+</div>
+
+<section class="vv-ad-slot" data-slot-code="弹窗广告" data-size-preset="popup" data-aspect-ratio="0.75" aria-label="弹窗广告"></section>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% set _mid = mid|default(1) %}
+{% if _mid == 2 %}{% set _href = url_art(item.id) %}
+{% elseif _mid == 12 %}{% set _href = url_manga(item.id) %}
+{% elseif _mid == 8 %}{% set _href = url_actor(item.id) %}
+{% elseif _mid == 1 %}{% set _href = theme('playlink').btn|default(false) ? url_play(item.id, 1, 1) : url_vod(item.id) %}
+{% else %}{% set _href = url_website(item.id) %}{% endif %}
+{#- ：没有独立 mid 的内容（直播频道）由调用方给出链接 -#}
+{% if href|default('') != '' %}{% set _href = href %}{% endif %}
+{% set _show = variant|default('') == 'show' %}
+{#- ：演员（8）、直播频道（0）借用本卡片时只展示自身信息——不出连载角标、悬浮层的标签/主演、空副标题的「暂无」（v10 `actor-index.js`、`live-show.js` 的卡片都没有）；直播不可收藏，不出收藏按钮 -#}
+{% set _vodlike = _mid not in [0, 8] %}
+{% set _sep = {',': ' ', '，': ' ', '/': ' ', '|': ' ', '、': ' '} %}
+
+{% if _mid == 1 %}
+  {% set _is_end = item.is_end|default(0)|number_format(0, '', '') == 1 %}
+{% else %}
+  {% set _is_end = item.remarks|default('') and '完结' in item.remarks %}{#- i18n-ignore：按备注匹配完结状态 -#}
+{% endif %}
+
+{% set _tags = [] %}
+{% for _f in [item.class|default(''), item.area|default(''), item.year|default(''), item.lang|default(''), item.version|default(''), item.state|default('')] %}
+  {% if _f and _f|trim != '' and _f|trim != '0' %}
+    {% for _t in _f|replace(_sep)|split(' ') %}
+      {% set _tt = _t|trim %}
+      {% if _tt and _tt not in _tags %}{% set _tags = _tags|merge([_tt]) %}{% endif %}
+    {% endfor %}
+  {% endif %}
+{% endfor %}
+
+{% set _thumb = item.pic_thumb|default(item.pic)|img_url %}
+{% set _lazy = (theme('lazy') is defined and theme('lazy') ? theme('lazy') : '/theme/default/images/load.gif')|install_path %}
+<li class="vodlist_item{% if _show %} vod-show-item{% endif %} num_{{ num }}">
+  <a class="vodlist_thumb{% if _show %} vod-show_thumb{% endif %} lazyload" href="{{ _href }}" title="{{ item.name|e }}" data-original="{{ _thumb }}"{% if _lazy %} style="background-image:url('{{ _lazy }}')"{% endif %}>
+    {% if item.remarks %}<span class="pic_text">{{ item.remarks }}</span>{% endif %}
+    <span class="mac_badge_top_right"></span>
+    {#- v10 `widget/mac_badge_bottom_right.html`：`theme.badge.serial_btn` 关闭时整个角标不输出 -#}
+    {% if _vodlike and theme('badge').serial_btn is not same as(false) %}
+    <span class="mac_badge_bottom_right">
+      {% if _is_end %}
+      <span class="mac_badge_serial mac_badge_end"><span data-lang="string_vod_close">已完结</span></span>
+      {% else %}
+      <span class="mac_badge_serial mac_badge_ongoing"><span data-lang="string_lianzai">连载中</span></span>
+      {% endif %}
+    </span>
+    {% endif %}
+  </a>
+  <div class="vodlist_titbox{% if _show %} vod-show_titbox{% endif %}">
+    <p class="vodlist_title{% if _show %} vod-show_title{% endif %}">
+      <a href="{{ _href }}" title="{{ item.name|e }}">{{ item.name }}</a>
+    </p>
+    {#- v10 `widget/vod_box.html:10`：`theme.badge.cover_sub_btn` 关闭时不输出副标题 -#}
+    {% if theme('badge').cover_sub_btn is not same as(false) and (_vodlike or item.sub|default('') or item.remarks|default('')) %}
+    <p class="vodlist_sub{% if _show %} vod-show_sub{% endif %}">
+      {% if item.sub|default('') %}{{ item.sub }}{% elseif item.remarks|default('') %}{{ item.remarks }}{% else %}<span data-lang="string_type_no_data">暂无</span>{% endif %}
+    </p>
+    {% endif %}
+  </div>
+  <a class="vod_info vod_info_wrap show-pc" data-num="num_{{ num }}" href="{{ _href }}">
+    <img class="play_img" src="/theme/default/images/la/paly.png" alt="">
+    <div class="detail">
+      <p class="name">{{ item.name }}</p>
+      {% if _vodlike %}
+      <div class="item item--tags mac-vod-hover-tags">
+        {% if _tags|length %}
+          {% for _t in _tags %}<span class="tag">{{ _t }}</span>{% endfor %}
+        {% else %}
+          <span data-lang="string_type_no_data" class="tag tag--empty">暂无</span>
+        {% endif %}
+      </div>
+      <div class="item item--actor">
+        <p class="i-left"><span data-lang="string_vod_zy">主演：</span></p>
+        <p class="actor">{% if item.actor|default('') %}{{ item.actor }}{% else %}<span data-lang="string_type_no_data">暂无</span>{% endif %}</p>
+      </div>
+      {% endif %}
+    </div>
+    {% if _mid != 0 %}
+    <div class="mac_ulog vod_fav" data-type="2" data-mid="{{ _mid }}" data-id="{{ item.id }}" data-uid="">
+      <i class="mac_fav_star" aria-hidden="true">☆</i>
+      <span data-lang="string_fav">收藏</span>
+    </div>
+    {% endif %}
+  </a>
+</li>

@@ -1,0 +1,29 @@
+{
+    "id": "theme_ads",
+    "label_key": "admin/themedesign/pb_block_theme_ads",
+    "category": "chrome",
+    "kind": "chrome",
+    "palette": false,
+    "styleMode": "component",
+    "peer_styles": [],
+    "assets": {
+        "css": "style.css",
+        "js": "script.js"
+    },
+    "props": {
+        "slot": {
+            "type": "string",
+            "default": "",
+            "trait": "theme_ads_slot"
+        },
+        "marquee": {
+            "type": "boolean",
+            "default": false,
+            "trait": "theme_ads_marquee"
+        }
+    },
+    "context": {
+        "pageTypes": ["home", "list", "detail", "play", "member", "rank", "gbook"],
+        "requires": ["maccms"]
+    }
+}

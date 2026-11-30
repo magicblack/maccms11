@@ -1,0 +1,85 @@
+{% set _mod = card_module|default('art') %}
+{% set _is_manga = _mod == 'manga' %}
+{% set _eyebrow = _is_manga ? '漫画' : '小说' %}
+{% set _type = type|default({}) %}
+{% set _order = param.by|default(param.order|default('')) %}
+{% set _is_hot = _order == 'hits_week' or _order == 'hits' %}
+
+{% if _is_hot %}
+  {% set _h1 = _is_manga ? '热门漫画' : '热门小说' %}
+{% else %}
+  {% set _h1 = _type.name|default('') %}
+  {% if _h1 == '' %}
+    {% set _h1 = page_title|default(_is_manga ? T.t('pt_manga', lang)|default('漫画') : T.t('pt_art', lang)|default('小说')) %}
+  {% endif %}
+{% endif %}
+{% set _items = items|default([]) %}
+{% set _pg = pagination|default({}) %}
+{% set _page = _pg.page|default(1) %}
+{% set _total_pages = _pg.total_pages|default(1) %}
+
+{% set _page_q = 'page=' %}
+{% if _order != '' %}
+  {% set _page_q = 'order=' ~ _order ~ '&page=' %}
+{% endif %}
+
+<div class="vv-page-layout novel-page" data-size="wide" data-k-novel-css="{{ asset('css/lulu-novels.css') }}?v=1794764500">
+  <header class="novel-page__intro">
+    <span>{{ _is_manga ? 'MANGA CATEGORY' : 'NOVEL CATEGORY' }}</span>
+    <h1>{{ _h1 }}</h1>
+    <p>浏览「{{ _h1 }}」分类下的{{ _eyebrow }}。</p>
+  </header>
+
+  <div class="novel-page__groups">
+    <section class="novel-page__type-group">
+      <div class="novel-page__sections">
+        <section class="vv-section-layout novel-page__section" data-divided="false" aria-labelledby="novel-sec-list" style="--vv-section-layout-gap: 10px; --vv-section-layout-header-gap: 3px;">
+          <header class="vv-section-layout__header">
+            <div class="vv-section-layout__heading">
+              <div class="vv-section-layout__eyebrow">{{ _eyebrow }}</div>
+              <h2 id="novel-sec-list" class="vv-section-layout__title">{{ _h1 }}</h2>
+            </div>
+          </header>
+          <div class="vv-section-layout__content">
+            {% if _items|length > 0 %}
+            <div class="vv-collection-layout vv-collection-layout--grid novel-page__card-grid" data-layout="grid" role="list" aria-label="{{ _h1 }}" style="--vv-collection-layout-gap: var(--novel-card-gap); --vv-collection-layout-padding: 0px;">
+              {% for item in _items %}
+              <div class="vv-collection-layout__item" role="listitem" data-layout-index="{{ loop.index0 }}">
+                {% include 'lulu/html/art/_novel_card.twig' with {item: item, card_module: _mod, show_meta: true, loading: loop.index <= 8 ? 'eager' : 'lazy'} only %}
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="novel-page__empty" role="status">
+              <strong>暂无{{ _eyebrow }}</strong>
+              <span>换个筛选条件，或稍后再来。</span>
+            </div>
+            {% endif %}
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  {% if _total_pages > 1 %}
+  <nav class="novel-page__pagination vv-pagination" aria-label="{{ _eyebrow }}分类分页">
+    {% if _page > 1 %}
+    <a class="vv-pagination__button vv-pagination__button--previous" href="?{{ _page_q }}{{ _page - 1 }}" aria-label="上一页">上一页</a>
+    {% else %}
+    <span class="vv-pagination__button vv-pagination__button--previous is-disabled" aria-disabled="true">上一页</span>
+    {% endif %}
+    <span class="vv-pagination__page vv-pagination__page--static" aria-current="page" aria-label="当前第 {{ _page }} 页，共 {{ _total_pages }} 页">
+      <span>{{ _page }}</span><span aria-hidden="true">/</span><span>{{ _total_pages }}</span>
+    </span>
+    {% if _page < _total_pages %}
+    <a class="vv-pagination__button vv-pagination__button--next" href="?{{ _page_q }}{{ _page + 1 }}" aria-label="下一页">下一页</a>
+    {% else %}
+    <span class="vv-pagination__button vv-pagination__button--next is-disabled" aria-disabled="true">下一页</span>
+    {% endif %}
+  </nav>
+  {% endif %}
+</div>
+
+{% include 'lulu/html/art/_popup_ad.twig' %}
+{% include 'lulu/html/art/_novel_softnav.twig' %}
+

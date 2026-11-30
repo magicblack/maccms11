@@ -1,0 +1,60 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+{% import 'lulu/html/widget/cover_ratio.twig' as cover %}
+
+{% set nav_active = 'history' %}
+{% set hide_site_ads = true %}
+{% set tab_active = 'history' %}
+{% set _title = T.t('member_favs', lang) %}
+
+{% block title %}{{ _title }} - {{ _doc_site }}{% endblock %}
+
+{% block fragment %}
+<div class="k-page k-favs">
+    {% include 'lulu/html/widget/library_bar.twig' %}
+
+    {% include 'lulu/html/widget/library_tabs.twig' with {lib_active: 'favs'} %}
+
+    {% set _list = list|default([]) %}
+    <div class="k-lib__head">
+        <h2 class="k-lib__head-title">
+            {{ _title }}
+            <span class="k-lib__count">{{ _list|length }}</span>
+        </h2>
+    </div>
+
+    <div class="k-favs__search">
+        <span class="k-favs__search-icon" aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name:'search', size:15} only %}</span>
+        <input class="k-favs__search-input" type="search" data-k-favs-filter
+               placeholder="{{ T.t('favs_search_ph', lang) }}" aria-label="{{ T.t('favs_search_ph', lang) }}">
+    </div>
+
+    <div class="k-lib__panel k-favs__panel" data-k-favs-panel>
+        {% if _list|length %}
+        <div class="k-favs__list">
+            {% set _lastDate = '' %}
+            {% for row in _list %}
+            {% set _d = row.data|default({}) %}
+            {% set _ts = row.ulog_time|default(0) %}
+            {% set _date = _ts > 0 ? _ts|date('Y-m-d') : '' %}
+            {% if _date != '' and _date != _lastDate %}
+            <h2 class="k-hist__date">{{ _ts|friendly_date }}</h2>
+            {% set _lastDate = _date %}
+            {% endif %}
+            <a class="k-hist__item" href="{{ _d.link|default('#') }}" data-k-favs-name="{{ _d.name|default('')|e }}">
+                <img class="k-hist__cover"
+                     src="{{ _d.pic|default('') != '' ? _d.pic : asset('images/placeholder/poster-2.svg') }}"
+                     alt="{{ _d.name|default('') }}" loading="lazy" decoding="async"{{ cover.style_attr(_d) }}>
+                <span class="k-hist__text">
+                    <strong>{{ _d.name|default(T.t('hist_unknown', lang)) }}</strong>
+                    <em>{{ _d.type.name|default('') }}{% if _ts > 0 %} · {{ _ts|friendly_date }}{% endif %}</em>
+                </span>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="k-favs__empty">{{ T.t('favs_empty', lang) }}</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

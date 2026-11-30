@@ -1,0 +1,10 @@
+{#- ：主题设计器 / AI 生成主题的设计产物。放在全部样式表之后。
+    theme_override_css() 预览态返回草稿现算样式，否则读当前包的 asset/css/theme-override.css；没有发布过设计时为空，本片段不输出任何内容。
+    设计产物定义的是 --c-* / --font-base，本主题样式用的是 --tpl-*，下面的映射把前者接到后者；暗色（.bstem）只接主色，底色与文字保持暗色方案。 -#}
+{%- set _theme_override = theme_override_css() -%}
+{%- if _theme_override != '' %}
+<style id="mac-theme-override">{{ _theme_override|raw }}
+:root{--tpl-accent:var(--c-accent);--tpl-accent-hover:var(--c-accent-hover);--tpl-text-on-inverse:var(--c-accent-ink);--tpl-text:var(--c-text);--tpl-text-muted:var(--c-text-muted);--tpl-bg-base:var(--c-bg);--tpl-bg-muted:var(--c-surface-2);--tpl-border:var(--c-border)}
+.bstem,body.bstem{--tpl-accent:var(--c-accent);--tpl-accent-hover:var(--c-accent-hover);--tpl-text-on-inverse:var(--c-accent-ink)}
+body{font-family:var(--font-base)}</style>
+{%- endif %}

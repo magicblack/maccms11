@@ -1,0 +1,531 @@
+/* ==========================================================================
+ * lulu-user-pay.css — 钱包充值 / 确认支付 / 微信扫码
+ * 只由 user/buy、user/pay、user/payment_weixin 的 page_css 引入。
+ * 视觉沿用充值页卡片语言（lulu-mine recharge-page），不改 tokens / 壳层。
+ * ========================================================================== */
+
+.recharge-page__empty {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--site-border, var(--k-border));
+  border-radius: 12px;
+  background: var(--site-surface-muted, var(--k-tint, #f4f5f8));
+  color: var(--vv-color-muted, var(--k-text-muted, #6b7280));
+  font-size: 13px;
+  line-height: 1.6;
+  grid-column: 1 / -1;
+}
+
+.recharge-page__channels:has(.recharge-page__empty) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pay-page .recharge-page__layout {
+  display: block;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.pay-page .recharge-page__header {
+  max-width: 560px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.pay-page__summary {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 0 0 20px;
+  border-bottom: 1px solid var(--site-border, var(--k-border));
+}
+
+.pay-page__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pay-page__row span {
+  color: var(--vv-color-muted, var(--k-text-muted, #6b7280));
+  font-size: 13px;
+}
+
+.pay-page__row strong {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--vv-color-text, var(--k-text, #1a1d28));
+  overflow-wrap: anywhere;
+}
+
+.pay-page__row strong.is-price {
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pay-page__subtypes {
+  margin: 10px 0 0;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pay-page__subtypes[hidden] {
+  display: none;
+}
+
+.pay-page__subtype {
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--site-border, var(--k-border));
+  border-radius: 10px;
+  background: var(--site-surface, var(--k-surface, #fff));
+  color: var(--vv-color-text, var(--k-text));
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+}
+
+.pay-page__subtype[aria-pressed="true"] {
+  border-color: var(--site-accent-strong, var(--k-primary-strong, #e64166));
+  background: color-mix(in srgb, var(--site-accent, var(--k-primary, #e64166)) 5%, var(--site-surface, #fff));
+}
+
+.pay-page__subtype .recharge-page__selection {
+  width: 14px;
+  height: 14px;
+}
+
+.pay-page__subtype[aria-pressed="true"] .recharge-page__selection {
+  background: var(--site-accent-strong, var(--k-primary-strong, #e64166));
+  border-color: var(--site-accent-strong, var(--k-primary-strong, #e64166));
+  color: #fff;
+}
+
+.pay-page__subtype-icon {
+  display: grid;
+  flex: 0 0 20px;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+}
+
+.pay-page__subtype-icon img {
+  display: block;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.pay-page__status {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, #27a478 12%, var(--site-surface, #fff));
+  color: #27a478;
+  font-size: 13px;
+}
+
+.pay-page__tip {
+  margin: 10px 0 0;
+  min-height: 1.4em;
+  color: #c44764;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.pay-page__tip:empty {
+  display: none;
+}
+
+.weixin-pay__qr {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: min(100%, 240px);
+  margin: 16px auto;
+  padding: 12px;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.weixin-pay__qr svg,
+.weixin-pay__qr canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.recharge-page__history-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--site-accent-strong, var(--k-primary-strong, #e64166));
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.recharge-page__orders-link {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+  border: 1px solid var(--site-border, var(--k-border));
+  border-radius: 12px;
+  color: var(--vv-color-text, var(--k-text, #1a1d28));
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color .2s ease, background-color .2s ease;
+}
+
+.recharge-page__orders-link:hover {
+  border-color: var(--site-accent, var(--k-primary, #e64166));
+  background: color-mix(in srgb, var(--site-accent, var(--k-primary, #e64166)) 5%, var(--site-surface, #fff));
+}
+
+.recharge-page__orders-link svg {
+  width: 17px;
+  height: 17px;
+}
+
+.recharge-page__orders-link svg:last-child {
+  width: 14px;
+  height: 14px;
+  color: var(--vv-color-muted, #6b7280);
+}
+
+/* 紧凑顶栏与正文的间距。
+ * #app-main:has(> .mine-shell-header) 清掉壳层 top padding（「我的」四周留白修复，勿回退该规则）。
+ * 充值页 block-start 原为 0，头下「选择金额与支付方式」/余额卡过贴甚至上沿被砍。
+ * 只加头下间距，不撑左右和底部。 */
+.recharge-page {
+  --vv-page-layout-block-start: 16px;
+  padding-top: 16px;
+}
+
+@media (max-width: 760px) {
+  .recharge-page__header {
+    margin-top: 0;
+    margin-bottom: 20px;
+  }
+}
+
+/* ---- 充值与支付：紧凑单列布局 ---- */
+.recharge-page {
+  max-width: none;
+}
+
+.recharge-page__shell {
+  width: min(100%, 900px);
+  margin-inline: auto;
+}
+
+.recharge-page {
+  --vv-page-layout-block-start: 24px;
+  padding-top: 24px;
+}
+
+.recharge-page__header {
+  align-items: flex-start;
+  margin-bottom: 22px;
+  width: min(100%, 900px);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.recharge-page__header h1 {
+  font-size: clamp(24px, 3vw, 30px);
+  font-weight: 680;
+  letter-spacing: -0.035em;
+}
+
+.recharge-page__header p {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.recharge-page__wallet-link {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--site-border, var(--k-border));
+  border-radius: 999px;
+  background: var(--site-surface, var(--k-surface, #fff));
+  color: var(--site-accent-strong, var(--k-primary-strong, #e64166));
+  font-size: 12px;
+  font-weight: 650;
+  transition: border-color .2s ease, background-color .2s ease, transform .2s ease;
+}
+
+.recharge-page__wallet-link:hover {
+  border-color: var(--site-accent-strong, var(--k-primary-strong, #e64166));
+  transform: translateY(-1px);
+}
+
+.recharge-page__layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  max-width: none;
+  overflow: hidden;
+  border: 1px solid var(--site-border, var(--k-border));
+  border-radius: 20px;
+  background: var(--site-surface, var(--k-surface, #fff));
+  box-shadow: 0 18px 48px -28px rgb(15 23 42 / 28%);
+}
+
+.recharge-page__card {
+  position: relative;
+  margin: 0;
+  padding: 28px 30px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.recharge-page__card:hover {
+  background: transparent;
+}
+
+.recharge-page__balance {
+  position: relative;
+  display: flex;
+  min-height: 92px;
+  align-items: center;
+  padding: 18px 20px;
+  margin-bottom: 24px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--site-accent, var(--k-primary, #e64166)) 12%, var(--site-border, var(--k-border)));
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 100% 0, color-mix(in srgb, var(--site-accent, var(--k-primary, #e64166)) 16%, transparent), transparent 56%),
+    var(--site-surface, #fff);
+}
+
+.recharge-page__balance::after {
+  position: absolute;
+  right: -44px;
+  bottom: -72px;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--site-accent, var(--k-primary, #e64166)) 8%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.recharge-page__balance > span {
+  position: relative;
+  z-index: 1;
+}
+
+.recharge-page__balance strong {
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+}
+
+.recharge-page__section-title,
+.recharge-page__amount-heading h2 {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+.recharge-page__choices {
+  gap: 10px;
+}
+
+.recharge-page__channels {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.recharge-page__choices button {
+  min-height: 52px;
+  border-radius: 12px;
+  transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+.recharge-page__choices button:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--site-accent, var(--k-primary, #e64166)) 45%, var(--site-border, var(--k-border)));
+  transform: translateY(-1px);
+}
+
+.recharge-page__amounts button {
+  position: relative;
+  overflow: hidden;
+}
+
+.recharge-page__amounts button[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--site-accent-gradient, var(--k-accent-gradient, linear-gradient(135deg, #ff8a67, #ff4d83 58%, #9c55ff)));
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--site-accent, var(--k-primary, #e64166)) 24%, transparent);
+}
+
+.recharge-page__amounts button[aria-pressed="true"] strong,
+.recharge-page__amounts button[aria-pressed="true"] small {
+  color: #fff;
+}
+
+.recharge-page__amounts button[aria-pressed="true"] small {
+  opacity: 0.78;
+}
+
+.recharge-page__form {
+  margin-top: 26px;
+  padding-top: 24px;
+  border-top: 1px solid var(--site-border, var(--k-border));
+}
+
+.recharge-page__amounts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.recharge-page__amounts button {
+  min-height: 72px;
+}
+
+.recharge-page__amounts strong {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.recharge-page__confirmation {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--site-surface-muted, var(--k-tint, #f4f5f8));
+  margin-top: 22px;
+}
+
+.recharge-page__confirmation strong {
+  font-size: 26px;
+}
+
+.recharge-page__primary {
+  min-height: 52px;
+  margin-top: 14px;
+  border-radius: 12px;
+  background: var(--site-accent-gradient, var(--k-accent-gradient, linear-gradient(135deg, #ff8a67, #ff4d83 58%, #9c55ff)));
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--site-accent, var(--k-primary, #e64166)) 26%, transparent);
+  font-weight: 680;
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+
+.recharge-page__primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 34px color-mix(in srgb, var(--site-accent, var(--k-primary, #e64166)) 34%, transparent);
+  filter: saturate(1.06);
+}
+
+.recharge-page button:focus-visible,
+.recharge-page a:focus-visible {
+  outline: 2px solid var(--site-accent, var(--k-primary, #e64166));
+  outline-offset: 3px;
+}
+
+.pay-page .recharge-page__layout {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 620px;
+}
+
+.pay-page .recharge-page__header {
+  max-width: 640px;
+}
+
+.pay-page__summary {
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--site-surface-muted, var(--k-tint, #f4f5f8));
+}
+
+.pay-page__row strong.is-price {
+  font-size: 22px;
+}
+
+.pay-page__subtype {
+  min-height: 52px;
+  border-radius: 12px;
+  transition: border-color .2s ease, background-color .2s ease, transform .2s ease;
+}
+
+.pay-page__subtype:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+@media (max-width: 760px) {
+  .recharge-page {
+    --vv-page-layout-block-start: 16px;
+    padding-top: 16px;
+  }
+
+  .recharge-page__header {
+    margin-bottom: 16px;
+  }
+
+  .recharge-page__header h1 {
+    font-size: 22px;
+  }
+
+  .recharge-page__wallet-link {
+    min-height: 38px;
+    padding-inline: 12px;
+  }
+
+  .recharge-page__layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .pay-page .recharge-page__layout {
+    max-width: none;
+  }
+
+  .recharge-page__card {
+    border: 1px solid var(--site-border, var(--k-border));
+    border-radius: 16px;
+    padding: 18px;
+    background: var(--site-surface, var(--k-surface, #fff));
+  }
+
+  .recharge-page__channels,
+  .recharge-page__amounts,
+  .pay-page__subtypes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .recharge-page__amounts button,
+  .recharge-page__choices button,
+  .pay-page__subtype {
+    min-height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recharge-page__wallet-link,
+  .recharge-page__choices button,
+  .recharge-page__primary,
+  .pay-page__subtype {
+    transition: none;
+  }
+}

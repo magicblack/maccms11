@@ -1,0 +1,18 @@
+{
+  "title": "PV記錄",
+  "memberId": "會員ID",
+  "visitorId": "訪客標識",
+  "route": "路由",
+  "columnRoute": "路由",
+  "columnContent": "內容",
+  "columnVisitor": "訪客標識",
+  "columnUserId": "會員ID",
+  "columnStay": "停留(ms)",
+  "columnPrevPath": "上一路徑",
+  "columnReferer": "來源",
+  "columnTime": "時間",
+  "totalCount": "共 {n} 條",
+  "rangeRequired": "請選擇時間範圍",
+  "rangeInvalid": "時間範圍無效",
+  "rangeTooLong": "時間跨度不能超過 {n} 天"
+}

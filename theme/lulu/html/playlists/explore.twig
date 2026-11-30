@@ -1,0 +1,118 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+{% set nav_active = '' %}
+{% set tab_active = 'playlist' %}
+
+{% set show_topnav = true %}
+{% set pl_sort = pl_sort|default('hot') %}
+{% if pl_sort != 'new' %}{% set pl_sort = 'hot' %}{% endif %}
+{% set items_hot = items_hot|default(items|default([])) %}
+{% set items_new = items_new|default([]) %}
+{% set _ph = asset('images/placeholder/poster-1.svg') %}
+
+{% block title %}片单广场 - {{ _doc_site }}{% endblock %}
+
+{% block fragment %}
+<div class="k-page k-plpage k-plpage--explore" data-k-pl-explore data-k-pl-sort-init="{{ pl_sort }}">
+    {% include 'lulu/html/widget/playlist_toolbar.twig' %}
+
+    <div id="k-pl-sort-hot" class="k-plsort-panel" data-k-pl-sort-panel="hot" role="tabpanel" aria-label="热门片单"{% if pl_sort != 'hot' %} hidden{% endif %}>
+        {% if items_hot|length == 0 %}
+        <div class="k-rail-empty">暂无热门片单，请先采集影片并建好分类。</div>
+        {% else %}
+        <div class="k-plgrid">
+            {% for it in items_hot %}
+            {% set _pic = it.pic|default('') %}
+            <a class="k-plcard" href="/playlists/{{ it.id }}">
+                <span class="k-plcard__cover">
+                    <img src="{{ _pic != '' ? _pic : _ph }}" alt="{{ it.title }}" loading="lazy" decoding="async">
+                    <span class="k-plcard__shade" aria-hidden="true"></span>
+                    {% set _n = it.num|default(0) %}
+                    {% if _n > 0 %}<span class="k-plcard__badge">{{ _n }} {{ T.t('pl_unit_films', lang) }}</span>{% endif %}
+                </span>
+                <span class="k-plcard__body">
+                    <span class="k-plcard__title">{{ it.title }}</span>
+                    <span class="k-plcard__meta">{{ it.sub|default(T.t('pl_sub_hot', lang)) }} · {{ _n }} {{ T.t('pl_unit_films', lang) }}</span>
+                </span>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div id="k-pl-sort-new" class="k-plsort-panel" data-k-pl-sort-panel="new" role="tabpanel" aria-label="最新片单"{% if pl_sort != 'new' %} hidden{% endif %}>
+        {% if items_new|length == 0 %}
+        <div class="k-rail-empty">暂无最新片单。</div>
+        {% else %}
+        <div class="k-plgrid">
+            {% for it in items_new %}
+            {% set _pic = it.pic|default('') %}
+            <a class="k-plcard" href="/playlists/{{ it.id }}">
+                <span class="k-plcard__cover">
+                    <img src="{{ _pic != '' ? _pic : _ph }}" alt="{{ it.title }}" loading="lazy" decoding="async">
+                    <span class="k-plcard__shade" aria-hidden="true"></span>
+                    {% set _n = it.num|default(0) %}
+                    {% if _n > 0 %}<span class="k-plcard__badge">{{ _n }} {{ T.t('pl_unit_films', lang) }}</span>{% endif %}
+                </span>
+                <span class="k-plcard__body">
+                    <span class="k-plcard__title">{{ it.title }}</span>
+                    <span class="k-plcard__meta">{{ it.sub|default(T.t('pl_sub_new', lang)) }} · {{ _n }} {{ T.t('pl_unit_films', lang) }}</span>
+                </span>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+<script>
+(function () {
+  var root = document.currentScript && document.currentScript.parentElement;
+  if (!root || !root.hasAttribute('data-k-pl-explore')) {
+    root = document.querySelector('[data-k-pl-explore]');
+  }
+  if (!root) return;
+
+  function syncSortUrl(sort) {
+    try {
+      var url = new URL(window.location.href);
+      if (sort === 'new') url.searchParams.set('sort', 'new');
+      else url.searchParams.delete('sort');
+      var next = url.pathname + (url.search || '') + (url.hash || '');
+      var cur = window.location.pathname + window.location.search + window.location.hash;
+      if (next !== cur) history.replaceState(null, '', next);
+    } catch (e) {}
+  }
+
+  function setSort(sort) {
+    if (sort !== 'new') sort = 'hot';
+    var tabs = root.querySelectorAll('[data-k-pl-sort]');
+    var panels = root.querySelectorAll('[data-k-pl-sort-panel]');
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-k-pl-sort') === sort;
+      t.classList.toggle('is-active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    panels.forEach(function (p) {
+      var on = p.getAttribute('data-k-pl-sort-panel') === sort;
+      p.hidden = !on;
+    });
+    syncSortUrl(sort);
+  }
+
+  root.querySelectorAll('[data-k-pl-sort]').forEach(function (tab) {
+    tab.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      setSort(tab.getAttribute('data-k-pl-sort') || 'hot');
+    });
+  });
+
+  var init = root.getAttribute('data-k-pl-sort-init') || 'hot';
+  try {
+    var q = new URLSearchParams(window.location.search).get('sort');
+    if (q === 'new' || q === 'hot') init = q;
+  } catch (e) {}
+  setSort(init);
+})();
+</script>
+{% endblock %}

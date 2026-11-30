@@ -1,0 +1,75 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set hide_tabbar = true %}
+{% set show_topnav = false %}
+{% set hide_site_ads = true %}
+{% set hide_site_footer = true %}
+{% set _title = T.t('member_plays', lang) %}
+{% set _list = list|default([]) %}
+
+{% block title %}{{ _title }} - {{ _doc_site }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-mine.css') }}?v=1794762903">
+{% endblock %}
+
+{% block fragment %}
+<header class="mine-shell-header" data-mine-compact-bar>
+  <div class="mine-shell-header__inner">
+    <div class="site-header__compact-bar">
+      <a class="site-header__compact-button is-back is-previous" href="/user/index" aria-label="返回上一层" title="返回上一层">
+        {% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size: 20} only %}
+      </a>
+      <strong class="site-header__compact-title">观看记录</strong>
+      <div class="site-header__compact-actions">
+        <button class="site-header__compact-button" type="button" data-k-theme-toggle aria-label="切换主题" title="切换主题">
+          {% include 'lulu/html/widget/icon.twig' with {name: 'moon', size: 20} only %}
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="vv-page-layout video-history-page" data-size="content">
+  <header class="video-history-page__header">
+    <span>HISTORY</span>
+    <h1>观看记录</h1>
+    <p>当前设备账号的服务端视频播放记录</p>
+  </header>
+
+  {% if _list|length %}
+  <div class="video-history-page__tools">
+    <button type="button" data-k-hist-clear>{{ T.t('hist_clear', lang) }}</button>
+  </div>
+  <ul class="video-history-page__list" aria-label="账号观看记录">
+    {% for row in _list %}
+    {% set _d = row.data|default({}) %}
+    {% set _href = _d.link|default('#') %}
+    {% set _ts = row.ulog_time|default(0) %}
+    <li>
+      <a href="{{ _href }}">
+        <span class="video-history-page__icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="22" height="22"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+        </span>
+        <span class="video-history-page__copy">
+          <strong>{{ _d.name|default(T.t('hist_unknown', lang)) }}</strong>
+          <small>{% if _ts > 0 %}{{ _ts|date('Y-m-d H:i') }}{% else %}—{% endif %}</small>
+        </span>
+        <span class="video-history-page__action">
+          <small>继续观看</small>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
+        </span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <section class="vv-page-state vv-page-state--neutral vv-data-state">
+    <h2 class="vv-page-state__title">暂无观看记录</h2>
+    <p class="vv-page-state__description">播放视频后，记录会自动同步到当前账号。</p>
+  </section>
+  {% endif %}
+</div>
+
+<section class="vv-ad-slot" data-slot-code="弹窗广告" data-size-preset="popup" data-aspect-ratio="0.75" aria-label="弹窗广告"></section>
+{% endblock %}

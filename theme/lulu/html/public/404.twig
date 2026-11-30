@@ -1,0 +1,72 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set nav_active = '' %}
+{% set tab_active = 'history' %}
+
+{% set show_topnav = false %}
+{% set hide_tabbar = true %}
+
+{% set _year = "now"|date("Y") %}
+
+{% block title %}{{ title|default(T.t('err_loading', lang)) }} - {{ _doc_site }}{% endblock %}
+
+{% block fragment %}
+<div class="k-watch__head">
+    <a class="k-watch__back" href="/" aria-label="{{ T.t('page_back', lang) }}">{% include 'lulu/html/widget/icon.twig' with {name:'chevronL', size:16} only %}</a>
+    <div class="k-watch__meta">
+        <h1 class="k-watch__title">{{ T.t('err_loading', lang) }}</h1>
+        <p class="k-watch__sub">{{ _year }}</p>
+    </div>
+
+    <div class="k-watch__tools">
+        <button type="button" class="k-iconbtn" data-k-theme-toggle aria-label="{{ T.t('rail_theme', lang) }}">
+            {% include 'lulu/html/widget/icon.twig' with {name:'sun', size:15} only %}
+        </button>
+        <button type="button" class="k-iconbtn" data-k-open="feedback" aria-label="{{ T.t('watch_feedback', lang) }}">
+            {% include 'lulu/html/widget/icon.twig' with {name:'menu', size:15} only %}
+        </button>
+    </div>
+</div>
+
+<div class="k-watch">
+
+    <section class="k-player k-player--error">
+        <div class="k-player__stage">
+            <div class="k-errbox" role="alert">
+                <h2 class="k-errbox__title">{{ T.t('err_reading', lang) }}</h2>
+                <p class="k-errbox__desc">{{ T.t('err_reading_d', lang) }}</p>
+                <div class="k-errbox__acts">
+                    <button type="button" class="k-btn k-btn--primary k-btn--sm" data-k-reload>{{ T.t('err_reload', lang) }}</button>
+                    <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-open="feedback">{{ T.t('watch_feedback', lang) }}</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <aside class="k-aside">
+        <nav class="k-aside__tabs" aria-label="{{ T.t('watch_tabbar', lang) }}" data-k-tabs="3">
+            <a href="#k-eps" data-k-eps-tab aria-current="page">{% include 'lulu/html/widget/icon.twig' with {name:'list', size:15} only %} {{ T.t('watch_episodes', lang) }}</a>
+            <a href="#" data-k-open="comment">{% include 'lulu/html/widget/icon.twig' with {name:'chat', size:15} only %} {{ T.t('watch_talk', lang) }}(0)</a>
+            <a href="#" data-k-open="feedback">{% include 'lulu/html/widget/icon.twig' with {name:'flag', size:15} only %} {{ T.t('watch_feedback', lang) }}</a>
+        </nav>
+
+        {% include 'lulu/html/widget/ad_slot.twig' %}
+
+        <div class="k-eps">
+            <div class="k-eps__head">
+                <div>
+                    <div class="k-eps__title">{{ T.t('watch_episodes', lang) }}</div>
+                </div>
+            </div>
+            <div class="k-rail-empty">{{ T.t('err_no_eps', lang) }}</div>
+        </div>
+
+    </aside>
+</div>
+
+<button type="button" class="k-fab" data-k-open="feedback" aria-label="{{ T.t('watch_quick', lang) }}" title="{{ T.t('watch_quick', lang) }}">
+    {% include 'lulu/html/widget/icon.twig' with {name:'slidersH', size:18} only %}
+    <span>{{ T.t('watch_quick', lang) }}</span>
+</button>
+{% endblock %}

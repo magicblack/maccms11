@@ -1,0 +1,36 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set tab_active = 'novels' %}
+
+{% set _order_q = param.by|default(param.order|default('')) %}
+{% if _order_q == 'hits_week' or _order_q == 'hits' %}
+{% set hide_tabbar = true %}
+{% endif %}
+{% set seo_module = 'art' %}
+{% set card_module = 'art' %}
+{% set channel_base = '/art/show' %}
+{% set _type = type|default({}) %}
+{% set _order = param.by|default(param.order|default('')) %}
+{% set _is_hot = _order == 'hits_week' or _order == 'hits' %}
+{% if _is_hot %}
+  {% set _h1 = '热门小说' %}
+{% else %}
+  {% set _h1 = _type.name|default('') %}
+  {% if _h1 == '' %}
+    {% set _h1 = page_title|default(T.t('pt_art', lang)|default('小说')) %}
+  {% endif %}
+{% endif %}
+{% set page_title = _h1 %}
+
+{% set seo_seos = 'arti' %}
+{% set _seos = theme('seos')|default({}) %}
+{% block title %}{% if _seos.arti_name|default('') != '' %}{{ _seos.arti_name }}{% else %}{{ _h1 }} - {{ _doc_site }}{% endif %}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-novels.css') }}?v=1794764500">
+{% endblock %}
+
+{% block fragment %}
+{% include 'lulu/html/art/_show_body.twig' %}
+{% endblock %}

@@ -1,0 +1,16 @@
+<div class="silder-cnt">
+  <ul class="img-list">
+    {#- ：v10「热门推荐」首个 Tab：推荐 1～9、按月人气（控制器 focus_vods），文字区紧接海报区（focus_text_vods） -#}
+    {% for vod in focus_vods|default(vods|default([])|slice(0, 5)) %}
+    {% include 'default/html/widget/vod_box.twig' with {item: vod, num: loop.index0, mid: 1} %}
+    {% endfor %}
+  </ul>
+</div>
+<ul class="txt-list">
+  {% for vod in focus_text_vods|default(vods|default([])|slice(5, 12)) %}
+  <li>
+    <span>{% if vod.updated_at %}{{ vod.updated_at|date('m-d') }}{% else %}--{% endif %}.</span>
+    <a href="{{ theme('playlink').btn|default(false) ? url_play(vod.id, 1, 1) : url_vod(vod.id) }}" title="{{ vod.name }}">{{ vod.name }}</a>/ {{ vod.remarks }}
+  </li>
+  {% endfor %}
+</ul>

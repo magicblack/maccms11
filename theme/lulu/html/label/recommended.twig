@@ -1,0 +1,218 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set nav_active = '' %}
+{% set tab_active = '' %}
+{% set show_topnav = false %}
+{% set hide_tabbar = true %}
+{% set hide_site_ads = true %}
+{% set hide_bottom_ads = true %}
+
+{% set _title = page_title|default(T.t('sec_score', lang)) %}
+{% set _items = items|default([]) %}
+{% set _pg = pagination|default({}) %}
+{% set _page = _pg.page|default(1) %}
+{% set _pages = _pg.total_pages|default(1) %}
+{% set _base = page_base|default('/label/recommended') %}
+{% set _ph = asset('images/placeholder/poster-1.svg') %}
+{% set _ad_badge = T.t('ad_badge', lang) %}
+
+{% set _ads_top = ads_visible() ? ad_slot_rows('banner1') : [] %}
+{% if _ads_top|length == 0 and ads_visible() %}
+  {% set _ads_top = ad_slot_rows('icon1') %}
+{% endif %}
+{% set _ads_grid = ads_visible() ? ad_slot_rows('icon1') : [] %}
+{% if _ads_grid|length == 0 %}
+  {% set _ads_grid = _ads_top %}
+{% endif %}
+
+{% if _items|length == 0 %}
+  {% set _feed = mac_pb_feed({bind: 'vod', num: 24, by: 'score', order: 'desc'}) %}
+  {% set _items = _feed.list|default([]) %}
+{% endif %}
+
+{% block title %}{{ _title }} - {{ _doc_site }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-recommended.css') }}?v=1794763200">
+{% endblock %}
+
+{% block fragment %}
+<div class="lulu-recommended browse-page" data-lulu-page="recommended">
+
+  <header class="lulu-rec__compact site-header__compact-bar" role="banner">
+    <a class="lulu-rec__compact-btn is-back" href="/" aria-label="{{ T.t('page_back', lang) }}" title="{{ T.t('page_back', lang) }}">
+      {% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size: 22} only %}
+    </a>
+    <strong class="lulu-rec__compact-title">{{ _title }}</strong>
+    <div class="lulu-rec__compact-actions">
+      <a class="lulu-rec__compact-btn" href="{{ url_search({}) }}" aria-label="{{ T.t('search_btn', lang) }}" title="{{ T.t('search_btn', lang) }}">
+        {% include 'lulu/html/widget/icon.twig' with {name: 'search', size: 20} only %}
+      </a>
+      <button type="button" class="lulu-rec__compact-btn" data-k-theme-toggle aria-label="切换暗色主题" title="切换暗色主题">
+        {% include 'lulu/html/widget/icon.twig' with {name: 'moon', size: 20} only %}
+      </button>
+    </div>
+  </header>
+
+  <div class="lulu-rec__body vv-page-layout" data-size="wide">
+    <section class="vv-section-layout" data-divided="false">
+      <div class="vv-section-layout__content">
+
+        <section class="vv-ad-slot browse-page__top-slideshow lulu-rec__slideshow" data-aspect-ratio="4" aria-label="{{ _ad_badge }}">
+          {% if _ads_top|length > 0 %}
+          <div class="vv-ad-carousel" aria-roledescription="carousel">
+            <div class="vv-ad-carousel__viewport">
+              <div class="vv-ad-carousel__track">
+                {% for ad in _ads_top %}
+                {% set _href = ad.url|default(ad.link|default('')) %}
+                {% set _img = ad.image|default('') %}
+                {% set _note = ad.note|default(ad.text|default(_ad_badge)) %}
+                <div class="vv-ad-carousel__slide" data-carousel-physical-index="{{ loop.index0 }}">
+                  <article class="vv-ad-card vv-ad-card--ratio" data-aspect-ratio="4">
+                    <a class="vv-ad-card__action" href="{{ _href != '' ? _href : '#' }}"{% if _href != '' %} target="_blank" rel="noopener noreferrer sponsored"{% endif %} aria-label="{{ _note }}">
+                      <span class="vv-ad-card__media" style="aspect-ratio: 4 / 1;">
+                        {% if _img != '' %}
+                        <span class="vv-image vv-image--loaded vv-ad-card__image"><img class="vv-image__element" src="{{ _img|img_url }}" alt="{{ _note }}" loading="{{ loop.first ? 'eager' : 'lazy' }}" style="object-fit: cover;"></span>
+                        {% else %}
+                        <span class="vv-image vv-image--empty vv-ad-card__image"><img class="vv-image__element" src="{{ _ph }}" alt="" loading="lazy" style="object-fit: cover;"></span>
+                        {% endif %}
+                        <span class="vv-ad-card__badge">{{ _ad_badge }}</span>
+                      </span>
+                      <strong class="vv-ad-card__title">{{ _note }}</strong>
+                    </a>
+                  </article>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+          {% else %}
+
+          <div class="lulu-rec__slideshow-ph" aria-hidden="true">
+            <span class="vv-ad-card__badge">{{ _ad_badge }}</span>
+          </div>
+          {% endif %}
+        </section>
+
+        <section class="vv-video-list vv-video-list--grid lulu-rec__list">
+          {% if _items|length == 0 %}
+          <div class="lulu-rec__empty">{{ T.t('trend_empty', lang) }}</div>
+          {% else %}
+          <div class="vv-collection-layout vv-collection-layout--grid vv-video-list__items" data-layout="grid" role="list" aria-label="视频网格列表">
+            {% for it in _items %}
+              {% set _i = loop.index0 %}
+              {% set _layout_video = _i + (_i // 4) %}
+              {% set _id = it.id|default(it.vod_id|default(0)) %}
+              {% set _name = it.name|default(it.vod_name|default(it.title|default(''))) %}
+              {% set _pic = it.pic|default(it.vod_pic|default(it.pic_thumb|default(''))) %}
+              {% set _series_ids = lulu_series_type_ids|default([]) %}
+              {% set _item_tid = it.type_id|default(0) %}
+              {% if it.href|default('') != '' %}
+                {% set _href = it.href %}
+              {% elseif it.url|default('') != '' %}
+                {% set _href = it.url %}
+              {% elseif _id and _item_tid and _item_tid in _series_ids %}
+                {% set _href = '/series/' ~ _id %}
+              {% elseif _id %}
+                {% set _href = url_play(_id, 1, 1) %}
+              {% else %}
+                {% set _href = '#' %}
+              {% endif %}
+              {% set _cat = it.type_name|default(it.type|default('')) %}
+              {% if _cat == '' and it.class|default('') != '' %}
+                {% set _cat = (it.class|split(','))|first %}
+              {% endif %}
+              {% if _cat == '' %}{% set _cat = it.area|default('') %}{% endif %}
+              {% if it.tags is defined and it.tags[0] is defined %}
+                {% set _tags = it.tags|slice(0, 2) %}
+              {% elseif it.class|default('') != '' %}
+                {% set _tags = it.class|split(',')|map(v => v|trim)|filter(v => v != '')|slice(0, 2) %}
+              {% else %}
+                {% set _tags = [it.area|default(''), it.year|default('')]|filter(v => v != '' and v != 0)|slice(0, 2) %}
+              {% endif %}
+
+              <div class="vv-collection-layout__item vv-video-list__item" role="listitem" data-layout-index="{{ _layout_video }}">
+                <a class="vv-video-card" href="{{ _href }}" aria-label="{{ _name }}" style="--vv-video-card-aspect-ratio: 1.7777777777777777; --vv-video-card-title-lines: 2;">
+                  <span class="vv-video-card__cover">
+                    <span class="vv-image vv-image--loaded">
+                      <img class="vv-image__element" src="{{ _pic != '' ? _pic : _ph }}" alt="{{ _name }}" loading="{{ loop.index <= 4 ? 'eager' : 'lazy' }}" decoding="async" style="object-fit: cover;">
+                    </span>
+                    {% if _cat != '' %}<span class="vv-video-card__category">{{ _cat }}</span>{% endif %}
+                  </span>
+                  <span class="vv-video-card__body">
+                    <span class="vv-video-card__title">{{ _name }}</span>
+                    <span class="vv-video-card__meta">
+                      {% if _tags|length > 0 %}
+                      <span class="vv-video-card__tags">
+                        {% for tg in _tags|slice(0, 2) %}
+                        <span class="vv-video-card__tag">{{ tg }}</span>
+                        {% endfor %}
+                      </span>
+                      {% endif %}
+                    </span>
+                  </span>
+                </a>
+              </div>
+
+              {% if loop.index % 4 == 0 %}
+                {% set _layout_ad = _layout_video + 1 %}
+                {% set _ad_n = _ads_grid|length %}
+                {% set _ad_pick = _ad_n > 0 ? (_i // 4) % _ad_n : -1 %}
+                {% set _ad = _ad_pick >= 0 ? _ads_grid[_ad_pick] : null %}
+                <div class="vv-collection-layout__item vv-video-list__item" role="listitem" data-layout-index="{{ _layout_ad }}">
+                  <article class="vv-ad-card vv-ad-card--ratio browse-page__inserted-ad" data-aspect-ratio="1.7777777777777777">
+                    {% if _ad %}
+                    {% set _ah = _ad.url|default(_ad.link|default('')) %}
+                    {% set _aimg = _ad.image|default('') %}
+                    {% set _anote = _ad.note|default(_ad.text|default(_ad_badge)) %}
+                    <a class="vv-ad-card__action" href="{{ _ah != '' ? _ah : '#' }}"{% if _ah != '' %} target="_blank" rel="noopener noreferrer sponsored"{% endif %} aria-label="{{ _anote }}">
+                      <span class="vv-ad-card__media" style="aspect-ratio: 16 / 9;">
+                        <span class="vv-image vv-image--loaded vv-ad-card__image">
+                          <img class="vv-image__element" src="{{ _aimg != '' ? (_aimg|img_url) : _ph }}" alt="{{ _anote }}" loading="lazy" style="object-fit: cover;">
+                        </span>
+                        <span class="vv-ad-card__badge">{{ _ad_badge }}</span>
+                      </span>
+                      <strong class="vv-ad-card__title">{{ _anote }}</strong>
+                    </a>
+                    {% else %}
+                    <div class="vv-ad-card__action lulu-rec__ad-ph" aria-label="{{ _ad_badge }}">
+                      <span class="vv-ad-card__media" style="aspect-ratio: 16 / 9;">
+                        <span class="vv-ad-card__badge">{{ _ad_badge }}</span>
+                      </span>
+                      <strong class="vv-ad-card__title">{{ _ad_badge }}</strong>
+                    </div>
+                    {% endif %}
+                  </article>
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+
+          {% if _pages > 1 %}
+          <nav class="vv-pagination lulu-rec__pager" aria-label="分页导航">
+            {% if _page > 1 %}
+            <a class="vv-pagination__button vv-pagination__button--previous" href="{{ _base }}?page={{ _page - 1 }}" aria-label="{{ T.t('pager_prev', lang) }}">{{ T.t('pager_prev', lang) }}</a>
+            {% else %}
+            <button class="vv-pagination__button vv-pagination__button--previous" type="button" aria-label="{{ T.t('pager_prev', lang) }}" disabled>{{ T.t('pager_prev', lang) }}</button>
+            {% endif %}
+            <span class="vv-pagination__page vv-pagination__page--static" aria-current="page" aria-label="当前第 {{ _page }} 页，共 {{ _pages }} 页">
+              <span>{{ _page }}</span><span aria-hidden="true">/</span><span>{{ _pages }}</span>
+            </span>
+            {% if _page < _pages %}
+            <a class="vv-pagination__button vv-pagination__button--next" href="{{ _base }}?page={{ _page + 1 }}" aria-label="{{ T.t('pager_next', lang) }}">{{ T.t('pager_next', lang) }}</a>
+            {% else %}
+            <button class="vv-pagination__button vv-pagination__button--next" type="button" aria-label="{{ T.t('pager_next', lang) }}" disabled>{{ T.t('pager_next', lang) }}</button>
+            {% endif %}
+          </nav>
+          {% endif %}
+          {% endif %}
+        </section>
+
+      </div>
+    </section>
+  </div>
+</div>
+
+<section class="vv-ad-slot" data-slot-code="弹窗广告" data-size-preset="popup" data-aspect-ratio="0.75" aria-label="弹窗广告"></section>
+{% endblock %}

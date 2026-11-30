@@ -1,0 +1,32 @@
+{
+    "id": "novel_catalog",
+    "name": "小说书库（沉浸筛选卡片）",
+    "category": "list",
+    "version": "1.0.0",
+    "description": "小说频道首页书库：顶部渐变大类 Tab + 悬浮筛选卡片（子分类/排序）+ 横排书封简介卡片列表",
+    "props": {
+        "num": {
+            "type": "integer",
+            "default": 20,
+            "min": 6,
+            "max": 50,
+            "label": "每页数量"
+        },
+        "default_by": {
+            "type": "select",
+            "default": "time",
+            "options": ["level", "time", "hits", "score"],
+            "label": "默认排序"
+        },
+        "show_search": {
+            "type": "boolean",
+            "default": true,
+            "label": "显示右上搜索按钮"
+        },
+        "show_count": {
+            "type": "boolean",
+            "default": true,
+            "label": "显示总数统计"
+        }
+    }
+}

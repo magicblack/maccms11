@@ -1,0 +1,14 @@
+{
+  "title": "Asistente de admin",
+  "open": "Abrir asistente",
+  "placeholder": "Pregunte cómo usar el admin…",
+  "send": "Enviar",
+  "thinking": "Pensando…",
+  "close": "Cerrar",
+  "roleUser": "Usted",
+  "roleAssistant": "Asistente",
+  "disabled": "El asistente está desactivado o sin clave API. Actívelo en Sistema → Asistente de admin.",
+  "networkError": "Error de red. Inténtelo más tarde.",
+  "subtitle": "Ayuda del panel",
+  "emptyHint": "Pregunte, p. ej.: ¿Cómo añado un administrador?"
+}

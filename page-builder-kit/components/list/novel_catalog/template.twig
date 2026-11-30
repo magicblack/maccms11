@@ -1,0 +1,142 @@
+{# 小说书库：顶部主题色渐变大类 Tab + 悬浮圆角筛选卡 + 横排书封卡片列表 #}
+{% import "page-builder-components/_shared/macros.twig" as pb %}
+{% macro nv_url(base, tid, sub, by) %}
+  {%- set qs = [] -%}
+  {%- if tid > 0 %}{% set qs = qs|merge(['tid=' ~ tid]) %}{% endif -%}
+  {%- if sub > 0 %}{% set qs = qs|merge(['sub=' ~ sub]) %}{% endif -%}
+  {%- if by != '' %}{% set qs = qs|merge(['by=' ~ by]) %}{% endif -%}
+  {{- base }}{% if qs is not empty %}{{ '?' in base ? '&' : '?' }}{{ qs|join('&') }}{% endif -%}
+{% endmacro %}
+{% import _self as nv %}
+
+{% set p = props|default({}) %}
+{% set nf = novel_filter|default({}) %}
+{% set base_url = mac_url('art/index') %}
+{% set search_url = mac_url('art/search') %}
+{% set num = (p.num|default(20) ~ '') + 0 %}
+{% if num < 6 %}{% set num = 20 %}{% endif %}
+{% set default_by = p.default_by|default('time') %}
+{% set top_types = mac_top_types(2, 16) %}
+{% set cur_tid = (nf.tid|default(0) ~ '') + 0 %}
+{% if cur_tid == 0 and top_types is not empty %}
+  {% set cur_tid = (top_types[0].type_id|default(0) ~ '') + 0 %}
+{% endif %}
+{% set cur_sub = (nf.sub|default(0) ~ '') + 0 %}
+{% set cur_by = nf.by|default('') ?: default_by %}
+{% set show_search = p.show_search is defined ? p.show_search : true %}
+{% set show_count = p.show_count is defined ? p.show_count : true %}
+
+{% if cur_tid > 0 %}
+  {% set sub_types = mac_type({mid: 2, parent: cur_tid}).list|default([]) %}
+{% else %}
+  {% set sub_types = [] %}
+{% endif %}
+{% set has_sub_types = sub_types is not empty %}
+
+{% set query_type = cur_sub > 0 ? cur_sub : cur_tid %}
+{% set art_args = {
+  num: num,
+  type: query_type,
+  by: cur_by,
+  order: 'desc',
+  paging: true,
+  pageurl: 'art/index',
+  tid: cur_tid,
+  sub: cur_sub
+} %}
+{% set res = mac_art(art_args) %}
+{% set list = res.list|default([]) %}
+{% set total = res.total|default(list|length) %}
+{% set pg = mac_paging(res) %}
+{% set _loading = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="48" height="48"%3E%3C/svg%3E' %}
+
+<section class="nv-cat" data-component="novel_catalog" aria-label="小说书库" data-lang-aria-label="pb_novel_catalog_aria">
+  <div class="nv-cat__sticky">
+    <div class="nv-cat__hero">
+      <div class="nv-cat__hero-row">
+        <div class="nv-cat__tabs" role="tablist" aria-label="小说分类" data-lang-aria-label="pb_novel_types_aria">
+          {% for t in top_types %}
+          {% set _on = cur_tid == t.type_id %}
+          <a class="nv-cat__tab{% if _on %} is-on{% endif %}"
+             href="{{ nv.nv_url(base_url, t.type_id, 0, cur_by == default_by ? '' : cur_by) }}"
+             role="tab"
+             aria-selected="{{ _on ? 'true' : 'false' }}">{{ t.type_name }}</a>
+          {% endfor %}
+        </div>
+        {% if show_search %}
+        <button type="button" class="nv-cat__search" data-nv-search-open aria-expanded="false" aria-label="搜索小说" data-lang-aria-label="pb_novel_search_aria" title="搜索小说" data-lang-title="pb_novel_search_aria">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.7"></circle>
+            <path d="M11 11L14.5 14.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
+          </svg>
+        </button>
+        {% endif %}
+      </div>
+      {% if show_search %}
+      <form class="nv-cat__searchbar" action="{{ search_url|split('?')|first }}" method="get" data-nv-search-form hidden>
+        <input type="hidden" name="module" value="art">
+        <div class="nv-cat__search-field">
+          <svg class="nv-cat__search-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.7"></circle>
+            <path d="M11 11L14.5 14.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
+          </svg>
+          <input class="nv-cat__search-input" type="search" name="wd" placeholder="输入书名、作者或关键词" data-lang-placeholder="pb_novel_search_placeholder" autocomplete="off" enterkeyhint="search" aria-label="搜索小说" data-lang-aria-label="pb_novel_search_aria">
+        </div>
+        <button type="submit" class="nv-cat__search-submit" data-lang="string_search">搜索</button>
+        <button type="button" class="nv-cat__search-cancel" data-nv-search-close data-lang="string_cancel">取消</button>
+      </form>
+      {% endif %}
+    </div>
+
+    <div class="nv-cat__panel">
+      {% if has_sub_types %}
+      <div class="nv-cat__subrow" role="navigation" aria-label="细分类" data-lang-aria-label="pb_novel_subs_aria">
+        <a class="nv-cat__pill{% if cur_sub == 0 %} is-on{% endif %}"
+           href="{{ nv.nv_url(base_url, cur_tid, 0, cur_by == default_by ? '' : cur_by) }}" data-lang="string_all">全部</a>
+        {% for st in sub_types %}
+        <a class="nv-cat__pill{% if cur_sub == st.type_id %} is-on{% endif %}"
+           href="{{ nv.nv_url(base_url, cur_tid, st.type_id, cur_by == default_by ? '' : cur_by) }}">{{ st.type_name }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="nv-cat__sortrow">
+        <div class="nv-cat__sorts">
+          {% set sort_items = [
+            { key: 'level', label: '推荐', lang: 'string_vod_recommend' },
+            { key: 'time',  label: '最新', lang: 'string_zuixin' },
+            { key: 'hits',  label: '热门', lang: 'string_hot_dy' },
+            { key: 'score', label: '评分', lang: 'string_vod_rating_label' }
+          ] %}
+          {% for s in sort_items %}
+          <a class="nv-cat__sort{% if cur_by == s.key %} is-on{% endif %}"
+             href="{{ nv.nv_url(base_url, cur_tid, cur_sub, s.key) }}"
+             aria-current="{{ cur_by == s.key ? 'true' : 'false' }}"{% if s.lang %} data-lang="{{ s.lang }}"{% endif %}>{{ s.label }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nv-cat__body">
+    {% if show_count %}
+    <div class="nv-cat__count"><span data-lang="pb_novel_total" data-lang-arg="{{ total }}">共 {{ total }} 本</span></div>
+    {% endif %}
+
+    {% if list is not empty %}
+    <div class="nv-cat__list">
+      {% for a in list %}
+        {% include "page-builder-components/_shared/novel_book_row_card.twig" %}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% include "page-builder-components/_shared/list_footer.twig" with {
+      use_paging: true,
+      pg: pg|default(null),
+      empty_preset: 'filter',
+      empty_title: '暂无符合条件的小说',
+      empty_title_lang: 'pb_novel_empty_filter'
+    } %}
+  </div>
+</section>

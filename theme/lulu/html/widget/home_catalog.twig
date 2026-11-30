@@ -1,0 +1,22 @@
+{% set _rows = home_catalog|default([]) %}
+{% if _rows is not empty %}
+<nav class="v3-home__catalog lulu-home__catalog" aria-label="分类标签">
+  {% for row in _rows %}
+  <div class="v3-home__catalog-row v3-home__catalog-row--{{ row.kind|default('category') }} lulu-catalog-row" data-lulu-catalog-row>
+    <strong>{{ row.label }}</strong>
+    <div class="lulu-catalog-row__chips">
+      {% for chip in row.chips|default([]) %}
+      {% set _tid = chip.tid|default(0) %}
+      {% set _href = chip.href|default('') %}
+      {% if _tid > 0 %}
+        {% set _href = '/type/' ~ _tid %}
+      {% endif %}
+      {% if _tid > 0 or _href starts with '/type/' %}
+      <a href="{{ _href }}"{% if _tid > 0 %} data-tid="{{ _tid }}"{% endif %}>{{ chip.text }}</a>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</nav>
+{% endif %}

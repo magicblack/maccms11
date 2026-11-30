@@ -1,0 +1,43 @@
+{% import 'kanju/html/widget/cover_ratio.twig' as cover %}
+
+{% set _movie = vods_movie|default([]) %}
+{% set _tv = vods_tv|default([]) %}
+{% set _variety = vods_variety|default([]) %}
+{% set _hits = vods_hits|default(vods|default([])) %}
+{% set _fallback = vods|default([]) %}
+
+{% set channels = [
+    {name: '电视剧', items: _tv|length ? _tv : _fallback, more: '/type/tv.html'},
+    {name: '电影', items: _movie|length ? _movie : _fallback, more: '/type/movie.html'},
+    {name: '综艺', items: _variety|length ? _variety : _hits, more: '/type/variety.html'},
+    {name: '热播', items: _hits|length ? _hits : _fallback, more: '/vod'}
+] %}
+
+<div class="k-chans" data-k-cal-chans data-k-ph="{{ asset('images/placeholder/poster-1.svg') }}">
+    {% for ch in channels %}
+    {% set _items = ch.items|slice(0, 4) %}
+    <div class="k-chan">
+        <div class="k-chan__head">
+            <span class="k-chan__name">{{ ch.name }}</span>
+            <span class="k-chan__count"><b>{{ ch.items|length }}</b>+</span>
+        </div>
+        <div class="k-chan__items">
+            {% for it in _items %}
+            {% set _title = it.name|default('') %}
+            {% set _id = it.id|default(0) %}
+            {% set _pic = it.pic|default(it.pic_thumb|default('')) %}
+            {% set _sub = it.remarks|default('') %}
+            <a class="k-mini" href="{{ _id ? url_play(_id, 1, 1) : '#' }}">
+                <img class="k-mini__poster" src="{{ _pic != '' ? _pic : asset('images/placeholder/poster-1.svg') }}" alt="" loading="lazy"{{ cover.style_attr(it) }}>
+                <span class="k-mini__text">
+                    <span class="k-mini__title">{{ _title }}</span>
+                    <span class="k-mini__sub">{{ _sub }}</span>
+                </span>
+            </a>
+            {% else %}
+            <span class="k-mini__title">暂无内容</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>

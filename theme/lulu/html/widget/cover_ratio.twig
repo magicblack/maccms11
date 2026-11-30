@@ -1,0 +1,59 @@
+{% macro _digits(v) %}
+{%- set _s = v|default('')|striptags|trim -%}
+{%- if _s matches '/^[1-9][0-9]*$/' -%}
+{{- _s -}}
+{%- endif -%}
+{% endmacro %}
+
+{% macro _type_id(it) %}
+{%- set _s = '' -%}
+{%- if it is not iterable -%}
+  {%- set _s = _self._digits(it)|trim -%}
+{%- else -%}
+  {%- set _s = _self._digits(it.type_id|default(''))|trim -%}
+  {%- if _s == '' -%}
+    {%- set _s = _self._digits(it.type_id_1|default(''))|trim -%}
+  {%- endif -%}
+  {%- if _s == '' and it.type is defined and it.type is iterable -%}
+    {%- set _s = _self._digits(it.type.type_id|default(it.type.id|default('')))|trim -%}
+  {%- endif -%}
+{%- endif -%}
+{{- _s -}}
+{% endmacro %}
+
+{% macro style(it) %}
+{%- set _tid_s = _self._type_id(it)|striptags|trim -%}
+{%- if _tid_s matches '/^[1-9][0-9]*$/' -%}
+  {%- set _tid = (_tid_s ~ '') * 1 -%}
+  {%- set _c = mac_type_cover(_tid) -%}
+  {%- set _w = _c.w|default(0) -%}
+  {%- set _h = _c.h|default(0) -%}
+  {%- if _c and _w > 0 and _h > 0 -%}
+aspect-ratio: {{ _w }} / {{ _h }}; --k-cover-ratio: {{ _w }} / {{ _h }}; height: auto;
+  {%- endif -%}
+{%- endif -%}
+{% endmacro %}
+
+{% macro style_attr(it) %}
+{%- set _s = _self.style(it)|striptags|trim -%}
+{%- if _s != '' %} style="{{ _s }}"{% endif -%}
+{% endmacro %}
+
+{% macro row_style(it) %}
+
+{%- set _tid_s = _self._type_id(it)|striptags|trim -%}
+{%- if _tid_s matches '/^[1-9][0-9]*$/' -%}
+  {%- set _tid = (_tid_s ~ '') * 1 -%}
+  {%- set _c = mac_type_cover(_tid) -%}
+  {%- set _w = _c.w|default(0) -%}
+  {%- set _h = _c.h|default(0) -%}
+  {%- if _c and _w > 0 and _h > 0 -%}
+--k-cover-ratio: {{ _w }} / {{ _h }};
+  {%- endif -%}
+{%- endif -%}
+{% endmacro %}
+
+{% macro row_style_attr(it) %}
+{%- set _s = _self.row_style(it)|striptags|trim -%}
+{%- if _s != '' %} style="{{ _s }}"{% endif -%}
+{% endmacro %}

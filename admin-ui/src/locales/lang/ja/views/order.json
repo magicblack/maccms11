@@ -1,0 +1,23 @@
+{
+  "orderStatus": "注文状態",
+  "searchOrderNo": "注文番号を検索",
+  "memberId": "会員 ID",
+  "memberOrder": "会員注文",
+  "orderNo": "注文番号",
+  "amount": "金額",
+  "points": "ポイント",
+  "payType": "支払方法",
+  "payTime": "支払日時",
+  "downListTime": "注文日時",
+  "member": "会員",
+  "statusPending": "未払い",
+  "statusPaid": "支払済み",
+  "statusCanceled": "キャンセル済み",
+  "detailTitle": "注文詳細 · {code}",
+  "total": "合計 {n} 件",
+  "deleteSelected": "選択を削除",
+  "clearAll": "注文を全削除",
+  "deleteConfirm": "選択した {n} 件の注文を削除します（注文記録のみ削除し、会員ポイントは変わりません）。よろしいですか？",
+  "clearConfirm": "注文をすべて削除します（注文記録のみ削除し、会員ポイントは変わりません）。よろしいですか？",
+  "codeFuzzyHint": "注文番号は部分一致で検索できます。番号の一部だけでも構いません。"
+}

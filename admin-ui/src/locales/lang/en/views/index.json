@@ -1,0 +1,10 @@
+{
+  "quickmenu": {
+    "kb1a369": "Format: 1. Menu name,menu link; 2. one quick menu per line.",
+    "kc13365": "Supports system module paths, absolute paths, remote addresses and line separators (###).",
+    "k6685e3": "Custom Quick Menus",
+    "kf3971e": "Menu name,menu link",
+    "k6ec5bc": "Quick Menu Settings",
+    "saveUnavailable": "Saving the quick menu is not available yet."
+  }
+}

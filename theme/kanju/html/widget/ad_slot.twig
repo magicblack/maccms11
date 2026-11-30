@@ -1,0 +1,38 @@
+{% import 'kanju/html/widget/i18n.twig' as T %}
+<section class="k-ads" aria-label="{{ T.t('ads_slot', lang) }}">
+    <div class="k-ads__head">
+        <span>{% include 'kanju/html/widget/icon.twig' with {name: 'chevronL', size: 14} only %} {{ T.t('page_back', lang) }}</span>
+        <span>{{ T.t('ads_slot', lang) }}</span>
+        <span>{{ T.t('ads_label', lang) }}</span>
+    </div>
+    {% set _cfg = k_cfg|default({}) %}
+    {% set _ads = _cfg.ads|default([]) %}
+    {% set _icons = ads_visible() ? ad_slot_rows('icon1') : [] %}
+    <div class="k-ads__grid">
+        {% if _icons|length > 0 %}
+            {% for ad in _icons %}
+            {% set _href = ad.url|default('') %}
+            {% set _label = ad.text|default('') != '' ? ad.text : ad.note|default('') %}
+            <a href="{{ _href != '' ? _href : '#' }}"{% if _href != '' %} rel="nofollow noopener" data-external-browser-link{% endif %} aria-label="{{ _label != '' ? _label : T.t('ads_slot', lang) }}">
+                <img src="{{ ad.image|default('')|img_url }}" alt="" loading="lazy" decoding="async">
+                <span class="k-ads__label">{{ _label != '' ? _label : T.t('ads_slot', lang) }}</span>
+            </a>
+            {% endfor %}
+        {% elseif _ads|length > 0 %}
+            {% for ad in _ads %}
+            <a href="{{ ad.link|default('') != '' ? ad.link : '#' }}"{% if ad.link|default('') != '' %} rel="nofollow noopener" data-external-browser-link{% endif %} aria-label="{{ T.t('ads_slot', lang) }}">
+                <img src="{{ ad.image }}" alt="" loading="lazy" decoding="async">
+                <span class="k-ads__label">{{ T.t('ads_slot', lang) }}</span>
+            </a>
+            {% endfor %}
+        {% else %}
+
+            {% for i in 1..12 %}
+            <a href="#" aria-label="{{ T.t('ads_slot', lang) }}">
+                <img src="{{ asset('images/placeholder/poster-' ~ ((i % 8) + 1) ~ '.svg') }}" alt="" loading="lazy" decoding="async">
+                <span class="k-ads__label">{{ T.t('ads_slot', lang) }} {{ i }}</span>
+            </a>
+            {% endfor %}
+        {% endif %}
+    </div>
+</section>

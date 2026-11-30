@@ -1,0 +1,12 @@
+{
+  "404": {
+    "k509d3d": "Página no encontrada",
+    "k93fa42": "Es posible que esta dirección haya cambiado, que se haya eliminado o que la ruta esté mal escrita.",
+    "ke40772": "Ruta solicitada",
+    "k5a1367": "Volver al inicio",
+    "k27e0ca": "Volver a la página anterior"
+  },
+  "compNotFound": {
+    "k152093": "La ruta actual no tiene el componente de front-end correspondiente y no puede mostrarse; contacte con el desarrollador o con el administrador."
+  }
+}

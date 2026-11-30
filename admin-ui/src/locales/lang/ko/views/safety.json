@@ -1,0 +1,237 @@
+{
+  "title": "보안 점검",
+  "tabCheckup": "보안 진단",
+  "tabFile": "파일 무결성",
+  "tabData": "악성코드 검사",
+  "refresh": "다시 검사",
+  "summary": "총 {total}개 항목 · 고위험 {risk} · 경고 {warn} · 정상 {ok}",
+  "columnLevel": "수준",
+  "columnItem": "항목",
+  "columnValue": "현재 값",
+  "columnAction": "작업",
+  "level": {
+    "ok": "정상",
+    "warn": "경고",
+    "risk": "고위험"
+  },
+  "secret": {
+    "empty": "미설정",
+    "placeholder": "자리표시자 그대로",
+    "set": "설정됨"
+  },
+  "yes": "예",
+  "no": "아니오",
+  "unset": "미설정",
+  "fix": "자동 수정",
+  "fixed": "수정되었습니다",
+  "fixFailed": "수정 실패",
+  "fixAllRecommended": "권장 항목 모두 수정",
+  "enableAllSecurity": "모든 보안 항목 켜기",
+  "fixAllRecommendedConfirm": "통과하지 못했고 자동 수정이 가능한 항목을 모두 수정합니다. 계속하시겠습니까?",
+  "enableAllSecurityConfirm": "관리자 작업 감사, API 및 페이지 크롤링 제한, 기본 보안 헤더를 켜고 감사 암호화 키가 비어 있으면 생성합니다. 계속하시겠습니까?",
+  "batchFixed": "설정 {n}개를 수정했습니다",
+  "batchNothing": "수정할 항목이 없습니다",
+  "scan": "지금 검사",
+  "scanning": "검사 중…",
+  "scanStarted": "검사를 시작했습니다",
+  "scanFailed": "검사 실패",
+  "baseline": "기준 목록",
+  "baselineReady": "생성됨",
+  "baselineMissing": "아직 생성되지 않음",
+  "baselineMissingHint": "기준 목록이 아직 없습니다. 배포 스크립트로 설치한 사이트에는 포함되어 있으며, 수동 설치라면 코드 디렉터리에서 php think integrity:manifest --bundle 을 실행하세요.",
+  "manifestFiles": "목록 파일 수",
+  "scannedFiles": "검사함",
+  "modifiedCount": "변조",
+  "missingCount": "누락",
+  "extraCount": "추가",
+  "finishedAt": "완료 시각",
+  "neverScannedHint": "아직 검사한 적이 없습니다. 「지금 검사」를 누르세요.",
+  "failedHint": "지난 검사가 실패했습니다. 다시 실행할 수 있습니다.",
+  "diffKind": "유형",
+  "diffPath": "파일",
+  "diff": {
+    "modified": "변조",
+    "missing": "누락",
+    "extra": "추가"
+  },
+  "noDiff": "차이가 없습니다",
+  "status": {
+    "never_scanned": "미검사",
+    "queued": "대기 중",
+    "running": "검사 중",
+    "done": "완료",
+    "failed": "실패"
+  },
+  "alreadyOn": "이미 사용 중",
+  "malware": {
+    "scan": "검사 시작",
+    "scanning": "검사 중…",
+    "scanStarted": "검사를 시작했습니다",
+    "scanFailed": "검사 시작 실패",
+    "scanRunning": "이미 검사가 진행 중입니다. 잠시 후 다시 시도하세요",
+    "scanResultTitle": "최근 검사",
+    "hitCount": "검출 행 수",
+    "computing": "집계 중",
+    "truncated": "일부 테이블이 행 상한에 도달해 결과가 불완전할 수 있습니다",
+    "startedAt": "시작 시각",
+    "finishedAt": "완료 시각",
+    "noScan": "아직 검사한 적이 없습니다. 「검사 시작」을 누르세요.",
+    "noHit": "의심스러운 내용이 없습니다",
+    "hitTable": "검출 기록",
+    "hitTableId": "ID",
+    "hitTableName": "테이블",
+    "hitColumn": "필드",
+    "hitRow": "행",
+    "hitPattern": "패턴",
+    "hitPreview": "내용 미리보기",
+    "pattern": {
+      "script_tag": "스크립트 태그",
+      "iframe_tag": "인라인 프레임",
+      "tp_php_block": "템플릿 코드",
+      "tp_expr": "템플릿 표현식"
+    },
+    "clean": "검출 내용 정리",
+    "cleaning": "정리 중…",
+    "cleanConfirm": "이번 검사에서 검출된 내용을 알려진 패턴으로 제거합니다. 제거 전 값은 복구용으로 보관됩니다. 계속할까요?",
+    "cleanStarted": "정리를 시작했습니다",
+    "cleanFailed": "정리 시작 실패",
+    "cleanStale": "검사 결과가 변경되었습니다. 다시 검사한 후 정리하세요",
+    "cleanResultTitle": "최근 정리",
+    "cleanedCount": "정리됨",
+    "skippedCount": "건너뜀",
+    "unresolvedCount": "남아 있음",
+    "skippedHint": "검사 이후 내용이 변경되어 더 이상 해당하지 않아 처리하지 않았습니다.",
+    "unresolvedHint": "알려진 패턴으로 완전히 제거하지 못했습니다. 수동 처리가 필요합니다.",
+    "cleanRowTable": "처리 내역",
+    "cleanRowOutcome": "결과",
+    "cleanRowBefore": "처리 전",
+    "outcome": {
+      "cleaned": "정리됨",
+      "unresolved": "수동 처리 필요"
+    },
+    "failed": "실패",
+    "errorDetail": "실패 사유",
+    "historyTitle": "검사 기록",
+    "historyTime": "시작 시각",
+    "historyStatus": "상태",
+    "historyHits": "검출 행 수"
+  },
+  "checkup": {
+    "app_debug": {
+      "ok": "APP_DEBUG가 꺼져 있습니다",
+      "risk": "운영 환경에서는 APP_DEBUG를 끄세요(.env, 재시작 필요, 자동 복구 불가)"
+    },
+    "secret_db_password": {
+      "empty": "데이터베이스 비밀번호이(가) 비어 있어 무단 접근 위험이 있습니다. .env에 설정 후 재시작하세요(자동 복구 불가)",
+      "placeholder": "데이터베이스 비밀번호이(가) 예시 값으로 보입니다. 실제 자격 증명으로 바꾸세요(자동 복구 불가)",
+      "set": "데이터베이스 비밀번호이(가) 설정되었습니다"
+    },
+    "secret_cache_password": {
+      "empty": "Valkey 비밀번호이(가) 비어 있어 무단 접근 위험이 있습니다. .env에 설정 후 재시작하세요(자동 복구 불가)",
+      "placeholder": "Valkey 비밀번호이(가) 예시 값으로 보입니다. 실제 자격 증명으로 바꾸세요(자동 복구 불가)",
+      "set": "Valkey 비밀번호이(가) 설정되었습니다"
+    },
+    "secret_s3_key": {
+      "empty": "오브젝트 스토리지 Access Key이(가) 비어 있어 무단 접근 위험이 있습니다. .env에 설정 후 재시작하세요(자동 복구 불가)",
+      "placeholder": "오브젝트 스토리지 Access Key이(가) 예시 값으로 보입니다. 실제 자격 증명으로 바꾸세요(자동 복구 불가)",
+      "set": "오브젝트 스토리지 Access Key이(가) 설정되었습니다"
+    },
+    "secret_s3_secret": {
+      "empty": "오브젝트 스토리지 Secret Key이(가) 비어 있어 무단 접근 위험이 있습니다. .env에 설정 후 재시작하세요(자동 복구 불가)",
+      "placeholder": "오브젝트 스토리지 Secret Key이(가) 예시 값으로 보입니다. 실제 자격 증명으로 바꾸세요(자동 복구 불가)",
+      "set": "오브젝트 스토리지 Secret Key이(가) 설정되었습니다"
+    },
+    "secret_meili_master_key": {
+      "empty": "Meilisearch 인증 키이(가) 비어 있어 무단 접근 위험이 있습니다. .env에 설정 후 재시작하세요(자동 복구 불가)",
+      "placeholder": "Meilisearch 인증 키이(가) 예시 값으로 보입니다. 실제 자격 증명으로 바꾸세요(자동 복구 불가)",
+      "set": "Meilisearch 인증 키이(가) 설정되었습니다"
+    },
+    "security_anomaly_auto_block_enabled": {
+      "on": "이상 접근 자동 차단이(가) 켜져 있습니다",
+      "off": "이상 접근 자동 차단이(가) 꺼져 있습니다. 켜는 것을 권장합니다"
+    },
+    "security_headers_baseline_enabled": {
+      "on": "기본 보안 응답 헤더이(가) 켜져 있습니다",
+      "off": "기본 보안 응답 헤더이(가) 꺼져 있습니다. 켜는 것을 권장합니다"
+    },
+    "security_xss_input_filter_enabled": {
+      "on": "입력 XSS 필터이(가) 켜져 있습니다",
+      "off": "입력 XSS 필터이(가) 꺼져 있습니다. 켜는 것을 권장합니다"
+    },
+    "security_admin_audit_enabled": {
+      "on": "관리자 작업 감사이(가) 켜져 있습니다",
+      "off": "관리자 작업 감사이(가) 꺼져 있습니다. 켜는 것을 권장합니다"
+    },
+    "security_anti_scrape_api_enabled": {
+      "on": "API 스크레이핑 방지 속도 제한이(가) 켜져 있습니다",
+      "off": "API 스크레이핑 방지 속도 제한이(가) 꺼져 있습니다. 켜는 것을 권장합니다"
+    },
+    "security_anti_scrape_index_enabled": {
+      "on": "페이지 스크레이핑 방지 속도 제한이(가) 켜져 있습니다",
+      "off": "페이지 스크레이핑 방지 속도 제한이(가) 꺼져 있습니다. 켜는 것을 권장합니다"
+    },
+    "security_csp_mode": {
+      "enforce": "콘텐츠 보안 정책(CSP)이 켜져 있습니다(강제 모드)",
+      "report_only": "CSP가 보고 전용으로 아직 차단하지 않습니다. 강제 모드로 바꾸세요",
+      "off": "CSP가 꺼져 있습니다. 켜세요. 정책이 없으면 내장 기본값이 적용됩니다"
+    },
+    "secret_admin_audit_crypto_secret": {
+      "set": "관리자 감사 암호화 키가 설정되었습니다",
+      "empty": "감사 암호화 키가 비어 있습니다. 난수 키를 생성하세요(이후 교체 시 기존 감사 기록을 읽을 수 없음)"
+    },
+    "security_trusted_proxies": "「신뢰 프록시」리버스 프록시 환경에서 실제 클라이언트 IP를 식별하는 프록시 주소(IP/CIDR, 쉼표 구분). 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_csp_policy": "「CSP 정책」Content-Security-Policy 문자열. 비우면 내장 기본값 사용. 운영 재량 — 보안 설정에서 조정.",
+    "security_csp_report_uri": "「CSP 보고 URI」브라우저 CSP 위반 보고를 받는 URL(선택). 운영 재량.",
+    "security_xss_filter_admin": "「관리자 XSS 필터」관리자 요청 입력에도 XSS 정화를 적용할지. 운영 재량.",
+    "security_xss_skip_json": "「JSON XSS 건너뛰기」JSON 본문 XSS 정화를 생략할지. 운영 재량.",
+    "security_anti_scrape_api_window_sec": "API 스크레이핑 방지 창(초): API 전역 속도 제한 집계 창. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_anti_scrape_api_max": "API 스크레이핑 방지 한도: API 속도 제한 창의 최대 요청 수. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_anti_scrape_api_search_window_sec": "API 검색 스크레이핑 방지 창(초): 검색 파라미터 API 요청의 제한 창. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_anti_scrape_api_search_max": "API 검색 스크레이핑 방지 한도: 검색 API 창의 최대 요청 수. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_anti_scrape_api_exempt": "API 스크레이핑 방지 면제 라우트: 쉼표로 구분한 controller/action(일치 시 제한 제외). 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_anti_scrape_index_window_sec": "페이지 스크레이핑 방지 창(초): 프론트 검색 XHR 속도 제한 창. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_anti_scrape_index_max": "페이지 스크레이핑 방지 한도: 프론트 검색 XHR 창의 최대 요청 수. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_admin_login_verify": "관리자 로그인 인증코드: 관리자 로그인 시 그림 인증 필수 여부. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_admin_audit_get": "감사에 GET 기록: 관리자 GET 요청도 감사 로그에 쓸지. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_admin_audit_encrypt": "감사 페이로드 암호화: 감사 페이로드를 AES로 저장할지. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_admin_audit_extra_redact": "감사 추가 마스킹: 추가로 가릴 파라미터명 조각(공백/쉼표/세로줄 구분). 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_password_attempt_limit": "접근 비밀번호 시도 한도: 콘텐츠 비밀번호 확인에 단기 시도 상한을 둘지. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_anomaly_block_duration_seconds": "이상 차단 기간: 자동 차단 후 IP가 유지되는 초. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_anomaly_throttle_duration_seconds": "이상 속도 제한 기간: 임계 초과 후 IP를 늦추는 초. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_anomaly_ip_whitelist": "이상 탐지 IP 화이트리스트: 이상 탐지·자동 차단에서 제외할 IP/CIDR. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_anomaly_high_freq_threshold_count": "고빈도 접근 임계값: 고빈도 이상으로 보는 요청 횟수. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_anomaly_high_freq_window_minutes": "고빈도 접근 창(분): 고빈도 이상 집계 시간 창. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_anomaly_sensitive_path_threshold_count": "민감 경로 탐지 임계값: 민감 경로 탐색 이상 횟수 임계값. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_anomaly_sensitive_path_window_minutes": "민감 경로 창(분): 민감 경로 탐지 집계 시간 창. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_anomaly_sensitive_path_patterns": "민감 경로 패턴: 민감 경로 탐색으로 볼 URL 조각 목록. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_anomaly_login_bruteforce_threshold_count": "로그인 무차별 대입 임계값: 무차별 대입으로 볼 실패 횟수. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_anomaly_ua_threshold_count": "이상 UA 임계값: 이상 User-Agent 행동 횟수 임계값. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_anomaly_ua_window_minutes": "이상 UA 창(분): 이상 UA 집계 시간 창. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_anomaly_track_enabled": "이상 접근 추적: 접근 이상 추적 작업을 켤지. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_anomaly_err4_threshold_count": "4xx 이상 임계값: IP당 1분 내 4xx 횟수 임계값. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_anomaly_track_max_ip": "추적 라운드 최대 IP 수: 이상 추적 유형별·라운드당 최대 IP 수. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "security_anomaly_retain_days": "이상 기록 보존 일수: access_anomaly 정리 시 기본 보존 일수. 운영 재량 파라미터로 단일 권장값이 없으며 보안 설정에서 조정하세요.",
+    "host_local": "{service} host가 루프백 주소입니다",
+    "host_remote": "{service} host가 {host}(루프백 아님)입니다. 노출 범위를 확인하세요(.env, 자동 복구 불가)",
+    "s3_no_endpoint": "오브젝트 스토리지에 사용자 지정 endpoint가 없어 루프백 여부를 판단할 수 없습니다",
+    "runtime_writable": {
+      "ok": "runtime/ 쓰기 가능",
+      "risk": "runtime/ 쓰기 불가. 앱이 정상 동작하지 않을 수 있음(권한, 자동 복구 불가)"
+    },
+    "public_upload_residue": {
+      "no_dir": "public/storage 없음(오브젝트 스토리지 사용, 로컬 잔여 위험 없음)",
+      "clean": "public/storage 아래 실행 가능 업로드 잔여 없음",
+      "found": "public/storage 아래 실행 가능 확장자 파일 {count}개. 수동 확인·삭제(DB 설정 아님, 자동 복구 불가)"
+    },
+    "site_url_local": {
+      "empty": "사이트 URL 미설정. 링크·콜백이 잘못될 수 있음. 사이트 설정에 공개 URL을 입력",
+      "local": "사이트 URL이 로컬/사설망. 외부와 콜백이 도달하지 못함. 공개 URL로 변경",
+      "ok": "사이트 URL이 공개 주소입니다"
+    },
+    "site_url_scheme": {
+      "unparseable": "사이트 URL 없음 또는 스킴 파싱 불가",
+      "match": "설정 스킴과 이번 요청이 일치({scheme})",
+      "mismatch": "사이트 URL 스킴이 {site}(으)로 이번 요청과 일치하지 않습니다. 리버스 프록시/인증서를 확인하세요"
+    }
+  }
+}

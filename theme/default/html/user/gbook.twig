@@ -1,0 +1,37 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block user_title %}{{ theme_lang('title_user_gbook', '我的留言') }}{% endblock %}
+{% block user_nav_title %}<span data-lang="ui_9a900e224a">我的留言</span>{% endblock %}
+
+{% block user_css %}
+<link rel="stylesheet" href="{{ asset('css/user-social.css') }}">
+{% endblock %}
+
+{% block user_content %}
+<div class="m-nav">
+  <a href="/user/index" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+  <span data-lang="ui_9a900e224a" class="mb-title">我的留言</span>
+</div>
+<div class="co-right co-right-bg">
+  <h2 data-lang="ui_9a900e224a">我的留言</h2>
+  <ul class="comment-list">
+    {#- ：控制器给的是 {items, total, page, per_page}，遍历 items；内容与回复是 listMine() restore 一层后的形态，同 comment.twig 与留言本 gbook_item.twig 原样输出 -#}
+    {% for item in gbook.items|default([]) %}
+    <li class="comment-list__item" data-id="{{ item.id }}">
+      <div class="comment-list__content">{{ item.content|default('')|em_replace|raw }}</div>
+      {% if item.reply|default('') %}
+      <div class="comment-list__reply"><strong data-lang="ui_b1dae9bc5c">管理员</strong>：<span class="comment-list__reply-text">{{ item.reply|raw }}</span></div>
+      {% endif %}
+      <div class="comment-list__meta">
+        <span class="comment-list__time">{{ item.created_at|default(0)|friendly_date_i18n }}</span>
+      </div>
+    </li>
+    {% else %}
+    <li data-lang="string_pinglun_zanwu" class="empty-state">暂无留言</li>
+    {% endfor %}
+  </ul>
+  <div class="member-page">
+    {% include "default/html/user/_pager.twig" with {pg_page: gbook.page|default(1), pg_count: (gbook.total|default(0) / (gbook.per_page|default(20) ?: 20))|round(0, 'ceil'), pg_url: '/user/gbook?'} only %}
+  </div>
+</div>
+{% endblock %}

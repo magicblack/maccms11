@@ -1,0 +1,10 @@
+{#- ：登录/注册/找回密码整页语言切换（对照 v10 auth_page「中文 / EN」，接 #1134 front_langs 九语）。
+    项用 .lang[data-lang-code]，由 lang-switch.js 就地换文案并写 content_lang Cookie；仅启用语言 >1 时渲染。 -#}
+{% set _auth_langs = front_langs() %}
+{% if _auth_langs|length > 1 %}
+<div class="auth-page-lang-switch" role="group" aria-label="Language" data-testid="auth-lang-switch">
+  {% for _l in _auth_langs %}
+  <button type="button" class="lang{% if _l.code == (lang|default('')) %} is-active{% endif %}" lang="{{ _l.code }}" data-lang-code="{{ _l.code }}">{{ _l.label }}</button>
+  {% endfor %}
+</div>
+{% endif %}

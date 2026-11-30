@@ -1,0 +1,77 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block body_attrs %} id="upgrade" class="body-recharge-buy"{% endblock %}
+
+{% block user_title %}{{ theme_lang('title_user_buy', '在线充值') }}{% endblock %}
+
+{% block user_nav_title %}<span data-lang="user_zxcz">在线充值</span>{% endblock %}
+
+{% block user_content %}
+{# ：v10 `user/buy`。建单 / 充值卡提交到 `POST /user/buy`（AJAX，过 CSRF），建单成功跳 `/user/pay?order_code=`。 #}
+<div class="m-nav recharge-mnav">
+  <a href="/user/index" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+  <span class="mb-title" data-lang="user_zxcz">在线充值</span>
+</div>
+<div class="co-right co-right-bg" data-mac-user-buy data-min="{{ pay.min }}" data-scale="{{ pay.scale }}">
+  <h2 data-lang="user_zxcz">在线充值</h2>
+  <form id="fm" class="recharge-card" onsubmit="return false;">
+    <label class="recharge-amount-label" for="price_input" data-lang="user_czje">充值的金额</label>
+    <input type="text" maxlength="8" name="price" id="price_input" value="" class="reg-control" placeholder="最低 {{ pay.min }} 元" data-placeholder="user_buy_min" data-lang-vars="{{ {min: pay.min}|json_encode }}">
+    <p class="tips-box recharge-tips"><span data-lang="ui_a59b8ac075">1 元 =</span> {{ pay.scale }} <span data-lang="string_jf">金币</span></p>
+    <ul class="pm-grid" id="payment_grid">
+      {% for method in pay.pay_types %}
+      <li class="pm-item" data-payment="{{ method.code }}">{{ method.name }}</li>
+      {% else %}
+      <li data-lang="string_pay_no_method" class="pm-empty" data-payment-none>暂无可用的支付方式</li>
+      {% endfor %}
+    </ul>
+    <p class="error-tip" id="buy_tip"></p>
+    <input type="button" id="btn_buy" class="btn-brand btn-sub" data-value="user_buy_now" value="立即充值">
+  </form>
+  <form id="fm_card" class="recharge-card" onsubmit="return false;">
+    <h3 data-lang="user_czkcz">充值卡充值</h3>
+    <input type="text" name="card_no" id="card_no" class="reg-control" placeholder="充值卡号" data-placeholder="user_czkh">
+    <input type="password" name="card_pwd" id="card_pwd" class="reg-control" placeholder="充值卡密码" data-placeholder="ui_7597a0f2fc">
+    {% if pay.card.enabled %}<a data-lang="ui_dd796bc905" href="{{ pay.card.url }}" target="_blank" rel="noopener">购买充值卡</a>{% endif %}
+    <p class="error-tip" id="card_tip"></p>
+    <input type="button" id="btn_card" class="btn-brand btn-sub" data-value="user_use_recharge_card" value="使用充值卡">
+  </form>
+</div>
+{% endblock %}
+
+{% block user_scripts %}
+<script>
+(function () {
+  'use strict';
+  var Auth = window.MacUserAuth;
+  function tip(id, msg) { var el = document.getElementById(id); if (el) { el.textContent = msg || ''; el.style.display = msg ? 'block' : 'none'; } }
+  // ：游客也能打开充值页，提交前先引导登录（POST /user/buy 仍要求登录）
+  function needLogin() {
+    if (Auth && typeof Auth.getToken === 'function' && Auth.getToken()) return false;
+    if (window.MAC && MAC.User && typeof MAC.User.Login === 'function') MAC.User.Login();
+    else location.href = (window.macPath || String)('/user/login');
+    return true;
+  }
+  function post(body) {
+    var opts = { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(body).toString() };
+    var p = Auth && typeof Auth.apiFetch === 'function' ? Auth.apiFetch('/user/buy', opts) : fetch('/user/buy', Object.assign({ credentials: 'same-origin' }, opts));
+    return p.then(function (r) { return r.json(); });
+  }
+  document.getElementById('btn_buy').addEventListener('click', function () {
+    if (needLogin()) return;
+    var price = document.getElementById('price_input').value.replace(/^\s+|\s+$/g, '');
+    if (!price) { document.getElementById('price_input').focus(); return; }
+    post({ price: price }).then(function (r) {
+      if (r && r.code === 1 && r.data && r.data.url) { location.href = r.data.url; return; }
+      tip('buy_tip', (r && r.msg) || '保存失败');
+    }).catch(function () { tip('buy_tip', '网络错误'); });
+  });
+  document.getElementById('btn_card').addEventListener('click', function () {
+    if (needLogin()) return;
+    post({ flag: 'card', card_no: document.getElementById('card_no').value, card_pwd: document.getElementById('card_pwd').value }).then(function (r) {
+      tip('card_tip', (r && r.msg) || '');
+    }).catch(function () { tip('card_tip', '网络错误'); });
+  });
+})();
+</script>
+{% endblock %}

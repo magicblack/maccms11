@@ -1,0 +1,224 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+{% set nav_active = 'playlist' %}{% set tab_active = 'playlist' %}
+
+{% set show_topnav = false %}
+{% set page_title = T.t('pt_playlist', lang) %}
+{% set logged = pl_logged_in|default((user.user_id|default(0)) > 0) %}
+{% set created = pl_created|default([]) %}
+{% set collected = pl_collected|default([]) %}
+{% set limit = pl_limit|default(20) %}
+{% set fav_count = pl_favorites_count|default(0) %}
+{% set fav_cover = pl_favorites_cover|default('') %}
+{% if fav_cover == '' and collected|length > 0 and collected[0].pic|default('') != '' %}
+  {% set fav_cover = collected[0].pic %}
+{% elseif fav_cover == '' and created|length > 0 and created[0].pic|default('') != '' %}
+  {% set fav_cover = created[0].pic %}
+{% endif %}
+{% block title %}片单 - {{ _doc_site }}{% endblock %}
+{% block fragment %}
+<div class="k-page k-plpage k-plpage--mine">
+    <header class="k-page__bar">
+        <a class="k-page__back" href="/" aria-label="返回">{% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size: 18} only %}</a>
+        <span class="k-page__bar-title">片单</span>
+    </header>
+
+    <aside class="k-plnotice" data-k-pl-notice aria-label="版本引导">
+        <span class="k-plnotice__icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H3"/><path d="M10 12H3"/><path d="M10 19H3"/><path d="M15 12.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z"/></svg>
+        </span>
+        <div class="k-plnotice__copy">
+            <strong>收藏已合并至片单</strong>
+            <p>原有内容可在「我的收藏」中查看。</p>
+        </div>
+        <button type="button" class="k-plnotice__close" data-k-pl-notice-close aria-label="知道了，关闭版本引导">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+    </aside>
+
+    <div class="k-plpage__kinds" role="group" aria-label="片单类型">
+        <div class="k-plpage__kind-tabs" role="tablist">
+            <button type="button" role="tab" class="is-active" data-k-pl-kind="movies" aria-selected="true">影视片单</button>
+            <button type="button" role="tab" data-k-pl-kind="midnight" aria-selected="false">午夜片单</button>
+        </div>
+        <button type="button" class="k-plpage__new" data-k-open="create-playlist" aria-label="新建片单">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            <span>新建片单</span>
+        </button>
+    </div>
+
+    <div id="k-pl-kind-movies" class="k-plkind-panel" data-k-pl-kind-panel="movies" role="tabpanel" aria-label="影视片单">
+        <a class="k-plsys" href="/user/favs" data-k-pl-favs-card>
+            {% if fav_cover != '' %}
+            <span class="k-plsys__cover"><img src="{{ fav_cover }}" alt="" loading="lazy" decoding="async"></span>
+            {% else %}
+            <span class="k-plsys__cover k-plsys__cover--empty" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"/></svg>
+            </span>
+            {% endif %}
+            <span class="k-plsys__copy">
+                <span class="k-plsys__title">
+                    <strong>我的收藏</strong>
+                    <span class="k-plsys__badge">默认片单</span>
+                </span>
+                <small class="k-plsys__meta">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"/></svg>
+                    <span data-k-pl-fav-count>{{ fav_count }}</span> 部影片
+                </small>
+            </span>
+            <span class="k-plsys__arrow" aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name: 'chevronR', size: 16} only %}</span>
+        </a>
+
+        <div class="k-plpage__subhead">
+            <div class="k-plpage__subtabs" role="tablist" aria-label="片单分类">
+                <button type="button" role="tab" class="is-active" data-k-pl-tab="created" aria-selected="true">我创建的</button>
+                <button type="button" role="tab" data-k-pl-tab="collected" aria-selected="false">我收藏的</button>
+            </div>
+            {% if logged %}
+            <span class="k-plquota" aria-label="片单配额">{{ created|length }}/{{ limit }}</span>
+            {% endif %}
+        </div>
+
+        {% if logged %}
+        <form class="k-plsearch k-plsearch--mine" action="/playlists" method="get" role="search">
+            <span class="k-plsearch__icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input class="k-plsearch__input" type="search" name="q" value="" placeholder="搜索片单" aria-label="搜索片单" maxlength="80">
+            <button type="submit" class="k-plsearch__submit">搜索</button>
+        </form>
+
+        <section id="k-pl-created" class="k-plmine-panel" data-k-pl-panel="created">
+            {% if created is empty %}
+            <div class="k-plempty">
+                <p class="k-plempty__title">还没有自定义片单</p>
+                <p class="k-plempty__desc">按题材、心情或想分享的人，建立第一份片单。</p>
+                <button type="button" class="k-plpage__empty-btn" data-k-open="create-playlist">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                    创建片单
+                </button>
+            </div>
+            {% else %}
+            <div class="k-plgrid k-plgrid--mine">
+                {% for it in created %}
+                <a class="k-plcard" href="/playlists/{{ it.id }}">
+                    <span class="k-plcard__cover"><img src="{{ it.pic|default('') != '' ? it.pic : asset('images/placeholder/poster-1.svg') }}" alt="{{ it.title }}" loading="lazy" decoding="async"></span>
+                    <span class="k-plcard__title">{{ it.title }}</span>
+                    <span class="k-plcard__meta">{{ it.num }} 部影片</span>
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </section>
+
+        <section id="k-pl-collected" class="k-plmine-panel" data-k-pl-panel="collected" hidden>
+            {% if collected is empty %}
+            <div class="k-plempty">
+                <p class="k-plempty__title">还没有收藏片单</p>
+                <p class="k-plempty__desc">在探索页收藏的片单会显示在这里。</p>
+                <a class="k-plpage__empty-btn" href="/playlists/explore">去探索</a>
+            </div>
+            {% else %}
+            <div class="k-plgrid k-plgrid--mine">
+                {% for it in collected %}
+                <a class="k-plcard" href="/playlists/{{ it.id }}">
+                    <span class="k-plcard__cover"><img src="{{ it.pic|default('') != '' ? it.pic : asset('images/placeholder/poster-1.svg') }}" alt="{{ it.title }}" loading="lazy" decoding="async"></span>
+                    <span class="k-plcard__title">{{ it.title }}</span>
+                    <span class="k-plcard__meta">{% if it.sub %}{{ it.sub }} · {% endif %}{{ it.num }} 部影片</span>
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </section>
+        {% else %}
+        <div class="k-rail-empty">登录后管理片单<a class="k-inline-link" href="#" data-k-open="login">登录或注册</a></div>
+        {% endif %}
+    </div>
+
+    <div id="k-pl-kind-midnight" class="k-plkind-panel" data-k-pl-kind-panel="midnight" role="tabpanel" aria-label="午夜片单" hidden>
+        <div class="k-plempty">
+            <p class="k-plempty__title">还没有午夜片单</p>
+            <p class="k-plempty__desc">午夜片单开放后会显示在这里。</p>
+            <a class="k-plpage__empty-btn" href="/midnight-theater">进入午夜剧场</a>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+  var root = document.currentScript && document.currentScript.parentElement;
+  if (!root) return;
+
+  function syncKindUrl(kind) {
+    try {
+      var url = new URL(window.location.href);
+      if (kind === 'midnight') url.searchParams.set('kind', 'midnight');
+      else url.searchParams.delete('kind');
+      var next = url.pathname + (url.search || '') + (url.hash || '');
+      if (next !== window.location.pathname + window.location.search + window.location.hash) {
+        history.replaceState(null, '', next);
+      }
+    } catch (e) {}
+  }
+
+  function setKind(kind) {
+    var kindTabs = root.querySelectorAll('[data-k-pl-kind]');
+    var kindPanels = root.querySelectorAll('[data-k-pl-kind-panel]');
+    kindTabs.forEach(function (t) {
+      var on = t.getAttribute('data-k-pl-kind') === kind;
+      t.classList.toggle('is-active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    kindPanels.forEach(function (p) {
+      var on = p.getAttribute('data-k-pl-kind-panel') === kind;
+      p.hidden = !on;
+    });
+    syncKindUrl(kind);
+  }
+
+  root.querySelectorAll('[data-k-pl-kind]').forEach(function (tab) {
+    tab.addEventListener('click', function (e) {
+      e.preventDefault();
+      setKind(tab.getAttribute('data-k-pl-kind') || 'movies');
+    });
+  });
+
+  var initKind = 'movies';
+  try {
+    var q = new URLSearchParams(window.location.search).get('kind');
+    if (q === 'midnight') initKind = 'midnight';
+  } catch (e) {}
+  setKind(initKind);
+
+  var tabs = root.querySelectorAll('[data-k-pl-tab]');
+  var panels = root.querySelectorAll('[data-k-pl-panel]');
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function (e) {
+      e.preventDefault();
+      var key = tab.getAttribute('data-k-pl-tab');
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      panels.forEach(function (p) {
+        var on = p.getAttribute('data-k-pl-panel') === key;
+        p.hidden = !on;
+      });
+    });
+  });
+
+  var notice = root.querySelector('[data-k-pl-notice]');
+  var noticeKey = 'k-pl-migration-dismissed';
+  try {
+    if (notice && localStorage.getItem(noticeKey) === '1') notice.hidden = true;
+  } catch (e) {}
+  var closeBtn = root.querySelector('[data-k-pl-notice-close]');
+  if (closeBtn && notice) {
+    closeBtn.addEventListener('click', function () {
+      notice.hidden = true;
+      try { localStorage.setItem(noticeKey, '1'); } catch (e) {}
+    });
+  }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'kanju/html/_generic/detail.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+{% set page_title = T.t('topic_detail', lang) %}
+
+{% block detail_extra %}
+{% set _items = items|default([]) %}
+{% if _items|length %}
+<section class="k-sec">
+    <div class="k-sec__head"><div><h2 class="k-sec__title">{{ T.t('topic_items', lang) }}</h2></div></div>
+    <div class="k-grid">
+        {% for it in _items %}
+        {% set _mid = it.mid|default(1) %}
+        {% set _url = _mid == 2 ? url_art(it.id) : (_mid == 12 ? url_manga(it.id) : url_play(it.id, 1, 1)) %}
+        {% include 'kanju/html/widget/content_card.twig' with {it: it|merge({url: _url})} %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

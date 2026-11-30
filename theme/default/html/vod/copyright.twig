@@ -1,0 +1,36 @@
+{% extends 'default/html/layout/base.twig' %}
+
+{% block title %}{{ theme_lang('title_notice', '系统提示') }} - {{ vod.name }} - {{ site.name }}{% endblock %}
+
+{% block meta %}
+<meta name="robots" content="noindex,nofollow">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="mac_msg_jump pannel" id="copyright_page">
+    <div class="msg_jump_tit"><span data-lang="string_xitonts">系统提示...</span></div>
+    <div class="title"><span data-lang="string_qinaidyh">亲爱的用户：</span></div>
+    <div class="text">【{{ vod.name }}】{{ copyright.notice }}</div>
+    {% if copyright.jump_url %}
+    <div class="jump">
+      <span data-lang="string_yemianzid">页面自动</span>
+      <a data-lang="string_jump" id="copyright-jump" href="{{ copyright.jump_url }}" data-wait="{{ copyright.wait_seconds }}" rel="noopener nofollow">跳转</a>
+      <span data-lang="string_dengdai">等待时间：</span> <b id="copyright-wait">{{ copyright.wait_seconds }}</b>
+    </div>
+    <script>
+      (function () {
+        var wait = document.getElementById('copyright-wait');
+        var link = document.getElementById('copyright-jump');
+        var left = parseInt(link.getAttribute('data-wait'), 10) || 3;
+        var timer = setInterval(function () {
+          left -= 1;
+          wait.textContent = String(left);
+          if (left <= 0) { clearInterval(timer); window.location.href = (window.macPath || String)(link.href); }
+        }, 1000);
+      })();
+    </script>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

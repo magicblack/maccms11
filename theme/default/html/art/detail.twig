@@ -1,0 +1,221 @@
+{% extends 'default/html/layout/base.twig' %}
+
+{% set _seos = theme('seos') %}
+{% set _adn = _seos.artd_name|default('') %}
+{% set _adk = _seos.artd_key|default('') %}
+{% set _add = _seos.artd_des|default('') %}
+{% block title %}{{ (seo_ai.title|default('')) ?: (art.name ~ (_adn != '' ? '_' ~ _adn : '') ~ ' - ' ~ site.name) }}{% endblock %}
+
+{% block meta %}
+{% set _meta_desc = (seo_ai.description|default('')) ?: ((_add != '' ? _add ~ ',' : '') ~ (art.blurb|striptags|slice(0, 150))) %}
+<meta name="description" content="{{ _meta_desc }}">
+{# ：Open Graph / Twitter Card / JSON-LD（v10 widget/seos.html） #}
+{{ social_meta('art', art.name, _meta_desc, art.pic|default('')) }}
+{% if seo_ai.keywords|default('') %}<meta name="keywords" content="{{ seo_ai.keywords }}">
+{% else %}<meta name="keywords" content="{{ (_adk != '' ? _adk ~ ',' : '') ~ art.tags|default([])|join(',') }}">{% endif %}
+{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/content-detail-app.css') }}">
+<link rel="stylesheet" href="{{ asset('css/art-detail.css') }}">
+{% endblock %}
+
+{% block body_attrs %} class="art-detail-csr-body" data-detail-id="{{ art.id }}"{% endblock %}
+
+{% block content %}
+
+{% import 'default/html/widget/poster_type_slot.twig' as poster_slot %}
+{% set _tid = art.type_id|default(0) %}
+{% set _poster = poster_slot.poster_class(_tid)|trim %}
+{% set _poster_style = poster_slot.poster_style(_tid)|trim %}
+{% set _has_pic = art.pic|default('') != '' %}
+{% set _remarks = art.remarks|default('') %}
+{% set _ended = _remarks and ('完结' in _remarks) %}{#- i18n-ignore：按备注匹配完结状态 -#}
+{% set _read1 = '/art/' ~ art.id ~ '/1' %}
+{% set _page_total = art.page_count|default(art.pages|default([])|length) %}
+{% set _lazy = (theme('lazy')|default('/theme/default/images/load.gif'))|img_url|install_path %}
+
+<div id="artcon_page" class="content-detail-app content-detail-app--novel {{ _poster }}{% if not _has_pic %} content-detail-app--nopic{% endif %}"{% if _poster_style %} style="{{ _poster_style }}"{% endif %}>
+  {% include 'default/html/widget/ads.twig' with {slot: 'banner1'} %}
+  <div class="container">
+    {% include 'default/html/widget/ads.twig' with {slot: 'icon1'} %}
+    {% include 'default/html/widget/ads.twig' with {slot: 'all'} %}
+    <div class="art_list_row">
+      <div class="pannel article_box content-detail-panel art-novel-panel">
+        <div class="content-detail-app-main">
+          <article class="art-novel-sheet">
+            <header class="art-novel-hero{% if not _has_pic %} art-novel-hero--text{% endif %}">
+              {% if _has_pic %}
+              <a class="art-novel-cover js-art-hero-link" href="{{ _read1 }}" title="{{ art.name|e }}">
+                <img class="art-novel-cover__img lazyload js-art-hero-img" src="{{ _lazy }}" data-original="{{ art.pic|img_url }}" alt="" width="72" height="96">
+              </a>
+              {% endif %}
+              <div class="art-novel-hero__main">
+                <p class="art-novel-kicker">
+                  {% if type.name|default('') %}<span class="js-art-type-name">{{ type.name }}</span>{% endif %}
+                  {% if _page_total > 0 %}<span class="js-art-chapter-badge">{{ _page_total }}<span data-lang="art_read_chapter_unit">章</span></span>{% endif %}
+                  {% if _remarks %}
+                  <span class="art-novel-kicker__status{% if _ended %} is-end{% else %} is-ongoing{% endif %} js-art-serial-badge">{{ _remarks }}</span>
+                  {% else %}
+                  <span class="js-art-serial-badge mac-hide" hidden></span>
+                  {% endif %}
+                </p>
+                <h1 class="content-detail-title js-art-title">{{ art.name }}{% if art.sub %} <small>{{ art.sub }}</small>{% endif %}</h1>
+                <p class="art-novel-byline">
+                  <span class="js-art-author-cell"><span data-lang="string_art_author">作者</span> <strong class="js-art-author-name">{% if art.author|default('')|trim %}{{ art.author }}{% else %}<span data-lang="ui_6453963910">佚名</span>{% endif %}</strong></span>
+                  <span class="art-novel-byline__dot" aria-hidden="true">·</span>
+                  <span><span data-lang="read">阅读</span> <strong class="js-art-hits" data-mac-hits="hits">{{ art.hits|default(0) }}</strong></span>
+                  <span class="art-novel-byline__dot" aria-hidden="true">·</span>
+                  <time class="js-art-date">{{ art.mtime|default(art.updated_at|default('')) }}</time>
+                </p>
+
+                {% set _sep = {',': ' ', '，': ' ', '、': ' '} %}
+                {% set _raw = [] %}
+                {% for c in art.classes|default([]) %}{% set _raw = _raw|merge([c.name|default(c)]) %}{% endfor %}
+                {% for t in art.tags|default([]) %}{% set _raw = _raw|merge([t.name|default(t)]) %}{% endfor %}
+                {% set _seen = [] %}
+                <div class="content-detail-tags js-art-tags">
+                  {% for _f in _raw %}
+                    {% for _t in _f|replace(_sep)|split(' ') %}
+                      {% set _tt = _t|trim %}
+                      {% if _tt and _tt not in _seen %}
+                        {% set _seen = _seen|merge([_tt]) %}
+                        <span class="cd-tag">{{ _tt }}</span>
+                      {% endif %}
+                    {% endfor %}
+                  {% endfor %}
+                </div>
+                <div id="js-art-rating" class="art-detail-rating-mount content-detail-rating-wrap"></div>
+              </div>
+            </header>
+
+            <div class="art-novel-cta">
+              <a class="art-novel-read cdb-primary" id="artReadBtn" href="{{ _read1 }}">
+                <span class="cdb-btn-ico cdb-btn-ico--read" aria-hidden="true"></span>
+                <span class="js-art-read-label" data-lang="ui_83993ec4ed">开始阅读</span>
+              </a>
+              <div class="art-novel-tools">
+                <a class="art-novel-tool mac_ulog js-art-fav" data-type="2" data-mid="2" data-id="{{ art.id }}" data-uid="" href="javascript:;">
+                  <span class="cdb-btn-ico cdb-btn-ico--fav" aria-hidden="true"></span>
+                  <span class="js-art-fav-label" data-lang="string_fav">收藏</span>
+                </a>
+                <a class="art-novel-tool open-share art-detail-share-pc" href="javascript:;" role="button" aria-haspopup="dialog" aria-expanded="false" data-share-mid="2" data-share-rid="{{ art.id }}">
+                  <i class="iconfont" aria-hidden="true">&#xe615;</i>
+                  <span data-lang="string_vod_share">分享</span>
+                </a>
+                <a class="art-novel-tool digg_link js-art-digg-link" data-id="{{ art.id }}" data-mid="2" data-type="up" href="javascript:;">
+                  <span class="is_digg js-art-digg-label" data-lang="string_art_zan">赞</span>
+                  <em class="digg_num js-art-digg-num">{{ art.up|default(0) }}</em>
+                </a>
+              </div>
+            </div>
+
+            {% include 'default/html/widget/ads.twig' with {slot: 'art_w'} %}
+
+            <section class="art-novel-blurb content-detail-intro-vod content-detail-intro-before-playlist">
+              <h2 data-lang="string_art_introduction">简介</h2>
+              <div class="content_desc context clearfix">
+                {% if art.access_restricted %}
+                <span data-lang="ui_134993e4b8" class="js-art-intro-short">本文需要密码访问，简介不可见。</span>
+                {% else %}
+                <span class="js-art-intro-short">{{ art.blurb|default('')|filter_html|raw }}</span>
+                {% endif %}
+                <a href="javascript:void(0);" class="show_btn" onclick="showdiv(this);"><i class="line_bg"></i><i class="iconfont" aria-hidden="true">&#xe63a;</i><em class="hidden_xs">&nbsp; <span data-lang="string_vod_expand">展开全部</span> </em></a>
+              </div>
+              <div class="content_desc full_text clearfix" style="display:none;">
+                {% if art.access_restricted %}
+                <span data-lang="ui_134993e4b8" class="js-art-intro-full">本文需要密码访问，简介不可见。</span>
+                {% else %}
+                <span class="js-art-intro-full">{{ art.blurb|default('')|filter_html|raw }}</span>
+                {% endif %}
+                <a href="javascript:void(0);" class="hidden_btn" onclick="hidediv(this);"><i class="iconfont" aria-hidden="true">&#xe628;</i><em class="hidden_xs">&nbsp;<span data-lang="string_vod_pull">收起全部</span></em></a>
+              </div>
+            </section>
+
+            {% if _page_total > 0 %}
+            <a class="art-novel-latest js-art-row-latest" href="/art/{{ art.id }}/{{ _page_total }}">
+              <span class="art-novel-latest__label" data-lang="content_detail_recent_update">最近更新</span>
+              {% set _last = art.pages|default([])|last %}
+              <span class="art-novel-latest__chapter js-art-latest-sub">{% if _last.title|default('') %}{{ _last.title }}{% else %}<span data-lang="string_chapter_n" data-lang-vars="{{ {n: _page_total}|json_encode }}">第{{ _page_total }}章</span>{% endif %}</span>
+              <span class="art-novel-latest__date js-art-latest-date">{{ art.mtime|default(art.updated_at|default('')) }}</span>
+              <i class="iconfont art-novel-latest__chev" aria-hidden="true">&#xe623;</i>
+            </a>
+            {% endif %}
+          </article>
+          <div class="art_zan_box js-art-digg-wrap mac-hide" hidden aria-hidden="true"></div>
+        </div>
+      </div>
+
+      {% if _page_total > 1 %}
+      {% set _collapsible = _page_total > 6 %}
+      <div class="pannel article_box clearfix js-art-playlist-panel" id="art-playlist-panel">
+        <div class="pannel_head pannel_head--vod-playlist content-detail-playlist-head">
+          <h3 class="title" data-lang="art_read_toc">目录</h3>
+          <div class="vod-playlist-head-center">
+            <div class="player_infotip player_infotip--marquee js-art-toc-marquee" data-marquee-ready="0">
+              <div class="player_infotip__viewport">
+                <div class="player_infotip__track js-art-toc-marquee-track"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="play_source content-detail-play-source">
+          <div class="js-art-toc-content">
+            <div class="js-art-play-source-body">
+              <div class="play_list_box show">
+                <div class="playlist_notfull{{ _collapsible ? ' playlist_notfull--collapsible is-collapsed' : '' }}">
+                  <ul class="content_playlist list_scroll">
+                    {% for p in art.pages|default([]) %}
+                    <li><a href="/art/{{ art.id }}/{{ p.page }}" title="{{ art.name }}{{ p.title|default('') ? ' ' ~ p.title : '' }}">{% if p.title|default('') %}{{ p.title }}{% else %}<span data-lang="string_chapter_n" data-lang-vars="{{ {n: p.page}|json_encode }}">第{{ p.page }}章</span>{% endif %}</a></li>
+                    {% endfor %}
+                  </ul>
+                  {% if _collapsible %}
+                  <button type="button" class="vod-playlist-expand js-vod-playlist-expand" aria-expanded="false"><i class="iconfont vod-playlist-expand-ico">&#xe63a;</i> <span class="vod-playlist-expand-label" data-lang="string_play_zkqb">展开全部</span></button>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      {#- ：v10 `art/detail.html:117-120` 的上一篇 / 下一篇（art-detail-ajax-render.js 运行时填写）；v11 服务端输出，两篇都没有时不出 -#}
+      {% set _pn = art_prevnext|default({}) %}
+      {% if _pn.prev|default(null) or _pn.next|default(null) %}
+      <div class="pannel art_pren_list js-art-prevnext" style="display:flex">
+        {% if _pn.prev %}<a class="art_prev js-art-prev" href="{{ url_art(_pn.prev.id) }}"><span data-lang="string_art_syp">上一篇</span><div class="art_name_prev">{{ _pn.prev.name }}</div></a>{% endif %}
+        {% if _pn.next %}<a class="art_next js-art-next" href="{{ url_art(_pn.next.id) }}"><span data-lang="string_art_xyp">下一篇</span><div class="art_name_next">{{ _pn.next.name }}</div></a>{% endif %}
+      </div>
+      {% endif %}
+
+      {% include 'default/html/widget/comments_section.twig' with {mid: 2, item_id: art.id} %}
+    </div>
+
+    <div class="art_sider_row content-detail-guess content-detail-guess--text" data-art-id="{{ art.id }}" data-type-id="{{ art.type_id|default(0) }}">
+      {% include 'default/html/widget/ads.twig' with {slot: 'art_r'} %}
+      <div class="pannel clearfix content-detail-panel">
+        <div class="content-detail-guess-head">
+          <h3 class="title" data-lang="vod_guess">猜你喜欢</h3>
+          <a href="javascript:;" class="content-detail-guess-refresh" role="button"><i class="iconfont">&#xe62a;</i> <span data-lang="content_guess_refresh">换一换</span></a>
+        </div>
+        <div class="content-detail-guess-scroll" role="list"></div>
+      </div>
+    </div>
+  </div>
+
+  <span class="mac_hits hits content-detail-hit-tracker" data-mid="2" data-id="{{ art.id }}" data-type="hits"></span>
+  <span class="mac_hits hits_day content-detail-hit-tracker" data-mid="2" data-id="{{ art.id }}" data-type="hits_day"></span>
+  <span class="mac_hits hits_week content-detail-hit-tracker" data-mid="2" data-id="{{ art.id }}" data-type="hits_week"></span>
+  <span class="mac_hits hits_month content-detail-hit-tracker" data-mid="2" data-id="{{ art.id }}" data-type="hits_month"></span>
+{% endblock %}
+
+{% block scripts %}
+<script defer src="/theme/default/js/mac-catalog-media.js"></script>
+<script defer src="/theme/default/js/mac-home-card-render.js"></script>
+<script defer src="/theme/default/js/art-detail-guess.js"></script>
+{% endblock %}
+
+{% block friend_link %}
+<div class="content-detail-friendlink-wrap show-pc">{% include 'default/html/widget/friend_link.twig' %}</div>
+{% endblock %}

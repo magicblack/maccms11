@@ -1,0 +1,13 @@
+{
+  "tagManage": "标签管理",
+  "searchTagName": "搜索标签名",
+  "deleteCheck": "删除勾选",
+  "tagName": "标签名称",
+  "k373f31": "引用数",
+  "pleaseFillTagName": "请填写标签名称",
+  "confirmDeleteSelectedTag": "确认删除选中的标签？",
+  "editTag": "编辑标签",
+  "addTag": "添加标签",
+  "total": "共 {n} 条",
+  "confirmDeleteTag": "确认删除标签「{name}」？"
+}

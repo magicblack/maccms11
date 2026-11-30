@@ -1,0 +1,81 @@
+/** cmsAI 后台设计 token（权威源文件） */
+
+:root {
+  /* ── Brand ── */
+  --mac-admin-brand: #40cc92;
+  --mac-admin-brand-deep: #2db87d;
+  --mac-admin-brand-soft: #e4f8f0;
+  --mac-admin-brand-ring: rgba(64, 204, 146, 0.24);
+  --mac-admin-brand-glow: rgba(64, 204, 146, 0.32);
+
+  /* ── Ink & surfaces ── */
+  --mac-admin-ink: #1a2233;
+  --mac-admin-muted: #64748b;
+  --mac-admin-faint: #94a3b8;
+  --mac-admin-line: #e8edf3;
+  --mac-admin-bg: #f0f3f7;
+  --mac-admin-surface: #fcfdfe;
+  --mac-admin-header: #ffffff;
+  --mac-admin-rail: #ffffff;
+
+  /* ── Functional ── */
+  --mac-admin-warning: #f59e0b;
+  --mac-admin-error: #ef4444;
+  --mac-admin-info: #3b82f6;
+
+  /* ── Typography ── */
+  --mac-admin-font: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --mac-admin-font-size: 14px;
+  --mac-admin-font-size-sm: 13px;
+  --mac-admin-font-size-xs: 12px;
+  --mac-admin-font-size-lg: 16px;
+  --mac-admin-font-size-display: 20px;
+
+  /* ── Layout ── */
+  --mac-admin-header-h: 56px;
+  --mac-admin-tabs-h: 46px;
+  --mac-admin-footer-h: 36px;
+  --mac-admin-sidebar-w: 200px;
+  --mac-admin-sidebar-collapsed-w: 64px;
+  --mac-admin-mobile-header-h: 52px;
+  --mac-admin-rail-active: var(--mac-admin-sidebar-w);
+  --mac-admin-page-pad: 10px;
+
+  /* ── Radius ── */
+  --mac-admin-radius-sm: 8px;
+  --mac-admin-radius: 10px;
+  --mac-admin-radius-lg: 12px;
+
+  /* ── Spacing ── */
+  --mac-admin-gap: 8px;
+  --mac-admin-gap-lg: 16px;
+
+  /* ── Shadow ── */
+  --mac-admin-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --mac-admin-shadow-dropdown: 0 10px 28px rgba(16, 24, 40, 0.1);
+
+  /* ── Motion ── */
+  --mac-admin-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --mac-admin-duration-fast: 150ms;
+  --mac-admin-duration: 220ms;
+
+  /* ── Z-index ── */
+  --mac-admin-z-content: 900;
+  --mac-admin-z-rail: 1000;
+  --mac-admin-z-header: 1100;
+  --mac-admin-z-dropdown: 1300;
+  --mac-admin-z-rail-toggle: 1250;
+  --mac-admin-z-overlay: 1400;
+
+  /* ── Legacy aliases (template variables.less) ── */
+  --app-header-height: var(--mac-admin-header-h);
+  --app-footer-height: var(--mac-admin-footer-h);
+  --app-primary-color: var(--mac-admin-brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --mac-admin-duration-fast: 0ms;
+    --mac-admin-duration: 0ms;
+  }
+}

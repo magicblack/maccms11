@@ -1,0 +1,37 @@
+.mac-form-panel__shell {
+  border: 1px solid var(--mac-admin-line, #e8edf3);
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.mac-form-panel__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 14px 18px;
+  background: #fafbfc;
+  border-bottom: 1px solid var(--mac-admin-line, #e8edf3);
+}
+
+.mac-form-panel__label {
+  flex: 0 0 auto;
+  color: var(--mac-admin-muted, #64748b);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.mac-form-panel__toolbar :deep(.mac-segment-tabs) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mac-form-panel__body {
+  padding: 18px 18px 8px;
+}
+
+.mac-form-panel__body--plain {
+  padding-top: 18px;
+}

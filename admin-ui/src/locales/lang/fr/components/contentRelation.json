@@ -1,0 +1,17 @@
+{
+  "pick": "Rechercher des données",
+  "title_vod": "Choisir des vidéos",
+  "title_art": "Choisir des articles",
+  "title_manga": "Choisir des bandes dessinées",
+  "confirm": "Ajouter la sélection",
+  "keyword": "Mot-clé du nom",
+  "type": "Catégorie",
+  "status": "Statut",
+  "statusOn": "Approuvé",
+  "statusOff": "En attente",
+  "name": "Nom",
+  "loadFailed": "Impossible de charger la liste",
+  "noneSelected": "Sélectionnez d’abord au moins un élément",
+  "added": "{n} élément(s) ajouté(s)",
+  "allExist": "Tous les éléments sélectionnés sont déjà dans la liste"
+}

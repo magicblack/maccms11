@@ -1,0 +1,42 @@
+{% set _pic = item.pic_thumb|default(item.pic)|img_url %}
+{% set _lazy = (theme('lazy') is defined and theme('lazy') ? theme('lazy') : '/theme/default/images/load.gif')|install_path %}
+<li class="ranklist_item">
+  <a href="{{ theme('playlink').btn|default(false) ? url_play(item.id, 1, 1) : url_vod(item.id) }}" title="{{ item.name|e }}">
+    <div class="ranklist_img">
+      <div class="ranklist_thumb" data-cover-auto="fit">
+        <span class="ranklist_thumb__backdrop" data-cover-backdrop aria-hidden="true"></span>
+        <img class="lazyload" src="{{ _lazy }}" data-original="{{ _pic }}" data-cover alt="" loading="lazy" decoding="async">
+        
+        <span class="mac_badge_top_right"></span>
+        
+        {% if theme('badge').serial_btn is not same as(false) %}
+        <span class="mac_badge_bottom_right">
+          {% if item.is_end|default(0) %}
+          <span class="mac_badge_serial mac_badge_end"><span data-lang="string_vod_close">已完结</span></span>
+          {% else %}
+          <span class="mac_badge_serial mac_badge_ongoing"><span data-lang="string_lianzai">连载中</span></span>
+          {% endif %}
+        </span>
+        {% endif %}
+        <span class="play hidden_xs"></span>
+        <span class="part_nums part_num{{ num }}">{{ num }}</span>
+      </div>
+    </div>
+    <div class="ranklist_txt">
+      <div class="pannel_head clearfix">
+        <span class="text_muted pull_right">
+          {% if item.score|default(0) %}{{ item.score }}<span data-lang="ui_daf783c8cd">分</span>{% endif %}
+        </span>
+        <h4 class="title">{{ item.name }}</h4>
+      </div>
+      <p class="vodlist_sub">
+        {% if item.year|default(0) %}{{ item.year }}{% else %}<span data-lang="string_type_no_data">暂无</span>{% endif %}
+        &nbsp;/&nbsp;
+        {% if item.area|default('') %}{{ item.area }}{% else %}<span data-lang="string_type_no_data">暂无</span>{% endif %}
+        &nbsp;/&nbsp;
+        {% if section_type_name|default('') %}{{ section_type_name }}{% else %}<span data-lang="string_type_no_data">暂无</span>{% endif %}
+      </p>
+      <p><span class="vodlist_sub">{% if item.remarks|default('') %}{{ item.remarks }}{% elseif item.is_end|default(0) %}<span data-lang="string_vod_close">已完结</span>{% else %}<span data-lang="string_lianzai">连载中</span>{% endif %}</span></p>
+    </div>
+  </a>
+</li>

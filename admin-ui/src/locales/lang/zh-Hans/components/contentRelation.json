@@ -1,0 +1,17 @@
+{
+  "pick": "查询数据",
+  "title_vod": "选择影片",
+  "title_art": "选择文章",
+  "title_manga": "选择漫画",
+  "confirm": "选择返回",
+  "keyword": "名称关键字",
+  "type": "分类",
+  "status": "状态",
+  "statusOn": "已审核",
+  "statusOff": "未审核",
+  "name": "名称",
+  "loadFailed": "列表加载失败",
+  "noneSelected": "请先勾选要添加的内容",
+  "added": "添加成功，新增 {n} 项",
+  "allExist": "所选内容都已在列表中"
+}

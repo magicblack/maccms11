@@ -1,0 +1,16 @@
+{#- 海报比例根变量：无 type 上下文、或分类没设 TypeCover 时的 fallback。有 type_id 处 poster_type_slot 用 mac_type_cover 覆盖。
+    仍读站点 theme.cover_ratio（v10 `module/poster_cover_vars.html` 同规则；后台控件已退役，但 v10 迁来的值照样生效），缺省 69:40 / 20:29。 -#}
+{% set _cr = theme('cover_ratio')|default({}) %}
+{% set _hw = (_cr.h_w|default(69)) + 0 %}
+{% set _hh = (_cr.h_h|default(40)) + 0 %}
+{% set _vw = (_cr.v_w|default(20)) + 0 %}
+{% set _vh = (_cr.v_h|default(29)) + 0 %}
+{% if _hw < 1 %}{% set _hw = 69 %}{% endif %}
+{% if _hh < 1 %}{% set _hh = 40 %}{% endif %}
+{% if _vw < 1 %}{% set _vw = 20 %}{% endif %}
+{% if _vh < 1 %}{% set _vh = 29 %}{% endif %}
+{% if _hw > 999 %}{% set _hw = 999 %}{% endif %}
+{% if _hh > 999 %}{% set _hh = 999 %}{% endif %}
+{% if _vw > 999 %}{% set _vw = 999 %}{% endif %}
+{% if _vh > 999 %}{% set _vh = 999 %}{% endif %}
+<style id="mac-poster-ratio-vars">:root{--tpl-poster-h-ratio:{{ _hw }}/{{ _hh }};--tpl-poster-h-pad:calc(100%*{{ _hh }}/{{ _hw }});--tpl-poster-v-ratio:{{ _vw }}/{{ _vh }};--tpl-poster-v-pad:calc(100%*{{ _vh }}/{{ _vw }});}</style>

@@ -1,0 +1,583 @@
+/**
+ * 高分推荐专页（对照 BrowsePage / VideoList / Pagination / SectionLayout）
+ * 仅挂本页；不写 tokens.css / shell / chrome。
+ * 变量对齐源站 --v3-browse-long-card-min-width、--vv-video-card-aspect-ratio 等。
+ */
+
+.lulu-recommended {
+  --v3-browse-long-card-min-width: 150px;
+  --vv-page-layout-max-width: min(1200px, 100%);
+  --vv-section-layout-title-size: clamp(1.35rem, 2vw, 1.75rem);
+  --vv-section-layout-gap: 16px;
+  --vv-collection-layout-gap: 10px;
+  --vv-collection-layout-padding: 0px;
+  --vv-collection-layout-min-item-width: var(--v3-browse-long-card-min-width);
+  --vv-collection-layout-grid-template: repeat(2, minmax(0, 1fr));
+  --vv-video-card-aspect-ratio: 1.7778;
+  --vv-video-card-title-lines: 2;
+  --vv-video-card-radius: 16px;
+  --vv-video-card-padding: 12px;
+  --vv-video-card-title-size: 0.9rem;
+  --vv-video-card-background: var(--k-surface, #151823);
+  --vv-video-card-color: var(--k-text, #f7f7fb);
+  --vv-video-card-muted: var(--k-text-muted, #9da2b3);
+  --vv-video-card-tag-color: var(--k-primary, #ff5d79);
+  --vv-video-card-shadow: none;
+  --vv-video-card-hover-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+  --vv-color-text: var(--k-text, #f7f7fb);
+  --vv-color-muted: var(--k-text-muted, #9da2b3);
+  --vv-color-border: color-mix(in srgb, var(--k-text, #fff) 14%, transparent);
+  --vv-color-surface: var(--k-surface, #151823);
+  --vv-color-primary: var(--k-primary, #ff5d79);
+  --vv-color-background: var(--k-bg, #0c0e15);
+  --vv-radius-small: 10px;
+  --vv-radius-medium: 16px;
+  --vv-space-1: 4px;
+  --vv-space-2: 8px;
+  --vv-space-3: 12px;
+  --vv-space-4: 16px;
+  --vv-space-5: 20px;
+  --vv-ad-carousel-radius: 14px;
+  --site-surface: var(--k-surface, #151823);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  color: var(--vv-color-text);
+}
+
+.lulu-recommended *,
+.lulu-recommended *::before,
+.lulu-recommended *::after {
+  box-sizing: border-box;
+}
+
+/* —— compact header（本页局部，对齐 site-header__compact-bar）—— */
+.lulu-rec__compact {
+  display: grid;
+  min-height: 56px;
+  align-items: center;
+  grid-template-columns: 84px minmax(0, 1fr) 84px;
+  padding-inline: clamp(12px, 3vw, 28px);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--k-bg, #0c0e15) 88%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.lulu-rec__compact-title {
+  grid-row: 1;
+  grid-column: 2;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--vv-color-text);
+}
+
+.lulu-rec__compact-btn {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--vv-color-text);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.lulu-rec__compact-btn.is-back {
+  justify-self: start;
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.lulu-rec__compact-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+  gap: 2px;
+  grid-row: 1;
+  grid-column: 3;
+}
+
+.lulu-rec__compact-btn svg {
+  display: block;
+}
+
+/* —— page body —— */
+.lulu-rec__body {
+  width: 100%;
+  max-width: var(--vv-page-layout-max-width);
+  margin-inline: auto;
+  padding: clamp(12px, 3vw, 28px) clamp(12px, 3vw, 28px) 32px;
+}
+
+.lulu-recommended .vv-section-layout {
+  display: grid;
+  min-width: 0;
+  gap: var(--vv-section-layout-gap);
+}
+
+.lulu-recommended .vv-section-layout__content {
+  min-width: 0;
+  display: grid;
+  gap: var(--vv-section-layout-gap);
+}
+
+/* —— top slideshow 4:1 —— */
+.lulu-recommended .browse-page__top-slideshow {
+  --vv-ad-carousel-radius: 14px;
+  margin-bottom: 16px;
+  /* 抵消 #app-main 的 --k-page-edge（实机约 17px），保留 .lulu-rec__body 的 12px → 顶通 left≈12 / w≈366 */
+  margin-inline: calc(-1 * var(--k-page-edge, 17px));
+}
+
+.lulu-recommended .vv-ad-carousel {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  border-radius: var(--vv-ad-carousel-radius);
+}
+
+.lulu-recommended .vv-ad-carousel__viewport {
+  overflow: auto hidden;
+  width: 100%;
+  border-radius: inherit;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.lulu-recommended .vv-ad-carousel__viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.lulu-recommended .vv-ad-carousel__track {
+  display: flex;
+  gap: 0;
+}
+
+.lulu-recommended .vv-ad-carousel__slide {
+  flex: 0 0 100%;
+  min-width: 100%;
+  scroll-snap-align: start;
+}
+
+.lulu-rec__slideshow-ph {
+  position: relative;
+  aspect-ratio: 4 / 1;
+  border-radius: var(--vv-ad-carousel-radius);
+  /* 亮色下须与 --k-bg(#f5f6fa) 有可见差；勿用近白 surface-1 混色（会隐形） */
+  background:
+    linear-gradient(135deg, transparent 46%, rgba(15, 23, 42, 0.06) 46.5%, rgba(15, 23, 42, 0.06) 53.5%, transparent 54%),
+    #d9dde8;
+  border: 1px solid #b8beca;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  overflow: hidden;
+}
+
+html:not(.light) .lulu-rec__slideshow-ph {
+  background:
+    linear-gradient(135deg, transparent 46%, rgba(255, 255, 255, 0.06) 46.5%, rgba(255, 255, 255, 0.06) 53.5%, transparent 54%),
+    color-mix(in srgb, var(--k-surface-1, #1a1e2b) 88%, #000 12%);
+  border-color: color-mix(in srgb, var(--k-border, rgb(255 255 255 / 10%)) 80%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.lulu-rec__slideshow-ph .vv-ad-card__badge {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 8px;
+  z-index: 2;
+  /* 占位态强制深底白字，避免亮底上半透明徽标 OCR 残缺 */
+  background: #0f172a;
+  color: #fff;
+  opacity: 1;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* —— ad cards —— */
+.lulu-recommended .vv-ad-card {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--vv-video-card-radius);
+  background: var(--vv-video-card-background);
+  color: var(--vv-color-text);
+  box-shadow: var(--vv-video-card-shadow);
+}
+
+.lulu-recommended .vv-ad-card__action {
+  display: grid;
+  height: 100%;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.lulu-recommended .vv-ad-card__media {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--vv-color-muted) 12%, transparent);
+}
+
+.lulu-recommended .vv-ad-card__badge {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 8px;
+  z-index: 1;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  opacity: 1;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.lulu-recommended .vv-ad-card__title {
+  display: -webkit-box;
+  overflow: hidden;
+  padding: var(--vv-video-card-padding);
+  color: var(--vv-color-text);
+  font-size: var(--vv-video-card-title-size);
+  font-weight: 700;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-height: 3.85em;
+}
+
+.lulu-recommended .browse-page__top-slideshow .vv-ad-card__title {
+  display: none; /* 顶通只看图，对齐源站 banner */
+}
+
+.lulu-recommended .browse-page__inserted-ad {
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--vv-video-card-radius);
+  background: var(--site-surface);
+  box-shadow: var(--vv-video-card-shadow);
+}
+
+.lulu-recommended .browse-page__inserted-ad .vv-ad-card__action {
+  height: 100%;
+  align-content: start;
+}
+
+.lulu-recommended .browse-page__inserted-ad .vv-ad-card__media {
+  border-radius: 0;
+}
+
+.lulu-rec__ad-ph {
+  cursor: default;
+}
+
+/* —— video grid —— */
+.lulu-recommended .vv-video-list {
+  display: grid;
+  gap: var(--vv-space-4);
+  width: 100%;
+  min-width: 0;
+}
+
+.lulu-recommended .vv-collection-layout--grid {
+  display: grid;
+  /* 写死 2/3/4/6 列，避开 auto-fill 的 5 列；与 per_page=24 整除 */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--vv-collection-layout-gap);
+  padding: var(--vv-collection-layout-padding);
+}
+
+@media (min-width: 521px) {
+  .lulu-recommended .vv-collection-layout--grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 700px) {
+  .lulu-recommended .vv-collection-layout--grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .lulu-recommended .vv-collection-layout--grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.lulu-recommended .vv-collection-layout__item:has(.browse-page__inserted-ad) {
+  grid-column: 1 / -1;
+}
+
+.lulu-recommended .vv-collection-layout__item {
+  min-width: 0;
+}
+
+.lulu-recommended .vv-video-card {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--vv-video-card-radius);
+  background: var(--vv-video-card-background);
+  color: var(--vv-video-card-color);
+  box-shadow: var(--vv-video-card-shadow);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  appearance: none;
+}
+
+.lulu-recommended .vv-video-card:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--vv-color-primary) 45%, transparent);
+  outline-offset: 3px;
+}
+
+.lulu-recommended .vv-video-card__cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--vv-video-card-aspect-ratio, 1.7778);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--vv-color-muted) 12%, transparent);
+}
+
+.lulu-recommended .vv-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lulu-recommended .vv-image__element {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lulu-recommended .vv-video-card__category {
+  position: absolute;
+  top: var(--vv-space-2);
+  inset-inline-start: var(--vv-space-2);
+  z-index: 1;
+  max-width: calc(100% - var(--vv-space-5));
+  padding: 3px 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.lulu-recommended .vv-video-card__body {
+  display: grid;
+  gap: var(--vv-space-2);
+  min-width: 0;
+  min-height: 3.85em;
+  padding: var(--vv-video-card-padding);
+}
+
+.lulu-recommended .vv-video-card__title {
+  display: -webkit-box;
+  min-width: 0;
+  min-height: 2.8em;
+  overflow: hidden;
+  font-size: var(--vv-video-card-title-size);
+  font-weight: 650;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--vv-video-card-title-lines, 2);
+}
+
+.lulu-recommended .vv-video-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vv-space-2);
+  min-width: 0;
+  color: var(--vv-video-card-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.lulu-recommended .vv-video-card__tags {
+  display: flex;
+  gap: var(--vv-space-1);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.lulu-recommended .vv-video-card__tag {
+  padding: 2px 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--vv-color-primary) 8%, transparent);
+  color: var(--vv-video-card-tag-color);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lulu-rec__empty {
+  padding: 48px 16px;
+  color: var(--vv-color-muted);
+  text-align: center;
+}
+
+/* —— pagination —— */
+.lulu-recommended .vv-pagination {
+  --vv-pagination-height: 38px;
+  --vv-pagination-gap: var(--vv-space-3);
+  --vv-pagination-button-padding: var(--vv-space-4);
+  --vv-pagination-page-width: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--vv-pagination-gap);
+  width: 100%;
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lulu-recommended .vv-pagination__button,
+.lulu-recommended .vv-pagination__page {
+  height: var(--vv-pagination-height);
+  border: 1px solid var(--vv-color-border);
+  border-radius: var(--vv-radius-small);
+  background: var(--vv-color-surface);
+  color: var(--vv-color-text);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lulu-recommended .vv-pagination__button {
+  min-width: 76px;
+  padding-inline: var(--vv-pagination-button-padding);
+  font-weight: 650;
+}
+
+.lulu-recommended .vv-pagination__page {
+  gap: 6px;
+  width: var(--vv-pagination-page-width);
+  padding-inline: var(--vv-space-2);
+  color: var(--vv-color-primary);
+  font-weight: 700;
+}
+
+.lulu-recommended .vv-pagination__page--static {
+  cursor: default;
+}
+
+.lulu-recommended .vv-pagination__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.46;
+}
+
+.lulu-recommended .vv-pagination__button:hover:not(:disabled),
+.lulu-recommended a.vv-pagination__button:hover {
+  border-color: var(--vv-color-primary);
+  background: color-mix(in srgb, var(--vv-color-primary) 8%, var(--vv-color-surface));
+}
+
+@media (hover: hover) {
+  .lulu-recommended .vv-video-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--vv-video-card-hover-shadow);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lulu-recommended .vv-video-card {
+    transition: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .lulu-recommended {
+    --v3-browse-long-card-min-width: 160px;
+  }
+  .lulu-recommended .vv-video-card {
+    --vv-video-card-title-size: 0.85rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .lulu-recommended {
+    --v3-browse-long-card-min-width: 170px;
+  }
+}
+
+@media (max-width: 640px) {
+  .lulu-recommended {
+    --vv-section-layout-title-size: 1.4rem;
+  }
+  .lulu-recommended .browse-page__top-slideshow {
+    --vv-ad-carousel-radius: 12px;
+    margin-bottom: 12px;
+    margin-inline: calc(-1 * var(--k-page-edge, 17px));
+  }
+  .lulu-rec__body {
+    padding-inline: 12px;
+  }
+  .lulu-recommended .vv-video-card,
+  .lulu-recommended .browse-page__inserted-ad {
+    --vv-video-card-padding: 9px;
+    --vv-video-card-title-size: 0.82rem;
+    --vv-video-card-radius: 12px;
+  }
+  .lulu-recommended .vv-video-card__body {
+    gap: 5px;
+  }
+  .lulu-recommended .vv-video-card__meta {
+    font-size: 0.7rem;
+  }
+  .lulu-rec__compact {
+    padding-inline: 12px;
+  }
+}
+
+/* 本页：抵消壳层 .k-atmosphere 粉红径向（源站推荐为中性浅灰；不改 tokens/shell） */
+html.light:has(.lulu-recommended) .k-atmosphere {
+  background: #f5f6fa !important;
+  background-image: none !important;
+}
+html.light:has(.lulu-recommended),
+html.light:has(.lulu-recommended) body {
+  background-color: #f5f6fa;
+  background-image: none;
+}
+
+/* 亮色主题（html.light）沿用 --k-* 反色，无需另写一套 */

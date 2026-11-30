@@ -1,0 +1,92 @@
+# 两套运行时（docker/frankenphp、docker/fpm）共用的外部服务：由它们的 compose.yml 以 include 引入，不单独使用。
+#
+# 全部 network_mode: host——host 网络下 ports 映射无效、没有端口隔离，所以每个服务都**只能靠自己的配置绑 127.0.0.1**：
+# MySQL 在 mysql/conf.d/my.cnf（bind-address + mysqlx=OFF）、Valkey 在 valkey/valkey.conf（bind）、
+# Meili 在下面的 MEILI_HTTP_ADDR、RustFS 在下面的 environment（RUSTFS_ADDRESS/RUSTFS_CONSOLE_ADDRESS，优先于 env_file，操作者漏填密钥文件也不会监听全部地址）。
+# 以上各项由本地 Unit 用例 tests/Unit/DeployLoopbackBindTest.php 静态守护，删掉任何一项都会红。
+# 绑 0.0.0.0 等于把 3306/33060/6379/7700/9000 直接对公网开放（P0）。新增服务同样适用。
+#
+# 变量（docker/env.example）：CMSAI_DATA_DIR 数据目录、CMSAI_LOG_DIR 日志目录、CMSAI_SECRETS_DIR 密钥 env 目录。
+# 本文件里的相对路径相对于 docker/common/。
+
+x-nofile: &nofile
+  nofile:
+    soft: 65535
+    hard: 524288
+
+services:
+  mysql:
+    image: mysql:8.4
+    network_mode: host
+    restart: unless-stopped
+    ulimits: *nofile
+    env_file: ${CMSAI_SECRETS_DIR:?CMSAI_SECRETS_DIR 未设置}/mysql.env
+    volumes:
+      - ${CMSAI_DATA_DIR:?CMSAI_DATA_DIR 未设置}/mysql:/var/lib/mysql
+      - ./mysql/conf.d:/etc/mysql/conf.d:ro
+      - ${CMSAI_LOG_DIR:?CMSAI_LOG_DIR 未设置}/mysql:/var/log/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    network_mode: host
+    restart: unless-stopped
+    ulimits: *nofile
+    command: valkey-server /etc/valkey/valkey.conf
+    volumes:
+      - ./valkey/valkey.conf:/etc/valkey/valkey.conf:ro
+      - ${CMSAI_DATA_DIR:?CMSAI_DATA_DIR 未设置}/valkey:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "-h", "127.0.0.1", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 对象存储（S3 兼容）。/storage/* 由网关反代到这里（frankenphp/caddy/sites/cmsai.caddy、fpm/nginx/cmsai.conf）。
+  rustfs:
+    image: rustfs/rustfs:1.0.0-rc.5
+    network_mode: host
+    restart: unless-stopped
+    ulimits: *nofile
+    env_file: ${CMSAI_SECRETS_DIR:?CMSAI_SECRETS_DIR 未设置}/rustfs.env
+    # 回环绑定写死在这里：compose 的 environment 优先于 env_file，密钥文件里写成别的值也覆盖不了。
+    environment:
+      RUSTFS_ADDRESS: 127.0.0.1:9000
+      RUSTFS_CONSOLE_ADDRESS: 127.0.0.1:9001
+    volumes:
+      - ${CMSAI_DATA_DIR:?CMSAI_DATA_DIR 未设置}/rustfs:/data
+      - ${CMSAI_LOG_DIR:?CMSAI_LOG_DIR 未设置}/rustfs:/logs
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:9000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # Meilisearch（阶段 5D）：可选旁路搜索引擎，应用不依赖它启动——挂了自动降级 MySQL。
+  # host 网络下 ports 映射无效，**只能靠 MEILI_HTTP_ADDR 绑 127.0.0.1**。
+  # master key 在 meili.env，须与应用 .env 的 MEILI_MASTER_KEY 相同。
+  meili:
+    image: getmeili/meilisearch:v1.10.0
+    network_mode: host
+    restart: unless-stopped
+    ulimits: *nofile
+    env_file: ${CMSAI_SECRETS_DIR:?CMSAI_SECRETS_DIR 未设置}/meili.env
+    environment:
+      MEILI_HTTP_ADDR: 127.0.0.1:7700
+      MEILI_ENV: production
+      MEILI_NO_ANALYTICS: "true"
+      MEILI_DB_PATH: /meili_data/data.ms
+    volumes:
+      - ${CMSAI_DATA_DIR:?CMSAI_DATA_DIR 未设置}/meili:/meili_data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:7700/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s

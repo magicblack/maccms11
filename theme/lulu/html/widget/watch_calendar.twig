@@ -1,0 +1,21 @@
+{% set _dow = "now"|date("N") %}
+{% set _monday = "now"|date_modify("-" ~ (_dow - 1) ~ " days") %}
+{% set _today = "now"|date("Y-m-d") %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+{% set _wd = {'zh-Hans': ['周一','周二','周三','周四','周五','周六','周日'], 'en': ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']} %}
+{% set _weekdays = _wd[lang|default('zh-Hans')]|default(_wd['zh-Hans']) %}
+
+<div class="k-cal" data-k-cal hx-boost="false">
+    {% for i in 0..6 %}
+    {% set _d = _monday|date_modify("+" ~ i ~ " days") %}
+    <a class="k-cal__day"
+       href="/updates?date={{ _d|date('Y-m-d') }}"
+       data-k-cal-date="{{ _d|date('Y-m-d') }}"
+       {% if _d|date('Y-m-d') == _today %}data-today{% endif %}>
+        <span class="k-cal__dow">{{ _weekdays[i] }}</span>
+        {% if _d|date('Y-m-d') == _today %}<span class="k-cal__today">{{ T.t('cal_today', lang) }}</span>{% endif %}
+        <span class="k-cal__date">{{ _d|date('j') }}<i>日</i></span>
+        <b><span data-k-cal-count>—</span>{{ T.t('unit_ep', lang) }}</b>
+    </a>
+    {% endfor %}
+</div>

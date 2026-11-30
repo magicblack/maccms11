@@ -1,0 +1,51 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+{% set nav_active = 'home' %}
+{% set hide_site_ads = true %}
+{% set tab_active = 'home' %}
+{% set shell_layout = 'standard' %}
+{% block title %}{{ T.t('findpass_title', lang) }} - {{ _doc_site }}{% endblock %}
+{% block body_attrs %} data-boost data-k-auth-gate="findpass"{% endblock %}
+{% block fragment %}
+<div class="k-auth-gate k-auth-gate--panel" data-k-auth-gate="findpass">
+  <div class="k-auth-panel" role="dialog" aria-labelledby="k-findpass-t">
+    <header class="k-auth-panel__head">
+      <div>
+        <h1 class="k-auth-panel__title" id="k-findpass-t">{{ T.t('findpass_title', lang) }}</h1>
+        <p class="k-auth-panel__desc">{{ T.t('findpass_desc', lang) }}</p>
+      </div>
+      <a class="k-auth-panel__x" href="/" aria-label="{{ T.t('close', lang) }}">{% include 'lulu/html/widget/icon.twig' with {name: 'close', size: 18} only %}</a>
+    </header>
+    <form class="k-login" method="post" action="/user/findpass" data-k-findpass-form>
+      <label class="k-field">
+        <span>{{ T.t('findpass_user_ph', lang) }}</span>
+        <input class="k-login__input" type="text" name="user_name" autocomplete="username"
+               placeholder="{{ T.t('findpass_user_ph', lang) }}" aria-label="{{ T.t('findpass_user_ph', lang) }}" required>
+      </label>
+      <label class="k-field">
+        <span>{{ T.t('findpass_q_ph', lang) }}</span>
+        <input class="k-login__input" type="text" name="user_question"
+               placeholder="{{ T.t('findpass_q_ph', lang) }}" aria-label="{{ T.t('findpass_q_ph', lang) }}">
+      </label>
+      <label class="k-field">
+        <span>{{ T.t('findpass_a_ph', lang) }}</span>
+        <input class="k-login__input" type="text" name="user_answer"
+               placeholder="{{ T.t('findpass_a_ph', lang) }}" aria-label="{{ T.t('findpass_a_ph', lang) }}">
+      </label>
+      <label class="k-field">
+        <span>{{ T.t('findpass_pwd_ph', lang) }}</span>
+        <input class="k-login__input" type="password" name="user_pwd" minlength="8" autocomplete="new-password"
+               placeholder="{{ T.t('findpass_pwd_ph', lang) }}" aria-label="{{ T.t('findpass_pwd_ph', lang) }}" required>
+      </label>
+      <label class="k-field">
+        <span>{{ T.t('findpass_pwd2_ph', lang) }}</span>
+        <input class="k-login__input" type="password" name="user_pwd2" minlength="8" autocomplete="new-password"
+               placeholder="{{ T.t('findpass_pwd2_ph', lang) }}" aria-label="{{ T.t('findpass_pwd2_ph', lang) }}" required>
+      </label>
+      <p class="k-login__err" data-k-findpass-err hidden></p>
+      <button type="submit" class="k-btn k-btn--primary k-login__submit">{{ T.t('findpass_go', lang) }}</button>
+      <button type="button" class="k-btn k-btn--ghost k-auth-panel__alt" data-k-login>{{ T.t('findpass_to_login', lang) }}</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

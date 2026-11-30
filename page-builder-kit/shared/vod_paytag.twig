@@ -1,0 +1,5 @@
+{# 封面右上角付费标：对齐 splash VideoPayTag（金币优先，否则 VIP） #}
+{% set _pts = vo.vod_points_play|default(0) %}
+{% if _pts|default(0) <= 0 %}{% set _pts = vo.vod_points|default(0) %}{% endif %}
+{% set _is_vip = (vo.type_is_vip_exclusive|default(0) == 1) %}
+{% include "page-builder-components/_shared/paytag.twig" with {pts: _pts, vip: _is_vip} only %}

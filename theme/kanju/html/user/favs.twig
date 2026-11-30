@@ -1,0 +1,45 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+
+{% set nav_active = 'history' %}
+{% set hide_site_ads = true %}
+{% set tab_active = 'history' %}
+{% set hide_topnav_mobile = true %}
+{% set _title = T.t('member_favs', lang) %}
+
+{% block title %}{{ _title }} - {{ site.name }}{% endblock %}
+
+{% block fragment %}
+{# ：会员正文不 SSR 列表，由 Bearer 拉 /api/user/records?type=2 填充 #}
+<div class="k-page k-favs" data-k-favs-page data-k-favs-api="1"
+     data-k-favs-mid="{{ mid|default(0) }}"
+     data-k-favs-page-n="{{ records.page|default(1) }}"
+     data-k-favs-per-page="{{ records.per_page|default(20) }}">
+    {% include 'kanju/html/widget/library_mob_chrome.twig' with {lib_title: _title, lib_active: 'favs'} %}
+
+    <div class="k-lib__head k-hist__head">
+        <h2 class="k-lib__head-title">
+            {{ _title }}
+            <span class="k-lib__count" data-k-favs-count>—</span>
+        </h2>
+        <div class="k-hist__tools">
+            <button type="button" class="k-hist__manage" data-k-favs-manage aria-pressed="false"
+                    data-k-done-label="{{ T.t('hist_manage_done', lang) }}">{{ T.t('hist_manage', lang) }}</button>
+        </div>
+    </div>
+
+    <div class="k-hist__search">
+        <span class="k-hist__search-icon" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'search', size:15} only %}</span>
+        <input class="k-hist__search-input" type="search" data-k-favs-filter
+               placeholder="{{ T.t('hist_search_ph', lang) }}" aria-label="{{ T.t('hist_search_ph', lang) }}">
+    </div>
+    {% include 'kanju/html/widget/theme_ads.twig' with {slot: 'banner1', limit: 1} only %}
+
+    <nav class="k-hist__filters" aria-label="{{ T.t('hist_filter_label', lang) }}" data-k-favs-filters hidden></nav>
+
+    <div class="k-hist__list k-favs__list" data-k-favs-panel>
+        <p class="k-lib__empty" data-k-favs-loading role="status">{{ T.t('cal_loading', lang) }}</p>
+    </div>
+    {% include 'kanju/html/widget/theme_ads.twig' with {slot: 'all'} only %}
+</div>
+{% endblock %}

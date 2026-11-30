@@ -1,0 +1,77 @@
+{% import 'kanju/html/widget/i18n.twig' as T %}
+{% import 'kanju/html/widget/cover_ratio.twig' as cover %}
+
+{% set _items = items is defined ? items : (cards is defined ? cards : vods|default([])) %}
+{% set _has_row_tid = type_id is defined and (type_id|default(0) ~ '') matches '/^[1-9][0-9]*$/' %}
+
+{% set _lazy = lazy|default(false) %}
+
+{% if _lazy %}
+<div class="k-cards" role="list" aria-busy="true"{% if _has_row_tid %}{{ cover.row_style_attr(type_id) }}{% endif %}>
+    {% for i in 0..5 %}
+    <span class="k-card k-card--skeleton" aria-hidden="true"></span>
+    {% endfor %}
+</div>
+{% else %}
+<div class="k-cards" role="list"{% if _has_row_tid %}{{ cover.row_style_attr(type_id) }}{% endif %}>
+    {% for it in _items %}
+    {% set _title = it.name|default(it.title|default('')) %}
+    {% set _id = it.id|default(0) %}
+    {% set _pic = it.pic|default(it.pic_thumb|default('')) %}
+    {% if _pic == '' and it.poster|default('') != '' %}
+      {% set _pic = asset('images/placeholder/' ~ it.poster) %}
+    {% endif %}
+    {% set _badge = it.remarks|default(it.badge|default('')) %}
+    {% set _vip_exclusive = it.type_is_vip_exclusive|default(0) %}
+    {% set _coin_price = it.vod_points_play|default(0) %}
+    {% if _coin_price == 0 %}{% set _coin_price = it.vod_points|default(0) %}{% endif %}
+    {% set _heat = it.hits|default(it.heat|default('')) %}
+    {% set _y = it.year|default(0) %}
+    {% set _area = it.area|default('') %}
+    {% if it.meta|default('') != '' %}
+      {% set _meta = it.meta %}
+    {% elseif _y and _y != 0 and _area != '' %}
+      {% set _meta = _y ~ ' · ' ~ _area %}
+    {% elseif _y and _y != 0 %}
+      {% set _meta = _y %}
+    {% elseif _area != '' %}
+      {% set _meta = _area %}
+    {% else %}
+      {% set _meta = _badge %}
+    {% endif %}
+    {% if it.href|default('') != '' %}
+      {% set _href = it.href %}
+    {% elseif _id %}
+      {% set _href = url_play(_id, 1, 1) %}
+    {% else %}
+      {% set _href = '#' %}
+    {% endif %}
+    <a class="k-card" role="listitem" href="{{ _href }}" title="{{ _title }}">
+        <img class="k-card__img" src="{{ _pic != '' ? _pic : asset('images/placeholder/poster-1.svg') }}" alt="{{ _title }}" loading="lazy" decoding="async">
+        {% if _badge != '' %}<span class="k-card__badge">{{ _badge }}</span>{% endif %}
+        {% if _vip_exclusive or _coin_price > 0 %}
+        <span class="k-card__locks">
+            {% if _vip_exclusive %}<span class="k-card__lock k-card__lock--vip" title="{{ T.t('card_vip_only', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name:'crown', size:11} only %}<span>{{ T.t('member_badge', lang) }}</span></span>{% endif %}
+            {% if _coin_price > 0 %}<span class="k-card__lock k-card__lock--coins" title="{{ T.t('card_points_price', lang)|replace({'{n}': _coin_price}) }}">{% include 'kanju/html/widget/icon.twig' with {name:'coins', size:11} only %}<span>{{ _coin_price }}</span></span>{% endif %}
+        </span>
+        {% endif %}
+        {% if _heat != '' %}
+        <span class="k-card__heat" title="{{ T.t('trend_heat', lang) }}">
+            <span class="k-card__heat-ico" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'flame', size:10, stroke:2.4} only %}</span>
+            <span class="k-card__heat-n">{{ _heat }}</span>
+        </span>
+        {% endif %}
+        <span class="k-card__copy">
+            <strong>{{ _title }}</strong>
+            <em>{{ _meta }}</em>
+        </span>
+        <span class="k-card__text">
+            <strong>{{ _title }}</strong>
+            <em>{{ _badge }}</em>
+        </span>
+    </a>
+    {% else %}
+    <p class="k-cards__empty k-rail-empty" role="status">{{ T.t('sec_feed_empty', lang) }}</p>
+    {% endfor %}
+</div>
+{% endif %}

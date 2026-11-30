@@ -1,0 +1,85 @@
+{# 轮播 · 标准大图（bind=数据源）
+   推荐 level（默认 9）优先；不足槽位按 by/fill_by（默认 hits_month）补齐，排除已入选 URL。 #}
+{% set bind = props.bind|default('vod') %}
+{% set num = props.num|default(6) %}
+{% if num < 1 %}{% set num = 1 %}{% endif %}
+{% set by = props.by|default('hits_month') %}
+{% set type_id = props.type|default(0) %}
+{% set level = props.level|default('9') %}
+{% set fill_by = props.fill_by|default(by) %}
+{% if fill_by == 'hits' or fill_by == 'time' %}
+  {% set fill_by = 'hits_month' %}
+{% endif %}
+
+{% set items = [] %}
+{% if level != '' %}
+  {% set primary = mac_pb_feed({bind: bind, num: num, by: by, type: type_id, level: level}) %}
+  {% set items = primary.list|default([]) %}
+{% else %}
+  {% set primary = mac_pb_feed({bind: bind, num: num, by: by, type: type_id}) %}
+  {% set items = primary.list|default([]) %}
+{% endif %}
+
+{% if level != '' and items|length < num %}
+  {% set fill = mac_pb_feed({bind: bind, num: num, by: fill_by, type: type_id}) %}
+  {% set seen = '' %}
+  {% for vo in items %}
+    {% set seen = seen ~ '|' ~ (vo.url|default('')) ~ '|' %}
+  {% endfor %}
+  {% for vo in fill.list|default([]) %}
+    {% if items|length < num %}
+      {% set u = vo.url|default('') %}
+      {% if u != '' and ('|' ~ u ~ '|') not in seen %}
+        {% set items = items|merge([vo]) %}
+        {% set seen = seen ~ '|' ~ u ~ '|' %}
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+
+{% if items is not empty %}
+{#- banner_swiper：按影片数与广告数均匀插页（全部广告都会出现）；不受 ads.btn -#}
+{% set _slides = ad_interleave(items, ad_slot_rows('banner_swiper')) %}
+<div class="bili-feed__carousel pb-cf__carousel"{% if bind == 'art' %} data-cover-kind="book"{% endif %} data-pb-vc-root data-bili-banner aria-label="轮播" data-lang-aria-label="vod_carousel_aria">
+  <div class="bili-feed__slides">
+    {% for slide in _slides %}
+    {% if slide.kind == 'ad' %}
+    {% set _ad = slide.ad %}
+    <a class="bili-feed__slide bili-feed__slide--ad{% if loop.first %} is-on{% endif %}" href="{{ _ad.url }}" target="_blank" rel="nofollow noopener" data-i="{{ loop.index0 }}" title="{{ _ad.note|default('轮播广告') }}"{% if not _ad.note|default('') %} data-title="ui_d7ed40ba4a"{% endif %}>
+      <span class="bili-feed__ad-pic">{{ ad_pic_html(_ad.image|default(''), _ad.image_mobile|default(''), '', _ad.note|default(theme_lang('ui_d7ed40ba4a', '轮播广告')))|raw }}</span>
+      <span class="bili-feed__ad-badge" data-lang="string_ads_gg">广告</span>
+      <span class="bili-feed__cap">{% if _ad.note|default('') %}{{ _ad.note }}{% else %}<span data-lang="ui_d7ed40ba4a">轮播广告</span>{% endif %}</span>
+    </a>
+    {% else %}
+    {% set vo = slide.item %}
+    {% set vo_orient = '' %}
+    {% if vo.pic_wide|default('') == vo.pic|default('') %}
+      {% if bind == 'manga' or bind == 'art' %}
+        {% set vo_orient = 'v' %}
+      {% else %}
+        {% set vo_cover = mac_type_cover(vo.type_id|default(0)) %}
+        {% if vo_cover and vo_cover.orient == 'v' %}{% set vo_orient = 'v' %}{% endif %}
+      {% endif %}
+    {% endif %}
+    <a class="bili-feed__slide{% if loop.first %} is-on{% endif %}" href="{{ vo.url }}" data-i="{{ loop.index0 }}" data-cover-auto="full"{% if vo_orient %} data-cover-orient="{{ vo_orient }}"{% endif %}>
+      <span class="bili-feed__backdrop" data-cover-backdrop aria-hidden="true"></span>
+      <img data-cover src="{{ mac_url_img(vo.pic_wide|default(vo.pic)) }}" alt="{{ vo.name }}"{% if loop.first %} fetchpriority="high"{% endif %}>
+      <span class="bili-feed__cap">{{ vo.name }}</span>
+    </a>
+    {% endif %}
+    {% endfor %}
+    {% include "page-builder-components/_shared/cover_fit_prepaint.twig" %}
+  </div>
+  <div class="bili-feed__tools">
+    <div class="bili-feed__dots" role="tablist" aria-label="轮播指示" data-lang-aria-label="carousel_indicator_aria">
+      {% for slide in _slides %}
+      <button type="button" class="bili-feed__dot{% if loop.first %} is-on{% endif %}" data-i="{{ loop.index0 }}" aria-label="第{{ loop.index }}张" data-aria-label="pb_dot_slide" data-lang-vars='{"n": {{ loop.index }}}'></button>
+      {% endfor %}
+    </div>
+    <div class="bili-feed__btns">
+      <button type="button" class="bili-feed__btn" data-dir="-1" aria-label="上一张" data-lang-aria-label="carousel_prev_slide_aria">‹</button>
+      <button type="button" class="bili-feed__btn" data-dir="1" aria-label="下一张" data-lang-aria-label="carousel_next_slide_aria">›</button>
+    </div>
+  </div>
+</div>
+{% endif %}

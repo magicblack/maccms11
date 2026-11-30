@@ -1,0 +1,38 @@
+<script data-lulu-toc-replace-script>
+(function () {
+  var FLAG = 'lulu-reader-exit-detail';
+  function go(href, source) {
+    if (window.htmx && typeof window.htmx.ajax === 'function') {
+      var target = document.getElementById('app-main');
+      window.htmx.ajax('GET', href, {
+        source: source || undefined,
+        target: target || 'body',
+        swap: 'innerHTML',
+        push: 'false',
+        replace: 'true'
+      });
+      return;
+    }
+    location.replace(href);
+  }
+  function onClick(e) {
+    var t = e.target && e.target.closest ? e.target : null;
+    if (!t || !t.closest) return;
+    var a = t.closest('a[data-lulu-toc-replace], a[data-lulu-reader-back]');
+    if (!a) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+    var href = a.getAttribute('href');
+    if (!href) return;
+    if (a.hasAttribute('data-lulu-reader-back')) {
+      try { sessionStorage.setItem(FLAG, href); } catch (err) {}
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    go(href, a);
+  }
+  if (!window.__luluTocReplaceBound) {
+    window.__luluTocReplaceBound = 1;
+    document.addEventListener('click', onClick, true);
+  }
+})();
+</script>

@@ -1,0 +1,117 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+{% import 'kanju/html/widget/cover_ratio.twig' as cover %}
+
+{% set nav_active = '' %}
+{% set tab_active = '' %}
+{% set show_topnav = false %}
+{% set page_title = site.name %}
+
+{% set _wd = wd|default('') %}
+{% set _pg = pagination|default({}) %}
+{% set _items = items|default([]) %}
+
+{% block title %}{% if _wd != '' %}{{ _wd }} - {% endif %}{{ T.t('pl_search', lang) }} - {{ site.name }}{% endblock %}
+
+{% block fragment %}
+<div class="k-page k-srch">
+    <header class="k-page__bar">
+        <a class="k-page__back" href="/" aria-label="{{ T.t('page_back', lang) }}">{% include 'kanju/html/widget/icon.twig' with {name: 'chevronL', size: 18} only %}</a>
+        <span class="k-page__bar-title">{{ T.t('pl_search', lang) }}</span>
+    </header>
+
+    <form class="k-shub__form k-srch__form" method="get" action="/search" role="search" autocomplete="off" data-k-search-form data-k-search-cooldown="{{ retry_after|default(3) }}">
+        <span class="k-shub__icon" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name:'search', size:16} only %}</span>
+        <input class="k-shub__input" type="search" name="wd" value="{{ _wd }}" placeholder="{{ T.t('srch_ph', lang) }}" aria-label="{{ T.t('pl_search', lang) }}"{% if _wd == '' %} autofocus{% endif %}>
+        {% if ai_search_enabled|default(false) %}
+        <a class="k-srch__askai" href="{% if _wd != '' %}/ai-chat?wd={{ _wd|url_encode }}{% else %}/ai-chat{% endif %}">{{ T.t('srch_ask_ai', lang) }}</a>
+        {% endif %}
+        <button type="submit" class="k-shub__submit">{{ T.t('pl_search', lang) }}</button>
+    </form>
+    {% if ai_search_enabled|default(false) %}<p class="k-srch__hint">{{ T.t('srch_hint', lang) }}</p>{% endif %}
+
+    {#- 视频搜索页列表栏广告：搜索框下、结果/热搜上（对齐 PB search_v） -#}
+    {% include 'kanju/html/widget/theme_ads.twig' with {slot: 'search_v'} only %}
+
+    {% set _rate = rate_limited|default(false) %}
+    {% set _retry = retry_after|default(3) %}
+    {% if _rate %}
+    <div class="k-srch__rate" role="alert" data-k-search-rate data-retry-after="{{ _retry }}">
+        <h2 class="k-srch__rate-title">{{ T.t('srch_rate_title', lang) }}</h2>
+        <p class="k-srch__rate-desc">{{ T.t('srch_rate_d', lang) }}</p>
+        <p class="k-srch__rate-acts">
+            <button type="button" class="k-btn k-btn--primary k-btn--sm" data-k-search-retry>{{ T.t('srch_rate_retry', lang) }}</button>
+            {% if ai_search_enabled|default(false) %}<a class="k-btn k-btn--ghost k-btn--sm" href="/ai-chat{% if _wd != '' %}?wd={{ _wd|url_encode }}{% endif %}">{{ T.t('srch_try_ai', lang) }}</a>{% endif %}
+        </p>
+    </div>
+
+    <section class="k-ais__card k-srch__hotcard">
+        <nav class="k-chips k-chips--center" aria-label="{{ T.t('srch_hot', lang) }}">
+            <span class="k-chips__label">{{ T.t('srch_hot', lang) }}</span>
+            {% for w in hot_titles|default(hot_words|default([]))|slice(0, 10) %}
+            {% set _kw = w.keyword is defined ? w.keyword : w %}
+            <a href="/search?wd={{ _kw|url_encode }}">{{ _kw }}</a>
+            {% else %}
+            <span class="k-rail-empty">{{ T.t('srch_hot_empty', lang) }}</span>
+            {% endfor %}
+        </nav>
+    </section>
+    {% elseif _wd != '' %}
+    <h1 class="k-ais__sum">{{ T.t('srch_results', lang) }} <b>{{ _pg.total|default(_items|length) }}</b> · 「{{ _wd }}」</h1>
+
+    <section class="k-ais__card">
+        <div class="k-ais__rows" data-k-inf-target
+             data-k-infinite data-k-endpoint="/api/search" data-k-kind="row"
+             data-k-page="{{ _pg.page|default(1) }}" data-k-total="{{ _pg.total_pages|default(1) }}"
+             data-k-wd="{{ _wd }}">
+            {% for it in _items %}
+            <article class="k-ais__row">
+
+                {% set _id = it.id|default(0) %}
+                {% set _href = it.url|default(_id ? url_play(_id, 1, 1) : '#') %}
+                <a class="k-ais__poster" href="{{ _href }}"{{ cover.style_attr(it) }}>
+                    {% set _pic = it.pic|default(it.pic_thumb|default('')) %}
+                    <img src="{{ _pic != '' ? _pic : asset('images/placeholder/poster-1.svg') }}" alt="{{ it.name|default('') }}" loading="lazy" decoding="async">
+                </a>
+                <div class="k-ais__info">
+                    <h3><a href="{{ _href }}">{{ it.name|default('') }}</a></h3>
+                    <p class="k-ais__meta">{{ it.remarks|default(it.updated_at|default('')) }}</p>
+                    <div class="k-ais__ops">
+                        <a class="k-ais__play" href="{{ _href }}">
+                            {% include 'kanju/html/widget/icon.twig' with {name:'play', size:13} only %} {{ T.t('watch_play', lang) }}
+                        </a>
+                    </div>
+                </div>
+            </article>
+            {% else %}
+            <div class="k-srch__empty">
+                <p class="k-rail-empty">{{ T.t('srch_empty', lang) }}</p>
+                {% if ai_search_enabled|default(false) %}
+                <p class="k-srch__empty-ai">
+                    <a href="/ai-chat?wd={{ _wd|url_encode }}">{{ T.t('srch_try_ai', lang) }}</a>
+                </p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% else %}
+    <section class="k-ais__card k-srch__hotcard">
+        <nav class="k-chips k-chips--center" aria-label="{{ T.t('srch_hot', lang) }}">
+            <span class="k-chips__label">{{ T.t('srch_hot', lang) }}</span>
+            {% for w in hot_titles|default(hot_words|default([]))|slice(0, 10) %}
+            {% set _kw = w.keyword is defined ? w.keyword : w %}
+            <a href="/search?wd={{ _kw|url_encode }}">{{ _kw }}</a>
+            {% else %}
+            <span class="k-rail-empty">{{ T.t('srch_hot_empty', lang) }}</span>
+            {% endfor %}
+        </nav>
+        {% if ai_search_enabled|default(false) %}
+        <p class="k-srch__empty-ai k-srch__empty-ai--pad">
+            <a href="/ai-chat">{{ T.t('srch_ask_ai', lang) }}</a>
+        </p>
+        {% endif %}
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

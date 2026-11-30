@@ -1,0 +1,51 @@
+{% import 'lulu/html/widget/cover_ratio.twig' as cover %}
+
+{% set _name = it.name|default(it.name_fallback|default('')) %}
+{% set _pic = it.pic|default(it.pic_thumb|default('')) %}
+{% set _remarks = it.remarks|default('') %}
+{% set _id = it.id|default(0) %}
+{% if it.url|default('') != '' %}
+  {% set _href = it.url %}
+
+{% elseif _id and card_module|default('') == 'art' %}
+  {% set _href = url_art(_id) %}
+{% elseif _id and card_module|default('') == 'manga' %}
+  {% set _href = url_manga(_id) %}
+{% elseif _id %}
+  {% set _series_ids = lulu_series_type_ids|default([]) %}
+  {% set _item_tid = it.type_id|default(0) %}
+  {% if _item_tid and _item_tid in _series_ids %}
+    {% set _href = '/series/' ~ _id %}
+  {% else %}
+    {% set _href = url_play(_id, 1, 1) %}
+  {% endif %}
+{% else %}
+  {% set _href = '#' %}
+{% endif %}
+{% set _sub = it.sub|default(it.blurb|default('')) %}
+{% if _sub == '' or _sub == _name %}
+  {% set _y = it.year|default(0) %}
+  {% set _area = it.area|default('') %}
+  {% if _y and _y != 0 and _area != '' %}
+    {% set _sub = _y ~ ' · ' ~ _area %}
+  {% elseif _y and _y != 0 %}
+    {% set _sub = _y %}
+  {% elseif _area != '' %}
+    {% set _sub = _area %}
+  {% else %}
+    {% set _sub = '' %}
+  {% endif %}
+{% endif %}
+
+<a class="k-lcard" href="{{ _href }}">
+    <span class="k-lcard__poster"{{ cover.style_attr(it) }}>
+        {% if _pic != '' %}
+        <img class="k-lcard__img" src="{{ _pic }}" alt="{{ _name }}" loading="lazy" decoding="async">
+        {% else %}
+        <img class="k-lcard__img" src="{{ asset('images/placeholder/poster-1.svg') }}" alt="{{ _name }}" loading="lazy" decoding="async">
+        {% endif %}
+        {% if _remarks != '' %}<span class="k-lcard__badge">{{ _remarks }}</span>{% endif %}
+    </span>
+    {% if _name != '' %}<span class="k-lcard__title">{{ _name }}</span>{% endif %}
+    {% if _sub != '' %}<span class="k-lcard__meta">{{ _sub }}</span>{% endif %}
+</a>

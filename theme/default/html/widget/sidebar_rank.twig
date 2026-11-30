@@ -1,0 +1,75 @@
+{% set _items = rank_list|default([]) %}
+{% set _title = title|default('影视热播榜') %}{% set _title_lang = title_lang|default(title is defined and title ? '' : 'ui_cf666b9dac') %}{% set _title_vars = title_vars|default(null) %}
+{% set _rank_cfg = theme('rank')|default({}) %}
+
+{% set _show_more = more_url|default('') and (_rank_cfg['btn'] is not defined or _rank_cfg['btn'] ~ '' != '0') %}
+
+<div class="pannel clearfix">
+  <div class="pannel_head clearfix">
+    {% if _show_more %}
+    <a class="text_muted pull_right" href="{{ more_url }}">
+      <span data-lang="string_more">更多</span>
+      <i class="iconfont more_i" aria-hidden="true">&#xe623;</i>
+    </a>
+    {% endif %}
+    <h3 class="title"{% if _title_lang %} data-lang="{{ _title_lang }}"{% endif %}{% if _title_vars %} data-lang-vars="{{ _title_vars|json_encode }}"{% endif %}>{{ _title }}</h3>
+  </div>
+  <ul class="vodlist clearfix"
+      data-sidebar-rank
+      data-rank-num="10"
+      data-rank-type-id="{{ scope_type_id|default('') }}"
+      data-api-lang="{{ lang|default('') }}"
+      data-vod-url-tpl="{{ theme('playlink').btn|default(false) ? url_play(999999999, 1, 1) : url_vod(999999999) }}">
+    {% if _items|length > 0 %}
+      {% set _playlink = theme('playlink').btn|default(false) %}
+      {% set _top = _items[0] %}
+      <li class="ranklist_item">
+        <a href="{{ _playlink ? url_play(_top.id, 1, 1) : url_vod(_top.id) }}" title="{{ _top.name|e }}">
+          <div class="ranklist_img ranklist_img--v">
+            <div class="ranklist_thumb ranklist_thumb--v lazyload" data-original="{{ _top.pic|img_url }}">
+              <span class="mac_badge_top_right"></span>
+              {% if theme('badge').serial_btn is not same as(false) %}
+              <span class="mac_badge_bottom_right">
+                {% if _top.is_end|default(0) %}
+                <span class="mac_badge_serial mac_badge_end"><span data-lang="string_vod_close">已完结</span></span>
+                {% else %}
+                <span class="mac_badge_serial mac_badge_ongoing"><span data-lang="string_lianzai">连载中</span></span>
+                {% endif %}
+              </span>
+              {% endif %}
+              <span class="play hidden_xs"></span>
+              <span class="part_nums part_num1">1</span>
+            </div>
+          </div>
+          <div class="ranklist_txt">
+            <div class="pannel_head clearfix">
+              <span class="text_muted pull_right">
+                {% if _top.score|default(0) %}{{ _top.score }}<span data-lang="ui_daf783c8cd">分</span>{% endif %}
+              </span>
+              <h4 class="title">{{ _top.name }}</h4>
+            </div>
+            <p class="vodlist_sub">
+              {% if _top.year|default('') %}{{ _top.year }}{% else %}<span data-lang="string_type_no_data">暂无</span>{% endif %}
+              &nbsp;/&nbsp;
+              {% if _top.area|default('') %}{{ _top.area }}{% else %}<span data-lang="string_type_no_data">暂无</span>{% endif %}
+              &nbsp;/&nbsp;
+              {% if _top.type_name|default('') %}{{ _top.type_name }}{% else %}<span data-lang="string_type_no_data">暂无</span>{% endif %}
+            </p>
+            <p><span class="vodlist_sub">{% if _top.remarks|default('') %}{{ _top.remarks }}{% else %}<span data-lang="string_vod_close">已完结</span>{% endif %}</span></p>
+          </div>
+        </a>
+      </li>
+
+      
+      {% for item in _items|slice(1, 9) %}
+      <li class="part_eone">
+        <a href="{{ _playlink ? url_play(item.id, 1, 1) : url_vod(item.id) }}">
+          <span class="part_nums part_num{{ loop.index + 1 }}">{{ loop.index + 1 }}</span>
+          <span class="text_muted pull_right renqi"><i class="iconfont">&#xe631;</i>&nbsp;{{ item.hits|default(0) }}</span>{{ item.name }}
+        </a>
+      </li>
+      {% endfor %}
+    {% endif %}
+  </ul>
+</div>
+<script defer src="/theme/default/js/sidebar-rank.js"></script>

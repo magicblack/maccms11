@@ -1,0 +1,60 @@
+{% extends htmx_request ? 'default/html/layout/fragment.twig' : 'default/html/layout/base.twig' %}
+
+{% block title %}{{ theme_lang('title_vod_last', '最近更新') }} - {{ site.name }}{% endblock %}
+
+{% block meta %}
+<meta name="keywords" content="最近更新,最新影片,最新上映">
+<meta name="description" content="{{ site.name }}全站最近更新影片列表">
+{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/vod-type.css') }}">
+<link rel="stylesheet" href="{{ asset('css/last-vod.css') }}">
+{% endblock %}
+
+{% block content %}
+{% import 'default/html/widget/poster_type_slot.twig' as poster_slot %}
+<div class="member-wrap last-bg">
+  <div class="container last-vod-page">
+    {% include 'default/html/widget/ads.twig' with {slot: 'all'} %}
+    <div class="vod_row tit_up">
+      <div class="pannel last-vod-pannel clearfix">
+        <div class="last-vod-grouped mac-vod-grouped-sections">
+          {% for group in last_groups|default([]) %}
+            {% set _type = group.type %}
+            {% set _tid = _type.id|default(0) %}
+            {% set _poster = poster_slot.poster_class(_tid)|trim %}
+            {% set _poster_style = poster_slot.poster_style(_tid)|trim %}
+            <section class="mac-vod-type-group box latest-tab-box {{ _poster }}"{% if _poster_style %} style="{{ _poster_style }}"{% endif %}>
+              <div class="title home-unified-section-head hu-section-head mac-vod-type-group__head">
+                <h2>
+                  <span data-lang="string_zuixin">最新</span><span>{{ _type.name }}</span>
+                </h2>
+                {% if _type.id > 0 %}
+                <a class="pc_more" href="{{ url_type({en: _type.en}) }}" title="{{ _type.name }}">
+                  <span data-lang="string_more">更多</span>
+                  <i class="iconfont more_i">&#xe623;</i>
+                </a>
+                {% endif %}
+              </div>
+              <ul class="vodlist vodlist_wi last-vod-grid mac-vod-type-group__grid">
+                {% for item in group.items|default([]) %}
+                  {% include 'default/html/widget/vod_box.twig' with {item: item, num: loop.index0, mid: 1} %}
+                {% endfor %}
+              </ul>
+            </section>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block fragment %}{% endblock %}
+
+{% block scripts %}
+<script src="/theme/default/js/last-vod.js"></script>
+{% endblock %}
+
+{% block friend_link %}{% endblock %}

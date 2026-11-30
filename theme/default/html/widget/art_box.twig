@@ -1,0 +1,33 @@
+{# 文章/小说列表行：无封面时纯文字；有封面时右侧小图 #}
+{% set _pic = item.pic|default('') %}
+{% set _name = item.name|default('') %}
+{% set _href = url_art(item.id) %}
+{% set _blurb = item.blurb|default('') %}
+{% set _remarks = item.remarks|default('') %}
+{% set _author = item.author|default('') %}
+{% set _ended = _remarks and ('完结' in _remarks) %}{#- i18n-ignore：按备注匹配完结状态 -#}
+<li class="artlist_item{% if _pic == '' %} no_artpic{% endif %}">
+  <div class="artlist_txt">
+    <h4 class="artlist_title">
+      <a href="{{ _href }}" title="{{ _name|e }}">{{ _name }}</a>
+    </h4>
+    {% if _blurb %}
+    <p class="artzy">{{ _blurb }}</p>
+    {% endif %}
+    <p class="artty">
+      {% if _remarks %}
+      <span class="artlist_status{% if _ended %} artlist_status--end{% else %} artlist_status--ongoing{% endif %}">{{ _remarks }}</span>
+      {% endif %}
+      {% if _author %}
+      <span class="artlist_author">{{ _author }}</span>
+      {% endif %}
+      <span class="artlist_time">{{ item.updated_at|default(0)|friendly_date_i18n }}</span>
+      <span class="artyd">{{ item.hits|default(0) }}<span data-lang="read">阅读</span></span>
+    </p>
+  </div>
+  {% if _pic != '' %}
+  <div class="artlist_img">
+    <a class="artlist_thumb lazyload" href="{{ _href }}" title="{{ _name|e }}" data-original="{{ _pic|img_url }}" aria-hidden="true" tabindex="-1"></a>
+  </div>
+  {% endif %}
+</li>

@@ -1,0 +1,51 @@
+{
+  "excel": {
+    "exportModalTitle": "Exporter les données",
+    "fileType": "Type de fichier",
+    "fileName": "Nom du fichier"
+  },
+  "form": {
+    "putAway": "Replier",
+    "unfold": "Déplier",
+    "maxTip": "Le nombre de caractères doit être inférieur à {0}",
+    "apiSelectNotFound": "Veuillez attendre la fin du chargement des données..."
+  },
+  "table": {
+    "settingDens": "Densité",
+    "settingDensDefault": "Par défaut",
+    "settingDensMiddle": "Moyen",
+    "settingDensSmall": "Compact",
+    "settingColumn": "Configuration des colonnes",
+    "settingColumnShow": "Affichage des colonnes",
+    "settingIndexColumnShow": "Colonne d'index",
+    "settingFixedLeft": "Fixer à gauche",
+    "settingFixedRight": "Fixer à droite",
+    "settingFullScreen": "Plein écran",
+    "settingBordered": "Bordures",
+    "index": "N°",
+    "total": "{total} entrées au total",
+    "noPermission": "Désolé, vous n'avez pas l'autorisation d'effectuer cette action.",
+    "exitFullScreen": "Quitter le plein écran",
+    "hideSearch": "Masquer la recherche",
+    "showSearch": "Afficher la recherche",
+    "export": "Exporter",
+    "onlyOneLineEdit": "Une seule ligne peut être modifiée à la fois"
+  },
+  "locale": {
+    "saveLangFailed": "La langue a été modifiée localement, mais l'enregistrement au compte a échoué. La langue du compte sera rétablie à la prochaine connexion"
+  },
+  "request": {
+    "loginRequired": "Veuillez d'abord vous connecter",
+    "failed": "La requête a échoué",
+    "invalidResponse": "Format de réponse inattendu"
+  },
+  "importTemplate": {
+    "examplePlayer": "Lecteur d'exemple",
+    "exampleServerGroup": "Groupe de serveurs exemple",
+    "exampleDownloader": "Téléchargeur exemple",
+    "codeHint": "Remplacez code par une valeur unique avant l'import",
+    "exampleSite": "Site exemple",
+    "exampleKeywords": "motclé1,motclé2",
+    "exampleDescription": "Description du site"
+  }
+}

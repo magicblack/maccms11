@@ -1,0 +1,13 @@
+{
+  "tagManage": "標籤管理",
+  "searchTagName": "搜索標籤名",
+  "deleteCheck": "刪除勾選",
+  "tagName": "標籤名稱",
+  "k373f31": "引用數",
+  "pleaseFillTagName": "請填寫標籤名稱",
+  "confirmDeleteSelectedTag": "確認刪除選中的標籤？",
+  "editTag": "編輯標籤",
+  "addTag": "添加標籤",
+  "total": "共 {n} 條",
+  "confirmDeleteTag": "確認刪除標籤「{name}」？"
+}

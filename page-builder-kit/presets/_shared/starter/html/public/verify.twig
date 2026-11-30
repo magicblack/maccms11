@@ -1,0 +1,152 @@
+{# 列表/搜索验证码门 — ContentListGate；type=show|search #}
+{% extends "html/layout/base.twig" %}
+{% block title %}{{ theme_lang('title_verify', '安全验证') }}{% endblock %}
+{% block meta %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{% block layout_mod %} solo{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ maccms.path_tpl|default('') }}page-builder-components/_shared/css/status-page.css">
+{% endblock %}
+{% block site_header %}
+  {% include 'page-builder-components/site_nav/template.twig' with {props: { max: 8, show_search: true, type_ids: [] }} %}
+{% endblock %}
+{% block content %}
+<div class="status-page status-page--verify">
+  <div class="status-page__art status-page__art--verify" aria-hidden="true">
+    {% include "page-builder-components/_shared/empty_state_art.twig" %}
+  </div>
+  <div class="status-page__code" aria-hidden="true">🔒</div>
+  <h1 class="status-page__msg" data-lang="string_safe_verify">安全验证</h1>
+  <p class="status-page__sub" data-lang="string_safe_verify_sub">请输入下方验证码后继续访问</p>
+
+  {#  / Notion #380：VerifyWall::page() 传的是 `verify.type`（不是顶层 `type`），
+     原先读顶层 `type` 恒取不到 → 默认 `show`，导致搜索验证签发的是 show 令牌，
+     而 SearchService::assertVerified() 按 `search` 校验，输入正确也永远过不了。
+     这里优先读 `verify.type`，再退回顶层 `type`（兼容其它调用方）。 #}
+  {% set _verify_type = verify.type|default(type|default('show')) %}
+  <form class="pb-verify-form"
+        id="pb-verify-form"
+        data-type="{{ _verify_type }}"
+        data-verify-cookie="{{ verify.cookie|default('mac_verify_' ~ _verify_type) }}"
+        data-verify-api="/api/verify/check"
+        data-msg-empty="请输入验证码"
+        data-msg-fail="验证失败，请重试"
+        data-msg-net="网络错误，请重试"
+        data-msg-ok="验证通过"
+        data-lang-empty="verify_empty"
+        data-lang-fail="verify_fail"
+        data-lang-net="string_load_err"
+        data-lang-ok="string_ok">
+    <div class="pb-verify-form__row">
+      <input class="pb-verify-form__input"
+             type="text"
+             id="pb-verify-code"
+             name="captcha_code"
+             autocomplete="off"
+             inputmode="numeric"
+             maxlength="20"
+             data-placeholder="user_yanzhengma"
+             placeholder="验证码">
+      <input type="hidden" name="captcha_id" value="">
+      <img class="pb-verify-form__img"
+           id="pb-verify-img"
+           data-mac-captcha-img
+           data-lang-title="string_click_refresh"
+           data-lang-aria-label="user_yanzhengma"
+           title="单击刷新"
+           alt="">
+    </div>
+    <button class="pb-verify-form__btn btn" type="submit" data-lang="string_submit">确认</button>
+    <p class="pb-verify-form__msg" id="pb-verify-msg" role="alert" hidden></p>
+  </form>
+
+  <p class="status-page__act">
+    <a class="btn ghost" href="{{ maccms.path }}" data-lang="plot_back_home">回首页</a>
+  </p>
+</div>
+<script>
+(function () {
+  var form = document.getElementById('pb-verify-form');
+  if (!form) return;
+  var code = document.getElementById('pb-verify-code');
+  var msg = document.getElementById('pb-verify-msg');
+  var TYPE = form.getAttribute('data-type') || 'show';
+  var COOKIE = form.getAttribute('data-verify-cookie') || ('mac_verify_' + TYPE);
+  var VERIFY_API = form.getAttribute('data-verify-api') || '/api/verify/check';
+  function t(key, fallback) {
+    var langKey = form.getAttribute('data-lang-' + key);
+    if (langKey && window.MacTheme && MacTheme.i18n && typeof MacTheme.i18n.t === 'function') {
+      var translated = MacTheme.i18n.t(langKey);
+      if (translated) return translated;
+    }
+    var v = form.getAttribute('data-msg-' + key);
+    return v || fallback || '';
+  }
+  function showMsg(text, ok) {
+    if (!msg) return;
+    msg.textContent = text || '';
+    msg.hidden = !text;
+    msg.classList.toggle('is-ok', !!ok);
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    showMsg('', false);
+    if (!code || !code.value.trim()) {
+      showMsg(t('empty', '请输入验证码'), false);
+      if (code) code.focus();
+      return;
+    }
+    var idInput = form.querySelector('input[name="captcha_id"]');
+    var captchaId = idInput ? idInput.value : '';
+    if (!captchaId) {
+      showMsg(t('fail', '验证失败，请重试'), false);
+      if (window.MacTheme && MacTheme.captcha) MacTheme.captcha.load(form);
+      return;
+    }
+    var btn = form.querySelector('[type=submit]');
+    if (btn) btn.disabled = true;
+    fetch(VERIFY_API, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        type: TYPE,
+        captcha_id: captchaId,
+        captcha_code: code.value.trim()
+      })
+    })
+      .then(function (r) { return r.json().catch(function () { return null; }); })
+      .then(function (res) {
+        if (res && res.status === 'ok' && res.data && res.data.token) {
+          showMsg(t('ok', '验证通过'), true);
+          // 同默认主题：令牌在有效期内可重复用，写进 Cookie，翻页、换关键词不必再验（v10 会话标记同理；#1618 审核）
+          document.cookie = COOKIE + '=' + encodeURIComponent(res.data.token)
+            + '; path=/; max-age=' + (parseInt(res.data.expires_in, 10) || 0) + '; SameSite=Lax'
+            + (location.protocol === 'https:' ? '; Secure' : '');
+          var u = new URL(window.location.href);
+          u.searchParams.set('verify_token', res.data.token);
+          window.location.href = u.toString();
+          return;
+        }
+        if (btn) btn.disabled = false;
+        showMsg((res && res.message) ? res.message : t('fail', '验证失败，请重试'), false);
+        if (window.MacTheme && MacTheme.captcha) MacTheme.captcha.load(form);
+        if (code) { code.value = ''; code.focus(); }
+      })
+      .catch(function () {
+        if (btn) btn.disabled = false;
+        showMsg(t('net', '网络错误，请重试'), false);
+      });
+  });
+  if (code) code.focus();
+  if (window.MacTheme && MacTheme.captcha) MacTheme.captcha.load(form);
+  if (window.MacTheme && MacTheme.i18n && typeof MacTheme.i18n.t === 'function') {
+    var pageTitle = MacTheme.i18n.t('string_safe_verify');
+    if (pageTitle) { document.title = pageTitle; }
+    if (typeof MacTheme.i18n.apply === 'function') { MacTheme.i18n.apply(form); }
+  }
+})();
+</script>
+{% endblock %}
+{% block footer %}
+  {% include 'page-builder-components/site_footer/template.twig' with {props: { variant: 'default', copyright: '', show_nav: true, show_friends: true, logo: '' }} %}
+{% endblock %}

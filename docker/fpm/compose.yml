@@ -1,0 +1,85 @@
+# nginx + php-fpm 一套（规范第六、七章：CI 两组合矩阵之一）。与 docker/frankenphp 是同一份代码、
+# 同一组外部服务（docker/common/backing.yml）、同一组后台角色（docker/common/workers.yml），只换 web 运行时。
+#
+#   docker build -t cmsai-fpm:php8.3 docker/fpm
+#   docker compose --env-file <你的 env> -f docker/fpm/compose.yml up -d
+#
+# 两套都是 host 网络、都监听 web 端口，同一台主机上只起其中一套。
+
+name: cmsai
+
+include:
+  - path: ../common/backing.yml
+
+services:
+  php-fpm:
+    build: .
+    image: cmsai-fpm:php8.3
+    network_mode: host
+    restart: unless-stopped
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 524288
+    working_dir: /srv/cmsai
+    # -R：池以 root 运行（理由见 php-fpm/zz-cmsai.conf）
+    # ：web 容器显式标角色，并每分钟采一次本节点资源（`sys.*` 宿主口径 + 本容器 cgroup）；
+    # 采样循环是独立子进程，不搭在请求路径上。
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        ( while true; do php /srv/cmsai/think metric:sample-resources || true; sleep 60; done ) &
+        exec php-fpm -R
+    environment:
+      NODE_ROLE: web
+    volumes:
+      - ${CMSAI_APP_DIR:?CMSAI_APP_DIR 未设置}:/srv/cmsai
+      - ../common/php/php.ini:/usr/local/etc/php/conf.d/zz-app.ini:ro
+      # 池配置随仓库走（同 php.ini），发布新版本不必重建镜像就能带上池的改动
+      - ./php-fpm/zz-cmsai.conf:/usr/local/etc/php-fpm.d/zz-cmsai.conf:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:1.27-alpine
+    network_mode: host
+    restart: unless-stopped
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 524288
+    environment:
+      HTTP_PORT: ${HTTP_PORT:?HTTP_PORT 未设置}
+      # 只替换 HTTP_PORT，别的 $ 变量（$uri 等）原样留给 nginx
+      NGINX_ENVSUBST_FILTER: ^HTTP_PORT$$
+    volumes:
+      - ${CMSAI_APP_DIR:?CMSAI_APP_DIR 未设置}/public:/srv/cmsai/public:ro
+      - ./nginx/cmsai.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ${CMSAI_LOG_DIR:?CMSAI_LOG_DIR 未设置}/nginx:/var/log/nginx
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:${HTTP_PORT}/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    depends_on:
+      - php-fpm
+
+  queue:
+    extends: {file: ../common/workers.yml, service: queue}
+    image: cmsai-fpm:php8.3
+  queue-ai-member:
+    extends: {file: ../common/workers.yml, service: queue-ai-member}
+    image: cmsai-fpm:php8.3
+  queue-db:
+    extends: {file: ../common/workers.yml, service: queue-db}
+    image: cmsai-fpm:php8.3
+  queue-data:
+    extends: {file: ../common/workers.yml, service: queue-data}
+    image: cmsai-fpm:php8.3
+  scheduler:
+    extends: {file: ../common/workers.yml, service: scheduler}
+    image: cmsai-fpm:php8.3

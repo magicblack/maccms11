@@ -1,0 +1,33 @@
+{#- 前台全局 `maccms` 对象与 `MACPATH`（v10 `public/include.html`）：整页布局 `layout/base.twig` 与独立播放器页 `vod/player.twig`
+   共用一份，`/static/js/player.js` 读 `maccms.path`。
+   子目录部署：`path` 是安装目录去掉末尾 `/`（根目录为空串，与原来一致；`/static/js/player.js`
+   与线路脚本按 `maccms.path + '/static/player/…'` 拼地址），`path_assets` 是安装目录本身，`path_tpl`、`lazyImg` 带上前缀。
+   install_dir 规范化后只含 `[A-Za-z0-9._-/]`（`InstallDir::normalize()`），可直接写进单引号字面量；根目录时输出与原来逐字一致。 -#}
+{%- set mac_install_dir = install_dir() -%}
+{%- set mac_path = mac_install_dir|trim('/', 'right') -%}
+{%- set mac_lazy = (theme('lazy') is defined and theme('lazy') ? theme('lazy') : '/theme/default/images/load.gif')|install_path -%}
+<script>
+var maccms = {
+    path: '{{ mac_path }}',
+    path_assets: '{{ mac_install_dir }}',
+    path_tpl: '{{ mac_path }}/theme/default',
+    site_name: {{ site.name|json_encode|raw }},
+    lazyImg: {{ mac_lazy|json_encode|raw }},
+    themeDefaultColor: {{ (theme('color') is defined and theme('color')['ms'] is defined ? theme('color')['ms'] : 'white')|json_encode|raw }},
+    vodPlaylink: {{ theme('playlink').btn|default(false) ? 'true' : 'false' }},
+    coverSerialBadge: {{ theme('badge').serial_btn is same as(false) ? 'false' : 'true' }},
+    coverSubTitle: {{ theme('badge').cover_sub_btn is same as(false) ? 'false' : 'true' }},
+    logoLottieUrls: {
+        head_w: {{ (theme('logo')['wpic'] is defined and theme('logo')['wpic'] ? theme('logo')['wpic'] : '/theme/default/images/la/logo-mobile-white.png')|img_url|json_encode|raw }},
+        head_b: {{ (theme('logo')['bpic'] is defined and theme('logo')['bpic'] ? theme('logo')['bpic'] : '/theme/default/images/la/logo-mobile-black.png')|img_url|json_encode|raw }},
+        foot_b: {{ (theme('logo')['foot_bpic'] is defined and theme('logo')['foot_bpic'] ? theme('logo')['foot_bpic'] : '/theme/default/images/la/logo_black.png')|img_url|json_encode|raw }},
+        foot_w: {{ (theme('logo')['foot_wpic'] is defined and theme('logo')['foot_wpic'] ? theme('logo')['foot_wpic'] : '/theme/default/images/la/logo_white.png')|img_url|json_encode|raw }}
+    }
+};
+var MACPATH = maccms.path;
+{% if csrf_token is defined %}
+maccms.csrfToken = {{ csrf_token|json_encode|raw }};
+{% endif %}
+</script>
+{#- ：站内 /api 请求带当前页面语言（Accept-Language = <html lang>），必须在 maccms 定义之后（读安装目录）、业务脚本之前 -#}
+<script src="/theme/default/js/mac-api-lang.js"></script>

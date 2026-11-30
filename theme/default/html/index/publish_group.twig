@@ -1,0 +1,27 @@
+{% extends 'default/html/layout/base.twig' %}
+
+{% block title %}{{ publish_group_title }} - {{ site.name }}{% endblock %}
+
+{% block meta %}
+<meta name="robots" content="noindex">
+{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb"><a data-lang="string_home" href="{{ publish_back_href }}">首页</a> › {{ publish_group_title }}</nav>
+
+<h1>{{ publish_group_title }}</h1>
+{% if publish_group_hint %}<p>{{ publish_group_hint }}</p>{% endif %}
+
+<h2 data-lang="ui_95637fb2ad" class="section-title">可用地址</h2>
+<ul class="tag-list">
+  {% for item in publish_group_urls %}
+  <li><a href="{{ item.url }}">{{ item.url }}</a></li>
+  {% endfor %}
+</ul>
+
+{% if publish_has_permanent %}
+<p><a class="btn btn-outline" href="{{ publish_permanent_url }}">{{ publish_permanent_text }}</a></p>
+{% endif %}
+
+<p><a data-lang="string_fhsy" class="btn" href="{{ publish_back_href }}">返回首页</a></p>
+{% endblock %}

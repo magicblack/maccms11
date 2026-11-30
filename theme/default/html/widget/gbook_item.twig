@@ -1,0 +1,47 @@
+{% set _uid = item.user_id|default(0) %}
+{% set _time = item.created_at|default('') %}
+<li class="comm_each line_top margin cmt-thread" id="gbook-{{ item.id }}">{#- ：回复通知链接 /gbook#gbook-<id> 的落点 -#}
+  <div class="cmt-row">
+    <div class="cmt-avatar-wrap">
+      <span class="mac-avatar mac-avatar--xs mac-avatar--list comm_avat part_roun"{% if _uid > 0 %} data-user-id="{{ _uid }}"{% endif %}>
+        <img class="mac-avatar__img" src="/theme/default/images/member/touxiang.png" alt="{{ item.user_name|default('') }}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/theme/default/images/member/touxiang.png';">
+      </span>
+    </div>
+    <div class="cmt-body">
+      <div class="cmt-meta">
+        {# 游客昵称库内已转义，文本节点原样输出；会员昵称是明文，必须自动转义 #}
+        <strong class="cmt-name text_line">{% if _uid > 0 %}{{ item.user_name|default('') }}{% else %}{{ item.user_name|default('')|raw }}{% endif %}</strong>
+      </div>
+      <div class="cmt-text comm_content">{{ item.content|default('')|raw }}</div>
+      <div class="cmt-footer cmt-footer--gbook cmt-footer--no-actions">
+        <time class="cmt-time part_tips" datetime="{{ _time }}"{% if _time %} data-ts="{{ _time|date('U') }}"{% endif %} title="{{ _time }}">{{ _time }}</time>
+        <span class="cmt-gbook-meta" aria-label="留言序号" data-aria-label="ui_0baea92509">
+          <span class="hidden_mb"><span class="mycol">{{ item.id }}#</span></span>
+          <span class="hidden_xs">
+            <span data-lang="string_vod_di">第</span> {{ item.id }}
+            <span data-lang="string_gbook_t">条</span>
+            <span data-lang="string_ly">留言</span>
+          </span>
+        </span>
+      </div>
+    </div>
+  </div>
+  <div class="comm_cont cmt-replies">
+    {% if item.reply|default('') %}
+    <div class="comm_reply back_ashen comm_tops cmt-reply-item cmt-gbook-admin">
+      <div class="cmt-row cmt-row--reply cmt-row--admin">
+        <div class="cmt-body">
+          <div class="cmt-meta">
+            <strong class="cmt-name mycol" data-lang="ui_b1dae9bc5c">管理员</strong>
+          </div>
+          <div class="cmt-text comm_content">{{ item.reply|raw }}</div>
+          <div class="cmt-footer cmt-footer--gbook cmt-footer--no-actions">
+            {% set _rt = item.replied_at|default('') %}
+            <time class="cmt-time part_tips" datetime="{{ _rt }}"{% if _rt %} data-ts="{{ _rt|date('U') }}"{% endif %} title="{{ _rt }}">{{ _rt ? _rt|date('H:i') : '' }}</time>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</li>

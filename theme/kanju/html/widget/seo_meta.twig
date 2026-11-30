@@ -1,0 +1,41 @@
+{% set _sm_item = null %}
+{% set _sm_mod = '' %}
+{% for _sm_k in ['vod', 'art', 'manga', 'topic', 'actor', 'role', 'website', 'live'] %}
+  {% if _sm_item is null and attribute(_context, _sm_k) is defined and attribute(_context, _sm_k) is iterable and attribute(_context, _sm_k).id|default(0) %}
+    {% set _sm_item = attribute(_context, _sm_k) %}
+    {% set _sm_mod = _sm_k %}
+  {% endif %}
+{% endfor %}
+{% set _sm_ai = seo_ai is defined and seo_ai is iterable ? seo_ai : {} %}
+{% set _sm_des = '' %}
+{% set _sm_key = '' %}
+{% if _sm_item is not null %}
+  {% set _sm_des = _sm_ai.description|default('') %}
+  {% if _sm_des == '' %}{% set _sm_des = _sm_item.seo_des|default('') %}{% endif %}
+  {% if _sm_des == '' %}{% set _sm_des = _sm_item.blurb|default('') is iterable ? '' : _sm_item.blurb|default('') %}{% endif %}
+  {% if _sm_des == '' and _sm_mod in ['vod', 'actor', 'role'] %}{% set _sm_des = _sm_item.content|default('') is iterable ? '' : _sm_item.content|default('') %}{% endif %}
+  {% if _sm_des == '' and _sm_mod == 'website' %}{% set _sm_des = _sm_item.remarks|default('') is iterable ? '' : _sm_item.remarks|default('') %}{% endif %}
+  {% set _sm_key = _sm_ai.keywords|default('') %}
+  {% if _sm_key == '' %}{% set _sm_key = _sm_item.seo_key|default('') %}{% endif %}
+  {% if _sm_key == '' %}
+    {% set _sm_tags = _sm_item.tags|default(_sm_item.tag|default('')) %}
+    {% set _sm_key = _sm_tags is iterable ? _sm_tags|map(t => t is iterable ? t.name|default('') : t)|filter(t => t != '')|join(',') : _sm_tags %}
+  {% endif %}
+{% endif %}
+{% if type is defined and type is iterable %}
+  {% if _sm_des == '' %}{% set _sm_des = type.seo_des|default('') %}{% endif %}
+  {% if _sm_key == '' %}{% set _sm_key = type.seo_key|default('') %}{% endif %}
+{% endif %}
+{% if seo_module is defined and seo_module in ['vod', 'art', 'actor', 'role', 'plot'] %}
+  {% if _sm_des == '' %}{% set _sm_des = attribute(maccms.seo|default({}), seo_module).des|default('') %}{% endif %}
+  {% if _sm_key == '' %}{% set _sm_key = attribute(maccms.seo|default({}), seo_module).key|default('') %}{% endif %}
+{% endif %}
+{% set _sm_site = site_config() %}
+{% if _sm_des == '' %}{% set _sm_des = _sm_site.description|default('') %}{% endif %}
+{% if _sm_key == '' %}{% set _sm_key = _sm_site.keywords|default('') %}{% endif %}
+{% set _sm_des = (_sm_des ~ '')|meta_text(150) %}
+{% set _sm_key = (_sm_key ~ '')|meta_text(200) %}
+{% if _sm_key != '' %}<meta name="keywords" content="{{ _sm_key }}">
+{% endif %}
+{% if _sm_des != '' %}<meta name="description" content="{{ _sm_des }}">
+{% endif %}

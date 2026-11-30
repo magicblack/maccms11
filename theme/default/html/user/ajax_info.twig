@@ -1,0 +1,65 @@
+{# ：v10 `user/ajax_info` 片段（「基本资料」，`index.php/user/ajax_info`），不套页面布局；数据同 `/user/info`。 #}
+<link rel="stylesheet" href="{{ asset('css/user-info.css') }}">
+<div class="user-info-sheet user-ajax-info" data-user-ajax-info>
+  <h3 class="user-info-sheet__title" data-lang="user_base_info">基本资料</h3>
+  <div class="user-info-sheet__body">
+    <p class="user-info-row user-info-row--static">
+      <span class="user-info-row__label xiang" data-lang="user_name">用户名</span>
+      <span class="user-info-row__value member-field-text">{{ user.name|default('') }}</span>
+    </p>
+    <p class="user-info-row user-info-row--static">
+      <span class="user-info-row__label xiang" data-lang="user_nickname">昵称</span>
+      <span class="user-info-row__value member-field-text"{% if not user.nick_name|default('') %} data-lang="string_type_no_data"{% endif %}>{{ user.nick_name|default('') ?: '暂无' }}</span>
+    </p>
+    <p class="user-info-row user-info-row--static">
+      <span class="user-info-row__label xiang" data-lang="user_huiyuanzu">所属会员组</span>
+      <span class="user-info-row__value member-field-text">{% if user.group_id is defined and user.group_id >= 3 %}<i class="iconfont user_vip" aria-hidden="true">&#xe638;</i>{% endif %}{{ user.group_name|default('') }}</span>
+    </p>
+    <p class="user-info-row user-info-row--static">
+      <span class="user-info-row__label xiang" data-lang="user_zhanghaojifen">账户金币</span>
+      <span class="user-info-row__value member-field-text">{{ user.points|default(0) }}</span>
+    </p>
+    <p class="user-info-row user-info-row--static">
+      <span class="user-info-row__label xiang" data-lang="ui_8e51e48da9">会员期限</span>
+      <span class="user-info-row__value member-field-text">{% if user.group_id is defined and user.group_id < 3 %}<span data-lang="user_valid">永久有效</span>{% else %}{{ user.end_time|default('') }}{% endif %}</span>
+    </p>
+    <p class="user-info-row user-info-row--static">
+      <span class="user-info-row__label xiang" data-lang="user_qq">QQ号码</span>
+      <span class="user-info-row__value member-field-text"{% if not user.qq|default('') %} data-lang="string_type_no_data"{% endif %}>{{ user.qq|default('') ?: '暂无' }}</span>
+    </p>
+    <p class="user-info-row user-info-row--static">
+      <span class="user-info-row__label xiang" data-lang="user_email">Email地址</span>
+      <span class="user-info-row__value member-field-text"{% if not user.email|default('') %} data-lang="string_type_no_data"{% endif %}>{{ user.email|default('') ?: '暂无' }}</span>
+    </p>
+    <p class="user-info-row user-info-row--static">
+      <span class="user-info-row__label xiang" data-lang="user_zctime">注册时间</span>
+      <span class="user-info-row__value member-field-text">{{ user.reg_time|default('') }}</span>
+    </p>
+    <p class="user-info-row user-info-row--static">
+      <span class="user-info-row__label xiang" data-lang="user_scdl">上次登录</span>
+      <span class="user-info-row__value member-field-text">{{ user.last_login_at|default('') }}</span>
+    </p>
+    <p class="user-info-row user-info-row--static">
+      <span class="user-info-row__label xiang" data-lang="user_dlcs">登录次数</span>
+      <span class="user-info-row__value member-field-text">{{ user.login_count|default(0) }}</span>
+    </p>
+    <p class="user-info-row user-info-row--static">
+      <span class="user-info-row__label xiang" data-lang="user_dlIp">登录IP</span>
+      <span class="user-info-row__value member-field-text">{{ user.login_ip|default('') }}</span>
+    </p>
+    <p class="user-info-row user-info-row--static">
+      <span class="user-info-row__label xiang" data-lang="user_dlshijian">登录时间</span>
+      <span class="user-info-row__value member-field-text">{{ user.login_at|default('') }}</span>
+    </p>
+    {% if visit_link|default('') is not empty %}
+    <p class="user-info-row user-info-row--static">
+      <span class="user-info-row__label xiang" data-lang="user_fwlink">访问链接</span>
+      <span class="user-info-row__value member-field-text">{{ visit_link }}</span>
+    </p>
+    {% endif %}
+    <a class="user-info-row user-info-row--nav" href="/user/info">
+      <span class="user-info-row__label" data-lang="user_change_info">修改资料</span>
+      <span class="user-info-row__trail"><i class="iconfont user-info-row__chev" aria-hidden="true">&#xe625;</i></span>
+    </a>
+  </div>
+</div>

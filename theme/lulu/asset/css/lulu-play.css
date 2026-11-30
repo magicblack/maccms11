@@ -1,0 +1,701 @@
+/* ==========================================================================
+ * lulu 主题 · 播放页（对齐 k5u-mirror/pages-static/29-video_33057_play.html）
+ * 源：VideoPlayerPage / VideoPlayer / SectionLayout / StackLayout / VideoList
+ *      + FloatingAdPair / vv-ad-card / vv-horizontal-scroller
+ * 仅页级；不改 tokens / shell / lulu-chrome / layout。
+ * 令牌沿用 --k-*（tokens.css）。
+ * ========================================================================== */
+
+
+/* 播放页跟随全站主题（html.light / 默认深色 tokens），与源站 VideoPlayerPage 用 var(--vv-*) 同口径。 */
+.lulu-play {
+  --lulu-play-gutter: clamp(16px, 4vw, 32px);
+  --lulu-play-stack-gap: clamp(28px, 5vw, 56px);
+  --lulu-play-max: var(--k-page-max, 1180px);
+  --lulu-play-radius: var(--k-radius, 0.75rem);
+  --lulu-vcard-pad: 10px;
+  --lulu-vcard-title: 13px;
+  --floating-ad-size: clamp(58px, 16vw, 78px);
+  position: relative;
+  min-width: 0;
+  margin-block-start: -8px;
+  margin-inline: calc(-1 * var(--k-page-edge, 0px));
+  width: calc(100% + 2 * var(--k-page-edge, 0px));
+  color: var(--k-text);
+  background: var(--k-bg);
+}
+
+/* ── compact 顶栏 ── */
+.lulu-play__bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding-top: var(--k-safe-top);
+  background: color-mix(in srgb, var(--k-bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  border-bottom: 1px solid var(--k-border);
+}
+
+.lulu-play__bar-inner {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 76px;
+  align-items: center;
+  min-height: 50px;
+  width: min(100%, var(--lulu-play-max));
+  margin: 0 auto;
+  padding: 0 var(--lulu-play-gutter);
+}
+
+.lulu-play__bar-title {
+  grid-row: 1;
+  grid-column: 2;
+  overflow: hidden;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--k-text);
+}
+
+.lulu-play__bar-actions {
+  display: flex;
+  justify-self: end;
+  gap: 6px;
+  grid-row: 1;
+  grid-column: 3;
+}
+
+.lulu-play__bar-btn {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--k-text);
+  cursor: pointer;
+  text-decoration: none;
+  font-size: 19px;
+}
+
+.lulu-play__bar-btn.is-back {
+  justify-self: start;
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.lulu-play__bar-btn:hover {
+  background: var(--k-accent-soft);
+  color: var(--k-primary);
+}
+
+.lulu-play__bar-btn svg {
+  display: block;
+}
+
+/* ── 页壳 / stack ── */
+.lulu-play__page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--lulu-play-max);
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 48px) var(--lulu-play-gutter) 72px;
+}
+
+.lulu-play__stack {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--lulu-play-stack-gap);
+}
+
+/* ── NOW PLAYING 头 ── */
+.lulu-play__header {
+  display: grid;
+  gap: 0;
+}
+
+.lulu-play__eyebrow {
+  margin: 0 0 7px;
+  color: var(--k-primary);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.lulu-play__title {
+  margin: 0;
+  font-size: clamp(18px, 2.2vw, 28px);
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  color: var(--k-text);
+}
+
+/* ── 播放器 ── */
+.lulu-play__shell {
+  position: relative;
+  overflow: visible;
+}
+
+.lulu-play .lulu-play__player.vv-video-player,
+.lulu-play .lulu-play__player.k-apt {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  margin: 0;
+  margin-inline: 0;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--k-border);
+  border-radius: var(--lulu-play-radius);
+  background: #020509;
+  box-shadow: 0 28px 70px #0000004d;
+}
+
+.lulu-play__mount,
+.lulu-play__player .k-apt__mount {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #020509;
+}
+
+.lulu-play__player .art-video-player {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.lulu-play__source.k-player__badge {
+  z-index: 6;
+}
+
+.lulu-play__player .k-apt__fallback {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  margin: 0;
+  color: var(--k-text-muted);
+  font-size: 13px;
+}
+
+/* ── 选集条（多集） ── */
+.lulu-play__eps {
+  min-width: 0;
+}
+
+.lulu-play__eps-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lulu-play__eps-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.lulu-play__ep {
+  flex: 0 0 auto;
+  min-width: 64px;
+  padding: 8px 14px;
+  border: 1px solid var(--k-border);
+  border-radius: 999px;
+  background: var(--k-surface);
+  color: var(--k-text-muted);
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lulu-play__ep.is-current,
+.lulu-play__ep[aria-current="page"] {
+  border-color: transparent;
+  background: var(--k-primary);
+  color: #fff;
+}
+
+/* ── 图标轮播广告 ── */
+.lulu-play__icon-ads {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.lulu-play__icon-scroller {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: inline proximity;
+  scrollbar-width: none;
+  cursor: grab;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lulu-play__icon-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.lulu-play__icon-item {
+  flex: 0 0 calc((100% - 40px) / 6);
+  min-width: 56px;
+  max-width: 120px;
+  scroll-snap-align: start;
+}
+
+.lulu-play__icon-ads .lulu-ad-card__media {
+  border: 1px solid var(--k-border);
+  border-radius: 14px;
+  background: var(--k-surface);
+}
+
+.lulu-play__icon-ads .lulu-ad-card__title {
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── 通用广告卡 ── */
+.lulu-ad-card,
+.lulu-ad-card__action {
+  min-width: 0;
+  width: 100%;
+}
+
+.lulu-ad-card__action {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lulu-ad-card__media {
+  position: relative;
+  display: grid;
+  width: 100%;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--k-surface);
+}
+
+.lulu-ad-card__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.lulu-ad-card__badge {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #00000094;
+  color: #fff;
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.lulu-ad-card__title {
+  overflow: hidden;
+  color: var(--k-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── 接着看 ── */
+.lulu-play__related {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+  --lulu-vcard-pad: 10px;
+  --lulu-vcard-title: 13px;
+}
+
+.lulu-play__related-head {
+  display: flex;
+  min-width: 0;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lulu-play__related .vv-section-layout__heading {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.lulu-play__related-eyebrow {
+  color: var(--k-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.lulu-play__related-title {
+  margin: 0;
+  color: var(--k-text);
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: 700;
+}
+
+.lulu-play__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.lulu-play__grid-item {
+  min-width: 0;
+}
+
+/* 视频卡 */
+.lulu-vcard {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--lulu-play-radius);
+  background: var(--k-surface);
+  color: var(--k-text);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.lulu-vcard__cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--k-text-muted) 12%, transparent);
+}
+
+.lulu-vcard__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lulu-vcard__cat {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  max-width: calc(100% - 24px);
+  padding: 3px 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #0f172ab8;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.lulu-vcard__body {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: var(--lulu-vcard-pad);
+}
+
+.lulu-vcard__title {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--lulu-vcard-title);
+  font-weight: 650;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.lulu-vcard__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  color: var(--k-text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.lulu-vcard__tags {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.lulu-vcard__tag {
+  padding: 2px 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--k-accent-soft);
+  color: var(--k-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .lulu-vcard:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+  }
+}
+
+/* 穿插横幅广告（inserted-ad） */
+.lulu-play__inserted-ad .lulu-ad-card__action {
+  height: 100%;
+  gap: 0;
+  align-content: start;
+}
+
+.lulu-play__inserted-ad .lulu-ad-card__media {
+  border-radius: 0;
+}
+
+.lulu-play__inserted-ad .lulu-ad-card__title {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--k-text);
+  font-size: var(--lulu-vcard-title, 0.9rem);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: normal;
+  padding: var(--lulu-vcard-pad, 12px);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-height: 3.85em;
+}
+
+.lulu-play__grid-item--ad .lulu-ad-card {
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--lulu-play-radius);
+  background: var(--k-surface);
+}
+
+/* ── FloatingAdPair：贴播放器两侧，避开底部控件 / 图标轮播 / 接着看 ── */
+.lulu-play__shell {
+  position: relative;
+  overflow: visible;
+}
+
+.lulu-play__float.floating-ad-pair,
+.lulu-play__float.floating-ad-pair--fixed,
+.lulu-play__float.floating-ad-pair--immersive {
+  position: absolute;
+  z-index: 9;
+  inset: 0;
+  pointer-events: none;
+  --floating-ad-size: clamp(58px, 16vw, 78px);
+}
+
+.lulu-play__float .floating-ad-pair__item {
+  position: absolute;
+  width: var(--floating-ad-size);
+  pointer-events: auto;
+  /* 播放器上半侧，低于顶栏、高于底栏控件 */
+  top: 18%;
+  bottom: auto;
+}
+
+.floating-ad-pair__item.is-left {
+  left: max(8px, env(safe-area-inset-left));
+}
+
+.floating-ad-pair__item.is-right {
+  right: max(8px, env(safe-area-inset-right));
+}
+
+.floating-ad-pair__close {
+  position: absolute;
+  z-index: 2;
+  top: -7px;
+  right: -7px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 50%;
+  background: #16141cc7;
+  box-shadow: 0 3px 10px #0000003d;
+  color: #fff;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+
+.floating-ad-pair__close svg {
+  width: 13px;
+  height: 13px;
+}
+
+.lulu-play__float .lulu-ad-card__media {
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  border-radius: 12px;
+  box-shadow: 0 10px 28px #0000006b;
+}
+
+.lulu-play__float .lulu-ad-card__title {
+  display: none;
+}
+
+/* 压过旧 k-watch 两栏（本页不再使用，但 player.css 全局仍在） */
+.lulu-play .k-watch,
+.lulu-play .k-aside {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  .lulu-play__related {
+    --lulu-vcard-pad: 8px;
+    --lulu-vcard-title: 12px;
+  }
+
+  .lulu-play__icon-item {
+    flex-basis: calc((100% - 32px) / 5);
+  }
+}
+
+@media (max-width: 640px) {
+  .lulu-play__related-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
+@media not (max-width: 760px) {
+  .lulu-play__float .floating-ad-pair__item {
+    top: 18%;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .lulu-play__float {
+    --floating-ad-size: 56px;
+  }
+  .lulu-play__float .floating-ad-pair__item {
+    top: 16%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lulu-vcard {
+    transition: none;
+  }
+}
+
+
+/* ── 播放_图标轮播（源站外观；本地 gif + 品牌名，禁 推广位N）── */
+[data-lulu-play-icons] { overflow: hidden; }
+[data-lulu-play-icons] .lulu-play__icon-scroller {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  cursor: grab;
+}
+[data-lulu-play-icons] .lulu-play__icon-scroller::-webkit-scrollbar { display: none; }
+[data-lulu-play-icons] .lulu-play-icon-loop {
+  display: flex;
+  width: max-content;
+  gap: 8px;
+  animation: lulu-play-icon-loop 90s linear infinite;
+}
+[data-lulu-play-icons] .lulu-play-icon-loop__group {
+  display: flex;
+  gap: 8px;
+  width: max-content;
+}
+[data-lulu-play-icons] .lulu-play__icon-item {
+  flex: 0 0 calc((100vw - 32px - 40px) / 6);
+  min-width: 56px;
+  max-width: 86px;
+}
+[data-lulu-play-icons] .vv-ad-card__media,
+[data-lulu-play-icons] .lulu-ad-card__media {
+  border: 1px solid var(--k-border);
+  border-radius: 14px;
+  background: var(--k-surface);
+  overflow: hidden;
+}
+[data-lulu-play-icons] .vv-ad-card__image,
+[data-lulu-play-icons] .lulu-ad-card__img,
+[data-lulu-play-icons] .vv-image__element {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  aspect-ratio: 1 / 1;
+}
+[data-lulu-play-icons] .vv-ad-card__badge,
+[data-lulu-play-icons] .lulu-ad-card__badge { display: none; }
+[data-lulu-play-icons] .vv-ad-card__title,
+[data-lulu-play-icons] .lulu-ad-card__title {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-lulu-play-icons] .vv-ad-card__action,
+[data-lulu-play-icons] .lulu-ad-card__action { gap: 8px; cursor: grab; }
+[data-lulu-play-icons]:hover .lulu-play-icon-loop,
+[data-lulu-play-icons]:focus-within .lulu-play-icon-loop,
+[data-lulu-play-icons]:active .lulu-play-icon-loop { animation-play-state: paused; }
+@keyframes lulu-play-icon-loop { to { transform: translateX(calc(-50% - 4px)); } }
+@media (prefers-reduced-motion: reduce) {
+  [data-lulu-play-icons] .lulu-play-icon-loop { animation: none; }
+  [data-lulu-play-icons] .lulu-play-icon-loop__group[aria-hidden] { display: none; }
+}

@@ -1,0 +1,10 @@
+{
+  "quickmenu": {
+    "kb1a369": "Format: 1. Menüname,Link-Adresse; 2. jedes Schnellmenü in einer eigenen Zeile.",
+    "kc13365": "Unterstützt Modulpfade des Systems, absolute Pfade, externe Adressen, Zeilentrenner (###) usw.",
+    "k6685e3": "Benutzerdefiniertes Schnellmenü",
+    "kf3971e": "Menüname,Link-Adresse",
+    "k6ec5bc": "Schnellmenü-Konfiguration",
+    "saveUnavailable": "Das Speichern des Schnellmenüs ist noch nicht verfügbar."
+  }
+}

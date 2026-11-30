@@ -1,0 +1,13 @@
+{
+  "tagManage": "Gestion des tags",
+  "searchTagName": "Rechercher par nom de tag",
+  "deleteCheck": "Supprimer la sélection",
+  "tagName": "Nom du tag",
+  "k373f31": "Références",
+  "pleaseFillTagName": "Veuillez saisir le nom du tag",
+  "confirmDeleteSelectedTag": "Supprimer les tags sélectionnés ?",
+  "editTag": "Modifier le tag",
+  "addTag": "Ajouter un tag",
+  "total": "{n} au total",
+  "confirmDeleteTag": "Supprimer le tag « {name} » ?"
+}

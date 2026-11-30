@@ -1,0 +1,166 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block user_title %}{{ theme_lang('title_user_dynamics', '我的圈子') }}{% endblock %}
+{% block user_nav_title %}<span data-lang="social_circle">我的圈子</span>{% endblock %}
+
+{% block body_attrs %} class="page-user-social"{% endblock %}
+
+{% block user_css %}
+<link rel="stylesheet" href="{{ asset('css/user-social.css') }}">
+{% endblock %}
+
+{% block user_content %}
+{% set _path_tpl  = '/theme/default' %}
+{% set _list      = (dynamics is defined ? dynamics.items|default([]) : []) %}
+{% set _next      = (dynamics is defined ? dynamics.next_cursor|default(null) : null) %}
+{# 后端 DynamicItem：id/user_id/type/mid/rid/pid/text/created_at，无 type_text/user_name #}
+{% set _type_text = {fav: '收藏', comment: '评论', reply: '回复', follow: '关注', share: '分享', danmaku: '弹幕', chat: '聊天'} %}{% set _type_lang = {fav: 'string_fav', comment: 'manga_comment', reply: 'string_pinglun_huifu', follow: 'notify_type_follow', share: 'string_vod_share', danmaku: 'ui_a1728ac04a', chat: 'ui_c0abbfb414'} %}
+{% set _mid_label = {1: '影片', 2: '文章', 3: '专题', 8: '演员', 9: '角色', 11: '网站', 12: '漫画'} %}{% set _mid_lang = {1: 'ui_f3b2dbff60', 2: 'ui_c75625dccf', 3: 'string_topic', 8: 'ui_696204cd45', 9: 'string_role', 11: 'ui_beb6c0bd8a', 12: 'ui_fe14807693'} %}
+{% set _avatar_fallback = _path_tpl ~ '/images/member/touxiang.png' %}
+<div class="m-nav">
+  <a href="/user/index" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+  <span class="mb-title" data-social-mobile-title data-lang="social_circle">我的圈子</span>
+</div>
+<main class="co-right co-right-bg mac-social" data-page="dynamics">
+  <header class="mac-social__hero">
+    <div class="mac-social__hero-copy">
+      <h1 data-lang="social_circle">我的圈子</h1>
+      <p data-lang="social_hero_copy">分享近况，发现朋友的新动态</p>
+    </div>
+    <div class="mac-social__hero-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+  </header>
+
+  <nav class="mac-social__tabs" aria-label="社交功能" data-aria-label="ui_9b52645048">
+    <button type="button" class="is-active" aria-current="page" data-social-view="dynamics">
+      <i class="iconfont mac-social__tab-icon" aria-hidden="true">&#xe661;</i>
+      <strong data-lang="social_circle">我的圈子</strong>
+      <small data-lang="social_friend_dynamics">好友动态</small>
+    </button>
+    <button type="button" data-social-view="following">
+      <svg class="mac-social__tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <strong data-lang="social_relationships">关系</strong>
+      <small data-lang="social_following">我的关注</small>
+    </button>
+    <button type="button" data-social-view="fans">
+      <svg class="mac-social__tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>
+      <strong data-lang="social_relationships">关系</strong>
+      <small data-lang="social_fans">我的粉丝</small>
+    </button>
+    <button type="button" data-social-view="messages">
+      <i class="iconfont mac-social__tab-icon" aria-hidden="true">&#xe632;</i>
+      <strong data-lang="social_messages">私信</strong>
+      <small data-lang="ui_f812099222">最近会话</small>
+    </button>
+  </nav>
+
+  <section class="mac-social__workspace">
+    <header class="mac-social__section-head">
+      <div>
+        <span data-lang="social_circle" class="mac-social__section-kicker" data-social-section-kicker>我的圈子</span>
+        <h2 data-lang="social_my_dynamics" data-social-section-title>我的动态</h2>
+      </div>
+      <nav class="mac-social__subtabs" data-social-subtabs aria-label="内容筛选" data-aria-label="ui_8584ef8bd1">
+        <button data-lang="social_friend_dynamics" type="button" data-social-subview="dynamics">好友动态</button>
+        <button data-lang="social_my_dynamics" type="button" class="is-active" data-social-subview="my_dynamics">我的动态</button>
+      </nav>
+    </header>
+
+    <div class="mac-social__content" data-social-content>
+      <ul class="mac-social__list" data-social-list data-mac-user-dynamics="1">
+        {% for item in _list %}
+        {# 首屏 SSR 来自 /api/feed/me，作者即当前登录用户 #}
+        {% set _author = '我' %}{% set _author_lang = 'ui_1681525453' %}
+        {% set _type_label = _type_text[item.type]|default(item.type) %}
+        {% set _body = item.text|default('')|trim %}
+        {% set _act = (_body is empty and item.type in ['fav', 'follow', 'share']) ? item.type : '' %}
+        <li class="mac-social__item mac-moments__item" data-id="{{ item.id|default('') }}" data-user-id="{{ item.user_id|default(0) }}" data-type="{{ item.type|default('') }}">
+          <button type="button" class="mac-social__profile-trigger mac-social__avatar mac-moments__avatar" data-user-card="{{ item.user_id|default(0) }}" data-user-name="{{ _author }}">
+            <img src="{{ _avatar_fallback }}" alt="{{ _author }}" data-alt="{{ _author_lang }}" loading="lazy" decoding="async">
+          </button>
+          <article class="mac-social__body mac-moments__body">
+            <header class="mac-moments__header">
+              <button type="button" class="mac-social__profile-trigger mac-social__name mac-moments__name" data-user-card="{{ item.user_id|default(0) }}" data-user-name="{{ _author }}" data-lang="{{ _author_lang }}">{{ _author }}</button>
+            </header>
+            {% if _body is not empty %}
+            <div class="mac-social__text mac-moments__text">{{ _body }}</div>
+            {% elseif _act == 'follow' %}
+            <div class="mac-social__text mac-moments__text"><span data-lang="ui_d35c4637ef">关注了用户</span></div>
+            {% elseif _act %}
+            <div class="mac-social__text mac-moments__text"><span data-lang="{{ _act == 'fav' ? 'ui_a5befcc790' : 'ui_a9d83aa55a' }}">{{ _act == 'fav' ? '收藏了' : '分享了' }}</span> <span data-lang="{{ _mid_lang[item.mid]|default('ui_2d711b09bd') }}">{{ _mid_label[item.mid]|default('内容') }}</span></div>
+            {% endif %}
+            {% if item.rid > 0 and item.mid in [1, 2, 12] %}
+              {% if item.mid == 1 %}{% set _href = theme('playlink').btn|default(false) ? url_play(item.rid, 1, 1) : url_vod(item.rid) %}
+              {% elseif item.mid == 2 %}{% set _href = url_art(item.rid) %}
+              {% else %}{% set _href = url_manga(item.rid) %}{% endif %}
+            <a class="mac-moments__content-link" href="{{ _href }}"><span data-lang="ui_74ddc94281">查看内容</span> <span aria-hidden="true">&#8250;</span></a>
+            {% endif %}
+            <footer class="mac-moments__footer">
+              <time>{{ item.created_at|default('') }}</time>
+              <span{% if _type_lang[item.type] is defined %} data-lang="{{ _type_lang[item.type] }}"{% endif %}>{{ _type_label }}</span>
+            </footer>
+          </article>
+        </li>
+        {% endfor %}
+      </ul>
+
+      <div class="mac-social__infinite{% if _list is not empty and _next is null %} is-end{% endif %}" data-social-infinite hidden>
+        <span aria-hidden="true"></span>
+        <small data-social-infinite-text>{% if _list is not empty and _next is null %}<span data-lang="ui_1fe9009c96">没有更多了</span>{% endif %}</small>
+      </div>
+      <p class="mac-social__loading" data-social-loading data-lang="string_loading" hidden>加载中~</p>
+
+      {% if _list is empty %}
+      <div class="mac-social__empty" data-social-empty>
+        <span class="mac-social__empty-mark" aria-hidden="true"></span>
+        <strong data-lang="social_empty" data-social-empty-title>暂无内容</strong>
+        <small data-lang="ui_616a1122b4" data-social-empty-copy>这里还没有新动态</small>
+      </div>
+      {% endif %}
+
+      <nav class="mac-social__pager"{% if _list is empty %} hidden{% endif %} data-next-cursor="{{ _next|default('') }}">
+        <button type="button" data-social-page="prev" disabled data-lang="string_prev">上一页</button>
+        <span data-social-page-label><span data-lang="ui_bec33d3149">已加载</span> {{ _list|length }} <span data-lang="ui_cc1bacb511">条</span></span>
+        <button type="button" data-social-page="next" data-lang="string_next">下一页</button>
+      </nav>
+    </div>
+
+    <section class="mac-social__conversation" data-social-conversation hidden>
+      <header class="mac-social__conversation-head">
+        <button type="button" data-social-chat-back aria-label="返回私信列表" data-aria-label="ui_1502125dcc">&#8249;</button>
+        <button type="button" class="mac-social__profile-trigger mac-social__peer-avatar" data-social-peer-avatar aria-label="查看个人主页" data-aria-label="ui_eca7714ffe">友</button>
+        <div class="mac-social__peer-copy">
+          <button data-lang="social_conversation" type="button" class="mac-social__profile-trigger" data-social-peer-name>私信会话</button>
+          <small><span data-lang="ui_4856be9627">互相关注</span> &#183; <span data-lang="ui_8870b21806">点击查看个人主页</span></small>
+        </div>
+      </header>
+      <div class="mac-social__messages" data-social-messages></div>
+      <div class="mac-social__composer">
+        <textarea maxlength="500" data-social-message-input data-placeholder="social_message_placeholder" placeholder="输入私信内容"></textarea>
+        <button type="button" class="mac-social__send" data-social-send data-lang="social_send">发送</button>
+      </div>
+    </section>
+  </section>
+</main>
+
+<script>
+(function () {
+  var pager = document.querySelector('.page-user-social .mac-social__pager');
+  if (!pager) { return; }
+  var next = pager.querySelector('[data-social-page="next"]');
+  var cursor = pager.getAttribute('data-next-cursor');
+  if (!next || !cursor) {
+    if (next) { next.disabled = true; }
+    return;
+  }
+  next.addEventListener('click', function () {
+    var q = new URLSearchParams(window.location.search);
+    q.set('cursor', cursor);
+    window.location.href = (window.macPath || String)(window.location.pathname + '?' + q.toString());
+  });
+})();
+</script>
+{% endblock %}
+
+{% block user_scripts %}
+<script src="/theme/default/js/user-dynamics-api.js"></script>
+{% endblock %}

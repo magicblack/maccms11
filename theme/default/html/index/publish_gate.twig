@@ -1,0 +1,41 @@
+{% extends 'default/html/layout/base.twig' %}
+
+{% block title %}{{ site.name }}{% endblock %}
+
+{% block meta %}
+<meta name="robots" content="noindex">
+{% endblock %}
+
+{% block content %}
+<div class="detail-head">
+  <div class="detail-head__body">
+    <h1 class="detail-head__title">{{ site.name }}</h1>
+    <p data-lang="ui_5693a57d8d">本站已启用地址访问门闸，请从下方任一入口进入。</p>
+    {% if publish_has_permanent %}
+    <p><a class="btn btn-outline" href="{{ publish_permanent_url }}">{{ publish_permanent_text }}</a></p>
+    {% endif %}
+  </div>
+</div>
+
+{% if publish_has_groups %}
+<h2 data-lang="ui_dd7e2ea696" class="section-title">域名组</h2>
+<div class="card-grid">
+  {% for group in publish_groups %}
+  <a class="card" href="{{ group.href }}">
+    <div class="card__body">
+      <div class="card__title">{{ group.title }}</div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% elseif publish_links|default([])|length > 0 %}
+<h2 data-lang="ui_dd7e2ea696" class="section-title">域名组</h2>
+<ul class="tag-list">
+  {% for link in publish_links %}
+  <li><a href="{{ link.url }}">{{ link.name }}</a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<p><a data-lang="ui_bb2122b92e" class="btn" href="{{ publish_enter_href }}">进入本站</a></p>
+{% endblock %}

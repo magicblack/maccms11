@@ -1,0 +1,152 @@
+<div id="mac-ajax-auth-root" class="auth-ui auth-ui-popup">
+  <div class="user-bg auth-shell">
+    <div class="reg-w mac_login auth-popup-form">
+      <form class="mac_login_form auth-panel auth-panel-login" method="post" id="fm-login" action="">
+        <div class="auth-field-label"><span data-lang="user_zhanghao">账号</span></div>
+        <div class="reg-group">
+          <input type="text" name="user_name" id="ajax_user_name" class="mac_u_name reg-control" placeholder="输入手机号或登录账号" data-placeholder="user_place_zh" autocomplete="username">
+        </div>
+        <div class="auth-field-label"><span data-lang="mall_card_pwd">密码</span></div>
+        <div class="reg-group auth-pwd-group">
+          <input type="password" name="user_pwd" id="ajax_user_pwd" class="mac_u_pwd reg-control" placeholder="输入您的登录密码" data-placeholder="user_place_mm" autocomplete="current-password">
+          <span class="auth-pwd-eye" data-target="#ajax_user_pwd" role="button" tabindex="0" aria-label="显示或隐藏密码" data-aria-label="auth_pwd_toggle_aria"></span>
+        </div>
+        <div class="auth-invite-collapsible">
+          <div class="auth-invite-toggle-row">
+            <button type="button" class="auth-invite-toggle js-auth-invite-toggle" aria-expanded="false">
+              <span class="auth-invite-toggle__rule" aria-hidden="true"></span>
+              <span class="auth-invite-toggle__mid">
+                <span data-lang="user_invite_code_optional" class="auth-invite-toggle__text">邀请码（可选）</span>
+                <span class="auth-invite-toggle__chev" aria-hidden="true"><img class="auth-invite-toggle__chev-img" src="/theme/default/images/filter-toggle-collapse.png" alt="" width="18" height="18" decoding="async"></span>
+              </span>
+              <span class="auth-invite-toggle__rule" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="auth-invite-panel no-show">
+            <div class="auth-field-label"><span data-lang="user_invite_code_optional">邀请码（可选）</span></div>
+            <div class="reg-group">
+              <input type="text" class="reg-control" id="ajax_invite_code" name="invite_code" placeholder="请输入邀请码（可选）" data-placeholder="user_place_invite_code_optional" value="{{ invite_code|default('') }}" autocomplete="off">
+            </div>
+          </div>
+        </div>
+        <div class="auth-forgot-row">
+          <a data-lang="user_wjmm2" class="auth-forgot-link" href="/user/findpass">忘记密码?</a>
+        </div>
+        <p class="error-tip" id="error_tip_ajax_login" hidden></p>
+        <input type="button" id="btn_ajax_login" class="login_form_submit btn-brand btn-sub auth-page-btn is-active" data-value="btn_login_or_register" value="登录 / 注册">
+      </form>
+      {% include 'default/html/user/_oauth_login.twig' %}
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('mac-ajax-auth-root');
+  if (!root) return;
+  function $(sel) { return root.querySelector(sel); }
+  function trim(s) { return s ? String(s).replace(/^\s+|\s+$/g, '') : ''; }
+  function toast(msg, type) {
+    if (window.MAC && typeof MAC.alert === 'function') { MAC.alert(msg, type || 'error'); }
+  }
+  var eye = $('.auth-pwd-eye');
+  if (eye) {
+    eye.addEventListener('click', function () {
+      var input = $('#ajax_user_pwd');
+      if (!input) return;
+      var isPwd = input.type === 'password';
+      input.type = isPwd ? 'text' : 'password';
+      eye.classList.toggle('is-open', isPwd);
+    });
+  }
+  var toggle = $('.js-auth-invite-toggle');
+  if (toggle) {
+    toggle.addEventListener('click', function () {
+      var panel = $('.auth-invite-panel');
+      var expanded = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!expanded));
+      if (panel) panel.classList.toggle('no-show', expanded);
+    });
+  }
+  try {
+    var fromUrl = new URLSearchParams(window.location.search).get('invite_code') || '';
+    var stored = '';
+    try { stored = sessionStorage.getItem('mac_invite_code') || ''; } catch (e0) {}
+    var ic = $('#ajax_invite_code');
+    var code = trim((ic && ic.value) || '') || fromUrl || stored;
+    if (code && ic) {
+      ic.value = code;
+      var panel = $('.auth-invite-panel');
+      if (toggle && panel && panel.classList.contains('no-show')) toggle.click();
+    }
+  } catch (e1) {}
+
+  function postAuth(url, params) {
+    return fetch(url, {
+      method: 'POST',
+      headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+      body: new URLSearchParams(params)
+    }).then(function (r) { return r.json(); });
+  }
+  function finishOk(data) {
+    function go() {
+      if (window.MAC && MAC.Pop && typeof MAC.Pop.Remove === 'function') {
+        MAC.Pop.Remove();
+      }
+      window.location.reload();
+    }
+    if (window.MacUserAuth && data) {
+      var p = window.MacUserAuth.saveLoginResult(data);
+      if (p && typeof p.then === 'function') { p.then(go).catch(go); return; }
+    }
+    go();
+  }
+  var btn = $('#btn_ajax_login');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var name = trim(($('#ajax_user_name') || {}).value);
+    var password = ($('#ajax_user_pwd') || {}).value || '';
+    var invite = trim(($('#ajax_invite_code') || {}).value);
+    if (!name) { toast('请输入账号', 'error'); return; }
+    if (!password) { toast('请输入密码', 'error'); return; }
+    var orig = btn.value;
+    btn.value = '加载中...';
+    btn.disabled = true;
+    function fail(msg) {
+      btn.value = orig;
+      btn.disabled = false;
+      var tip = $('#error_tip_ajax_login');
+      if (tip) {
+        tip.hidden = false;
+        tip.textContent = msg || '账号密码错误';
+        tip.style.display = 'block';
+      }
+      toast(msg || '账号密码错误', 'error');
+    }
+    postAuth('/api/auth/register/check', { type: 'name', value: name })
+      .then(function (chk) {
+        if (chk && chk.status === 'ok') {
+          var params = { name: name, password: password };
+          if (invite) params.invite_code = invite;
+          return postAuth('/api/auth/register', params).then(function (r) {
+            if (r.status !== 'ok') { fail(r.message || '注册失败'); return; }
+            if (r.data && r.data.pending) {
+              btn.value = orig;
+              btn.disabled = false;
+              toast(r.message || '注册成功，待审核后可登录', 'success');
+              return;
+            }
+            finishOk(r.data);
+          });
+        }
+        if (chk && chk.error === 'user_name_duplicate') {
+          return postAuth('/api/auth/login', { name: name, password: password }).then(function (r) {
+            if (r.status === 'ok') { finishOk(r.data); return; }
+            fail(r.message);
+          });
+        }
+        fail((chk && chk.message) || '无法校验账号');
+      })
+      .catch(function () { fail('网络异常'); });
+  });
+})();
+</script>

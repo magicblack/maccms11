@@ -1,0 +1,119 @@
+{% set _defLang = site.default_lang|default('zh-Hans') %}
+{% set _activeLang = lang|default(_defLang) %}
+{% set _urlLang = (_activeLang != _defLang) ? _activeLang : '' %}
+<!doctype html>
+{% set _hide_topnav = show_topnav is defined and not show_topnav %}
+{% set _hide_topnav_mobile = hide_topnav_mobile|default(false) %}
+<html lang="{{ _activeLang }}" data-app-shell-layout="{{ shell_layout|default('standard') }}"{% if hide_tabbar|default(false) %} data-k-hide-tabbar="1"{% endif %}{% if _hide_topnav %} data-k-hide-topnav="1"{% endif %}{% if _hide_topnav_mobile %} data-k-hide-topnav-mobile="1"{% endif %}{% if show_double_ads|default(false) %} data-k-show-double-ads="1"{% endif %} data-k-pay-disabled="{{ pay_enabled|default(true) ? '0' : '1' }}"
+      data-k-auth="{{ (user.user_id|default(user.id|default(0))) > 0 ? 'user' : 'guest' }}"{% if _urlLang != '' %} data-k-url-lang="{{ _urlLang }}"{% endif %}
+      data-k-ai="{{ ai_search_enabled|default(false) ? '1' : '0' }}" data-k-ai-sess="{{ ai_sessions_enabled|default(false) ? '1' : '0' }}"
+      data-k-auth-external="{{ user_auth_flags.external_url|default('') }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#111214">
+<title>{% block title %}{{ site.name }}{% endblock %}</title>
+<script>
+window.__kanjuI18nRouting = {
+    default: {{ _defLang|json_encode|raw }},
+    enabled: {{ site.enabled_langs|default([_defLang])|json_encode|raw }}
+};
+</script>
+<script>
+(function () {
+    try {
+        if (localStorage.getItem('k_theme') === 'light') {
+            document.documentElement.classList.add('light');
+        }
+        if (localStorage.getItem('k_rail_collapsed') === '1' && window.innerWidth >= 1024) {
+            document.documentElement.setAttribute('data-rail-collapsed-init', '1');
+        }
+    } catch (e) {}
+})();
+</script>
+{% block meta %}{% include 'kanju/html/widget/seo_meta.twig' %}{% endblock %}
+{% if page is defined and page.canonical is defined %}
+<link rel="canonical" href="{{ page.canonical }}">
+{% endif %}
+{% if page is defined and page.alternates is defined %}
+{% for alt in page.alternates %}
+<link rel="alternate" hreflang="{{ alt.lang }}" href="{{ alt.href }}">
+{% endfor %}
+{% endif %}
+{% set _k_logo = theme('logo')|default({}) %}
+{% if _k_logo.icon|default('')|trim != '' %}
+<link rel="icon" href="{{ _k_logo.icon|img_url }}">
+{% else %}
+<link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/brand/favicon-32.png') }}">
+<link rel="icon" type="image/png" sizes="192x192" href="{{ asset('images/brand/icon-192.png') }}">
+{% endif %}
+<link rel="apple-touch-icon" sizes="180x180" href="{{ _k_logo.webapp|default('')|trim != '' ? (_k_logo.webapp|img_url) : asset('images/brand/icon-180.png') }}">
+<meta name="apple-mobile-web-app-title" content="{{ site.name }}">
+<link rel="stylesheet" href="{{ asset('css/tokens.css') }}?v=1794616000">
+<link rel="stylesheet" href="{{ asset('css/shell.css') }}?v=1796503950">
+<link rel="stylesheet" href="{{ asset('css/rail.css') }}?v=1797275200">
+<link rel="stylesheet" href="{{ asset('css/home.css') }}?v=1796503940">
+<link rel="stylesheet" href="{{ asset('css/blocks.css') }}?v=1797248610">
+<link rel="stylesheet" href="{{ asset('css/pages.css') }}?v=1797500000">
+<link rel="stylesheet" href="{{ asset('css/overlay.css') }}?v=1797276000">
+{% block page_css %}{% endblock %}
+{% block head_extra %}{% endblock %}
+{% if theme('head').text|default('') != '' %}
+{{ theme('head').text|raw }}
+{% endif %}
+</head>
+<body{% block body_attrs %} data-boost{% endblock %}
+      hx-boost:inherited="true" hx-target:inherited="#app-main"
+      hx-swap:inherited="innerHTML" hx-push-url:inherited="true">
+<div class="k-atmosphere" aria-hidden="true"></div>
+<div id="k-shell">
+    <aside id="k-sidebar" aria-label="侧栏">
+        {% include 'kanju/html/widget/side_rail.twig' %}
+    </aside>
+    <div id="k-main">
+        <header id="k-topnav">
+            {% include 'kanju/html/widget/top_nav.twig' %}
+        </header>
+        <main id="app-main">{% block content %}{{ block('fragment') }}{% if not hide_site_ads|default(false) and shell_layout|default('standard') != 'immersive' %}{% include 'kanju/html/widget/theme_ads.twig' with {slot: 'all'} only %}{% endif %}{% if shell_layout|default('standard') != 'immersive' and not hide_bottom_ads|default(false) %}{% include 'kanju/html/widget/theme_ads.twig' with {slot: 'bottom'} only %}{% endif %}{% endblock %}</main>
+        <nav id="k-tabbar" aria-label="底部导航">
+            {% include 'kanju/html/widget/bottom_tabbar.twig' %}
+        </nav>
+    </div>
+</div>
+<script src="/static/js/htmx.min.js" defer></script>
+<script src="{{ asset('js/htmx-cdn-cache.js') }}?v=1797600000" defer></script>
+<script src="/static/js/mac-debounce.js" defer></script>
+<script src="{{ asset('js/kanju-assets.js') }}?v=1797600000" defer></script>
+{% set _i18n_lang = _activeLang in ['zh-Hans', 'zh-Hant', 'en', 'ja', 'ko', 'de', 'es', 'fr', 'pt'] ? _activeLang : 'zh-Hans' %}
+<script src="{{ asset('js/app-i18n-' ~ _i18n_lang ~ '.js') }}?v=1797500000" defer></script>
+<script src="{{ asset('js/app.js') }}?v=1797600000" defer></script>
+<script src="{{ asset('js/calendar.js') }}?v=1796502400" defer></script>
+<script src="{{ asset('js/overlay.js') }}?v=1797500000" defer></script>
+<script src="{{ asset('js/pay-plans.js') }}?v=1797275200" defer></script>
+<script src="{{ asset('js/pay.js') }}?v=1797276000" defer></script>
+<script>window.__kanjuSiteName = {{ site.name|json_encode|raw }};</script>
+{% if mac_bearer_bootstrap is defined and mac_bearer_bootstrap.token is defined %}
+<script>window.__kanjuBearer = {{ mac_bearer_bootstrap.token|json_encode|raw }};</script>
+{% endif %}
+{#- banner1 行：手机首页栏目插播 + 查看更多分批循环（img_url 已解析） -#}
+{% if ads_visible() %}
+{% set _b1_rows = ad_slot_rows('banner1') %}
+<script>
+window.__kanjuBanner1 = [
+{%- for _r in _b1_rows %}
+  {"url":{{ _r.url|default('')|json_encode|raw }},"note":{{ _r.note|default('')|json_encode|raw }},"image":{{ (_r.image|default('')|img_url)|json_encode|raw }},"image_mobile":{{ (_r.image_mobile|default('')|img_url)|json_encode|raw }},"height":{{ _r.height|default('')|json_encode|raw }}}{% if not loop.last %},{% endif %}
+{%- endfor %}
+];
+</script>
+{% endif %}
+{% include 'kanju/html/widget/overlays.twig' %}
+{% block scripts %}{% endblock %}
+{#- 对联：对齐 PB — 沉浸页 / 播放页不挂；HTMX 靠 fragment data-k-hide-double-ads 显隐 -#}
+{% if (shell_layout|default('standard') != 'immersive' or show_double_ads|default(false)) and not hide_double_ads|default(false) %}
+{% include 'kanju/html/widget/theme_ads.twig' with {slot: 'double'} only %}
+{% endif %}
+{% include 'kanju/html/widget/theme_ads.twig' with {slot: 'sitejs'} only %}
+{% set _analytics = site_config()['analytics_code']|default('') %}{% if _analytics %}{{ _analytics|raw }}{% endif %}
+</body>
+</html>

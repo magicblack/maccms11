@@ -1,0 +1,378 @@
+/* MacCMS 系统配置表单 v2 — 现代 SaaS 设置页：label 在上、统一网格、原生控件 */
+
+.mac-sys-form {
+  width: 100%;
+}
+
+.mac-sys-form__surface {
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.mac-sys-form__surface-head {
+  margin: 0 0 20px;
+  padding: 0;
+  border: none;
+}
+
+.mac-sys-form__surface-title {
+  margin: 0 0 6px;
+  color: var(--mac-admin-ink, #1a2233);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.mac-sys-form__intro {
+  margin: 0 0 20px;
+  color: var(--mac-admin-muted, #64748b);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* 垂直表单网格 */
+.mac-sys-form--settings :deep(.ant-form-item) {
+  margin-bottom: 0;
+}
+
+.mac-sys-form :deep(.ant-form-item-label) {
+  text-align: left;
+}
+
+.mac-sys-form :deep(.ant-form-item-label > label) {
+  justify-content: flex-start;
+}
+
+.mac-sys-form--settings :deep(.ant-form-item-label) {
+  padding: 0 0 8px;
+}
+
+.mac-sys-form--settings :deep(.ant-form-item-label > label) {
+  height: auto;
+  color: var(--mac-admin-ink, #1a2233);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.mac-sys-form--settings :deep(.ant-form-item-label > label::after) {
+  display: none;
+}
+
+.mac-sys-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 24px;
+  align-items: start;
+}
+
+/* 页面内分组：分隔线 + 标题，不再套灰底卡片 */
+.mac-sys-form__group {
+  grid-column: 1 / -1;
+  min-width: 0;
+
+  &:not(:first-child) {
+    margin-top: 28px;
+    padding-top: 28px;
+    border-top: 1px solid var(--mac-admin-line, #e8edf3);
+  }
+
+  &--lead:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+}
+
+.mac-sys-form__group-head {
+  margin: 0 0 16px;
+}
+
+.mac-sys-form__group-title {
+  margin: 0;
+  color: var(--mac-admin-ink, #1a2233);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+.mac-sys-form__field {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+/* 单字段块：label → 控件 → 说明 为一组，组与组之间靠 grid row-gap 分隔 */
+.mac-sys-form__field :deep(.ant-form-item) {
+  margin-bottom: 0;
+}
+
+.mac-sys-form__field--full {
+  grid-column: 1 / -1;
+}
+
+/* 按 v10 的行分组另起一行（不与 --full 同用：整行控件本来就独占一行） */
+.mac-sys-form__field--new-row {
+  grid-column-start: 1;
+}
+
+.mac-sys-form__control {
+  width: 100%;
+}
+
+.mac-sys-form--settings :deep(.ant-form-item-control-input),
+.mac-sys-form--settings :deep(.ant-form-item-control-input-content) {
+  min-width: 0;
+}
+
+/* 单层边框：普通 input / select */
+.mac-sys-form--settings :deep(.ant-input:not(textarea)),
+.mac-sys-form--settings :deep(.ant-select-selector),
+.mac-sys-form--settings :deep(.ant-input-number),
+.mac-sys-form--settings :deep(.ant-picker) {
+  min-height: 40px !important;
+  border-radius: 8px !important;
+  border-color: var(--mac-admin-line, #e2e8f0) !important;
+  font-size: 14px;
+}
+
+.mac-sys-form--settings :deep(textarea.ant-input) {
+  border-radius: 8px !important;
+  border-color: var(--mac-admin-line, #e2e8f0) !important;
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 8px 12px;
+}
+
+/* show-count 等 affix 包装：只给外层上边框，内层 input 透明 */
+.mac-sys-form--settings :deep(.ant-input-affix-wrapper) {
+  min-height: 40px !important;
+  border-radius: 8px !important;
+  border-color: var(--mac-admin-line, #e2e8f0) !important;
+  font-size: 14px;
+  padding-inline: 12px;
+}
+
+.mac-sys-form--settings :deep(.ant-input-affix-wrapper > .ant-input) {
+  min-height: auto !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  background: transparent;
+}
+
+.mac-sys-form--settings :deep(.ant-input:not(textarea):focus),
+.mac-sys-form--settings :deep(textarea.ant-input:focus),
+.mac-sys-form--settings :deep(.ant-input-affix-wrapper-focused),
+.mac-sys-form--settings :deep(.ant-select-focused .ant-select-selector) {
+  border-color: var(--mac-admin-brand, #40cc92) !important;
+  box-shadow: 0 0 0 2px var(--mac-admin-brand-ring, rgba(64, 204, 146, 0.14)) !important;
+}
+
+.mac-sys-form--settings :deep(.ant-input-affix-wrapper-focused > .ant-input:focus) {
+  box-shadow: none !important;
+}
+
+.mac-sys-form--settings :deep(.ant-radio-group) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  min-height: 40px;
+  align-items: center;
+}
+
+.mac-sys-form--settings :deep(.ant-checkbox-group) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.mac-sys-form--settings :deep(.ant-switch) {
+  margin-top: 6px;
+}
+
+/* 图片上传：固定 36px 单行，覆盖全局 input min-height:40px，避免路径框被撑成多行 */
+.mac-sys-form--settings :deep(.mac-image-upload) {
+  max-width: 100%;
+}
+
+.mac-sys-form--settings :deep(.mac-image-upload__row) {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.mac-sys-form--settings :deep(.mac-image-upload__path) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.mac-sys-form--settings :deep(.mac-image-upload__path > .ant-input:not(textarea)),
+.mac-sys-form--settings :deep(.mac-image-upload__path .ant-input-affix-wrapper) {
+  min-height: 36px !important;
+  max-height: 36px !important;
+  height: 36px !important;
+  line-height: 34px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid var(--mac-admin-line, #e2e8f0) !important;
+  border-radius: 8px !important;
+  font-size: 13px;
+}
+
+.mac-sys-form--settings :deep(.mac-image-upload__path .ant-input-affix-wrapper) {
+  padding-inline: 11px;
+  align-items: center;
+}
+
+.mac-sys-form--settings :deep(.mac-image-upload .ant-input-affix-wrapper > .ant-input) {
+  min-height: 34px !important;
+  max-height: 34px !important;
+  height: 34px !important;
+  line-height: 34px !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background: transparent;
+}
+
+.mac-sys-form--settings :deep(.mac-image-upload__path > .ant-input:not(textarea)) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-inline: 11px;
+}
+
+.mac-sys-form--settings :deep(.mac-image-upload .ant-input-affix-wrapper > .ant-input:focus) {
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.mac-sys-form--settings :deep(.mac-image-upload__thumb) {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+}
+
+.mac-sys-form--settings :deep(.mac-image-upload__btn) {
+  height: 36px;
+  padding-inline: 10px;
+  border: 1px solid var(--mac-admin-line, #e2e8f0);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.mac-sys-form--settings :deep(.mac-image-upload__path > .ant-input:not(textarea):focus),
+.mac-sys-form--settings :deep(.mac-image-upload__path .ant-input-affix-wrapper-focused) {
+  border-color: var(--mac-admin-brand, #40cc92) !important;
+  box-shadow: 0 0 0 2px var(--mac-admin-brand-ring, rgba(64, 204, 146, 0.14)) !important;
+}
+
+.mac-sys-form__tip {
+  margin-top: 8px;
+  padding-bottom: 2px;
+  color: var(--mac-admin-muted, #64748b);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.mac-sys-form__range {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mac-sys-form__range-sep {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.mac-sys-form__control--short {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 160px;
+}
+
+/* 复杂控件区块：占满行，无额外边框（上传/模板等自带控件轮廓） */
+.mac-sys-form__block {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-bottom: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.mac-sys-form__block + .mac-sys-form__block {
+  margin-top: 0;
+}
+
+.mac-sys-form__subhead {
+  margin: 0 0 12px;
+  color: var(--mac-admin-ink, #1a2233);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.mac-sys-form__block-title {
+  margin: 0 0 14px;
+  color: var(--mac-admin-ink, #1a2233);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mac-sys-form__extend-panel {
+  margin-top: 16px;
+}
+
+/* v10 view_new tplconfig：layui-elem-field + legend + layui-field-box */
+.mac-layui-field {
+  margin: 0 0 20px;
+  padding: 0;
+  border: 1px solid #e6e6e6;
+  min-width: 0;
+  background: #fff;
+}
+
+.mac-layui-field__legend {
+  margin-left: 20px;
+  padding: 0 10px;
+  width: auto;
+  border: 0;
+  color: var(--mac-admin-ink, #333);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.mac-layui-field__box {
+  padding: 18px 20px 22px;
+}
+
+.mac-sys-form--layui-fieldsets {
+  display: block;
+}
+
+.mac-sys-form--layui-fieldsets .mac-layui-field + .mac-layui-field {
+  margin-top: 20px;
+}
+
+@media (max-width: 768px) {
+  .mac-sys-form__grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .mac-sys-form__field--full {
+    grid-column: auto;
+  }
+}

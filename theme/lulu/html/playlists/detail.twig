@@ -1,0 +1,82 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set nav_active = '' %}
+{% set tab_active = 'playlist' %}
+{% set show_topnav = false %}
+
+{% set _title = playlist_name|default('') %}
+{% set _author = playlist_author|default('站内精选') %}
+{% set _count = playlist_count|default(items|default([])|length) %}
+{% set _favs = playlist_favs|default(0) %}
+{% set _likes = playlist_likes|default(0) %}
+{% set is_missing = (playlist_id|default('') == 'none') or (playlist_id|default('') == '') or (_title == '' and (items|default([])|length) == 0) %}
+{% set items = items|default([]) %}
+{% set _ph = asset('images/placeholder/poster-1.svg') %}
+
+{% block title %}{{ _title != '' ? _title : '片单' }} - {{ _doc_site }}{% endblock %}
+
+{% block fragment %}
+<div class="k-page k-pldet" data-k-pl-id="{{ playlist_id|default('') }}">
+    <header class="k-page__bar">
+        <a class="k-page__back" href="/playlists" data-k-safe-back aria-label="{{ T.t('page_back', lang) }}">{% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size: 18} only %}</a>
+        <span class="k-page__bar-title">片单详情</span>
+    </header>
+
+    {% if is_missing %}
+    <div class="k-pldet__empty" role="status">片单不存在或已删除</div>
+    {% else %}
+    <div class="k-pldet__head">
+        <div>
+            <span class="k-lcard__tag">公开</span>
+            <h1 class="k-pldet__title">{{ _title }}</h1>
+        </div>
+        <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-open="playlist-share">
+            {% include 'lulu/html/widget/icon.twig' with {name:'share', size:13} only %} {{ T.t('pl_share', lang) }}
+        </button>
+    </div>
+
+    <p class="k-pldet__meta">{{ _author }} · {{ _count }} {{ T.t('pl_films', lang) }} · {{ _favs }} {{ T.t('pl_favs', lang) }} · {{ _likes }} {{ T.t('pl_likes', lang) }}</p>
+
+    <div class="k-pldet__acts">
+        <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-toggle="fav" aria-pressed="false">{% include 'lulu/html/widget/icon.twig' with {name:'bookmark', size:13} only %} {{ T.t('pl_collect', lang) }}</button>
+    </div>
+
+    <hr class="k-pldet__hr">
+
+    {% if items is empty %}
+    <div class="k-plempty k-pldet__empty-state" role="status">
+        <p class="k-plempty__title">此片单暂无影片</p>
+        <p class="k-plempty__desc">去片单广场逛逛，发现更多精选片单。</p>
+        <a class="k-plpage__empty-btn" href="/playlists/explore">{{ T.t('pl_explore', lang) }}</a>
+    </div>
+    {% else %}
+    <div class="k-pldet__grid">
+        {% for it in items %}
+        {% set _pic = it.pic|default('') %}
+        {% set _series_ids = lulu_series_type_ids|default([]) %}
+        {% set _item_tid = it.type_id|default(0) %}
+        {% if it.href|default('') != '' %}
+          {% set _href = it.href %}
+        {% elseif it.id and _item_tid and _item_tid in _series_ids %}
+          {% set _href = '/series/' ~ it.id %}
+        {% else %}
+          {% set _href = it.id ? url_play(it.id, 1, 1) : '#' %}
+        {% endif %}
+        <div class="k-pldet__cell">
+            <a class="k-pldet__poster" href="{{ _href }}">
+                <img src="{{ _pic != '' ? _pic : _ph }}" alt="{{ it.title|default(it.name|default('')) }}" loading="lazy" decoding="async">
+                <span class="k-pldet__shade" aria-hidden="true"></span>
+                <span class="k-pldet__cap">
+                    <strong>{{ it.title|default(it.name|default('')) }}</strong>
+                    <em>{{ it.meta|default(it.remarks|default('')) }}</em>
+                </span>
+            </a>
+            <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-open="playlist-picker">加入片单</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

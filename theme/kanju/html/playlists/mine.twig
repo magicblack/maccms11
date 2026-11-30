@@ -1,0 +1,231 @@
+{% extends htmx_request ? 'kanju/html/layout/fragment.twig' : 'kanju/html/layout/base.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+{% set nav_active = 'playlist' %}{% set tab_active = 'playlist' %}
+
+{# 对齐历史：PC 显示右上 navpill；手机隐顶栏，改用页内 chrome #}
+{% set hide_topnav_mobile = true %}
+{% set page_title = T.t('pt_playlist', lang) %}
+{% set logged = pl_logged_in|default((user.user_id|default(0)) > 0) %}
+{% set created = pl_created|default([]) %}
+{% set created_midnight = pl_created_midnight|default([]) %}
+{% set collected = pl_collected|default([]) %}
+{% set limit = pl_limit|default(20) %}
+{% set fav_count = pl_favorites_count|default(0) %}
+{% set fav_cover = pl_favorites_cover|default('') %}
+{% if fav_cover == '' and collected|length > 0 and collected[0].pic|default('') != '' %}
+  {% set fav_cover = collected[0].pic %}
+{% elseif fav_cover == '' and created|length > 0 and created[0].pic|default('') != '' %}
+  {% set fav_cover = created[0].pic %}
+{% endif %}
+{% block title %}{{ page_title }} - {{ site.name }}{% endblock %}
+{% block fragment %}
+<div class="k-page k-plpage k-plpage--mine" data-k-pl-limit="{{ limit }}">
+    {% include 'kanju/html/widget/library_mob_chrome.twig' with {lib_title: T.t('pl_title', lang), lib_active: 'playlist'} %}
+
+    <div class="k-plpage__kinds" role="group" aria-label="{{ T.t('pl_kind_aria', lang) }}">
+        <div class="k-plpage__kind-tabs" role="tablist">
+            <button type="button" role="tab" class="is-active" data-k-pl-kind="movies" aria-selected="true">{{ T.t('pl_films', lang) }}</button>
+            <button type="button" role="tab" data-k-pl-kind="midnight" aria-selected="false">{{ T.t('pl_midnight', lang) }}</button>
+        </div>
+        <button type="button" class="k-plpage__new" data-k-open="create-playlist" data-k-pl-kind="movies" aria-label="{{ T.t('pl_new_btn', lang) }}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            <span>{{ T.t('pl_new_btn', lang) }}</span>
+        </button>
+    </div>
+
+    <div id="k-pl-kind-movies" class="k-plkind-panel" data-k-pl-kind-panel="movies" role="tabpanel" aria-label="{{ T.t('pl_films', lang) }}">
+        <a class="k-plsys" href="/user/favs" data-k-pl-favs-card>
+            {% if fav_cover != '' %}
+            <span class="k-plsys__cover"><img src="{{ fav_cover }}" alt="" loading="lazy" decoding="async"></span>
+            {% else %}
+            <span class="k-plsys__cover k-plsys__cover--empty" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"/></svg>
+            </span>
+            {% endif %}
+            <span class="k-plsys__copy">
+                <span class="k-plsys__title">
+                    <strong>{{ T.t('member_favs', lang) }}</strong>
+                    <span class="k-plsys__badge">{{ T.t('pl_def', lang) }}</span>
+                </span>
+                <small class="k-plsys__meta">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"/></svg>
+                    <span data-k-pl-fav-count>{{ fav_count }}</span> {{ T.t('pl_unit_films', lang) }}
+                </small>
+            </span>
+            <span class="k-plsys__arrow" aria-hidden="true">{% include 'kanju/html/widget/icon.twig' with {name: 'chevronR', size: 16} only %}</span>
+        </a>
+        {% include 'kanju/html/widget/theme_ads.twig' with {slot: 'banner1', limit: 1} only %}
+
+        <div class="k-plpage__subhead">
+            <div class="k-plpage__subtabs" role="tablist" aria-label="{{ T.t('pl_cat_aria', lang) }}">
+                <button type="button" role="tab" class="is-active" data-k-pl-tab="created" aria-selected="true">{{ T.t('pl_created', lang) }}</button>
+                <button type="button" role="tab" data-k-pl-tab="collected" aria-selected="false">{{ T.t('pl_saved', lang) }}</button>
+            </div>
+            {% if logged %}
+            <span class="k-plquota" aria-label="{{ T.t('pl_quota_aria', lang) }}">{{ created|length }}/{{ limit }}</span>
+            {% endif %}
+        </div>
+
+        {% if logged %}
+        <form class="k-plsearch k-plsearch--mine" action="/playlists" method="get" role="search">
+            <span class="k-plsearch__icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input class="k-plsearch__input" type="search" name="q" value="" placeholder="{{ T.t('pl_search_mine_ph', lang) }}" aria-label="{{ T.t('pl_search_mine_ph', lang) }}" maxlength="80">
+            <button type="submit" class="k-plsearch__submit">{{ T.t('pl_search', lang) }}</button>
+        </form>
+
+        <section id="k-pl-created" class="k-plmine-panel" data-k-pl-panel="created">
+            {% if created is empty %}
+            <div class="k-plempty">
+                <p class="k-plempty__title">{{ T.t('pl_empty_created', lang) }}</p>
+                <p class="k-plempty__desc">{{ T.t('pl_empty_created_d', lang) }}</p>
+                <button type="button" class="k-plpage__empty-btn" data-k-open="create-playlist" data-k-pl-kind="movies">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                    {{ T.t('pl_create', lang) }}
+                </button>
+            </div>
+            {% else %}
+            <div class="k-plgrid k-plgrid--mine">
+                {% for it in created %}
+                <a class="k-plcard" href="/playlists/{{ it.id }}">
+                    <span class="k-plcard__cover"><img src="{{ it.pic|default('') != '' ? it.pic : asset('images/placeholder/poster-1.svg') }}" alt="{{ it.title }}" loading="lazy" decoding="async"></span>
+                    <span class="k-plcard__title">{{ it.title }}</span>
+                    <span class="k-plcard__meta">{{ it.num }} {{ T.t('pl_unit_films', lang) }}</span>
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </section>
+
+        <section id="k-pl-collected" class="k-plmine-panel" data-k-pl-panel="collected" hidden>
+            {% if collected is empty %}
+            <div class="k-plempty">
+                <p class="k-plempty__title">{{ T.t('pl_empty_saved', lang) }}</p>
+                <p class="k-plempty__desc">{{ T.t('pl_empty_saved_d', lang) }}</p>
+                <a class="k-plpage__empty-btn" href="/playlists/explore">{{ T.t('pl_go_explore', lang) }}</a>
+            </div>
+            {% else %}
+            <div class="k-plgrid k-plgrid--mine">
+                {% for it in collected %}
+                <a class="k-plcard" href="/playlists/{{ it.id }}">
+                    <span class="k-plcard__cover"><img src="{{ it.pic|default('') != '' ? it.pic : asset('images/placeholder/poster-1.svg') }}" alt="{{ it.title }}" loading="lazy" decoding="async"></span>
+                    <span class="k-plcard__title">{{ it.title }}</span>
+                    <span class="k-plcard__meta">{{ T.t('pl_saved', lang) }} · {{ it.num }} {{ T.t('pl_unit_films', lang) }}</span>
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </section>
+        {% else %}
+        <div class="k-plguest">
+            <p class="k-plguest__title">{{ T.t('pl_guest_manage', lang) }}</p>
+            <button type="button" class="k-plguest__btn" data-k-open="login">
+                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg>
+                {{ T.t('pl_login_reg', lang) }}
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+    <div id="k-pl-kind-midnight" class="k-plkind-panel" data-k-pl-kind-panel="midnight" role="tabpanel" aria-label="{{ T.t('pl_midnight', lang) }}" hidden>
+        {% include 'kanju/html/widget/theme_ads.twig' with {slot: 'banner1', limit: 1} only %}
+        <div class="k-plpage__subhead">
+            <div class="k-plpage__subtabs" role="tablist" aria-label="{{ T.t('pl_cat_aria', lang) }}">
+                <button type="button" role="tab" class="is-active" data-k-pl-tab="created-midnight" aria-selected="true">{{ T.t('pl_created', lang) }}</button>
+            </div>
+        </div>
+        <div id="k-pl-created-midnight" class="k-plmine-panel" data-k-pl-panel="created-midnight">
+            {% if created_midnight is empty %}
+            <div class="k-plempty">
+                <p class="k-plempty__title">{{ T.t('pl_empty_midnight', lang) }}</p>
+                <p class="k-plempty__desc">{{ T.t('pl_empty_midnight_d', lang) }}</p>
+                <a class="k-plpage__empty-btn" href="/midnight-theater">{{ T.t('pl_enter_midnight', lang) }}</a>
+            </div>
+            {% else %}
+            <div class="k-plgrid k-plgrid--mine">
+                {% for it in created_midnight %}
+                <a class="k-plcard" href="/playlists/{{ it.id }}">
+                    <span class="k-plcard__cover"><img src="{{ it.pic|default('') != '' ? it.pic : asset('images/placeholder/poster-1.svg') }}" alt="{{ it.title }}" loading="lazy" decoding="async"></span>
+                    <span class="k-plcard__title">{{ it.title }}</span>
+                    <span class="k-plcard__meta">{{ it.num }} {{ T.t('pl_unit_films', lang) }}</span>
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+  var root = document.currentScript && document.currentScript.parentElement;
+  if (!root) return;
+
+  function syncKindUrl(kind) {
+    try {
+      var url = new URL(window.location.href);
+      if (kind === 'midnight') url.searchParams.set('kind', 'midnight');
+      else url.searchParams.delete('kind');
+      var next = url.pathname + (url.search || '') + (url.hash || '');
+      if (next !== window.location.pathname + window.location.search + window.location.hash) {
+        history.replaceState(null, '', next);
+      }
+    } catch (e) {}
+  }
+
+  function setKind(kind) {
+    var kindTabs = root.querySelectorAll('[data-k-pl-kind]');
+    var kindPanels = root.querySelectorAll('[data-k-pl-kind-panel]');
+    kindTabs.forEach(function (t) {
+      var on = t.getAttribute('data-k-pl-kind') === kind;
+      t.classList.toggle('is-active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    kindPanels.forEach(function (p) {
+      var on = p.getAttribute('data-k-pl-kind-panel') === kind;
+      p.hidden = !on;
+    });
+    root.querySelectorAll('[data-k-open="create-playlist"][data-k-pl-kind]').forEach(function (btn) {
+      var allowed = ['movies', 'midnight'];
+      if (allowed.indexOf(btn.getAttribute('data-k-pl-kind')) !== -1) {
+        btn.setAttribute('data-k-pl-kind', kind);
+      }
+    });
+    syncKindUrl(kind);
+  }
+
+  root.querySelectorAll('[data-k-pl-kind]').forEach(function (tab) {
+    tab.addEventListener('click', function (e) {
+      e.preventDefault();
+      setKind(tab.getAttribute('data-k-pl-kind') || 'movies');
+    });
+  });
+
+  var initKind = 'movies';
+  try {
+    var q = new URLSearchParams(window.location.search).get('kind');
+    if (q === 'midnight') initKind = 'midnight';
+  } catch (e) {}
+  setKind(initKind);
+
+  var tabs = root.querySelectorAll('[data-k-pl-tab]');
+  var panels = root.querySelectorAll('[data-k-pl-panel]');
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function (e) {
+      e.preventDefault();
+      var key = tab.getAttribute('data-k-pl-tab');
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      panels.forEach(function (p) {
+        var on = p.getAttribute('data-k-pl-panel') === key;
+        p.hidden = !on;
+      });
+    });
+  });
+
+})();
+</script>
+{% endblock %}

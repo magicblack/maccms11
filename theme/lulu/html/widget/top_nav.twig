@@ -1,0 +1,84 @@
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set _is_novel = tab_active|default('') == 'novels' or seo_module|default('') in ['art','manga'] %}
+{% set _novel_switch = seo_module|default('') == 'manga' ? 'manga' : 'art' %}
+
+{% set _chans = lulu_vod_chans|default([]) %}
+{% set _art_chans = lulu_art_chans|default([]) %}
+{% set _manga_chans = lulu_manga_chans|default([]) %}
+{% set _chan_tid = type.id|default(0) + 0 %}
+
+{% set _nav_cfg = theme('nav')|default({}) %}
+{% set _custom_nav = (_nav_cfg.customs is defined and _nav_cfg.customs is iterable)
+  ? _nav_cfg.customs|filter(c => c.enabled|default(false) and c.name|default('')|trim != '' and c.link|default('')|trim != '')
+  : [] %}
+
+<div class="lulu-header" data-mode="channel">
+  <div class="lulu-header__inner">
+    <div class="lulu-header__topbar">
+      <a class="lulu-header__brand" href="/" aria-label="{{ T.t('nav_home', lang) }}">
+        {% include 'lulu/html/widget/brand_logo.twig' with {size: 32, lulu_brand: lulu_brand|default({})} only %}
+      </a>
+
+      <a class="lulu-header__search" href="{{ _is_novel ? '/search?scope=novel' : '/search' }}" aria-label="{{ _is_novel ? '搜索小说漫画' : T.t('search_ph', lang) }}" data-k-header-search>
+        <span class="lulu-header__search-icon" aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name: 'search', size: 18} only %}</span>
+        <span class="lulu-header__search-ph" data-k-ph-video{% if _is_novel %} hidden{% endif %}>{{ T.t('search_ph', lang) }}</span>
+        <span class="lulu-header__search-ph" data-k-ph-novel{% if not _is_novel %} hidden{% endif %}>搜索小说漫画</span>
+        <span class="lulu-header__search-action" aria-hidden="true">{{ T.t('search_btn', lang) }}</span>
+      </a>
+
+      <div class="lulu-header__actions">
+        <a class="lulu-header__iconbtn" href="/user" aria-label="{{ T.t('nav_mine', lang) }}">
+          {% include 'lulu/html/widget/icon.twig' with {name: 'user', size: 20} only %}
+        </a>
+        <button type="button" class="lulu-header__iconbtn" data-k-theme-toggle aria-label="{{ T.t('theme_toggle', lang) }}">
+          {% include 'lulu/html/widget/icon.twig' with {name: 'moon', size: 20} only %}
+        </button>
+      </div>
+    </div>
+
+    <div class="lulu-header__channel-row" data-k-channel-video{% if _is_novel %} hidden{% endif %}>
+      <nav class="lulu-header__channel-nav" aria-label="{{ T.t('channel_nav', lang) }}">
+        <a href="/"{% if nav_active|default('') == 'home' %} aria-current="page" class="is-active"{% endif %}>{{ T.t('nav_home', lang) }}</a>
+        <a href="/label/rank"{% if nav_active|default('') == 'rank' %} aria-current="page" class="is-active"{% endif %}>{{ T.t('nav_hot', lang) }}</a>
+        {% for c in _chans %}
+          {% if c.name|default('') != '' and c.href|default('') != '' %}
+          <a href="{{ c.href }}">{{ c.name }}</a>
+          {% endif %}
+        {% endfor %}
+        {% for c in _custom_nav %}
+          <a href="{{ c.link }}" target="_blank" rel="noopener noreferrer">{{ c.name }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+
+    <div class="lulu-header__channel-row lulu-header__channel-row--novels" data-k-channel-novels{% if not _is_novel %} hidden{% endif %}>
+      <nav class="lulu-header__novel-switch" aria-label="小说漫画切换">
+        <a href="/art"{% if _novel_switch != 'manga' %} class="is-selected" aria-current="page"{% endif %}>小说</a>
+        <a href="/manga"{% if _novel_switch == 'manga' %} class="is-selected" aria-current="page"{% endif %}>漫画</a>
+      </nav>
+      <nav class="lulu-header__channel-nav" data-k-novel-chans="art"{% if _novel_switch == 'manga' %} hidden{% endif %} aria-label="小说分类导航">
+        <a href="/art"{% if _novel_switch != 'manga' and not _chan_tid %} class="is-active" aria-current="page"{% endif %}>首页</a>
+        {% for c in _art_chans %}
+          {% if c.name|default('') != '' and c.href|default('') != '' %}
+          <a href="{{ c.href }}"{% if _chan_tid and c.id|default(0) + 0 == _chan_tid %} class="is-active" aria-current="page"{% endif %}>{{ c.name }}</a>
+          {% endif %}
+        {% endfor %}
+        {% for c in _custom_nav %}
+          <a href="{{ c.link }}" target="_blank" rel="noopener noreferrer">{{ c.name }}</a>
+        {% endfor %}
+      </nav>
+      <nav class="lulu-header__channel-nav" data-k-novel-chans="manga"{% if _novel_switch != 'manga' %} hidden{% endif %} aria-label="漫画分类导航">
+        <a href="/manga"{% if _novel_switch == 'manga' and not _chan_tid %} class="is-active" aria-current="page"{% endif %}>首页</a>
+        {% for c in _manga_chans %}
+          {% if c.name|default('') != '' and c.href|default('') != '' %}
+          <a href="{{ c.href }}"{% if _chan_tid and c.id|default(0) + 0 == _chan_tid %} class="is-active" aria-current="page"{% endif %}>{{ c.name }}</a>
+          {% endif %}
+        {% endfor %}
+        {% for c in _custom_nav %}
+          <a href="{{ c.link }}" target="_blank" rel="noopener noreferrer">{{ c.name }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+  </div>
+</div>

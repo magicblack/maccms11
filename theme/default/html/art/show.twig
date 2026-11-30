@@ -1,0 +1,7 @@
+{#
+  /art/show 全站文章筛选列表：同 vod/show，标题同文章频道页。
+#}
+{% extends 'default/html/type/index.twig' %}
+
+{% set _seos = theme('seos') %}
+{% block title %}{{ _seos.arti_name|default('') ?: maccms.seo.art.name }}{% if (pagination.page ?? 1) > 1 %} - {{ theme_lang('title_page_n', '第{page}页', {page: pagination.page}) }}{% endif %} - {{ site.name }}{% endblock %}

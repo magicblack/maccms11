@@ -1,0 +1,64 @@
+{% import 'lulu/html/widget/i18n.twig' as T %}
+{% import 'lulu/html/widget/cover_ratio.twig' as cover %}
+
+{% set _items = items is defined ? items : (cards is defined ? cards : vods|default([])) %}
+{% set _has_row_tid = type_id is defined and (type_id|default(0) ~ '') matches '/^[1-9][0-9]*$/' %}
+{% set _hide_meta = hide_meta|default(0) %}
+
+<div class="k-cards" role="list"{% if _has_row_tid %}{{ cover.row_style_attr(type_id) }}{% endif %}>
+    {% for it in _items %}
+    {% set _title = it.name|default(it.title|default('')) %}
+    {% set _id = it.id|default(0) %}
+    {% set _pic = it.pic|default(it.pic_thumb|default('')) %}
+    {% if _pic == '' and it.poster|default('') != '' %}
+      {% set _pic = asset('images/placeholder/' ~ it.poster) %}
+    {% endif %}
+    {% set _badge = it.remarks|default(it.badge|default('')) %}
+    {% set _heat = it.hits|default(it.heat|default('')) %}
+    {% set _y = it.year|default(0) %}
+    {% set _area = it.area|default('') %}
+    {% if it.meta|default('') != '' %}
+      {% set _meta = it.meta %}
+    {% elseif _y and _y != 0 and _area != '' %}
+      {% set _meta = _y ~ ' · ' ~ _area %}
+    {% elseif _y and _y != 0 %}
+      {% set _meta = _y %}
+    {% elseif _area != '' %}
+      {% set _meta = _area %}
+    {% else %}
+      {% set _meta = '' %}
+    {% endif %}
+    {% if it.href|default('') != '' %}
+      {% set _href = it.href %}
+    {% elseif _id %}
+      {% set _series_ids = lulu_series_type_ids|default([]) %}
+      {% set _item_tid = it.type_id|default(type_id|default(0)) %}
+      {% if _item_tid and _item_tid in _series_ids %}
+        {% set _href = '/series/' ~ _id %}
+      {% else %}
+        {% set _href = url_play(_id, 1, 1) %}
+      {% endif %}
+    {% else %}
+      {% set _href = '#' %}
+    {% endif %}
+    <a class="k-card" role="listitem" href="{{ _href }}" title="{{ _title }}">
+
+        <span class="k-card__cover">
+          <img class="k-card__img" src="{{ _pic != '' ? _pic : asset('images/placeholder/poster-1.svg') }}" alt="{{ _title }}" loading="lazy" decoding="async">
+          <span class="k-card__play" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M8.25 6.75v10.5a.75.75 0 0 0 1.14.643l8.25-5.25a.75.75 0 0 0 0-1.286l-8.25-5.25a.75.75 0 0 0-1.14.643Z"/></svg>
+          </span>
+        </span>
+        <span class="k-card__copy">
+            <strong>{{ _title }}</strong>
+            {% if _meta != '' and not _hide_meta %}<em>{{ _meta }}</em>{% endif %}
+        </span>
+        <span class="k-card__text">
+            <strong>{{ _title }}</strong>
+            {% if _meta != '' and not _hide_meta %}<em>{{ _meta }}</em>{% endif %}
+        </span>
+    </a>
+    {% else %}
+    <p class="k-cards__empty k-rail-empty" role="status">{{ T.t('sec_feed_empty', lang) }}</p>
+    {% endfor %}
+</div>

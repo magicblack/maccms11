@@ -1,0 +1,23 @@
+{% extends 'default/html/layout/base.twig' %}
+
+{% block title %}{{ vod.name }} {{ theme_lang('title_role', '角色') }} - {{ site.name }}{% endblock %}
+
+{% block content %}
+<div class="member-wrap">
+  <div class="container">
+    <div class="row">
+      <div class="pannel clearfix">
+        <div class="pannel_head clearfix"><h2 class="title"><a href="{{ theme('playlink').btn|default(false) ? url_play(vod.id, 1, 1) : url_vod(vod.id) }}">{{ vod.name }}</a> <span data-lang="ui_d83334baa9">角色（</span>{{ total }}）</h2></div>
+        <ul class="vodlist mac-poster--v">
+          {% for role in roles|default([]) %}
+          <li class="vodlist_item"><a class="vodlist_thumb" href="/role/{{ role.id }}" title="{{ role.name }}"><img src="{{ role.pic|default('')|img_url }}" alt="{{ role.name }}" loading="lazy"></a>
+            <div class="vodlist_titbox"><a href="/role/{{ role.id }}" title="{{ role.name }}">{{ role.name }}</a>{% if role.actor_name %}<span> <span data-lang="ui_82dd437e35">饰</span> {{ role.actor_name }}</span>{% endif %}</div></li>
+          {% else %}
+          <li data-lang="ui_7813203c8a" class="no-data">暂无角色~~</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

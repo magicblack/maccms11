@@ -1,0 +1,13 @@
+{
+  "tagManage": "태그 관리",
+  "searchTagName": "태그명 검색",
+  "deleteCheck": "선택 삭제",
+  "tagName": "태그 이름",
+  "k373f31": "참조 수",
+  "pleaseFillTagName": "태그 이름을 입력하세요",
+  "confirmDeleteSelectedTag": "선택한 태그를 삭제할까요?",
+  "editTag": "태그 편집",
+  "addTag": "태그 추가",
+  "total": "총 {n}건",
+  "confirmDeleteTag": "태그 「{name}」을 삭제할까요?"
+}

@@ -1,0 +1,122 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set tab_active = 'novels' %}
+{% set seo_module = 'art' %}
+{% set page_title = T.t('pt_art', lang) %}
+{% set _latest = latest_items|default([]) %}
+{% set _hot = hot_items|default([]) %}
+{% set _types = type_items|default([]) %}
+
+{% set seo_seos = 'arti' %}
+{% set _seos = theme('seos')|default({}) %}
+{% set _an = _seos.arti_name|default('') ?: (maccms.seo.art.name|default('')) %}
+{% block title %}{{ _an != '' ? _an : page_title }} - {{ _doc_site }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-novels.css') }}?v=1795200200">
+{% endblock %}
+
+{% block fragment %}
+<div class="vv-page-layout novel-page" data-size="wide" data-k-novel-css="{{ asset('css/lulu-novels.css') }}?v=1795200200">
+  <div class="novel-page__groups">
+    <section class="novel-page__type-group">
+      <div class="novel-page__sections">
+
+        <section class="vv-section-layout novel-page__section" data-divided="false" aria-labelledby="novel-sec-latest" style="--vv-section-layout-gap: 10px; --vv-section-layout-header-gap: 3px;">
+          <header class="vv-section-layout__header">
+            <div class="vv-section-layout__heading">
+              <div class="vv-section-layout__eyebrow">小说</div>
+              <h2 id="novel-sec-latest" class="vv-section-layout__title">最近更新</h2>
+            </div>
+          </header>
+          <div class="vv-section-layout__content">
+            {% if _latest|length > 0 %}
+            <div class="vv-collection-layout vv-collection-layout--grid novel-page__card-grid" data-layout="grid" role="list" aria-label="最近更新" style="--vv-collection-layout-gap: var(--novel-card-gap); --vv-collection-layout-padding: 0px;">
+              {% for item in _latest %}
+              <div class="vv-collection-layout__item" role="listitem" data-layout-index="{{ loop.index0 }}">
+                {% include 'lulu/html/art/_novel_card.twig' with {item: item, loading: loop.index <= 8 ? 'eager' : 'lazy'} only %}
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="novel-page__empty" role="status">
+              <strong>暂无最近更新</strong>
+              <span>采集小说后将显示在这里。</span>
+            </div>
+            {% endif %}
+          </div>
+        </section>
+
+        <section class="vv-section-layout novel-page__section" data-divided="false" aria-labelledby="novel-sec-hot" style="--vv-section-layout-gap: 10px; --vv-section-layout-header-gap: 3px;">
+          <header class="vv-section-layout__header">
+            <div class="vv-section-layout__heading">
+              <div class="vv-section-layout__eyebrow">小说</div>
+              <h2 id="novel-sec-hot" class="vv-section-layout__title">热门小说</h2>
+            </div>
+            <div class="vv-section-layout__actions">
+              <a class="novel-page__more" href="/art/show?order=hits_week">更多</a>
+            </div>
+          </header>
+          <div class="vv-section-layout__content">
+            {% if _hot|length > 0 %}
+            <div class="vv-collection-layout vv-collection-layout--grid novel-page__card-grid" data-layout="grid" role="list" aria-label="热门小说" style="--vv-collection-layout-gap: var(--novel-card-gap); --vv-collection-layout-padding: 0px;">
+              {% for item in _hot %}
+              <div class="vv-collection-layout__item" role="listitem" data-layout-index="{{ loop.index0 }}">
+                {% include 'lulu/html/art/_novel_card.twig' with {item: item, show_meta: false, loading: 'lazy'} only %}
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="novel-page__empty" role="status">
+              <strong>暂无热门小说</strong>
+              <span>稍后再来看看。</span>
+            </div>
+            {% endif %}
+          </div>
+        </section>
+
+        {% for t in _types %}
+        {% set _sec_items = t.items|default([]) %}
+        {% set _en = t.en|default('') %}
+        {% set _tid = t.id|default(0) %}
+        {% set _tname = t.name|default('') %}
+        {% set _more_href = _en != '' ? url_type({en: _en}) : ('/art/show?tid=' ~ _tid) %}
+        <section class="vv-section-layout novel-page__section" data-divided="false" aria-labelledby="novel-sec-type-{{ _tid }}" style="--vv-section-layout-gap: 10px; --vv-section-layout-header-gap: 3px;">
+          <header class="vv-section-layout__header">
+            <div class="vv-section-layout__heading">
+              <div class="vv-section-layout__eyebrow">小说</div>
+              <h2 id="novel-sec-type-{{ _tid }}" class="vv-section-layout__title">{{ _tname }}</h2>
+            </div>
+            <div class="vv-section-layout__actions">
+              <a class="novel-page__more" href="{{ _more_href }}">更多</a>
+            </div>
+          </header>
+          <div class="vv-section-layout__content">
+            {% if _sec_items|length > 0 %}
+            <div class="vv-collection-layout vv-collection-layout--grid novel-page__card-grid" data-layout="grid" role="list" aria-label="{{ _tname }}" style="--vv-collection-layout-gap: var(--novel-card-gap); --vv-collection-layout-padding: 0px;">
+              {% for item in _sec_items %}
+              <div class="vv-collection-layout__item" role="listitem" data-layout-index="{{ loop.index0 }}">
+                {% include 'lulu/html/art/_novel_card.twig' with {item: item, show_meta: true, loading: 'lazy'} only %}
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="novel-page__empty" role="status">
+              <strong>暂无作品</strong>
+              <span>该分类下还没有小说。</span>
+            </div>
+            {% endif %}
+          </div>
+        </section>
+        {% endfor %}
+
+      </div>
+    </section>
+  </div>
+</div>
+
+{% include 'lulu/html/art/_popup_ad.twig' %}
+{% include 'lulu/html/art/_novel_softnav.twig' %}
+
+{% endblock %}

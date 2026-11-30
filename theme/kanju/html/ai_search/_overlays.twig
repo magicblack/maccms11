@@ -1,0 +1,103 @@
+{% import 'kanju/html/widget/i18n.twig' as T %}
+
+<div class="k-ais-drawer" data-k-ais-drawer hidden>
+    <div class="k-ais-drawer__mask" data-k-ais-drawer-close tabindex="-1"></div>
+    <aside class="k-ais-drawer__panel" role="dialog" aria-modal="true" aria-label="详情">
+        <div class="k-ais-drawer__atmosphere" aria-hidden="true">
+            <img class="k-ais-drawer__atmosphere-img" data-k-ais-d-atmosphere alt="">
+            <div class="k-ais-drawer__atmosphere-shield"></div>
+            <div class="k-ais-drawer__atmosphere-glow"></div>
+        </div>
+        <header class="k-ais-drawer__head">
+            <div class="k-ais-drawer__titles">
+                <h2 class="k-ais-drawer__title" data-k-ais-d-title>—</h2>
+                <p class="k-ais-drawer__meta" data-k-ais-d-meta></p>
+            </div>
+            <button type="button" class="k-ais-drawer__close" data-k-ais-drawer-close aria-label="关闭">{% include 'kanju/html/widget/icon.twig' with {name: 'close', size: 18} only %}</button>
+        </header>
+        <div class="k-ais-drawer__body">
+            <div class="k-ais-drawer__hero">
+                <div class="k-ais-drawer__poster"><img data-k-ais-d-pic alt="" loading="lazy"></div>
+                <div class="k-ais-drawer__hero-main">
+                    <div class="k-ais-drawer__seasons" data-k-ais-d-seasons>
+                        <button type="button" class="is-active">正片</button>
+                        <button type="button" disabled title="暂无">特别篇</button>
+                    </div>
+                    <div class="k-ais-drawer__tags" data-k-ais-d-tags></div>
+                    <p class="k-ais-drawer__lead" data-k-ais-d-lead></p>
+                </div>
+            </div>
+            <section class="k-ais-drawer__sec k-ais-drawer__sec--blurb">
+                <h3>简介</h3>
+                <p data-k-ais-d-blurb class="k-ais-drawer__empty">暂无简介</p>
+            </section>
+            <section class="k-ais-drawer__sec">
+                <h3>导演</h3>
+                <p data-k-ais-d-dir class="k-ais-drawer__empty">暂无</p>
+            </section>
+            <section class="k-ais-drawer__sec">
+                <h3>主演</h3>
+                <p data-k-ais-d-actor class="k-ais-drawer__empty">暂无</p>
+            </section>
+            <section class="k-ais-drawer__sec">
+                <h3>信息</h3>
+                <p data-k-ais-d-info class="k-ais-drawer__empty">—</p>
+            </section>
+            <section class="k-ais-drawer__sec k-ais-drawer__sec--eps">
+                <div class="k-ais-drawer__sechead">
+                    <h3>剧集列表</h3>
+                    <span class="k-ais-drawer__eps-count" data-k-ais-d-eps-count>1 集</span>
+                </div>
+                <div class="k-ais-drawer__eps" data-k-ais-d-eps>
+                    <a class="is-active" data-k-ais-d-ep href="#">第1集</a>
+                </div>
+            </section>
+        </div>
+        <footer class="k-ais-drawer__foot">
+            <a class="k-ais-drawer__play" data-k-ais-d-play href="#">
+                {% include 'kanju/html/widget/icon.twig' with {name:'play', size:14} only %} 立即播放
+            </a>
+        </footer>
+    </aside>
+</div>
+
+<div class="k-ais-fmore" data-k-ais-fmore-root hidden>
+    <div class="k-ais-fmore__mask" data-k-ais-fmore-close tabindex="-1"></div>
+    <div class="k-ais-fmore__panel" role="dialog" aria-modal="true" aria-label="{{ T.t('ais_filters', lang) }}">
+        <header class="k-ais-fmore__head">
+            <h2 class="k-ais-fmore__title">{{ T.t('ais_filters', lang) }}</h2>
+            <button type="button" class="k-ais-fmore__x" data-k-ais-fmore-close aria-label="{{ T.t('close', lang)|default('关闭') }}">{% include 'kanju/html/widget/icon.twig' with {name: 'close', size: 18} only %}</button>
+        </header>
+        <div class="k-ais-fmore__dims" role="tablist" aria-label="维度" data-k-ais-fmore-dims>
+            <button type="button" class="k-ais-fmore__chip is-active" role="tab" aria-selected="true" data-k-ais-fmore-dim="all">全部</button>
+            <button type="button" class="k-ais-fmore__chip" role="tab" aria-selected="false" data-k-ais-fmore-dim="recommend">推荐</button>
+            <button type="button" class="k-ais-fmore__chip" role="tab" aria-selected="false" data-k-ais-fmore-dim="type">类型</button>
+            <button type="button" class="k-ais-fmore__chip" role="tab" aria-selected="false" data-k-ais-fmore-dim="year">年份</button>
+            <button type="button" class="k-ais-fmore__chip" role="tab" aria-selected="false" data-k-ais-fmore-dim="area">地区</button>
+        </div>
+        <div class="k-ais-fmore__vals" role="tablist" aria-label="选项" data-k-ais-fmore-vals></div>
+    </div>
+</div>
+
+<div class="k-ais-pip" data-k-ais-pip-root hidden>
+    <div class="k-ais-pip__mask" data-k-ais-pip-close tabindex="-1"></div>
+    <div class="k-ais-pip__panel" role="dialog" aria-modal="true" aria-label="小窗播放">
+        <header class="k-ais-pip__head">
+            <div class="k-ais-pip__titles">
+                <h2 class="k-ais-pip__title" data-k-ais-pip-title>—</h2>
+                <p class="k-ais-pip__meta" data-k-ais-pip-meta></p>
+            </div>
+            <div class="k-ais-pip__actions">
+                <button type="button" class="k-ais-pip__close" data-k-ais-pip-close aria-label="关闭">{% include 'kanju/html/widget/icon.twig' with {name: 'close', size: 16} only %} 关闭</button>
+                <a class="k-ais-pip__detail" data-k-ais-pip-detail href="#">播放详情</a>
+            </div>
+        </header>
+        <div class="k-ais-pip__skip" data-k-ais-pip-skip>已为您自动跳过片头</div>
+        <div class="k-ais-pip__stage" data-k-ais-pip-stage>
+            <div class="k-ais-pip__loading" data-k-ais-pip-loading>正在加载播放器…</div>
+            <div class="k-apt k-ais-pip__apt" data-k-ais-pip-apt hidden>
+                <div class="k-apt__mount" data-k-ais-pip-mount></div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,237 @@
+{% set _defLang = site.default_lang|default('zh-Hans') %}
+{% set _activeLang = lang|default(_defLang) %}
+{% set _urlLang = (_activeLang != _defLang) ? _activeLang : '' %}
+<!doctype html>
+{% set _hide_topnav = show_topnav is defined and not show_topnav %}
+{% set _nav_channel = (tab_active|default('') == 'novels' or seo_module|default('') in ['art','manga']) ? 'novels' : 'video' %}
+<html lang="{{ _activeLang }}" data-app-shell-layout="{{ shell_layout|default('standard') }}" data-lulu-shell="1" data-k-nav-channel="{{ _nav_channel }}"{% if hide_tabbar|default(false) %} data-k-hide-tabbar="1"{% endif %}{% if _hide_topnav %} data-k-hide-topnav="1"{% endif %}
+
+      data-k-auth="{{ (user.user_id|default(user.id|default(0))) > 0 ? 'user' : 'guest' }}"{% if _urlLang != '' %} data-k-url-lang="{{ _urlLang }}"{% endif %}
+
+      data-k-ai="{{ ai_search_enabled|default(false) ? '1' : '0' }}" data-k-ai-sess="{{ ai_sessions_enabled|default(false) ? '1' : '0' }}"
+
+      data-k-auth-external="{{ user_auth_flags.external_url|default('') }}">
+<head>
+<meta charset="utf-8">
+
+{% if theme('head').text|default('') != '' %}
+{{ theme('head').text|raw }}
+{% endif %}
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#efe6ed">
+{% set _doc_site = lulu_brand.name|default('') != '' ? lulu_brand.name : site.name|default('') %}
+<title>{% block title %}{{ _doc_site }}{% endblock %}</title>
+<script>
+window.__luluI18nRouting = {
+    default: {{ _defLang|json_encode|raw }},
+    enabled: {{ site.enabled_langs|default([_defLang])|json_encode|raw }}
+};
+</script>
+<script>
+/* 主题防 FOUC：真源是本标签页 sessionStorage（会话缓存），不用页面 CSS 的 html.light:has 强改。
+   内联在 head、CSS link 之前 —— 放到 app.js（defer）里就会深→浅闪。
+   html.light 仅作 tokens 钩子；旧 localStorage 只作一次性迁入。 */
+(function () {
+    try {
+        var KEY = 'k_theme';
+        var t = null;
+        try { t = sessionStorage.getItem(KEY); } catch (e0) {}
+        if (t !== 'light' && t !== 'dark') {
+            try { t = localStorage.getItem(KEY); } catch (e1) {}
+            if (t === 'light' || t === 'dark') {
+                try { sessionStorage.setItem(KEY, t); } catch (e2) {}
+            }
+        }
+        /* 默认浅色（对齐源站）；仅会话里显式 dark 才深色 */
+        if (t !== 'dark') {
+            document.documentElement.classList.add('light');
+            try { if (t !== 'light') sessionStorage.setItem(KEY, 'light'); } catch (e3) {}
+        } else {
+            document.documentElement.classList.remove('light');
+        }
+        if (localStorage.getItem('k_rail_collapsed') === '1' && window.innerWidth >= 1024) {
+            document.documentElement.setAttribute('data-rail-collapsed-init', '1');
+        }
+    } catch (e) {
+        document.documentElement.classList.add('light');
+    }
+})();
+</script>
+
+{% block meta %}{% include 'lulu/html/widget/seo_meta.twig' %}{% endblock %}
+{% if page is defined and page.canonical is defined %}
+<link rel="canonical" href="{{ page.canonical }}">
+{% endif %}
+{% if page is defined and page.alternates is defined %}
+{% for alt in page.alternates %}
+<link rel="alternate" hreflang="{{ alt.lang }}" href="{{ alt.href }}">
+{% endfor %}
+{% endif %}
+
+{% set _tlogo = theme('logo')|default({}) %}
+{% set _bfav = lulu_brand|default({}) %}
+{% set _ficon = _tlogo.icon|default('')|trim %}
+{% if _ficon == '' %}{% set _ficon = _bfav.logo_wap|default('')|trim %}{% endif %}
+{% if _ficon == '' %}{% set _ficon = _bfav.logo|default('')|trim %}{% endif %}
+{% set _webapp = _tlogo.webapp|default('')|trim %}
+{% if _webapp == '' %}{% set _webapp = _ficon %}{% endif %}
+{% if _ficon != '' %}
+<link rel="icon" href="{{ _ficon|img_url }}">
+{% endif %}
+{% if _webapp != '' %}
+<link rel="apple-touch-icon" href="{{ _webapp|img_url }}">
+{% endif %}
+{% if _bfav.name|default('') != '' %}
+<meta name="apple-mobile-web-app-title" content="{{ _bfav.name }}">
+{% endif %}
+<link rel="stylesheet" href="{{ asset('css/tokens.css') }}?v=1794612500">
+<link rel="stylesheet" href="{{ asset('css/shell.css') }}?v=1794753000">
+<link rel="stylesheet" href="{{ asset('css/lulu-chrome.css') }}?v=1794752000">
+<link rel="stylesheet" href="{{ asset('css/lulu-home-ads.css') }}?v=1794762600">
+<link rel="stylesheet" href="{{ asset('css/rail.css') }}?v=1791915500">
+<link rel="stylesheet" href="{{ asset('css/home.css') }}?v=1794601006">
+<link rel="stylesheet" href="{{ asset('css/blocks.css') }}?v=1793216900">
+<link rel="stylesheet" href="{{ asset('css/player.css') }}?v=1794762943">
+<link rel="stylesheet" href="{{ asset('css/player-art.css') }}?v=1791877300">
+<link rel="stylesheet" href="{{ asset('css/short.css') }}?v=1793212000">
+<link rel="stylesheet" href="{{ asset('css/pages.css') }}?v=1794645200">
+<link rel="stylesheet" href="{{ asset('css/overlay.css') }}?v=1794762700">
+<link rel="stylesheet" href="{{ asset('css/ai-chat.css') }}?v=1791894700">
+{% block page_css %}{% endblock %}
+{% block head_extra %}{% endblock %}
+</head>
+
+<body{% block body_attrs %} data-boost{% endblock %}
+
+      hx-boost:inherited="true" hx-target:inherited="#app-main"
+      hx-swap:inherited="innerHTML" hx-push-url:inherited="true">
+{% include 'lulu/html/widget/global_iframe.twig' %}
+
+<div class="k-atmosphere" aria-hidden="true"></div>
+
+<div id="k-shell">
+
+    <aside id="k-sidebar" aria-label="侧栏">
+        {% include 'lulu/html/widget/side_rail.twig' %}
+    </aside>
+
+    <div id="k-main">
+
+        <header id="k-topnav">
+            {% include 'lulu/html/widget/top_nav.twig' %}
+        </header>
+
+        <main id="app-main">{% block content %}
+
+        <span hidden data-k-shell-layout="{{ shell_layout|default('standard') }}"
+              data-k-hide-tabbar="{{ hide_tabbar|default(false) ? '1' : '0' }}"
+              data-k-hide-topnav="{{ _hide_topnav ? '1' : '0' }}"
+              data-k-auth="{{ (user.user_id|default(user.id|default(0))) > 0 ? 'user' : 'guest' }}"
+              data-k-url-lang="{{ _urlLang }}"
+              data-k-nav-channel="{{ _nav_channel }}"
+              data-k-hide-bottom-ads="{{ hide_bottom_ads|default(false) or shell_layout|default('standard') == 'immersive' ? '1' : '0' }}"></span>
+        <span hidden data-k-page-title>{{ block('title') }}</span>
+        <div hidden data-k-page-css>
+        {{ block('page_css') }}
+        </div>
+        {{ block('fragment') }}{% if not hide_site_ads|default(false) and shell_layout|default('standard') != 'immersive' %}{% include 'lulu/html/widget/theme_ads.twig' with {slot: 'all'} only %}{% endif %}{% if shell_layout|default('standard') != 'immersive' and not hide_site_footer|default(false) %}{% include 'lulu/html/widget/site_footer.twig' %}{% endif %}{% endblock %}</main>
+
+        <nav id="k-tabbar" aria-label="底部导航">
+            {% include 'lulu/html/widget/bottom_tabbar.twig' %}
+        </nav>
+    </div>
+</div>
+
+<script>
+(function () {
+    var MOON = '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M9.528 1.718a.75.75 0 0 1 .162.819A8.97 8.97 0 0 0 9 6a9 9 0 0 0 9 9 8.97 8.97 0 0 0 3.463-.69.75.75 0 0 1 .981.98 10.503 10.503 0 0 1-9.694 6.46c-5.799 0-10.5-4.7-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 0 1 .818.162Z" clip-rule="evenodd"/>';
+    var SUN = '<path fill="currentColor" stroke="none" d="M12 2.25a.75.75 0 0 1 .75.75v2.25a.75.75 0 0 1-1.5 0V3a.75.75 0 0 1 .75-.75ZM7.5 12a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM18.894 6.166a.75.75 0 0 0-1.06-1.06l-1.591 1.59a.75.75 0 1 0 1.06 1.061l1.591-1.59ZM21.75 12a.75.75 0 0 1-.75.75h-2.25a.75.75 0 0 1 0-1.5H21a.75.75 0 0 1 .75.75ZM17.834 18.894a.75.75 0 0 0 1.06-1.06l-1.59-1.591a.75.75 0 1 0-1.061 1.06l1.59 1.591ZM12 18a.75.75 0 0 1 .75.75V21a.75.75 0 0 1-1.5 0v-2.25A.75.75 0 0 1 12 18ZM7.758 17.303a.75.75 0 0 0-1.061-1.06l-1.591 1.59a.75.75 0 0 0 1.06 1.061l1.591-1.59ZM6 12a.75.75 0 0 1-.75.75H3a.75.75 0 0 1 0-1.5h2.25A.75.75 0 0 1 6 12ZM6.697 7.757a.75.75 0 0 0 1.06-1.06l-1.59-1.591a.75.75 0 0 0-1.061 1.06l1.59 1.591Z"/>';
+    function markup(kind, size, stroke) {
+        var s = size || 20;
+        var sw = stroke || 1.8;
+        var body = kind === 'sun' ? SUN : MOON;
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+    }
+    function syncOne(btn, kind) {
+        if (!btn) return;
+        var moonSpan = btn.querySelector('[class*="theme-icon--moon"]');
+        var sunSpan = btn.querySelector('[class*="theme-icon--sun"]');
+        if (moonSpan && sunSpan) {
+            moonSpan.style.display = kind === 'moon' ? 'grid' : 'none';
+            sunSpan.style.display = kind === 'sun' ? 'grid' : 'none';
+            return;
+        }
+        var slot = btn.querySelector('.mine-page__service-icon') || btn;
+        var svgs = slot.querySelectorAll('svg');
+        var size = 20;
+        var stroke = '1.8';
+        if (svgs.length) {
+            size = parseFloat(svgs[0].getAttribute('width') || svgs[0].getAttribute('height') || '20') || 20;
+            stroke = svgs[0].getAttribute('stroke-width') || '1.8';
+        }
+        var html = markup(kind, size, stroke);
+        if (svgs.length) {
+            svgs[0].outerHTML = html;
+            svgs = slot.querySelectorAll('svg');
+            for (var j = 1; j < svgs.length; j++) svgs[j].parentNode.removeChild(svgs[j]);
+        } else {
+            slot.insertAdjacentHTML('afterbegin', html);
+        }
+    }
+    function sync(scope) {
+        var root = scope && scope.querySelectorAll ? scope : document;
+        var kind = document.documentElement.classList.contains('light') ? 'moon' : 'sun';
+        var btns = root.querySelectorAll('[data-k-theme-toggle]');
+        for (var i = 0; i < btns.length; i++) syncOne(btns[i], kind);
+    }
+    window.__luluSyncThemeToggleIcons = sync;
+    sync();
+})();
+</script>
+
+<script src="/static/js/htmx.min.js" defer></script>
+
+<script src="/static/js/mac-debounce.js" defer></script>
+<script src="{{ asset('js/app.js') }}?v=1797600000" defer></script>
+<script src="{{ asset('js/lulu-home-ads.js') }}?v=1794762500" defer></script>
+<script src="{{ asset('js/calendar.js') }}?v=1793015300" defer></script>
+
+<script src="{{ asset('js/short.js') }}?v=1797600000" defer></script>
+<script src="{{ asset('js/midnight-feed.js') }}?v=1791914400" defer></script>
+
+<script src="{{ asset('js/player.js') }}?v=1794762943" defer></script>
+
+{% if ai_search_enabled|default(false) %}
+
+<script src="{{ asset('js/ai-chat-i18n.js') }}?v=1793100000" defer></script>
+<script src="{{ asset('js/ai-chat.js') }}?v=1797600000" defer></script>
+{% endif %}
+<script src="{{ asset('js/overlay.js') }}?v=1797500000" defer></script>
+<script src="{{ asset('js/vendor/qrcode.js') }}" defer></script>
+<script src="{{ asset('js/share.js') }}?v=1791896201" defer></script>
+
+<script src="{{ asset('js/reader.js') }}?v=1793216900" defer></script>
+<script>window.__luluSiteName = {{ lulu_brand.name|default('')|json_encode|raw }};</script>
+
+{% if mac_bearer_bootstrap is defined and mac_bearer_bootstrap.token is defined %}
+<script>window.__luluBearer = {{ mac_bearer_bootstrap.token|json_encode|raw }};</script>
+{% endif %}
+
+{% if show_floating_ads|default(false) and shell_layout|default('standard') != 'immersive' %}
+{% include 'lulu/html/widget/home_ads.twig' with {slot: 'floating', cfg_rows: lulu_home_ads.floating|default([])} only %}
+{% endif %}
+
+<section class="vv-ad-slot lulu-ad-slot--popup" data-slot-code="弹窗广告" data-size-preset="popup" data-aspect-ratio="0.75" aria-label="弹窗广告" hidden></section>
+{% include 'lulu/html/widget/overlays.twig' %}
+
+{% block scripts %}{% endblock %}
+
+{% if shell_layout|default('standard') != 'immersive' and not hide_bottom_ads|default(false) %}
+{% include 'lulu/html/widget/theme_ads.twig' with {slot: 'bottom'} only %}
+{% endif %}
+{% include 'lulu/html/widget/theme_ads.twig' with {slot: 'sitejs'} only %}
+
+{% set _analytics = site_config()['analytics_code']|default('') %}{% if _analytics %}{{ _analytics|raw }}{% endif %}
+</body>
+</html>

@@ -1,0 +1,147 @@
+{% extends htmx_request ? 'default/html/layout/fragment.twig' : 'default/html/layout/base.twig' %}
+
+{% block title %}{{ role.name }} - {{ vod.name ?? '' }} - {{ site.name }}{% endblock %}
+
+{% block meta %}
+<meta name="description" content="{{ role.content|striptags|substring(150) }}">
+{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/hlrole.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="container">
+  {% include 'default/html/widget/ads.twig' with {slot: 'all'} %}
+
+  <div class="left_row fl">
+
+    {% if role.vod_id > 0 and vod is defined %}
+    {% set _vod_href = theme('playlink').btn|default(false) ? url_play(role.vod_id, 1, 1) : url_vod(role.vod_id) %}
+    <div class="pannel clearfix">
+      <div class="down_vodl">
+        <a class="vodlist_thumb lazyload" href="{{ _vod_href }}" title="{{ vod.name }}">
+          <img src="{{ vod.pic|img_url }}" alt="{{ vod.name }}" loading="lazy">
+        </a>
+      </div>
+      <div class="down_vodr">
+        <div class="pannel_head down_title clearfix">
+          <h2 class="title fl"><a href="{{ _vod_href }}">{{ vod.name }}</a></h2>
+          <span data-lang="string_role_yyjs" class="fl">演员角色</span>
+        </div>
+        <div class="down_context cblock ma_bottom">
+          <p class="fl">
+            {% if vod.score is defined and vod.score %}
+            <span class="text_score">{{ vod.score }}</span>
+            <span class="split_line"></span>
+            {% endif %}
+            {% if vod.year %}<span data-lang="string_vod_age" class="text_muted hidden_xs">年份：</span>{{ vod.year }}{% endif %}
+            {% if vod.area %}<span class="split_line"></span><span data-lang="string_vod_region" class="text_muted hidden_xs">地区：</span>{{ vod.area }}{% endif %}
+            {% if vod.type_name %}<span class="split_line"></span><span data-lang="string_vod_type" class="text_muted hidden_xs">类型：</span>{{ vod.type_name }}{% endif %}
+          </p>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="pannel role_box clearfix">
+      <div class="role_info">
+        <div class="pannel_head clearfix">
+          <h3 class="title">
+            {% if vod.name ?? '' %}{{ vod.name }}{% endif %}&nbsp;&nbsp;<span data-lang="string_role">角色</span>：<span class="role_name">{{ role.name }}</span>
+            {% if role.actor_name %}&nbsp;&nbsp;<span data-lang="string_actor_syz">扮演者</span>：<span class="role_name">{% if role.actor_id > 0 %}<a href="{{ url_actor(role.actor_id) }}">{{ role.actor_name }}</a>{% else %}{{ role.actor_name }}{% endif %}</span>{% endif %}
+          </h3>
+        </div>
+        <div class="role_cont">
+          <ul>
+            <li class="rolelist_item">
+              {% if role.pic %}
+              <a class="rolelist_thumb lazyload" href="javascript:;" title="{{ role.name }}剧照" data-title="role_still_of" data-lang-vars="{{ {name: role.name}|json_encode }}">
+                <img src="{{ role.pic|img_url }}" alt="{{ role.name }}" loading="lazy">
+              </a>
+              <p class="rolelist_title">{{ vod.name ?? '' }}{{ role.name }}<span data-lang="ui_a3e1888cf5">剧照</span></p>
+              {% endif %}
+            </li>
+            {% if role.actor_id > 0 and actor is defined %}
+            <li class="rolelist_item">
+              <a class="rolelist_thumb lazyload" href="{{ url_actor(role.actor_id) }}" title="{{ role.actor_name }}饰演{{ role.name }}" data-title="role_played_by" data-lang-vars="{{ {actor: role.actor_name, name: role.name}|json_encode }}">
+                <img src="{{ actor.pic|img_url }}" alt="{{ role.actor_name }}" loading="lazy">
+              </a>
+              <p class="rolelist_title">{{ role.actor_name }}&nbsp;&nbsp;<span data-lang="ui_82dd437e35">饰</span>&nbsp;&nbsp;{{ role.name }}</p>
+            </li>
+            {% endif %}
+          </ul>
+        </div>
+        <div class="role_txt">
+          {% if role.content %}{{ role.content|content_img_url|raw }}{% else %}<span data-lang="ui_44f84de019">暂无角色介绍</span>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if related_roles is defined and related_roles|length > 0 %}
+    <div class="pannel clearfix">
+      <div class="pannel_head clearfix">
+        <h3 class="title">
+          {% if vod.name ?? '' %}{{ vod.name }}{% endif %}<span data-lang="ui_72db75ec7c">角色表</span>
+        </h3>
+      </div>
+      <ul class="vodlist_smt role_show clearfix">
+        {% for r in related_roles %}
+        <li class="ranklist_item">
+          <a href="{{ url_role(r.id) }}" title="{{ vod.name ?? r.name }}">
+            <div class="ranklist_img">
+              <div class="ranklist_thumb lazyload" data-original="{{ r.pic|img_url }}" style="background-image:url('{{ (theme('lazy') is defined and theme('lazy') ? theme('lazy') : '/theme/default/images/load.gif')|install_path }}')"></div>
+            </div>
+            <div class="ranklist_txt">
+              <div class="pannel_head clearfix">
+                <h4 class="title">{{ r.name }}</h4>
+              </div>
+              <p class="vodlist_sub"><span data-lang="string_actor_yy">演员：</span><span class="role_name">{{ r.actor_name|default('') }}</span></p>
+              <p class="vodlist_sub">
+                {% if r.content %}{{ r.content|striptags|substring(50) }}{% else %}<span data-lang="string_type_no_data">暂无</span>{% endif %}
+              </p>
+            </div>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if actor_vods is defined and actor_vods|length > 0 and role.actor_name %}
+    <div class="pannel clearfix">
+      <div class="pannel_head clearfix">
+        <a class="text_muted pull_right" href="{{ url_actor(role.actor_id) }}"><span data-lang="string_more">更多</span><i class="iconfont more_i">&#xe623;</i></a>
+        <h3 class="title">
+          {{ role.actor_name }}<span data-lang="ui_c0c494c8bb">近期作品</span>
+        </h3>
+      </div>
+      <ul class="role_starlist">
+        {% for v in actor_vods %}
+        <li>
+          <span class="srolename">{{ v.year|default('') }}<a href="{{ theme('playlink').btn|default(false) ? url_play(v.id, 1, 1) : url_vod(v.id) }}" target="_blank">《{{ v.name }}》</a></span>
+          <span class="svodinfo"><span data-lang="string_vod_zy">主演：</span>{{ v.actor|default('')|em_replace }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+  </div>
+
+  
+  <div class="right_row pa_left fr hidden_xs hidden_mi">
+    {% include 'default/html/widget/sidebar_rank.twig' with {rank_list: rank_list|default([])} %}
+  </div>
+
+</div>
+
+{# ：点击计数标记，mac-counter.js 读取（照 v10 home.js 的 .mac_hits） #}
+<span style="display:none" class="mac_hits hits" data-mid="9" data-id="{{ role.id }}" data-type="hits"></span>
+<span style="display:none" class="mac_hits hits_day" data-mid="9" data-id="{{ role.id }}" data-type="hits_day"></span>
+<span style="display:none" class="mac_hits hits_week" data-mid="9" data-id="{{ role.id }}" data-type="hits_week"></span>
+<span style="display:none" class="mac_hits hits_month" data-mid="9" data-id="{{ role.id }}" data-type="hits_month"></span>
+{% endblock %}
+
+{% block fragment %}{% endblock %}

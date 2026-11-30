@@ -1,0 +1,53 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block body_attrs %} class="mac-plog-wrap"{% endblock %}
+
+{% block user_title %}{{ theme_lang('title_user_plog', '金币记录') }}{% endblock %}
+
+{% block user_nav_title %}<span data-lang="user_poin_record">金币记录</span>{% endblock %}
+
+{% block user_css %}
+<link rel="stylesheet" href="{{ asset('css/user-plog.css') }}">
+{% endblock %}
+
+{% block user_content %}
+{# ：v10 `user/plog`。数据由 `UserCenterPages::plog()` 给出（v10 plog 行形状），筛选 income/expense 照 v10。 #}
+{% set plog_items = plog.list|default([]) %}
+{% set _filter_q = filter ? 'filter=' ~ filter ~ '&' : '' %}
+<div class="m-nav mac-plog-mnav">
+  <a href="/user/index" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+  <span class="mb-title" data-lang="user_poin_record">金币记录</span>
+</div>
+<div class="co-right co-right-bg" data-mac-user-plog data-filter="{{ filter }}">
+  <h2 class="mac-plog-page-title" data-lang="user_poin_record">金币记录</h2>
+  <div class="filter-tabs mac-plog-filter-tabs">
+    <a href="/user/plog" class="mac-plog-filter{{ filter == '' ? ' active' : '' }}" data-filter="" data-lang="string_all">全部</a>
+    <a href="/user/plog?filter=income" class="mac-plog-filter{{ filter == 'income' ? ' active' : '' }}" data-filter="income" data-lang="user_plog_income">收入</a>
+    <a href="/user/plog?filter=expense" class="mac-plog-filter{{ filter == 'expense' ? ' active' : '' }}" data-filter="expense" data-lang="user_plog_expense">支出</a>
+  </div>
+  <ul class="data__list mac-plog-list clearfix">
+    {% for row in plog_items %}
+    <li class="mac-plog-item" data-plog-id="{{ row.plog_id }}" data-plog-type="{{ row.plog_type }}">
+      <div class="mac-plog-txt">
+        <h4>{{ row.plog_type_text }}</h4>
+        <p>{{ row.plog_remarks }}</p>
+        <p><span data-lang="string_vod_time">时间：</span>{{ row.plog_time|date('Y-m-d H:i:s') }}</p>
+      </div>
+      <span class="jg-tz">{{ row.plog_points > 0 ? '+' : '' }}{{ row.plog_points }}</span>
+    </li>
+    {% else %}
+    <li class="mac-plog-no-data-li no-data-wrap">
+      <div class="no-data">
+        <div class="nodata-img"></div>
+        <p class="nodata-txt" data-lang="ui_d627754e79">暂无内容~~</p>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <script type="application/json" data-plog-json>{{ plog|default({list: []})|json_encode|raw }}</script>
+  <div class="member-page">
+    {% if plog.page|default(1) > 1 %}<a href="/user/plog?{{ _filter_q }}page={{ plog.page - 1 }}" data-lang="string_syy">上一页</a>{% endif %}
+    {% if plog.page|default(1) < plog.pagecount|default(0) %}<a href="/user/plog?{{ _filter_q }}page={{ plog.page + 1 }}" data-lang="string_xyy">下一页</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

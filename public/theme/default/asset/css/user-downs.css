@@ -1,0 +1,8 @@
+@media screen and (min-width:820px){#member #right{height:auto;margin-bottom:30px;min-height:0}}
+/* mac-downs-bottom */
+@media screen and (min-width:821px){
+body.page-user-downs .member-wrap.member-wrap-bg{height:auto!important;margin-bottom:0!important}
+body.page-user-downs #member #right{min-height:0!important}
+body.page-user-downs.member-wrap #member #right,
+body.page-user-downs .member-wrap #member #right{min-height:0!important}
+}

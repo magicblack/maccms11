@@ -1,0 +1,147 @@
+{#
+  导航分类卡片：左栏父类名 + 右栏子类网格（高度随内容换行）。
+  可选：cur_type（当前分类 id，高亮）、mid（默认 1 影视）、type_ids（主题设计 navbar 勾选顺序）、card_limit（父类卡片上限）。
+  有 type_ids 时仅展示勾选 id（含子类），顺序与勾选一致；未传时回退为模块下全部一级+二级。
+  ：末尾追加 navbar.links 自定义一/二级（一级作 rail，二级作网格；无二级时网格回退一级自身）。
+#}
+{% set _mid = mid|default(1) %}
+{% set _cur = cur_type|default(0) %}
+{% set _type_ids = type_ids|default([]) %}
+{% set _limit = card_limit|default(0) + 0 %}
+{% set _nav_custom = mac_theme_design().navbar.links|default([]) %}
+{% set _has_nav_custom = false %}
+{% for l in _nav_custom %}
+  {% if l.text|default('')|trim != '' %}{% set _has_nav_custom = true %}{% endif %}
+{% endfor %}
+<div class="pb-type-nav-cards" data-type-nav-cards>
+{% if _type_ids is not empty %}
+  {% set _rows = mac_type({ids: _type_ids|join(','), mid: _mid, num: 0}).list|default([]) %}
+  {% set _parent_order = [] %}
+  {% for id in _type_ids %}
+    {% for r in _rows %}
+      {% if r.type_id == id %}
+        {% if r.type_pid|default(0) == 0 %}
+          {% set _dup = false %}
+          {% for p in _parent_order %}{% if p == id %}{% set _dup = true %}{% endif %}{% endfor %}
+          {% if not _dup %}{% set _parent_order = _parent_order|merge([id]) %}{% endif %}
+        {% else %}
+          {% set _pid = r.type_pid|default(0) %}
+          {% if _pid > 0 %}
+            {% set _dup = false %}
+            {% for p in _parent_order %}{% if p == _pid %}{% set _dup = true %}{% endif %}{% endfor %}
+            {% if not _dup %}{% set _parent_order = _parent_order|merge([_pid]) %}{% endif %}
+          {% endif %}
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+  {% endfor %}
+  {% if _limit > 0 %}{% set _parent_order = _parent_order|slice(0, _limit) %}{% endif %}
+  {% set _fetch_extra = [] %}
+  {% for pid in _parent_order %}
+    {% set _has_row = false %}
+    {% for r in _rows %}{% if r.type_id == pid %}{% set _has_row = true %}{% endif %}{% endfor %}
+    {% if not _has_row %}{% set _fetch_extra = _fetch_extra|merge([pid]) %}{% endif %}
+  {% endfor %}
+  {% if _fetch_extra is not empty %}
+    {% set _more = mac_type({ids: (_fetch_extra|merge(_type_ids))|join(','), mid: _mid, num: 0}).list|default([]) %}
+    {% set _rows = _more %}
+  {% endif %}
+  {% for pid in _parent_order %}
+    {% set _kids = [] %}
+    {% for id in _type_ids %}
+      {% for r in _rows %}
+        {% if r.type_id == id and r.type_pid|default(0) == pid %}
+          {% set _kids = _kids|merge([r]) %}
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
+    {% for r in _rows %}
+      {% if r.type_id == pid %}
+        {% if _kids|length == 0 %}
+          {% set _kids = mac_type({parent: pid, mid: r.type_mid|default(_mid), order: 'asc', by: 'sort'}).list|default([]) %}
+        {% endif %}
+  <section class="pb-type-nav-cards__card">
+    <a class="pb-type-nav-cards__rail{% if _cur == pid %} is-on{% endif %}" href="{{ mac_url_type(r) }}" title="{{ r.type_name|e }}">
+      <span class="pb-type-nav-cards__rail-text">{{ r.type_name }}</span>
+    </a>
+    <div class="pb-type-nav-cards__grid" role="list">
+      {% if _kids|length > 0 %}
+        {% for child in _kids %}
+      <a class="pb-type-nav-cards__link{% if _cur == child.type_id %} is-on{% endif %}" href="{{ mac_url_type(child) }}" role="listitem" title="{{ child.type_name|e }}">{{ child.type_name }}</a>
+        {% endfor %}
+      {% else %}
+      <a class="pb-type-nav-cards__link{% if _cur == pid %} is-on{% endif %}" href="{{ mac_url_type(r) }}" role="listitem" title="{{ r.type_name|e }}">{{ r.type_name }}</a>
+      {% endif %}
+    </div>
+  </section>
+      {% endif %}
+    {% endfor %}
+  {% else %}
+  {% if not _has_nav_custom %}
+  <p class="pb-type-nav-cards__empty" data-lang="map_no_types">暂无栏目</p>
+  {% endif %}
+  {% endfor %}
+{% else %}
+  {% set _parents = mac_type({ids: 'parent', mid: _mid, order: 'asc', by: 'sort'}).list|default([]) %}
+  {% if _limit > 0 %}{% set _parents = _parents|slice(0, _limit) %}{% endif %}
+  {% set _children = mac_type({ids: 'child', mid: _mid, order: 'asc', by: 'sort'}).list|default([]) %}
+  {% for parent in _parents %}
+    {% set _pid = parent.type_id|default(0) %}
+    {% set _kids = [] %}
+    {% for c in _children %}
+      {% if c.type_pid|default(0) == _pid %}
+        {% set _kids = _kids|merge([c]) %}
+      {% endif %}
+    {% endfor %}
+  <section class="pb-type-nav-cards__card">
+    <a class="pb-type-nav-cards__rail{% if _cur == _pid %} is-on{% endif %}" href="{{ mac_url_type(parent) }}" title="{{ parent.type_name|e }}">
+      <span class="pb-type-nav-cards__rail-text">{{ parent.type_name }}</span>
+    </a>
+    <div class="pb-type-nav-cards__grid" role="list">
+      {% if _kids|length > 0 %}
+        {% for child in _kids %}
+      <a class="pb-type-nav-cards__link{% if _cur == child.type_id %} is-on{% endif %}" href="{{ mac_url_type(child) }}" role="listitem" title="{{ child.type_name|e }}">{{ child.type_name }}</a>
+        {% endfor %}
+      {% else %}
+      <a class="pb-type-nav-cards__link{% if _cur == _pid %} is-on{% endif %}" href="{{ mac_url_type(parent) }}" role="listitem" title="{{ parent.type_name|e }}">{{ parent.type_name }}</a>
+      {% endif %}
+    </div>
+  </section>
+  {% else %}
+  {% if not _has_nav_custom %}
+  <p class="pb-type-nav-cards__empty" data-lang="map_no_types">暂无栏目</p>
+  {% endif %}
+  {% endfor %}
+{% endif %}
+{% for l in _nav_custom %}
+  {% set _lt = l.text|default('')|trim %}
+  {% if _lt != '' %}
+    {% set _lu = l.url|default('')|trim %}
+    {% set _lu_abs = _lu starts with 'http://' or _lu starts with 'https://' %}
+    {% set _kids = l.children|default([]) %}
+  <section class="pb-type-nav-cards__card pb-type-nav-cards__card--custom">
+    <a class="pb-type-nav-cards__rail" href="{{ _lu != '' ? _lu : '#' }}"{% if _lu_abs %} target="_blank" rel="noopener noreferrer"{% endif %} title="{{ _lt|e }}">
+      <span class="pb-type-nav-cards__rail-text">{{ _lt }}</span>
+    </a>
+    <div class="pb-type-nav-cards__grid" role="list">
+      {% set _visible_kids = [] %}
+      {% for child in _kids %}
+        {% if child.text|default('')|trim != '' %}
+          {% set _visible_kids = _visible_kids|merge([child]) %}
+        {% endif %}
+      {% endfor %}
+      {% if _visible_kids|length > 0 %}
+        {% for child in _visible_kids %}
+          {% set _ct = child.text|default('')|trim %}
+          {% set _cu = child.url|default('')|trim %}
+          {% set _cu_abs = _cu starts with 'http://' or _cu starts with 'https://' %}
+      <a class="pb-type-nav-cards__link" href="{{ _cu != '' ? _cu : '#' }}"{% if _cu_abs %} target="_blank" rel="noopener noreferrer"{% endif %} role="listitem" title="{{ _ct|e }}">{{ _ct }}</a>
+        {% endfor %}
+      {% else %}
+      <a class="pb-type-nav-cards__link" href="{{ _lu != '' ? _lu : '#' }}"{% if _lu_abs %} target="_blank" rel="noopener noreferrer"{% endif %} role="listitem" title="{{ _lt|e }}">{{ _lt }}</a>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+{% endfor %}
+</div>

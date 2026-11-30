@@ -1,0 +1,24 @@
+{% set _dow = "now"|date("N") %}
+{% set _monday = "now"|date_modify("-" ~ (_dow - 1) ~ " days") %}
+{% set _today = "now"|date("Y-m-d") %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+
+{% set _weekKeys = ['week_mon', 'week_tue', 'week_wed', 'week_thu', 'week_fri', 'week_sat', 'week_sun'] %}
+{% set _lang = lang|default('zh-Hans') %}
+
+{% set _dayUnitLangs = ['zh-Hans', 'zh-Hant', 'ja', 'ko'] %}
+
+<div class="k-cal" data-k-cal hx-boost="false">
+    {% for i in 0..6 %}
+    {% set _d = _monday|date_modify("+" ~ i ~ " days") %}
+    <a class="k-cal__day"
+       href="/updates?date={{ _d|date('Y-m-d') }}"
+       data-k-cal-date="{{ _d|date('Y-m-d') }}"
+       {% if _d|date('Y-m-d') == _today %}data-today{% endif %}>
+        <span class="k-cal__dow">{{ T.t(_weekKeys[i], lang) }}</span>
+        {% if _d|date('Y-m-d') == _today %}<span class="k-cal__today">{{ T.t('cal_today', lang) }}</span>{% endif %}
+        <span class="k-cal__date">{{ _d|date('j') }}{% if _lang in _dayUnitLangs %}<i>{{ T.t('unit_day', lang) }}</i>{% endif %}</span>
+        <b><span data-k-cal-count>—</span>{{ T.t('unit_ep', lang) }}</b>
+    </a>
+    {% endfor %}
+</div>

@@ -1,0 +1,90 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set hide_tabbar = true %}
+{% set show_topnav = false %}
+{% set hide_site_ads = true %}
+{% set hide_site_footer = true %}
+{% set _title = '订单详情' %}
+{% set _order = order|default({}) %}
+{% set _st = _order.status|default(0) %}
+{% set _code = _order.code|default('') %}
+{% set _paid = _order.paid_at|default('') %}
+
+{% block title %}{{ _title }} - {{ _doc_site }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-mine.css') }}?v=1794762903">
+<link rel="stylesheet" href="{{ asset('css/lulu-user-orders.css') }}?v=1794744000">
+{% endblock %}
+
+{% block fragment %}
+<header class="mine-shell-header" data-mine-compact-bar>
+  <div class="mine-shell-header__inner">
+    <div class="site-header__compact-bar">
+      <a class="site-header__compact-button is-back is-previous" href="/user/orders" aria-label="返回上一层" title="返回上一层">
+        {% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size: 20} only %}
+      </a>
+      <strong class="site-header__compact-title">订单详情</strong>
+      <div class="site-header__compact-actions">
+        <button class="site-header__compact-button" type="button" data-k-theme-toggle aria-label="切换主题" title="切换主题">
+          {% include 'lulu/html/widget/icon.twig' with {name: 'moon', size: 20} only %}
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="vv-page-layout orders-page" data-size="content" data-user-order-info>
+  <header class="orders-page__header">
+    <div>
+      <h1>订单详情</h1>
+      <p>查看这一笔充值订单</p>
+    </div>
+    <a href="/user/orders" class="orders-page__wallet-link">
+      充值记录
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+    </a>
+  </header>
+
+  <section class="orders-page__card" aria-label="订单详情">
+    <dl class="orders-page__deflist">
+      <div>
+        <dt>订单编号</dt>
+        <dd>{{ _code ? _code : '-' }}</dd>
+      </div>
+      <div>
+        <dt>订单金额</dt>
+        <dd>¥{{ _order.price|default(0) }}</dd>
+      </div>
+      <div>
+        <dt>金币</dt>
+        <dd>{{ _order.points|default(0) }}</dd>
+      </div>
+      <div>
+        <dt>状态</dt>
+        <dd>
+          {% if _st == 1 %}已支付
+          {% elseif _st == 0 %}待支付
+          {% else %}未支付{% endif %}
+        </dd>
+      </div>
+      <div>
+        <dt>支付方式</dt>
+        <dd>{{ _order.pay_type|default('-') }}</dd>
+      </div>
+      <div>
+        <dt>支付时间</dt>
+        <dd>{% if _paid %}{{ _paid }}{% else %}-{% endif %}</dd>
+      </div>
+    </dl>
+    {% if _st != 1 %}
+    <div class="orders-page__detail-actions">
+      <a class="orders-page__primary" href="/user/pay?order_code={{ _code|url_encode }}">继续支付</a>
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+<section class="vv-ad-slot" data-slot-code="弹窗广告" data-size-preset="popup" data-aspect-ratio="0.75" aria-label="弹窗广告"></section>
+{% endblock %}

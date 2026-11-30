@@ -1,0 +1,91 @@
+{
+    "template": "vod/show",
+    "layout": "base",
+    "page_type": "list",
+    "layout_mod": "list",
+    "regions": {
+        "site_header": [
+            {
+                "component": "site_nav",
+                "props": {
+                    "max": 8,
+                    "show_search": true,
+                    "type_ids": []
+                }
+            }
+        ],
+        "hero": [],
+        "channel": [
+            {
+                "component": "channel_strip",
+                "props": {
+                    "compact": true,
+                    "chip_limit": 11,
+                    "show_icons": true,
+                    "show_more": true,
+                    "type_ids": [],
+                    "show_live": false,
+                    "show_gbook": true,
+                    "show_map": true
+                }
+            }
+        ],
+        "content": [
+            {
+                "component": "filter_panel",
+                "props": {
+                    "preset": "vod_show"
+                }
+            },
+            {
+                "component": "section",
+                "props": {
+                    "title": "",
+                    "variant": "plain",
+                    "icon": "fire",
+                    "head_sort": "vod_show",
+                    "sort_route": "show",
+                    "title_key": "string_filter_results"
+                },
+                "slots": {
+                    "body": [
+                        {
+                            "component": "vod_list",
+                            "props": {
+                                "num": 24,
+                                "by": "time",
+                                "order": "desc",
+                                "type": "current",
+                                "render": "grid",
+                                "card": "poster-h",
+                                "ratio": "default",
+                                "paging": true,
+                                "pageurl": "vod/show",
+                                "relation": false
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "component": "theme_ads",
+                "props": {
+                    "slot": "all"
+                }
+            }
+        ],
+        "sidebar": [],
+        "footer": [
+            {
+                "component": "site_footer",
+                "props": {
+                    "variant": "default",
+                    "copyright": "",
+                    "show_nav": true,
+                    "show_friends": true,
+                    "logo": ""
+                }
+            }
+        ]
+    }
+}

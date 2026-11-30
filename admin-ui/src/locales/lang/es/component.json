@@ -1,0 +1,51 @@
+{
+  "excel": {
+    "exportModalTitle": "Exportar datos",
+    "fileType": "Tipo de archivo",
+    "fileName": "Nombre del archivo"
+  },
+  "form": {
+    "putAway": "Plegar",
+    "unfold": "Desplegar",
+    "maxTip": "El número de caracteres debe ser menor que {0}",
+    "apiSelectNotFound": "Espere a que terminen de cargarse los datos..."
+  },
+  "table": {
+    "settingDens": "Densidad",
+    "settingDensDefault": "Predeterminado",
+    "settingDensMiddle": "Media",
+    "settingDensSmall": "Compacta",
+    "settingColumn": "Configuración de columnas",
+    "settingColumnShow": "Mostrar columnas",
+    "settingIndexColumnShow": "Columna de índice",
+    "settingFixedLeft": "Fijar a la izquierda",
+    "settingFixedRight": "Fijar a la derecha",
+    "settingFullScreen": "Pantalla completa",
+    "settingBordered": "Bordes",
+    "index": "N.º",
+    "total": "Total de {total} registros",
+    "noPermission": "Lo sentimos, no tiene permiso para esta acción.",
+    "exitFullScreen": "Salir de pantalla completa",
+    "hideSearch": "Ocultar búsqueda",
+    "showSearch": "Mostrar búsqueda",
+    "export": "Exportar",
+    "onlyOneLineEdit": "Solo se puede editar una fila a la vez"
+  },
+  "locale": {
+    "saveLangFailed": "El idioma se cambió localmente, pero falló al guardarse en la cuenta. Al iniciar sesión de nuevo se restaurará el idioma de la cuenta"
+  },
+  "request": {
+    "loginRequired": "Inicie sesión primero",
+    "failed": "La solicitud falló",
+    "invalidResponse": "Formato de respuesta inesperado"
+  },
+  "importTemplate": {
+    "examplePlayer": "Reproductor de ejemplo",
+    "exampleServerGroup": "Grupo de servidores de ejemplo",
+    "exampleDownloader": "Descargador de ejemplo",
+    "codeHint": "Cambie code por un valor único antes de importar",
+    "exampleSite": "Sitio de ejemplo",
+    "exampleKeywords": "palabra1,palabra2",
+    "exampleDescription": "Descripción del sitio"
+  }
+}

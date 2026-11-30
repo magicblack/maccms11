@@ -1,0 +1,7 @@
+{% extends "html/public/_status.twig" %}
+{% block status_code %}⏸{% endblock %}
+{% block status_msg %}{% if close_tip|default(msg|default('')) %}{{ close_tip|default(msg|default('')) }}{% else %}<span data-lang="pb_status_closed">站点已关闭</span>{% endif %}{% endblock %}
+{% block site_header %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block shell_nav %}{% endblock %}
+{% block status_actions %}{% endblock %}

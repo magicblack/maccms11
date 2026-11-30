@@ -1,0 +1,31 @@
+{
+  "k3ffbfd": "Détails de l'audit",
+  "admin": "Administrateurs",
+  "time": "Heure",
+  "k0df848": "Audit des actions",
+  "totalCount": "{n} au total",
+  "opAction": "Action",
+  "target": "Cible",
+  "result": "Résultat",
+  "success": "Succès",
+  "failed": "Échec",
+  "actionPlaceholder": "Action, ex. Vod/update",
+  "adminIdPlaceholder": "ID administrateur (0 = système)",
+  "ipTruncated": "IP source",
+  "uaCategory": "Appareil",
+  "requestSummary": "Résumé de la requête",
+  "from": "Date de début",
+  "to": "Date de fin",
+  "ua": {
+    "desktop": "Ordinateur",
+    "mobile": "Mobile",
+    "tablet": "Tablette",
+    "bot": "Robot",
+    "unknown": "Inconnu"
+  },
+  "keywordPlaceholder": "Mot-clé (action/compte/URI)",
+  "method": "Méthode",
+  "uri": "URL de la requête",
+  "httpCode": "Code de statut",
+  "request": "Requête"
+}

@@ -1,0 +1,14 @@
+{#
+  全站 SVG 图标（内联 SVG，避免外链 mask 在低配 WebView 不显示）
+  {% include "@shared/icon.twig" with { name: 'user', class: 'user-dd__ico' } %}
+
+  本文件在 `@shared` 命名空间里，总是从当前代码的 kit 读取；图标也必须从同一个命名空间（kit `shared/svg/`）取。
+  不能按 `page-builder-components/_shared/svg/` 去已发布的主题包里找：升级后、站长重新发布之前，旧包里没有
+  `*.inline.twig`，登录用户访问任何带顶栏用户菜单的页面都会 500。
+#}
+{% set _name = name|default('user') %}
+{% set _label = label|default('') %}
+<span
+  class="ts-icon ts-icon--inline ts-icon--{{ _name }} {{ class|default('') }}"
+  {% if _label %}role="img" aria-label="{{ _label }}"{% else %}aria-hidden="true"{% endif %}
+>{% include '@shared/svg/' ~ _name ~ '.inline.twig' ignore missing %}</span>

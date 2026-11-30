@@ -1,0 +1,86 @@
+{
+    "template": "manga/index",
+    "layout": "base",
+    "page_type": "list",
+    "layout_mod": "manga-home",
+    "regions": {
+        "site_header": [
+            {
+                "component": "site_nav",
+                "props": {
+                    "max": 8,
+                    "show_search": true,
+                    "type_ids": []
+                }
+            }
+        ],
+        "hero": [
+            {
+                "component": "manga_mosaic_hero",
+                "props": {
+                    "bind": "manga",
+                    "num": 24,
+                    "by": "hits_week"
+                }
+            },
+            {
+                "component": "manga_genre_nav",
+                "props": {
+                    "num": 16,
+                    "more_url": "manga/show"
+                }
+            }
+        ],
+        "channel": [],
+        "content": [
+            {
+                "component": "manga_home_spotlight",
+                "props": {
+                    "bind": "manga",
+                    "num": 7,
+                    "by": "hits_month",
+                    "title": "为你推荐",
+                    "subtitle": "Pick你的最爱！"
+                }
+            },
+            {
+                "component": "manga_home_row",
+                "props": {
+                    "by": "hits_week",
+                    "num": 10,
+                    "title": "全网热议",
+                    "subtitle": "恭喜你发现宝藏"
+                }
+            },
+            {
+                "component": "manga_home_row",
+                "props": {
+                    "by": "time",
+                    "num": 10,
+                    "title": "最近更新",
+                    "subtitle": "追更不间断"
+                }
+            },
+            {
+                "component": "manga_home_rank_tags",
+                "props": {
+                    "num": 6,
+                    "title": "热门排行"
+                }
+            }
+        ],
+        "sidebar": [],
+        "footer": [
+            {
+                "component": "site_footer",
+                "props": {
+                    "variant": "default",
+                    "copyright": "",
+                    "show_nav": true,
+                    "show_friends": true,
+                    "logo": ""
+                }
+            }
+        ]
+    }
+}

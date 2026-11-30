@@ -1,0 +1,15 @@
+{
+  "kef1990": "슈퍼 콘솔",
+  "adminAccount": "관리자 계정",
+  "password": "비밀번호",
+  "k402d19": "로그인",
+  "kd118ef": "계정과 비밀번호를 입력해야 합니다",
+  "k04c8f7": "로그인 중...",
+  "kb6076a": "로그인 실패",
+  "k71fa3b": "로그인 성공",
+  "mockHint": "개발 Mock: {account} / {password}",
+  "captchaPlaceholder": "이미지 문자를 입력하세요",
+  "captchaRequired": "로그인 인증 문자가 켜져 있습니다. 표시된 문자를 입력하세요",
+  "captchaInvalid": "인증 문자가 올바르지 않아 새로 불러왔습니다",
+  "captchaRefresh": "클릭하면 새로 고칩니다"
+}

@@ -1,0 +1,89 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set nav_active = 'history' %}
+{% set hide_site_ads = true %}
+{% set tab_active = 'history' %}
+{% set _title = T.t('inv_title', lang) %}
+{% set _sum = summary|default({}) %}
+{% set _code = _sum.invite_code|default(user.invite_code|default(''))|trim %}
+{% set _uid = user.user_id|default(user.id|default(0)) %}
+{% set _uid_path = '/user/reg?uid=' ~ _uid %}
+{% set _code_path = _code != '' ? ('/user/reg?invite_code=' ~ _code) : '' %}
+{% set _inv = invitees|default({}) %}
+{% set _list = _inv.items|default([]) %}
+{% set _total = _inv.total|default(_sum.milestone.invite_count|default(0)) %}
+
+{% block title %}{{ _title }} - {{ _doc_site }}{% endblock %}
+
+{% block fragment %}
+<div class="k-page k-invite" data-k-invite>
+    <header class="k-page__bar">
+        <a class="k-page__back" href="/" aria-label="{{ T.t('page_back', lang) }}">{% include 'lulu/html/widget/icon.twig' with {name: 'chevronL', size: 18} only %}</a>
+        <span class="k-page__bar-title">{{ _title }}</span>
+    </header>
+
+    <section class="k-invite__card">
+        <p class="k-invite__kicker">{{ T.t('inv_kicker', lang) }}</p>
+        <div class="k-invite__hero">
+            <div>
+                <p class="k-invite__code-line">
+                    <span>{{ T.t('inv_code_label', lang) }}</span>
+                    <strong class="k-invite__code" data-k-invite-code>{{ _code != '' ? _code : '—' }}</strong>
+                </p>
+                <p class="k-invite__hint">{{ T.t('inv_hint', lang) }}</p>
+            </div>
+            <button type="button" class="k-btn k-btn--primary k-btn--sm" data-k-invite-gen{% if _code != '' %} hidden{% endif %}>
+                {{ T.t('inv_gen', lang) }}
+            </button>
+        </div>
+
+        <div class="k-invite__links">
+            <div class="k-invite__linkrow">
+                <span class="k-invite__linklab">{{ T.t('inv_link_uid', lang) }}</span>
+                <div class="k-invite__linkbody">
+                    <a class="k-invite__href" data-k-invite-uid-link href="{{ _uid_path }}" target="_blank" rel="noopener">{{ _uid_path }}</a>
+                    <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-invite-copy="uid">{{ T.t('inv_copy', lang) }}</button>
+                </div>
+            </div>
+            <div class="k-invite__linkrow" data-k-invite-code-block{% if _code == '' %} hidden{% endif %}>
+                <span class="k-invite__linklab">{{ T.t('inv_link_code', lang) }}</span>
+                <div class="k-invite__linkbody">
+                    <a class="k-invite__href" data-k-invite-code-link
+                       {% if _code_path != '' %}href="{{ _code_path }}" target="_blank" rel="noopener"{% else %}href="#"{% endif %}>{{ _code_path != '' ? _code_path : '' }}</a>
+                    <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-invite-copy="code">{{ T.t('inv_copy', lang) }}</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="k-invite__stats">
+        <header class="k-invite__stats-head">
+            <span>{{ T.t('inv_total', lang) }}</span>
+            <strong data-k-invite-total>{{ _total }}</strong>
+        </header>
+
+        {% if _list|length %}
+        <ul class="k-invite__list">
+            {% for it in _list %}
+            <li class="k-invite__item">
+                <span class="k-invite__who">
+                    <strong>{{ it.name|default(it.user_name|default('—')) }}</strong>
+                    <em>UID {{ it.id|default(it.user_id|default('')) }}</em>
+                </span>
+                <span class="k-invite__meta">
+                    {{ T.t('inv_count', lang) }} {{ it.invite_count|default(0) }}
+                    · {{ T.t('inv_sub', lang) }} {{ it.sub_count|default(0) }}
+                </span>
+                <time class="k-invite__time">{{ it.created_at|default(it.user_reg_time|default('')) }}</time>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="k-invite__empty">
+            <p>{{ T.t('inv_empty', lang) }}</p>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

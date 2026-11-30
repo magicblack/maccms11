@@ -1,0 +1,60 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block user_title %}{{ theme_lang('title_user_unbind', '解绑账号') }}{% endblock %}
+{% block user_nav_title %}<span data-lang="ui_398ad19354">解绑账号</span>{% endblock %}
+
+{% block body_attrs %} class="user-info-page-wrap user-bind-page-wrap"{% endblock %}
+
+{% block user_css %}
+<link rel="stylesheet" href="{{ asset('css/user-info.css') }}">
+<link rel="stylesheet" href="{{ asset('css/user-bind.css') }}">
+{% endblock %}
+
+{% block user_content %}
+{% set _is_phone = (ac|default('email')) == 'phone' %}
+<div class="m-nav">
+  <a href="/user/index" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+  <span class="mb-title">
+    <span data-lang="user_unbound">解绑</span>
+    <span data-lang="{{ _is_phone ? 'user_phone' : 'user_place_email1' }}">{{ _is_phone ? '手机' : '邮箱' }}</span>
+  </span>
+</div>
+<div class="co-right co-right-bg">
+  <h2 class="bind-page-title-pc">
+    <span data-lang="user_unbound">解绑</span>
+    <span data-lang="{{ _is_phone ? 'user_phone' : 'user_place_email1' }}">{{ _is_phone ? '手机' : '邮箱' }}</span>
+  </h2>
+  <div id="tab">
+    <div id="listCon">
+      <div class="cur bind-page-card" id="userUnbindRoot"
+        data-url-unbind="/api/user/unbind"
+        data-url-bindmsg="/api/user/bind/send-code"
+        data-url-info="/user/info">
+        <p data-lang="ui_6725aff8e1" class="bind-page-desc">解绑后该渠道将不再用于登录与找回，请输入当前密码确认</p>
+        <form id="fm" name="fm" method="post" action="">
+          <input type="hidden" name="ac" value="{{ _is_phone ? 'phone' : 'email' }}">
+          <div class="bind-row">
+            <span class="xiang"><span data-lang="{{ _is_phone ? 'user_phone' : 'user_place_email1' }}">{{ _is_phone ? '手机' : '邮箱' }}</span></span>
+            <div class="bind-row-main">
+              <input type="text" class="member-input wt-input" readonly="readonly" aria-readonly="true" value="{{ _is_phone ? (phone|default('')) : (email|default('')) }}">
+            </div>
+          </div>
+          <div class="bind-row">
+            <span class="xiang" data-lang="user_current_pwd">当前密码</span>
+            <div class="bind-row-main">
+              <input type="password" name="user_pwd" class="member-input" autocomplete="current-password" placeholder="请输入当前密码" data-placeholder="user_place_current_pwd" value="">
+            </div>
+          </div>
+          <div class="bind-submit-wrap">
+            <input type="button" id="btn_submit" class="search-button" data-value="user_confirm_unbind" value="确认解绑">
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block user_scripts %}
+<script src="/theme/default/js/user-bind-api.js"></script>
+{% endblock %}

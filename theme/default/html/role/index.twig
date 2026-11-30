@@ -1,0 +1,97 @@
+{% extends htmx_request ? 'default/html/layout/fragment.twig' : 'default/html/layout/base.twig' %}
+
+{# ：照 v10 widget/seos.html aid 90。 #}
+{% block title %}{{ maccms.seo.role.name }}{% if (pagination.page ?? 1) > 1 %} - {{ theme_lang('title_page_n', '第{page}页', {page: pagination.page}) }}{% endif %} - {{ site.name }}{% endblock %}
+
+{% block meta %}
+<meta name="keywords" content="{{ maccms.seo.role.key }}">
+<meta name="description" content="{{ maccms.seo.role.des }}">
+{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/hlrole.css') }}">
+<link rel="stylesheet" href="{{ asset('css/vod-type.css') }}">
+<link rel="stylesheet" href="{{ asset('css/type-show.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="member-wrap">
+  <div class="container">
+    {% include 'default/html/widget/ads.twig' with {slot: 'all'} %}
+    <div class="row">
+
+      <div class="pannel clearfix">
+        <div class="pannel_head clearfix">
+          <h1 class="title"><i class="iconfont" aria-hidden="true">&#xe654;</i><span data-lang="string_role">角色</span></h1>
+        </div>
+
+        {# ：照 v10 role/show.html 的字母筛选与「更新时间 / 人气热度」排序切换，其余条件保留在链接里。 #}
+        {% set _base = (lang == site.default_lang ? '' : '/' ~ lang) ~ '/role' %}
+        {% set _q = list_query|default({}) %}
+        {% set _noLetter = _q|filter((v, k) => k != 'letter') %}
+        {# 筛选行样式（type-show.css）只在 `.mac-catalog-show .vod_all` 下生效，与分类页同一套。 #}
+        <div class="mac-catalog-show"><div class="vod_all">
+        <div class="mac-catalog-filter-h-scroll" data-testid="role-letter-filter">
+          <div class="mac-catalog-filter-h-scroll__label mac-filter-field-label"><span data-lang="string_show_zm" class="text_muted">字母</span></div>
+          <div class="wrapper_fl mac-catalog-filter-h-scroll__track">
+            <ul class="screen_list clearfix">
+              <li{% if (_q.letter ?? '') == '' %} class="hl"{% endif %}><a data-lang="string_all" href="{{ _base }}{% if _noLetter|length %}?{{ _noLetter|url_encode }}{% endif %}">全部</a></li>
+              {% for v in ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','0-9'] %}
+              <li{% if (_q.letter ?? '') == v %} class="hl"{% endif %}><a href="{{ _base }}?{{ _noLetter|merge({letter: v})|url_encode }}">{{ v }}</a></li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+        </div></div>
+        {% set _by = _q.by ?? 'time' %}
+        <div class="wrapper_fl wrapper_tm">
+          <ul class="screen_list sx_tz clearfix" data-testid="role-sort-switch">
+            <li{% if _by == 'time' %} class="hl_fl"{% endif %}><a data-lang="string_role_gxsj" href="{{ _base }}?{{ _q|merge({by: 'time'})|url_encode }}">更新时间</a></li>
+            <li{% if _by == 'hits' %} class="hl_fl"{% endif %}><a data-lang="string_role_rqrd" href="{{ _base }}?{{ _q|merge({by: 'hits'})|url_encode }}">人气热度</a></li>
+          </ul>
+        </div>
+
+        {% if items|length > 0 %}
+        <ul class="vodlist vodlist_wi clearfix">
+          {% for item in items %}
+          <li class="vodlist_item rolelist_item num_{{ loop.index0 }}">
+            <a class="vodlist_thumb rolelist_thumb lazyload" href="{{ url_role(item.id) }}" title="{{ item.name|e }}" data-original="{{ item.pic|img_url }}">
+              {% set _thumb = (item.pic_thumb|default(item.pic))|img_url %}
+              {% if _thumb %}<img src="{{ _thumb }}" alt="{{ item.name|e }}" loading="lazy">{% endif %}
+              {% if item.remarks %}<span class="pic_text">{{ item.remarks }}</span>{% endif %}
+            </a>
+            <div class="vodlist_titbox rolelist_title">
+              <p class="vodlist_title"><a href="{{ url_role(item.id) }}">{{ item.name }}</a></p>
+              {% if item.actor_name %}<p class="vodlist_sub">{{ item.actor_name }}</p>{% endif %}
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="no-data">
+          <div class="nodata-img"></div>
+          <p data-lang="ui_21efd88b67" class="nodata-txt">暂无数据</p>
+        </div>
+        {% endif %}
+
+        {% if pagination.total_pages > 1 %}
+        {% set paging = {
+          page_total: pagination.total_pages,
+          page_current: pagination.page,
+          page_prev: pagination.page > 1 ? pagination.page - 1 : 1,
+          page_next: pagination.page < pagination.total_pages ? pagination.page + 1 : pagination.total_pages,
+          page_url: _base ~ '?' ~ (_q|merge({page: '__PAGE__'})|url_encode),
+          pages: []
+        } %}
+        {% include 'default/html/widget/pagination.twig' %}
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block fragment %}{% endblock %}

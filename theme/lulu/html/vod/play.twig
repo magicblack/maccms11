@@ -1,0 +1,192 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+
+{% set nav_active = 'home' %}
+{% set tab_active = 'home' %}
+{% set show_topnav = false %}
+{% set hide_tabbar = true %}
+
+{% set hide_bottom_ads = true %}
+
+{% set _v = vod|default({}) %}
+{% set _title = _v.name|default('视频播放') %}
+{% set seo_seos = 'play' %}
+{% set _seos = theme('seos')|default({}) %}
+{% set _pn = _seos.play_name|default('') %}
+{% set _type_name = type.name|default(_v.type_name|default('')) %}
+{% set _sources = _v.play_sources|default([]) %}
+{% set _cur_sid = player_aaaa.sid|default(1) %}
+{% set _cur_src = _sources|filter(s => s.sid|default(0) == _cur_sid)|first %}
+{% set _eps = _cur_src.urls|default([]) %}
+{% set _related = discover_related|default([]) %}
+{% set _icons = ads_visible() ? ad_slot_rows('icon1') : [] %}
+
+{% block title %}{{ (seo_ai.title|default('')) ?: (_title ~ _pn ~ ' - ' ~ _doc_site) }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/player-art.css') }}?v=1791877300">
+<link rel="stylesheet" href="{{ asset('css/lulu-play.css') }}?v=1795200001">
+{% endblock %}
+
+{% block fragment %}
+<div class="lulu-play" data-lulu-play>
+
+  <header class="lulu-play__bar" role="banner">
+    <div class="lulu-play__bar-inner">
+      <a class="lulu-play__bar-btn is-back" href="{{ _v.id|default(0) ? url_vod(_v.id) : '/' }}" data-k-safe-back aria-label="{{ T.t('page_back', lang) }}" title="{{ T.t('page_back', lang) }}">
+        {% include 'lulu/html/widget/icon.twig' with {name:'chevronL', size:22} only %}
+      </a>
+      <strong class="lulu-play__bar-title">正在播放</strong>
+      <div class="lulu-play__bar-actions">
+        <button type="button" class="lulu-play__bar-btn" data-k-open="share" aria-label="{{ T.t('rail_share', lang) }}" title="{{ T.t('rail_share', lang) }}">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M15.75 4.5a3 3 0 1 1 .825 2.066l-8.421 4.679a3.002 3.002 0 0 1 0 1.51l8.421 4.679a3 3 0 1 1-.729 1.31l-8.421-4.678a3 3 0 1 1 0-4.132l8.421-4.679a3 3 0 0 1-.096-.755Z" clip-rule="evenodd"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="lulu-play__page" data-size="wide">
+    <div class="lulu-play__stack">
+
+      <header class="lulu-play__header">
+        <p class="lulu-play__eyebrow">NOW PLAYING</p>
+        <h1 class="lulu-play__title">{{ _title }}</h1>
+      </header>
+
+      <div class="lulu-play__shell">
+        <section class="lulu-play__player k-apt vv-video-player"
+                 data-k-artplayer
+                 data-k-player-aaaa='{{ player_aaaa|default({})|json_encode|raw }}'
+                 data-k-danmaku-api="/api/danmaku/dplayer"
+                 data-k-parse-config='{{ player_config|default({})|json_encode|raw }}'
+                 data-k-sources='{{ _sources|json_encode|raw }}'>
+          <div class="k-apt__mount lulu-play__mount vv-video-player__artplayer"></div>
+          <noscript><p class="k-apt__fallback">播放器需要启用 JavaScript。</p></noscript>
+        </section>
+
+      </div>
+
+      {% if _eps|length > 1 %}
+      <nav class="lulu-play__eps" aria-label="{{ T.t('watch_episodes', lang) }}" data-k-eps-panel>
+        <div class="lulu-play__eps-scroll">
+          {% for ep in _eps %}
+          {% set _nid = ep.nid|default(loop.index) %}
+          <a class="lulu-play__ep{% if _nid == player_aaaa.nid|default(1) %} is-current{% endif %}"
+             href="{{ url_play(_v.id|default(0), _cur_sid, _nid) }}"
+             {% if _nid == player_aaaa.nid|default(1) %}aria-current="page"{% endif %}>
+            {{ ep.name|default('第' ~ _nid ~ '集') }}
+          </a>
+          {% endfor %}
+        </div>
+      </nav>
+      {% endif %}
+
+      {% include 'lulu/html/vod/_play_icon_ads.twig' %}
+
+      <section class="lulu-play__related vv-section-layout" aria-labelledby="lulu-play-related-title"
+               data-lulu-play-related
+               data-type-id="{{ _v.type_id|default(0) }}"
+               data-exclude="{{ _v.id|default(0) }}"
+               data-endpoint="/api/vods">
+        <header class="lulu-play__related-head vv-section-layout__header">
+          <div class="vv-section-layout__heading">
+            <div class="lulu-play__related-eyebrow vv-section-layout__eyebrow">CONTINUE WATCHING</div>
+            <h2 class="lulu-play__related-title vv-section-layout__title" id="lulu-play-related-title">接着看</h2>
+          </div>
+        </header>
+        <div class="lulu-play__related-body vv-section-layout__content">
+          <div class="lulu-play__grid" role="list" aria-label="视频网格列表" data-lulu-play-grid>
+
+            {% for r in _related %}
+              {% set _rid = r.id|default(0) %}
+              {% set _rname = r.name|default('') %}
+              {% set _rhref = r.href|default(url_play(_rid, 1, 1)) %}
+              {% set _rpic = r.pic|default(r.pic_thumb|default('')) %}
+              <div class="lulu-play__grid-item" role="listitem" data-layout-index="{{ loop.index0 }}">
+                <a class="lulu-vcard" href="{{ _rhref }}" title="{{ _rname }}">
+                  <span class="lulu-vcard__cover">
+                    <img class="lulu-vcard__img" src="{{ _rpic != '' ? _rpic : asset('images/placeholder/poster-' ~ (loop.index0 % 8 + 1) ~ '.svg') }}" alt="{{ _rname }}" loading="lazy" decoding="async">
+                    {% if _type_name != '' %}<span class="lulu-vcard__cat">{{ _type_name }}</span>{% endif %}
+                  </span>
+                  <span class="lulu-vcard__body">
+                    <span class="lulu-vcard__title">{{ _rname }}</span>
+                    <span class="lulu-vcard__meta">
+                      <span class="lulu-vcard__tags">
+                        {% if _type_name != '' %}<span class="lulu-vcard__tag">{{ _type_name }}</span>{% endif %}
+                      </span>
+                    </span>
+                  </span>
+                </a>
+              </div>
+            {% else %}
+
+              {% for i in 0..5 %}
+              <div class="lulu-play__grid-item" role="listitem">
+                <a class="lulu-vcard" href="#" aria-disabled="true">
+                  <span class="lulu-vcard__cover">
+                    <img class="lulu-vcard__img" src="{{ asset('images/placeholder/poster-' ~ (i % 8 + 1) ~ '.svg') }}" alt="" loading="lazy" decoding="async">
+                  </span>
+                  <span class="lulu-vcard__body">
+                    <span class="lulu-vcard__title">{{ T.t('sec_feed_empty', lang) }}</span>
+                  </span>
+                </a>
+              </div>
+              {% endfor %}
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  var root = document.querySelector('[data-lulu-play]');
+  if (!root) return;
+
+  var box = root.querySelector('[data-lulu-play-related]');
+  if (!box) return;
+  var tid = parseInt(box.getAttribute('data-type-id') || '0', 10);
+  var exclude = parseInt(box.getAttribute('data-exclude') || '0', 10);
+  var endpoint = box.getAttribute('data-endpoint') || '/api/vods';
+  if (!tid) return;
+
+  var grid = box.querySelector('[data-lulu-play-grid]');
+  if (!grid) return;
+
+  var q = endpoint + (endpoint.indexOf('?') >= 0 ? '&' : '?') + 'type_id=' + tid + '&order=hits&per_page=12';
+  fetch(q, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    .then(function (r) { return r.json(); })
+    .then(function (body) {
+      var items = (body && body.data && body.data.items) || (body && body.items) || [];
+      if (!items.length) return;
+      var cards = items.filter(function (it) {
+        return parseInt(it.id || 0, 10) !== exclude;
+      }).slice(0, 12);
+      if (!cards.length) return;
+
+      /* 只补封面：按 id 匹配已有 SSR 卡 */
+      var byId = {};
+      cards.forEach(function (it) { byId[String(it.id)] = it; });
+      grid.querySelectorAll('.lulu-vcard').forEach(function (a) {
+        var href = a.getAttribute('href') || '';
+        var m = href.match(/\/play\/(\d+)/);
+        if (!m) return;
+        var it = byId[m[1]];
+        if (!it) return;
+        var img = a.querySelector('.lulu-vcard__img');
+        var pic = it.pic || it.pic_thumb || '';
+        if (img && pic) img.src = pic;
+        var cat = a.querySelector('.lulu-vcard__cat');
+        if (cat && it.type_name) cat.textContent = it.type_name;
+      });
+    })
+    .catch(function () { /* 静默：保留 SSR */ });
+})();
+</script>
+{% endblock %}

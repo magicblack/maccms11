@@ -1,0 +1,23 @@
+{
+  "orderStatus": "订单状态",
+  "searchOrderNo": "搜索订单号",
+  "memberId": "会员 ID",
+  "memberOrder": "会员订单",
+  "orderNo": "订单号",
+  "amount": "金额",
+  "points": "积分",
+  "payType": "支付方式",
+  "payTime": "支付时间",
+  "downListTime": "下单时间",
+  "member": "会员",
+  "statusPending": "待支付",
+  "statusPaid": "已支付",
+  "statusCanceled": "已取消",
+  "detailTitle": "订单详情 · {code}",
+  "total": "共 {n} 条",
+  "deleteSelected": "删除选中",
+  "clearAll": "清空订单",
+  "deleteConfirm": "将删除选中的 {n} 个订单（只删订单记录，不改会员积分），确定？",
+  "clearConfirm": "将清空全部订单（只删订单记录，不改会员积分），确定？",
+  "codeFuzzyHint": "订单号支持部分匹配，输入其中任意一段即可。"
+}

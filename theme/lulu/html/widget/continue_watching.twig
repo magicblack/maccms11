@@ -1,0 +1,49 @@
+{% set items = resume_items|default([]) %}
+<div class="k-resume" role="list" aria-label="继续观看" data-k-resume {% if items|length == 0 %}hidden{% endif %}>
+{% for it in items|slice(0, 6) %}
+    {% set _title = it.name|default(it.title|default('')) %}
+    {% set _id = it.id|default(it.rid|default(0)) %}
+    {% set _sid = it.sid|default(1) %}
+    {% set _nid = it.nid|default(1) %}
+    {% set _pic = it.pic|default(it.pic_thumb|default(it.backdropUrl|default(it.posterUrl|default('')))) %}
+    {% set _pct = it.pct|default(it.percent|default(0)) %}
+    {% set _pos = it.position|default(it.positionSeconds|default(0)) %}
+    {% set _epLabel = it.ep|default('') %}
+    {% if _epLabel == '' and _nid > 0 %}
+      {% set _epLabel = '第' ~ _nid ~ '集' %}
+    {% endif %}
+    {% set _mm = (_pos / 60)|round(0, 'floor') %}
+    {% set _ss = _pos % 60 %}
+    {% set _time = _pos > 0 ? (_mm ~ ':' ~ (_ss < 10 ? '0' : '') ~ _ss) : '刚开始' %}
+    {% set _series_ids = lulu_series_type_ids|default([]) %}
+    {% set _item_tid = it.type_id|default(0) %}
+    {% if it.href|default('') != '' %}
+      {% set _href = it.href %}
+    {% elseif _id and _item_tid and _item_tid in _series_ids %}
+      {% set _href = '/series/' ~ _id ~ (_nid ? ('?ep=' ~ _nid) : '') %}
+    {% else %}
+      {% set _href = _id ? url_play(_id, _sid, _nid) : '#' %}
+    {% endif %}
+    <a class="k-resume__card" role="listitem"
+       href="{{ _href }}"
+       title="{{ _title }}">
+        <img class="k-resume__img"
+             src="{{ _pic != '' ? _pic : asset('images/placeholder/poster-1.svg') }}"
+             alt="" loading="lazy" decoding="async">
+        <span class="k-resume__shade" aria-hidden="true"></span>
+        <span class="k-resume__panel">
+            <span class="k-resume__copy">
+                <strong class="k-resume__name">{{ _title }}</strong>
+                <em class="k-resume__ep">{% if _epLabel != '' %}{{ _epLabel }} · {% endif %}上次看到</em>
+            </span>
+            <span class="k-resume__prog">
+                <span class="k-resume__prog-meta">
+                    <span>{{ _time }}</span>
+                    <span>{{ _pct }}%</span>
+                </span>
+                <span class="k-resume__bar" aria-hidden="true"><i style="width: {{ _pct }}%"></i></span>
+            </span>
+        </span>
+    </a>
+{% endfor %}
+</div>

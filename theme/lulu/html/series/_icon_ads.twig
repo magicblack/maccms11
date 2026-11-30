@@ -1,0 +1,32 @@
+{% set _rows = ads_visible() ? (lulu_series_ads.icons|default([])) : [] %}
+{% if _rows|length > 0 %}
+<section class="vv-ad-slot video-player-page__icon-ads series-detail__ads" data-lulu-series-icons aria-label="剧集广告">
+  <div class="vv-horizontal-scroller vv-ad-horizontal" data-series-ad-scroller tabindex="0" role="region" aria-label="横滑广告列表，聚焦或悬停暂停轮播" onpointerdown="this.focus()">
+    <div class="series-icon-loop">
+      {% for segment in 0..1 %}
+      <div class="series-icon-loop__group"{% if segment == 0 %} role="list"{% else %} aria-hidden="true" inert{% endif %}>
+        {% for ad in _rows %}
+        {% set _href = ad.url|default(ad.link|default('')) %}
+        {% set _img = ad.image|default('') %}
+        {% set _label = ad.text|default(ad.note|default('')) %}
+        {% if _img != '' and _href != '' %}
+        <div class="vv-horizontal-scroller__item vv-collection-layout__item vv-ad-horizontal__item"{% if segment == 0 %} role="listitem"{% endif %}>
+          <article class="vv-ad-card vv-ad-card--ratio" data-aspect-ratio="1">
+            <a class="vv-ad-card__action" href="{{ _href }}" target="_blank" rel="nofollow noopener sponsored" aria-label="{{ _label != '' ? _label : '广告' }}">
+              <span class="vv-ad-card__media">
+                <span class="vv-image vv-image--loaded vv-ad-card__image" data-state="loaded">
+                  <img class="vv-image__element" src="{{ _img|img_url }}" alt="{{ _label }}" width="200" height="200" loading="eager" decoding="async">
+                </span>
+              </span>
+              {% if _label != '' %}<strong class="vv-ad-card__title">{{ _label }}</strong>{% endif %}
+            </a>
+          </article>
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

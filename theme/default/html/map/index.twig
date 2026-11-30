@@ -1,0 +1,25 @@
+{% extends 'default/html/layout/base.twig' %}
+
+{% block title %}{{ theme_lang('title_map', '网站地图') }} - {{ site.name }}{% endblock %}
+
+{% block content %}
+<div class="member-wrap last-bg">
+  <div class="container">
+    <div class="row">
+      <div class="pannel clearfix">
+        <div class="pannel_head clearfix">
+          <h2 class="title"><span data-lang="string_home_today_new">最近更新</span> <span class="pan_right"><span data-lang="string_zuijin">最近</span> <em class="mac_total">{{ pagination.total }}</em> <span data-lang="string_gengxinshu">个更新</span></span></h2>
+        </div>
+        <div class="vodlist_smt clearfix">
+          <ul class="vodlist mac-poster--v">
+            {% for item in items|default([]) %}
+            {% include 'default/html/widget/vod_box.twig' with {item: item, num: loop.index, mid: 1, variant: 'show'} %}
+            {% endfor %}
+          </ul>
+        </div>
+        {% include 'default/html/widget/type_paging.twig' with {pagination: pagination} %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

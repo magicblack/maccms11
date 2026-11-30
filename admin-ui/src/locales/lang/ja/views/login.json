@@ -1,0 +1,15 @@
+{
+  "kef1990": "スーパーコンソール",
+  "adminAccount": "管理者アカウント",
+  "password": "パスワード",
+  "k402d19": "ログイン",
+  "kd118ef": "アカウントまたはパスワードを入力してください",
+  "k04c8f7": "ログイン中...",
+  "kb6076a": "ログインに失敗しました",
+  "k71fa3b": "ログインしました",
+  "mockHint": "開発用 Mock：{account} / {password}",
+  "captchaPlaceholder": "画像の文字を入力",
+  "captchaRequired": "ログイン用の画像認証が有効です。表示された文字を入力してください",
+  "captchaInvalid": "確認コードが違います。新しい画像に更新しました",
+  "captchaRefresh": "クリックで更新"
+}

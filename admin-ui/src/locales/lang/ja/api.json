@@ -1,0 +1,394 @@
+{
+  "actor": {
+    "female": "女性",
+    "male": "男性"
+  },
+  "admin": {
+    "passwordRule": "8～72 文字、英字と数字の両方を含めてください"
+  },
+  "annex": {
+    "refNo": "参照なし",
+    "refYes": "参照あり"
+  },
+  "art": {
+    "author": "著者",
+    "from": "出典"
+  },
+  "card": {
+    "csv": "CSV（直接ダウンロード）",
+    "json": "JSON（ダイアログで表示）",
+    "latest": "最新",
+    "letter": "英字のみ",
+    "mixed": "英字+数字",
+    "month": "今月",
+    "number": "数字のみ",
+    "today": "今日",
+    "week": "今週"
+  },
+  "cash": {
+    "paid": "支払済み"
+  },
+  "cj": {
+    "fetchQueued": "本文取得ジョブを {n} 件投入しました。キューワーカーの実行後に公開ページを更新して進捗を確認してください。",
+    "missingNode": "ノード ID がありません",
+    "noPending": "本文取得待ちの一時保存行はありません。",
+    "nothingToPublish": "公開できる項目はありません",
+    "publishQueued": "公開ジョブを {n} 件投入しました",
+    "urlList": "本文取得待ち"
+  },
+  "collect": {
+    "addOnly": "新規のみ",
+    "both": "新規+更新",
+    "followGlobal": "全体設定に従う",
+    "noFilter": "絞り込まない",
+    "updateOnly": "更新のみ"
+  },
+  "common": {
+    "audit": {
+      "done": "審査済み",
+      "pending": "未審査",
+      "rejected": "却下済み",
+      "waiting": "審査待ち"
+    },
+    "batch": {
+      "matchedUpdated": "{matched} 件一致、{updated} 件更新",
+      "skipped": "、{skipped} 件スキップ"
+    },
+    "err": {
+      "deleteFailed": "削除に失敗しました",
+      "deleteFailedN": "{n} 件の削除に失敗しました：{reason}",
+      "fieldUnsupported": "v11 ではこの項目の変更にまだ対応していません",
+      "notInt": "{label}は整数で入力してください",
+      "requestFailed": "リクエストに失敗しました。しばらくしてから再試行してください",
+      "setFailed": "設定に失敗しました"
+    },
+    "field": {
+      "actor": "出演者",
+      "blurb": "紹介",
+      "content": "本文",
+      "en": "英語名",
+      "name": "名称",
+      "remarks": "備考",
+      "sub": "サブタイトル"
+    },
+    "job": {
+      "done": "完了",
+      "failed": "失敗",
+      "queued": "待機中",
+      "running": "実行中"
+    },
+    "level": {
+      "n": "おすすめ{n}",
+      "select": "推薦レベルを選択",
+      "slide": "おすすめ9-スライド"
+    },
+    "lock": {
+      "locked": "ロック中",
+      "unlocked": "ロック解除"
+    },
+    "mod": {
+      "actor": "俳優",
+      "all": "全モジュール",
+      "art": "記事",
+      "manga": "漫画",
+      "n": "モジュール {mid}",
+      "role": "キャラクター",
+      "topic": "特集",
+      "vod": "動画",
+      "website": "ウェブサイト"
+    },
+    "pic": {
+      "noCover": "カバーなし",
+      "none": "画像なし",
+      "remote": "リモート画像",
+      "remoteCover": "リモートカバー",
+      "syncFailed": "同期失敗"
+    },
+    "report": {
+      "no": "通報なし",
+      "yes": "通報あり"
+    },
+    "secretTip": "設定済みの場合はアスタリスクで表示され、そのまま保存すれば変更されません",
+    "sentOk": "送信成功",
+    "sort": {
+      "hits": "総人気",
+      "hitsDay": "日間人気",
+      "hitsMonth": "月間人気",
+      "hitsWeek": "週間人気",
+      "time": "更新日時"
+    },
+    "status": {
+      "disabled": "無効",
+      "enabled": "有効",
+      "none": "使用しない",
+      "normal": "正常",
+      "off": "オフ",
+      "on": "オン",
+      "stopped": "停止中"
+    }
+  },
+  "config": {
+    "adminAssistant": "管理画面アシスタント設定",
+    "aiCover": "AI カバー設定",
+    "aiSearch": "AI 検索設定",
+    "aiSeo": "AI SEO 設定",
+    "meili": "Meilisearch 設定",
+    "system": "サイトパラメーター設定",
+    "themeAi": "テーマ AI 設定",
+    "userAccess": "アクセスリスク管理設定"
+  },
+  "coupon": {
+    "active": "期限内",
+    "amount": "金額割引",
+    "discount": "割引率",
+    "expired": "期限切れ",
+    "scopeAll": "全商品対象",
+    "scopeRecharge": "チャージに利用可",
+    "scopeVip": "VIP アップグレード",
+    "yuan": "{amount} 元",
+    "zhe": "{off}% オフ"
+  },
+  "danmaku": {
+    "bottom": "下部固定",
+    "scroll": "スクロール",
+    "top": "上部固定"
+  },
+  "dataReplace": {
+    "contains": "含む",
+    "exact": "完全一致",
+    "image": "画像",
+    "jumpUrl": "リダイレクト先",
+    "link": "相互リンク",
+    "pic": "カバー",
+    "picOriginal": "元画像",
+    "picSlide": "スライド画像",
+    "picThumb": "サムネイル",
+    "replaced": "置換済み",
+    "skipped": "スキップ",
+    "url": "リンク先",
+    "vodDown": "動画ダウンロード URL",
+    "vodPlay": "動画再生 URL",
+    "website": "URL ナビ"
+  },
+  "database": {
+    "analyze": "分析",
+    "backup": "バックアップ",
+    "optimize": "最適化",
+    "restore": "復元"
+  },
+  "feed": {
+    "chat": "チャット",
+    "comment": "コメント",
+    "danmaku": "弾幕",
+    "fav": "お気に入り",
+    "follow": "フォロー",
+    "reply": "返信",
+    "share": "シェア"
+  },
+  "gbook": {
+    "message": "メッセージ",
+    "replied": "返信済み",
+    "report": "通報",
+    "unreplied": "未返信"
+  },
+  "link": {
+    "text": "テキストリンク",
+    "image": "画像リンク"
+  },
+  "mail": {
+    "clientError": "クライアントエラー（アカウント・送信元アドレスなど）",
+    "connectionFailed": "接続できません",
+    "findPass": "パスワード再設定",
+    "hostBlocked": "ホストが SSRF チェックでブロックされました（プライベート/ループバックアドレス）",
+    "notConfigured": "メールは無効です（ドライバーが「使用しない」）",
+    "pendingOrFailed": "未送信/失敗",
+    "register": "登録",
+    "secureAuto": "自動（サーバーが対応していれば STARTTLS を使用）",
+    "securePlain": "平文（暗号化なし）",
+    "secureSsl": "SSL（暗黙的 TLS）",
+    "sent": "送信済み",
+    "serverError": "サーバーエラー",
+    "testEnvBlocked": "テスト環境では実際の送信は禁止されています",
+    "timeout": "接続タイムアウト",
+    "typeMail": "メール",
+    "typeSms": "SMS"
+  },
+  "mall": {
+    "assign": "カード番号を指定",
+    "canceled": "キャンセル済み",
+    "generate": "新しいカードを生成",
+    "offline": "出品停止",
+    "online": "出品中",
+    "pending": "配布待ち",
+    "typeCard": "チャージカード",
+    "typeEntity": "実物 / その他",
+    "typeQuota": "ダウンロード枠",
+    "typeVip": "仮想商品（会員グループ）"
+  },
+  "openapp": {
+    "ingest": "コンテンツの書き込み",
+    "read": "コンテンツの読み取り"
+  },
+  "options": {
+    "actorArea": "俳優地域",
+    "artClass": "記事拡張カテゴリ",
+    "vodArea": "動画地域",
+    "vodClass": "動画拡張カテゴリ",
+    "vodLang": "動画言語",
+    "vodState": "動画リソース種別",
+    "vodVersion": "動画バージョン",
+    "vodWeekday": "動画更新曜日",
+    "vodYear": "動画年代"
+  },
+  "pageCache": {
+    "ttlCategory": "カテゴリページの有効期間",
+    "ttlDetail": "詳細ページの有効期間",
+    "ttlHome": "トップページの有効期間"
+  },
+  "schedules": {
+    "dailyAt": "毎日 {time}",
+    "everyTick": "毎回実行",
+    "everyTickSec": "毎回実行（約 {sec} 秒ごと）",
+    "hourly": "毎時",
+    "hourlyAt": "毎時 {m} 分",
+    "success": "成功"
+  },
+  "seckill": {
+    "day": "日",
+    "month": "月",
+    "week": "週",
+    "year": "年"
+  },
+  "seoPush": {
+    "all": "すべて",
+    "badUrl": "コンテンツ URL の形式が正しくありません。完全な http(s) アドレスを入力してください",
+    "createFailed": "登録に失敗しました",
+    "done": "送信済み",
+    "failed": "送信失敗",
+    "forbidden": "このアカウントには送信権限がありません",
+    "quotaExceeded": "本日の送信枠を使い切りました。明日もう一度お試しください",
+    "reason": {
+      "blocked": "送信先アドレスへのアクセスは許可されていません",
+      "clientError": "送信先エンドポイントがこの送信を拒否しました。認証情報を確認してください",
+      "connectionFailed": "送信先エンドポイントに接続できません",
+      "invalidResponse": "送信先エンドポイントの応答を解釈できません",
+      "notAccepted": "送信先エンドポイントはこの送信を受け付けませんでした",
+      "rejected": "送信先エンドポイントに拒否されました：{detail}",
+      "serverError": "送信先エンドポイントは一時的に利用できません",
+      "timeout": "送信先エンドポイントの応答がタイムアウトしました"
+    }
+  },
+  "signMilestone": {
+    "notFound": "更新するマイルストーンが見つかりません"
+  },
+  "sitemap": {
+    "chunkByteLimit": "1 分割あたりのバイト上限",
+    "chunkUrlLimit": "1 分割あたりの URL 上限"
+  },
+  "smsConfig": {
+    "aliyun": "アリババクラウド",
+    "appId": "アプリ AppId",
+    "clientError": "サービス事業者がこの送信を拒否しました。認証情報・テンプレート番号・電話番号を確認してください",
+    "connectionFailed": "サービス事業者に接続できません",
+    "driver": "サービス事業者",
+    "driverInvalid": "現在のサービス事業者設定は無効になりました。選び直して保存してください",
+    "forbidden": "このアカウントにはこの操作の権限がありません",
+    "hostBlocked": "サービス事業者のアドレスへのアクセスは許可されていません",
+    "hourlyLimit": "サイト全体の 1 時間あたり送信上限",
+    "maxAttempts": "最大試行回数",
+    "notConfigured": "SMS は無効です（サービス事業者が「使用しない」）",
+    "rateMax": "認証コードの送信回数上限（回）",
+    "rateWindow": "認証コードの制限時間枠（秒）",
+    "serverError": "サービス事業者は一時的に利用できません",
+    "signName": "SMS 署名",
+    "tencent": "テンセントクラウド",
+    "testFailed": "テストに失敗しました",
+    "timeout": "サービス事業者の応答がタイムアウトしました",
+    "tooFrequent": "テストの回数が多すぎます。しばらくしてから再試行してください",
+    "tplBind": "紐付けテンプレート番号",
+    "tplFindPass": "パスワード再設定テンプレート番号",
+    "tplRegister": "登録テンプレート番号",
+    "ttl": "認証コードの有効期間（秒）"
+  },
+  "task": {
+    "claimed": "受取済み",
+    "daily": "デイリータスク",
+    "doing": "進行中",
+    "notFound": "更新するタスクが見つかりません",
+    "novice": "初心者タスク"
+  },
+  "urlRule": {
+    "actor": "俳優詳細",
+    "art": "記事詳細",
+    "down": "ダウンロードページ",
+    "live": "ライブ詳細",
+    "manga": "漫画詳細",
+    "mangaChapter": "漫画チャプター",
+    "play": "再生ページ",
+    "role": "キャラクター詳細",
+    "topic": "特集詳細",
+    "type": "カテゴリページ",
+    "vod": "動画詳細",
+    "website": "ウェブサイト詳細"
+  },
+  "user": {
+    "banned": "利用停止",
+    "pending": "有効化待ち"
+  },
+  "vod": {
+    "batchPlayerFlag": "プレイヤー識別子",
+    "batchPlayerServer": "再生サーバーグループ",
+    "copyrightOff": "著作権処理オフ",
+    "copyrightOn": "著作権処理オン",
+    "director": "監督",
+    "draft": "下書き",
+    "finished": "完結",
+    "hasRole": "キャラクターあり",
+    "nameRequired": "名称を入力してください",
+    "popularityInvalid": "人気値は 0～{max} の十進整数で指定してください（先頭ゼロ、符号、小数点、16進数、指数表記は不可）。",
+    "noRole": "キャラクターなし",
+    "ongoing": "連載中",
+    "purged": "{matched} 件一致、{updated} 件を完全削除",
+    "scheduled": "予約公開",
+    "trashed": "{matched} 件一致、{updated} 件をごみ箱へ移動",
+    "unknown": "不明"
+  },
+  "vodAuditRule": {
+    "autoPass": "自動承認",
+    "autoReject": "自動却下",
+    "picEmpty": "カバーなし",
+    "picInvalid": "カバーが無効",
+    "titleKeyword": "タイトルキーワード",
+    "toReview": "審査待ちへ回す"
+  },
+  "vodConfig": {
+    "importEmpty": "インポートする内容がありません",
+    "importOk": "インポートしました"
+  },
+  "vodplayfail": {
+    "handled": "処理済み",
+    "unhandled": "未処理"
+  },
+  "webpush": {
+    "batchSize": "1 バッチあたりの購読数",
+    "enabled": "プッシュのマスタースイッチ",
+    "enabledTip": "オフのときはフロントで購読を受け付けず、プッシュも配信しません（v10 の push.enable と同じ）。オンにした後も公開鍵の設定が必要です",
+    "privateKey": "VAPID 秘密鍵",
+    "privateKeyTip": "PEM 秘密鍵を base64 で 1 行にしたもの。設定済みの場合はアスタリスクで表示され、そのまま保存すれば変更されません",
+    "publicKey": "VAPID 公開鍵",
+    "publicKeyTip": "生の EC ポイント（65 バイト）の base64url エンコード",
+    "queued": "プッシュ待ち",
+    "rateLimit": "購読の頻度制限（秒）",
+    "rateLimitTip": "同じ IP からの購読はこの秒数内に 1 回だけ許可します。0 = 無制限",
+    "running": "プッシュ中",
+    "stuckTimeout": "停止ジョブのリセットしきい値（秒）",
+    "subject": "連絡先メール / サイト",
+    "subjectTip": "VAPID の sub クレーム（例：mailto:admin{'@'}example.com）"
+  },
+  "website": {
+    "dedupUnsupported": "v11 ではウェブサイトの一括重複排除にまだ対応していません。v10 の管理画面か今後のバージョンをご利用ください",
+    "deleted": "{n} 件を削除しました",
+    "noField": "一括変更する項目を 1 つ以上選んでください",
+    "updated": "{n} 件を更新しました"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "orderStatus": "Bestellstatus",
+  "searchOrderNo": "Bestellnummer suchen",
+  "memberId": "Mitglieds-ID",
+  "memberOrder": "Mitgliederbestellungen",
+  "orderNo": "Bestellnummer",
+  "amount": "Betrag",
+  "points": "Punkte",
+  "payType": "Zahlungsart",
+  "payTime": "Bezahlt am",
+  "downListTime": "Bestellt am",
+  "member": "Mitglied",
+  "statusPending": "Unbezahlt",
+  "statusPaid": "Bezahlt",
+  "statusCanceled": "Storniert",
+  "detailTitle": "Bestelldetails · {code}",
+  "total": "Insgesamt {n} Einträge",
+  "deleteSelected": "Auswahl löschen",
+  "clearAll": "Bestellungen leeren",
+  "deleteConfirm": "{n} ausgewählte Bestellungen löschen? Nur die Bestelldatensätze werden entfernt, Mitgliederpunkte bleiben unverändert.",
+  "clearConfirm": "Alle Bestellungen löschen? Nur die Bestelldatensätze werden entfernt, Mitgliederpunkte bleiben unverändert.",
+  "codeFuzzyHint": "Bestellnummern werden teilweise abgeglichen; ein beliebiger Teil genügt."
+}

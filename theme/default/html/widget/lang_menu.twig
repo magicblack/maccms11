@@ -1,0 +1,14 @@
+{#- ：前台语言菜单——列出 `lang.enabled` 的全部语言（`front_langs()`，名称用各语言自称）。
+    点选由 lang-switch.js 走 `GET /lang/switch?to=<code>&back=<当前路径>`，服务端 302 到带语言前缀的地址；
+    `data-href` 里的 back 取 canonical，脚本点击时换成实际地址（含查询串）。
+    `.lang` 是 div 不是 a：外层触发器已经是 `a.top_link`，不能嵌套链接。只有一种语言时调用方不渲染本部件。 -#}
+{%- set _lm_cur = lang|default('') -%}
+{%- set _lm_canonical = page.canonical|default('') -%}
+{%- set _lm_back = (_lm_canonical starts with '/' and not (_lm_canonical starts with '//')) ? _lm_canonical : '/' -%}
+<div class="lang-wrap" data-lang-menu="1">
+  {%- for _l in front_langs() %}
+  <div class="lang{% if _l.code == _lm_cur %} is-active{% endif %}" role="link" tabindex="0" lang="{{ _l.code }}" data-lang-code="{{ _l.code }}" data-href="/lang/switch?to={{ _l.code|url_encode }}&amp;back={{ _lm_back|url_encode }}">
+    <span class="lang-txt">{{ _l.label }}</span>
+  </div>
+  {%- endfor %}
+</div>

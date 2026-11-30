@@ -1,0 +1,13 @@
+{% import 'lulu/html/widget/i18n.twig' as T %}
+{% set _tabs = [
+    {label: T.t('nav_home', lang),     href: '/',            key: 'home',   icon: 'home'},
+    {label: T.t('nav_shorts', lang),   href: '/short-drama', key: 'shorts', icon: 'film'},
+    {label: T.t('nav_ai', lang),       href: '/ai',   key: 'ai',     icon: 'aiSpark'},
+    {label: T.t('nav_novels', lang),   href: '/art',         key: 'novels', icon: 'book'}
+] %}
+{% for tab in _tabs %}
+<a href="{{ tab.href }}" data-k-nav="{{ tab.key }}"{% if tab_active|default('') == tab.key %} aria-current="page" class="is-active"{% endif %}>
+    <span class="k-tabbar__icon" aria-hidden="true">{% include 'lulu/html/widget/icon.twig' with {name: tab.icon, size: 22} only %}</span>
+    <small class="k-tabbar__label">{{ tab.label }}</small>
+</a>
+{% endfor %}

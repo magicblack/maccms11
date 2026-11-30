@@ -1,0 +1,26 @@
+{% extends 'kanju/html/_generic/detail.twig' %}
+{% import 'kanju/html/widget/i18n.twig' as T %}
+{% set page_title = T.t('manga_detail', lang) %}
+{% set page_mod = 'manga' %}
+{% set card_module = 'manga' %}
+{% set back_href = '/manga' %}
+
+{% block detail_extra %}
+{% set _srcs = manga.chapter_sources|default([])|filter(s => s.chapters|default([])|length > 0) %}
+{% if _srcs|length %}
+{% set _first = _srcs|first %}
+<div class="k-reader__start">
+    <a class="k-btn k-btn--primary" href="{{ url_manga_chapter(manga.id, {sid: _first.sid, nid: (_first.chapters|first).nid}) }}">{{ T.t('read_start', lang) }}</a>
+</div>
+{% for src in _srcs %}
+<section class="k-sec k-toc">
+    <div class="k-sec__head"><div><h2 class="k-sec__title">{{ T.t('read_toc', lang) }}{% if _srcs|length > 1 and src.name|default('') != '' %} · {{ src.name }}{% endif %}</h2></div></div>
+    <ol class="k-toc__list">
+        {% for ch in src.chapters %}
+        <li><a class="k-toc__item" href="{{ url_manga_chapter(manga.id, {sid: src.sid, nid: ch.nid}) }}">{{ ch.name|default('') != '' ? ch.name : T.t('read_chapter_n', lang)|replace({'{n}': ch.nid}) }}</a></li>
+        {% endfor %}
+    </ol>
+</section>
+{% endfor %}
+{% endif %}
+{% endblock %}

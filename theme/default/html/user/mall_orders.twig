@@ -1,0 +1,67 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block user_title %}{{ theme_lang('title_user_mall_orders', '兑换记录') }}{% endblock %}
+{% block user_nav_title %}<span data-lang="mall_my_orders">兑换记录</span>{% endblock %}
+
+{% block body_attrs %} class="user-mall-page"{% endblock %}
+
+{% block user_css %}
+<link rel="stylesheet" href="{{ asset('css/user-mall.css') }}">
+{% endblock %}
+
+{% block user_content %}
+{# ：v10 `user/mall_orders`（`html/user/mall_orders.html:33-98`）。数据由 `MallOrderService::pageListOwn()` 给出：
+   `items` 每行带 `delivery`（卡号/卡密/VIP 天数/下载额度）与 `remarks`；卡密 `card_pwd` 已由服务端解密。 #}
+{% set _list = mall_orders.items|default([]) %}
+<div class="m-nav">
+  <a href="/user/mall" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+  <span class="mb-title" data-lang="mall_my_orders">兑换记录</span>
+</div>
+<div class="co-right co-right-bg user-mall">
+  <h2 class="user-mall__page-title" data-lang="mall_my_orders">兑换记录</h2>
+  <ul class="um-orders-list" data-mall-orders>
+    {% for vo in _list %}
+    {% set _d = vo.delivery|default({}) %}
+    <li class="um-orders-item" data-mall-order-id="{{ vo.id }}">
+      <div class="um-orders-item__top">
+        <span class="um-orders-item__name">{{ vo.goods_name }}</span>
+        {% if vo.status == 1 %}<span class="um-orders-item__status is-ok" data-lang="mall_order_success">成功</span>
+        {% elseif vo.status == 2 %}<span class="um-orders-item__status is-fail" data-lang="mall_order_fail">失败</span>
+        {% else %}<span class="um-orders-item__status is-pending" data-lang="mall_order_pending">处理中</span>{% endif %}
+      </div>
+      <div class="um-orders-item__meta">
+        <div>
+          {% if vo.goods_type == 'vip' %}<span data-lang="mall_type_vip">VIP天数</span>
+          {% elseif vo.goods_type == 'card' %}<span data-lang="mall_type_card">充值卡密</span>
+          {% elseif vo.goods_type == 'download_quota' %}<span data-lang="mall_type_download_quota">下载额度</span>{% endif %}
+          · -{{ vo.points }} <span data-lang="mall_points_unit">金币</span>
+        </div>
+        <div>{{ vo.created_at }}</div>
+        {% if vo.goods_type == 'card' and _d.card_no|default('') is not empty %}
+        <div data-mall-card-no><span data-lang="mall_card_no">卡号</span>：{{ _d.card_no }}</div>
+        {% set _pwd = _d.card_pwd|default('') %}
+        {% if _pwd is not empty %}<div data-mall-card-pwd><span data-lang="mall_card_pwd">密码</span>：{{ _pwd }}</div>{% endif %}
+        {% endif %}
+        {% if vo.goods_type == 'vip' and _d.days|default('') is not empty %}
+        <div><span data-lang="mall_vip_days">VIP天数</span>：{{ _d.days }}</div>
+        {% endif %}
+        {% if vo.goods_type == 'download_quota' and _d.quota|default('') is not empty %}
+        <div><span data-lang="mall_download_quota">下载额度</span>：{{ _d.quota }}</div>
+        {% endif %}
+        {% if vo.remarks|default('') is not empty %}
+        <div data-mall-remarks><span data-lang="mall_remarks">备注</span>：{{ vo.remarks }}</div>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if _list is empty %}
+  <div class="user-mall__empty">
+    <div class="no-data"><div class="nodata-img"></div><p class="nodata-txt" data-lang="ui_d627754e79">暂无内容~~</p></div>
+  </div>
+  {% endif %}
+  <div class="member-page">
+    {% include "default/html/user/_pager.twig" with {pg_page: mall_orders.page|default(1), pg_count: mall_orders.pagecount|default(0), pg_url: '/user/mall-orders?'} only %}
+  </div>
+</div>
+{% endblock %}

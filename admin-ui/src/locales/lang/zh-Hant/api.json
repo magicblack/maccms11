@@ -1,0 +1,394 @@
+{
+  "actor": {
+    "female": "女",
+    "male": "男"
+  },
+  "admin": {
+    "passwordRule": "8-72 位，需同時包含字母和數字"
+  },
+  "annex": {
+    "refNo": "未被引用",
+    "refYes": "已被引用"
+  },
+  "art": {
+    "author": "作者",
+    "from": "來源"
+  },
+  "card": {
+    "csv": "CSV（直接下載）",
+    "json": "JSON（彈窗展示）",
+    "latest": "最新",
+    "letter": "僅字母",
+    "mixed": "字母+數字",
+    "month": "本月",
+    "number": "僅數字",
+    "today": "今天",
+    "week": "本週"
+  },
+  "cash": {
+    "paid": "已打款"
+  },
+  "cj": {
+    "fetchQueued": "已投遞 {n} 條取內容任務，請在佇列 worker 運行後重新整理發佈頁查看進度。",
+    "missingNode": "缺少節點 ID",
+    "noPending": "目前沒有待取正文的暫存行。",
+    "nothingToPublish": "沒有可發佈的條目",
+    "publishQueued": "已投遞 {n} 條發佈任務",
+    "urlList": "待取正文"
+  },
+  "collect": {
+    "addOnly": "僅新增",
+    "both": "新增+更新",
+    "followGlobal": "跟隨全域",
+    "noFilter": "不過濾",
+    "updateOnly": "僅更新"
+  },
+  "common": {
+    "audit": {
+      "done": "已審核",
+      "pending": "未審核",
+      "rejected": "已駁回",
+      "waiting": "待審核"
+    },
+    "batch": {
+      "matchedUpdated": "匹配 {matched} 條，更新 {updated} 條",
+      "skipped": "，跳過 {skipped} 條"
+    },
+    "err": {
+      "deleteFailed": "刪除失敗",
+      "deleteFailedN": "{n} 條刪除失敗：{reason}",
+      "fieldUnsupported": "v11 暫不支援修改該欄位",
+      "notInt": "{label}需為整數",
+      "requestFailed": "請求失敗，請稍後重試",
+      "setFailed": "設定失敗"
+    },
+    "field": {
+      "actor": "演員",
+      "blurb": "簡介",
+      "content": "內容",
+      "en": "英文名",
+      "name": "名稱",
+      "remarks": "備註",
+      "sub": "副標題"
+    },
+    "job": {
+      "done": "已完成",
+      "failed": "失敗",
+      "queued": "排隊中",
+      "running": "執行中"
+    },
+    "level": {
+      "n": "推薦{n}",
+      "select": "選擇推薦",
+      "slide": "推薦9-幻燈"
+    },
+    "lock": {
+      "locked": "鎖定",
+      "unlocked": "解鎖"
+    },
+    "mod": {
+      "actor": "演員",
+      "all": "全部模組",
+      "art": "文章",
+      "manga": "漫畫",
+      "n": "模組 {mid}",
+      "role": "角色",
+      "topic": "專題",
+      "vod": "視頻",
+      "website": "網址"
+    },
+    "pic": {
+      "noCover": "無封面",
+      "none": "無圖",
+      "remote": "遠程圖",
+      "remoteCover": "遠程封面",
+      "syncFailed": "同步失敗"
+    },
+    "report": {
+      "no": "未舉報",
+      "yes": "已舉報"
+    },
+    "secretTip": "已配置時顯示為星號，原樣保存即不修改",
+    "sentOk": "發送成功",
+    "sort": {
+      "hits": "總人氣",
+      "hitsDay": "日人氣",
+      "hitsMonth": "月人氣",
+      "hitsWeek": "週人氣",
+      "time": "更新時間"
+    },
+    "status": {
+      "disabled": "禁用",
+      "enabled": "啟用",
+      "none": "不啟用",
+      "normal": "正常",
+      "off": "關閉",
+      "on": "開啟",
+      "stopped": "停用"
+    }
+  },
+  "config": {
+    "adminAssistant": "後臺助手配置",
+    "aiCover": "AI 封面配置",
+    "aiSearch": "AI搜尋配置",
+    "aiSeo": "AI SEO 配置",
+    "meili": "Meilisearch配置",
+    "system": "網站參數配置",
+    "themeAi": "主題 AI 配置",
+    "userAccess": "訪問風控配置"
+  },
+  "coupon": {
+    "active": "未過期",
+    "amount": "滿減",
+    "discount": "折扣",
+    "expired": "已過期",
+    "scopeAll": "全場通用",
+    "scopeRecharge": "儲值可用",
+    "scopeVip": "VIP 升級",
+    "yuan": "{amount} 元",
+    "zhe": "{zhe} 折"
+  },
+  "danmaku": {
+    "bottom": "底部",
+    "scroll": "滾動",
+    "top": "頂部"
+  },
+  "dataReplace": {
+    "contains": "包含",
+    "exact": "整值相等",
+    "image": "圖片",
+    "jumpUrl": "跳轉地址",
+    "link": "友情鏈接",
+    "pic": "封面",
+    "picOriginal": "原圖",
+    "picSlide": "幻燈圖",
+    "picThumb": "縮略圖",
+    "replaced": "已替換",
+    "skipped": "已跳過",
+    "url": "鏈接地址",
+    "vodDown": "視頻下載地址",
+    "vodPlay": "視頻播放地址",
+    "website": "網址導航"
+  },
+  "database": {
+    "analyze": "分析",
+    "backup": "備份",
+    "optimize": "優化",
+    "restore": "還原"
+  },
+  "feed": {
+    "chat": "聊天",
+    "comment": "評論",
+    "danmaku": "彈幕",
+    "fav": "收藏",
+    "follow": "關注",
+    "reply": "回覆",
+    "share": "分享"
+  },
+  "gbook": {
+    "message": "留言",
+    "replied": "已回覆",
+    "report": "舉報",
+    "unreplied": "未回覆"
+  },
+  "link": {
+    "text": "文字連結",
+    "image": "圖片連結"
+  },
+  "mail": {
+    "clientError": "用戶端錯誤（帳號/寄件地址等）",
+    "connectionFailed": "無法連線",
+    "findPass": "找回密碼",
+    "hostBlocked": "主機被 SSRF 校驗攔截（私網/迴環地址）",
+    "notConfigured": "郵件未啟用（驅動為「不啟用」）",
+    "pendingOrFailed": "待發/失敗",
+    "register": "註冊",
+    "secureAuto": "自動（伺服器支援就用 STARTTLS）",
+    "securePlain": "明文（不加密）",
+    "secureSsl": "SSL（隱式 TLS）",
+    "sent": "已發送",
+    "serverError": "服務端錯誤",
+    "testEnvBlocked": "測試環境禁止真實發信",
+    "timeout": "連線逾時",
+    "typeMail": "郵件",
+    "typeSms": "簡訊"
+  },
+  "mall": {
+    "assign": "指定卡號",
+    "canceled": "已取消",
+    "generate": "生成新卡",
+    "offline": "下架",
+    "online": "上架",
+    "pending": "待發放",
+    "typeCard": "儲值卡",
+    "typeEntity": "實物 / 其它",
+    "typeQuota": "下載配額",
+    "typeVip": "虛擬商品（會員組）"
+  },
+  "openapp": {
+    "ingest": "寫入內容",
+    "read": "讀取內容"
+  },
+  "options": {
+    "actorArea": "演員地區",
+    "artClass": "文章擴展分類",
+    "vodArea": "視頻地區",
+    "vodClass": "視頻擴展分類",
+    "vodLang": "視頻語言",
+    "vodState": "視頻資源",
+    "vodVersion": "視頻版本",
+    "vodWeekday": "視頻週期",
+    "vodYear": "視頻年代"
+  },
+  "pageCache": {
+    "ttlCategory": "分類頁時效",
+    "ttlDetail": "詳情頁時效",
+    "ttlHome": "首頁時效"
+  },
+  "schedules": {
+    "dailyAt": "每天 {time}",
+    "everyTick": "每輪執行",
+    "everyTickSec": "每輪執行（約 {sec} 秒一輪）",
+    "hourly": "每小時",
+    "hourlyAt": "每小時第 {m} 分",
+    "success": "成功"
+  },
+  "seckill": {
+    "day": "天",
+    "month": "月",
+    "week": "週",
+    "year": "年"
+  },
+  "seoPush": {
+    "all": "全部",
+    "badUrl": "內容地址格式不正確，請填寫完整的 http(s) 地址",
+    "createFailed": "登記失敗",
+    "done": "已推送",
+    "failed": "推送失敗",
+    "forbidden": "當前帳號沒有推送權限",
+    "quotaExceeded": "今日推送配額已用盡，請次日再試",
+    "reason": {
+      "blocked": "目標地址不被允許訪問",
+      "clientError": "目標端點拒絕了這次推送，請核對憑據",
+      "connectionFailed": "無法連線目標端點",
+      "invalidResponse": "目標端點的響應無法識別",
+      "notAccepted": "目標端點未接受這次推送",
+      "rejected": "被目標端點拒絕：{detail}",
+      "serverError": "目標端點暫時不可用",
+      "timeout": "目標端點響應逾時"
+    }
+  },
+  "signMilestone": {
+    "notFound": "未找到要更新的里程碑"
+  },
+  "sitemap": {
+    "chunkByteLimit": "單分片位元組上限",
+    "chunkUrlLimit": "單分片 URL 上限"
+  },
+  "smsConfig": {
+    "aliyun": "阿里雲",
+    "appId": "應用 AppId",
+    "clientError": "服務商拒絕了這次發送，請核對憑據、模板編號與手機號",
+    "connectionFailed": "無法連線服務商",
+    "driver": "服務商",
+    "driverInvalid": "當前服務商配置已失效，請重新選擇並保存",
+    "forbidden": "當前帳號沒有該操作權限",
+    "hostBlocked": "服務商地址不被允許訪問",
+    "hourlyLimit": "全站每小時發信上限",
+    "maxAttempts": "最大嘗試次數",
+    "notConfigured": "簡訊未啟用（服務商為「不啟用」）",
+    "rateMax": "驗證碼發信限頻（次）",
+    "rateWindow": "驗證碼限頻窗口（秒）",
+    "serverError": "服務商暫時不可用",
+    "signName": "簡訊簽名",
+    "tencent": "騰訊雲",
+    "testFailed": "測試失敗",
+    "timeout": "服務商響應逾時",
+    "tooFrequent": "測試過於頻繁，請稍後再試",
+    "tplBind": "綁定模板編號",
+    "tplFindPass": "找回密碼模板編號",
+    "tplRegister": "註冊模板編號",
+    "ttl": "驗證碼有效期（秒）"
+  },
+  "task": {
+    "claimed": "已領取",
+    "daily": "每日任務",
+    "doing": "進行中",
+    "notFound": "未找到要更新的任務",
+    "novice": "新手任務"
+  },
+  "urlRule": {
+    "actor": "演員詳情",
+    "art": "文章詳情",
+    "down": "下載頁",
+    "live": "直播詳情",
+    "manga": "漫畫詳情",
+    "mangaChapter": "漫畫章節",
+    "play": "播放頁",
+    "role": "角色詳情",
+    "topic": "專題詳情",
+    "type": "分類頁",
+    "vod": "視頻詳情",
+    "website": "網址詳情"
+  },
+  "user": {
+    "banned": "封禁",
+    "pending": "待啟用"
+  },
+  "vod": {
+    "batchPlayerFlag": "播放器標識",
+    "batchPlayerServer": "播放伺服器組",
+    "copyrightOff": "關閉版權處理",
+    "copyrightOn": "開啟版權處理",
+    "director": "導演",
+    "draft": "草稿",
+    "finished": "已完結",
+    "hasRole": "有角色",
+    "nameRequired": "請填寫名稱",
+    "popularityInvalid": "人氣值必須是 0 到 {max} 之間的十進位整數（不允許前導零、正負號、小數、十六進位或科學記號）。",
+    "noRole": "無角色",
+    "ongoing": "未完結",
+    "purged": "匹配 {matched} 條，永久刪除 {updated} 條",
+    "scheduled": "定時發佈",
+    "trashed": "匹配 {matched} 條，移入回收站 {updated} 條",
+    "unknown": "未知"
+  },
+  "vodAuditRule": {
+    "autoPass": "自動通過",
+    "autoReject": "自動駁回",
+    "picEmpty": "封面為空",
+    "picInvalid": "封面無效",
+    "titleKeyword": "標題關鍵詞",
+    "toReview": "轉待審"
+  },
+  "vodConfig": {
+    "importEmpty": "匯入內容為空",
+    "importOk": "匯入成功"
+  },
+  "vodplayfail": {
+    "handled": "已處理",
+    "unhandled": "未處理"
+  },
+  "webpush": {
+    "batchSize": "每批推送訂閱數",
+    "enabled": "推送總開關",
+    "enabledTip": "關閉時前台不接受訂閱、不派發推送（同 v10 push.enable）；開啟後還需配置公鑰才生效",
+    "privateKey": "VAPID 私鑰",
+    "privateKeyTip": "PEM 私鑰再 base64 成單行；已配置時顯示為星號，原樣保存即不修改",
+    "publicKey": "VAPID 公鑰",
+    "publicKeyTip": "原始 EC 點（65 位元組）的 base64url 編碼",
+    "queued": "待推送",
+    "rateLimit": "訂閱限頻（秒）",
+    "rateLimitTip": "同一 IP 在該秒數內只放行 1 次訂閱；0 = 不限制",
+    "running": "推送中",
+    "stuckTimeout": "卡死復位閾值（秒）",
+    "subject": "聯繫郵箱 / 站點",
+    "subjectTip": "VAPID 的 sub 聲明，如 mailto:admin{'@'}example.com"
+  },
+  "website": {
+    "dedupUnsupported": "v11 暫不支援網址去重批量，請使用 v10 後台或後續版本",
+    "deleted": "已刪除 {n} 條",
+    "noField": "請至少選擇一項可批量修改的欄位",
+    "updated": "已更新 {n} 條"
+  }
+}

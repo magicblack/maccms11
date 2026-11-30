@@ -1,0 +1,35 @@
+{% set _tlogo = theme('logo')|default({}) %}
+{% set _tw = _tlogo.wpic|default('')|trim %}
+{% set _tb = _tlogo.bpic|default('')|trim %}
+{% set _sz = size|default(32) %}
+{% set _extra = class|default('')|trim %}
+{% if _tw != '' or _tb != '' %}
+  {% set _src_dark = _tw != '' ? (_tw|img_url) : (_tb|img_url) %}
+  {% set _src_light = _tb != '' ? (_tb|img_url) : _src_dark %}
+  {% if only_dark|default(false) %}
+  <img{% if _extra != '' %} class="{{ _extra }}"{% endif %} src="{{ _src_dark }}" alt="" width="{{ _sz }}" height="{{ _sz }}" decoding="async">
+  {% else %}
+  <img class="k-brand__mark k-brand__mark--dark{% if _extra != '' %} {{ _extra }}{% endif %}" src="{{ _src_dark }}" alt="" width="{{ _sz }}" height="{{ _sz }}" decoding="async">
+  <img class="k-brand__mark k-brand__mark--light{% if _extra != '' %} {{ _extra }}{% endif %}" src="{{ _src_light }}" alt="" width="{{ _sz }}" height="{{ _sz }}" decoding="async">
+  {% endif %}
+{% else %}
+  {% set _b = lulu_brand|default({}) %}
+  {% set _name = _b.name|default('') %}
+  {% set _logo_pc = _b.logo|default('')|trim %}
+  {% set _logo_wap = _b.logo_wap|default('')|trim %}
+  {% if _logo_wap != '' or _logo_pc != '' %}
+    {% set _src_default = _logo_wap != '' ? _logo_wap : _logo_pc %}
+    {% set _cls = 'k-brand__mark' %}
+    {% if _extra != '' %}{% set _cls = _cls ~ ' ' ~ _extra %}{% endif %}
+    {% if _logo_pc != '' and _logo_pc != _src_default %}
+    <picture>
+      <source media="(min-width: 900px)" srcset="{{ _logo_pc|img_url }}">
+      <img class="{{ _cls }}" src="{{ _src_default|img_url }}" alt="{{ _name }}" width="82" height="32" decoding="async">
+    </picture>
+    {% else %}
+    <img class="{{ _cls }}" src="{{ _src_default|img_url }}" alt="{{ _name }}" width="82" height="32" decoding="async">
+    {% endif %}
+  {% elseif _name != '' %}
+    <span class="lulu-brand-name{% if _extra != '' %} {{ _extra }}{% endif %}">{{ _name }}</span>
+  {% endif %}
+{% endif %}

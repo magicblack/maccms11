@@ -1,0 +1,23 @@
+{
+  "orderStatus": "Estado do pedido",
+  "searchOrderNo": "Buscar n.º do pedido",
+  "memberId": "ID do membro",
+  "memberOrder": "Pedidos de membros",
+  "orderNo": "N.º do pedido",
+  "amount": "Valor",
+  "points": "Pontos",
+  "payType": "Método de pagamento",
+  "payTime": "Hora do pagamento",
+  "downListTime": "Hora do pedido",
+  "member": "Membro",
+  "statusPending": "Não pago",
+  "statusPaid": "Pago",
+  "statusCanceled": "Cancelado",
+  "detailTitle": "Detalhe do pedido · {code}",
+  "total": "{n} no total",
+  "deleteSelected": "Eliminar selecionados",
+  "clearAll": "Limpar encomendas",
+  "deleteConfirm": "Eliminar {n} encomendas selecionadas? Só os registos são removidos; os pontos dos membros não mudam.",
+  "clearConfirm": "Eliminar todas as encomendas? Só os registos são removidos; os pontos dos membros não mudam.",
+  "codeFuzzyHint": "O número da encomenda aceita correspondência parcial; basta uma parte."
+}

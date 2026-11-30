@@ -1,0 +1,14 @@
+{
+  "title": "Admin assistant",
+  "open": "Open admin assistant",
+  "placeholder": "Ask how to use the admin…",
+  "send": "Send",
+  "thinking": "Thinking…",
+  "close": "Close",
+  "roleUser": "You",
+  "roleAssistant": "Assistant",
+  "disabled": "Assistant is off or has no API key. Enable it under System → Admin assistant.",
+  "networkError": "Network error. Try again later.",
+  "subtitle": "Admin how-to help",
+  "emptyHint": "Ask anything, e.g. How do I add an admin?"
+}

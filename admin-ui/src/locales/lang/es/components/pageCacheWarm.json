@@ -1,0 +1,46 @@
+{
+  "title": "Precalentado de caché",
+  "types": "Tipos de página",
+  "types_": {
+    "home": "Inicio",
+    "type": "Categoría",
+    "vod": "Detalle de vídeo",
+    "art": "Detalle de artículo",
+    "manga": "Detalle de manga",
+    "actor": "Detalle de actor",
+    "role": "Detalle de papel",
+    "topic": "Detalle de tema",
+    "website": "Detalle de sitio",
+    "live": "Detalle de directo"
+  },
+  "forceRefresh": "Forzar actualización",
+  "forceRefreshTip": "Si sobrescribe la caché existente; si no se indica se usa el valor por defecto (ahora {def}).",
+  "start": "Precalentar ahora",
+  "started": "Precalentado iniciado",
+  "startFailed": "No se pudo iniciar el precalentado",
+  "staticDisabled": "La generación estática está desactivada: activa «Activar generación estática» en esta página.",
+  "status": "Estado",
+  "statuses": {
+    "queued": "En cola",
+    "running": "Precalentando",
+    "done": "Completado",
+    "failed": "Fallido"
+  },
+  "planned": "Previstas",
+  "success": "Correctas",
+  "failed": "Fallidas",
+  "createdAt": "Solicitado",
+  "startedAt": "Inicio",
+  "finishedAt": "Fin",
+  "siteScope": "Sitios",
+  "siteScopePlaceholder": "Vacío = todos los sitios",
+  "siteScopeTip": "Precalienta cada sitio por separado: el predeterminado y cada sitio con dominio vinculado. Vacío = todos.",
+  "siteScopeAll": "Todos los sitios",
+  "siteScopeDefault": "Sitio predeterminado",
+  "wapSkipReason": "Motivo de omisión (móvil)",
+  "wapSkip_": {
+    "no_mobile_presentation": "El sitio no tiene presentación móvil (sin dominio WAP ni plantilla móvil)"
+  },
+  "typesRun": "Tipos de página de esta ejecución",
+  "typesRunTip": "Se aplica solo a esta ejecución; cambie el valor persistente en «Tipos de página» de arriba."
+}

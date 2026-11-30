@@ -1,0 +1,31 @@
+{
+  "k3ffbfd": "Audit Details",
+  "admin": "Administrators",
+  "time": "Time",
+  "k0df848": "Audit Trail",
+  "totalCount": "{n} in total",
+  "opAction": "Action",
+  "target": "Target",
+  "result": "Result",
+  "success": "Success",
+  "failed": "Failed",
+  "actionPlaceholder": "Action, e.g. Vod/update",
+  "adminIdPlaceholder": "Admin ID (0 = system)",
+  "ipTruncated": "Source IP",
+  "uaCategory": "Device",
+  "requestSummary": "Request summary",
+  "from": "Start date",
+  "to": "End date",
+  "ua": {
+    "desktop": "Desktop",
+    "mobile": "Mobile",
+    "tablet": "Tablet",
+    "bot": "Bot",
+    "unknown": "Unknown"
+  },
+  "keywordPlaceholder": "Keyword (action/account/URI)",
+  "method": "Method",
+  "uri": "Request URL",
+  "httpCode": "Status code",
+  "request": "Request"
+}

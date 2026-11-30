@@ -1,0 +1,18 @@
+{
+  "status_queued": "En file d’attente",
+  "status_running": "En cours",
+  "status_done": "Terminé",
+  "status_failed": "Échec",
+  "status_partial": "Partiellement terminé (ignorés)",
+  "skipped": "{skipped} vidéos ignorées",
+  "skippedSample": " (exemple : {ids})",
+  "progress": "Traités {processed} / {matched}, modifiés {updated}",
+  "confirmPurge": "Supprimer définitivement les {n} éléments trouvés (dans et hors de la corbeille) ? Action irréversible.",
+  "renamePlay": "Réécrire la source de lecture",
+  "playFrom": "Source d’origine",
+  "playTo": "Remplacer par",
+  "playRequired": "Choisissez deux sources de lecture différentes",
+  "generateTags": "Générer les tags",
+  "confirmGenerateTags": "Régénérer les tags des {n} éléments sélectionnés via le service cloud (les tags existants sont remplacés) ?",
+  "generateTagsResult": "Terminé : {success} réussis, {failed} échoués"
+}

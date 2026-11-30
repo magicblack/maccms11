@@ -1,0 +1,78 @@
+# FrankenPHP classic 一套（规范第七章）：Caddy + FrankenPHP 跑 web，外加 docker/common 的外部服务与后台角色。
+#
+#   docker build -t cmsai-frankenphp:php8.3 docker/frankenphp
+#   docker compose --env-file <你的 env> -f docker/frankenphp/compose.yml up -d
+#
+# 变量见 docker/env.example；缺任何一个必填变量 compose 直接报错退出，不会带着空值起站。
+# worker 模式不用（统一 classic，见 「与规范原文不同的实际口径」）。
+
+name: cmsai
+
+include:
+  - path: ../common/backing.yml
+
+services:
+  app:
+    build: .
+    image: cmsai-frankenphp:php8.3
+    network_mode: host
+    restart: unless-stopped
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 524288
+    # ：web 容器显式标角色，并每分钟采一次本节点资源（`sys.*` 宿主口径 + 本容器 cgroup）。
+    # 采样循环是独立子进程，不搭在请求路径上；命令只采本节点、幂等。
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        ( while true; do php /srv/cmsai/think metric:sample-resources || true; sleep 60; done ) &
+        exec frankenphp run --config /etc/frankenphp/Caddyfile --adapter caddyfile
+    environment:
+      NODE_ROLE: web
+      SITE_DOMAIN: ${SITE_DOMAIN:?SITE_DOMAIN 未设置}
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL 未设置}
+      # 本节点能同时挂的 SSE 连接数，必须小于 Caddyfile 的 num_threads（96），留线程给普通页面。
+      # 实际上限还要与后台 sse.max_connections 取小（SseWorkerPoolCap）。
+      PHP_SSE_POOL_MAX_CONNECTIONS: "60"
+    volumes:
+      - ${CMSAI_APP_DIR:?CMSAI_APP_DIR 未设置}:/srv/cmsai
+      - ./caddy/Caddyfile:/etc/frankenphp/Caddyfile:ro
+      - ./caddy/sites:/etc/frankenphp/sites:ro
+      - ../common/php/php.ini:/usr/local/etc/php/conf.d/zz-app.ini:ro
+      - ${CMSAI_LOG_DIR:?CMSAI_LOG_DIR 未设置}/caddy:/var/log/caddy
+      - caddy_data:/data
+      - caddy_config:/config
+    # 探专用存活端点 /healthz（不查库、不走主题，维护模式不拦），不探首页。
+    # Caddy 会把 http 308 到 https，所以用站点域名走 https 解析到本机。
+    healthcheck:
+      test: ["CMD", "curl", "-fsSk", "-o", "/dev/null", "--resolve", "${SITE_DOMAIN}:443:127.0.0.1", "https://${SITE_DOMAIN}/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    depends_on:
+      mysql:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+
+  queue:
+    extends: {file: ../common/workers.yml, service: queue}
+    image: cmsai-frankenphp:php8.3
+  queue-ai-member:
+    extends: {file: ../common/workers.yml, service: queue-ai-member}
+    image: cmsai-frankenphp:php8.3
+  queue-db:
+    extends: {file: ../common/workers.yml, service: queue-db}
+    image: cmsai-frankenphp:php8.3
+  queue-data:
+    extends: {file: ../common/workers.yml, service: queue-data}
+    image: cmsai-frankenphp:php8.3
+  scheduler:
+    extends: {file: ../common/workers.yml, service: scheduler}
+    image: cmsai-frankenphp:php8.3
+
+volumes:
+  caddy_data:
+  caddy_config:

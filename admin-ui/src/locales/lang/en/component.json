@@ -1,0 +1,51 @@
+{
+  "excel": {
+    "exportModalTitle": "Export data",
+    "fileType": "File type",
+    "fileName": "File name"
+  },
+  "form": {
+    "putAway": "Put away",
+    "unfold": "Unfold",
+    "maxTip": "The number of characters should be less than {0}",
+    "apiSelectNotFound": "Wait for data loading to complete..."
+  },
+  "table": {
+    "settingDens": "Density",
+    "settingDensDefault": "Default",
+    "settingDensMiddle": "Middle",
+    "settingDensSmall": "Compact",
+    "settingColumn": "Column settings",
+    "settingColumnShow": "Column display",
+    "settingIndexColumnShow": "Index Column",
+    "settingFixedLeft": "Fixed Left",
+    "settingFixedRight": "Fixed Right",
+    "settingFullScreen": "Full Screen",
+    "settingBordered": "Bordered",
+    "index": "Index",
+    "total": "total of {total}",
+    "noPermission": "Sorry, you do not have permission for this action.",
+    "exitFullScreen": "Exit full screen",
+    "hideSearch": "Hide search",
+    "showSearch": "Show search",
+    "export": "Export",
+    "onlyOneLineEdit": "Only one row can be edited at a time"
+  },
+  "locale": {
+    "saveLangFailed": "Language switched locally, but saving to your account failed. Account language will be restored at next login."
+  },
+  "request": {
+    "loginRequired": "Please log in first",
+    "failed": "Request failed",
+    "invalidResponse": "Unexpected response format"
+  },
+  "importTemplate": {
+    "examplePlayer": "Sample player",
+    "exampleServerGroup": "Sample server group",
+    "exampleDownloader": "Sample downloader",
+    "codeHint": "Change code to a unique value before importing",
+    "exampleSite": "Sample site",
+    "exampleKeywords": "keyword1,keyword2",
+    "exampleDescription": "Site description"
+  }
+}

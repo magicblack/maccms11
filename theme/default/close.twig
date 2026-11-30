@@ -1,0 +1,27 @@
+{# ：站点关闭页（维护模式与大陆 IP 限制共用，`MaintenanceMode::closedPageResponse()`），照 v10
+   `template/default/html/public/close.html`。由独立的 Twig 环境渲染、不带主题扩展，只用传入的 `close_reason`、`texts`、`lang`。
+   ：`close_reason` 是中间件用 HTMLPurifier 白名单净化过的 HTML（v10 `{$close_tip}` 原样输出），所以这里不再转义。 #}
+<!DOCTYPE html>
+<html lang="{{ lang|default('zh-Hans') }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+<meta name="robots" content="noindex">
+<title>{{ texts.closed_title }}</title>
+<link rel="stylesheet" href="/theme/default/asset/css/iconfont-alicdn.css">
+<link rel="stylesheet" href="/theme/default/asset/css/public-head-early.css">
+<link rel="stylesheet" href="/theme/default/asset/css/public-head-main.css">
+<style>body{background:var(--tpl-bg-base)}</style>
+</head>
+<body>
+{% include 'default/html/widget/global_iframe.twig' %}
+<div class="weui_msg_jump">
+    <div class="weui_icon"><i class="iconfont weui_icon_msg">&#xe636;</i></div>
+    <div class="weui_text">
+        <h4 class="weui_msg_title">{{ texts.closed_heading }}</h4>
+        <p class="weui_xtts">{{ texts.closed_greeting }}</p>
+        <p class="weui_tzt">{{ close_reason|raw }}</p>
+    </div>
+</div>
+</body>
+</html>

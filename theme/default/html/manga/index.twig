@@ -1,0 +1,239 @@
+{% extends 'default/html/layout/base.twig' %}
+
+{% block title %}{{ theme_lang('title_manga', '漫画') }} - {{ site.name }}{% endblock %}
+
+{% block body_attrs %} class="page-manga-channel"{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/manga-mosaic.css') }}">
+<link rel="stylesheet" href="{{ asset('css/manga-channel.css') }}">
+{% endblock %}
+
+{% block content %}
+{% set _type = type_root|default(null) %}
+{% set _type_href = _type and _type.en ? url_type({en: _type.en}) : '' %}
+{% set hero_list = spotlight_items|default([]) %}
+<div id="manga_index_page" class="manga-channel">
+  {# spike: manga_mosaic_hero #}
+  {% if hero_list|length > 0 %}
+  <section class="mc-mosaic pb-manga-mosaic" data-component="manga_mosaic_hero" data-mc-mosaic aria-label="推荐拼贴" data-aria-label="ui_eab95c7202">
+    <div class="mc-mosaic__viewport">
+      <div class="mc-mosaic__track">
+        {% for vo in hero_list %}
+          {% set pi = loop.index0 % 6 %}
+          {% set gi = (loop.index0 / 6)|round(0, 'floor') %}
+          {% if pi == 0 %}<div class="mc-mosaic__group{% if loop.first %} is-focus{% endif %}" data-group="{{ gi }}">{% endif %}
+          {% if pi == 1 %}<div class="mc-mosaic__stack">{% endif %}
+          {% if pi == 4 %}<div class="mc-mosaic__stack">{% endif %}
+          {% if pi == 0 %}
+            {% set shape = 'tall' %}
+          {% elseif pi == 3 %}
+            {% set shape = 'md' %}
+          {% else %}
+            {% set shape = 'sm' %}
+          {% endif %}
+          {% if pi == 3 %}<div class="mc-mosaic__slot">{% endif %}
+        <a class="mc-mosaic__card mc-mosaic__card--{{ shape }}"
+           href="{{ url_manga(vo.id) }}" data-i="{{ loop.index0 }}" title="{{ vo.name|e }}">
+          <span class="mc-mosaic__cover" style="background-image:url('{{ vo.pic|default('')|img_url }}')"></span>
+          {% if shape == 'tall' %}
+          <span class="mc-mosaic__shade"></span>
+          <span class="mc-mosaic__meta">
+            <span class="mc-mosaic__thumb" style="background-image:url('{{ vo.pic|default('')|img_url }}')"></span>
+            <span class="mc-mosaic__meta-body">
+              <strong>{{ vo.name }}</strong>
+              {% if vo.remarks|default('') %}
+              <span class="mc-mosaic__tag">{{ vo.remarks }}</span>
+              {% elseif vo.author|default('') %}
+              <span class="mc-mosaic__tag">{{ vo.author }}</span>
+              {% endif %}
+              {% if vo.sub|default('') %}
+              <em>{{ vo.sub|striptags|slice(0, 36) }}{% if vo.sub|striptags|length > 36 %}…{% endif %}</em>
+              {% elseif vo.author|default('') and vo.remarks|default('') %}
+              <em>{{ vo.author }}</em>
+              {% endif %}
+            </span>
+          </span>
+          {% endif %}
+        </a>
+          {% if pi == 3 %}</div>{% endif %}
+          {% if pi == 2 or pi == 5 %}</div>{% endif %}
+          {% if pi == 5 or loop.last %}</div>{% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    {% if hero_list|length > 6 %}
+    <button type="button" class="mc-mosaic__nav mc-mosaic__nav--prev" data-dir="-1" aria-label="上一张" data-aria-label="ui_1d7cad36a8">‹</button>
+    <button type="button" class="mc-mosaic__nav mc-mosaic__nav--next" data-dir="1" aria-label="下一张" data-aria-label="ui_78374bbe55">›</button>
+    <div class="mc-mosaic__dots" role="tablist" aria-label="轮播指示" data-aria-label="ui_a697456a67">
+      {% for vo in hero_list %}
+        {% if loop.index0 % 6 == 0 %}
+      <button type="button" class="mc-mosaic__dot{% if loop.first %} is-on{% endif %}" data-i="{{ loop.index0 }}" aria-label="第{{ (loop.index0 / 6)|round(0, 'floor') + 1 }}组" data-aria-label="manga_group_n" data-lang-vars="{{ {n: (loop.index0 / 6)|round(0, 'floor') + 1}|json_encode }}"></button>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <div class="manga-channel__body">
+    {% set _type_items = type_items|default([]) %}
+    {% if _type_items|length > 0 %}
+    <nav class="manga-channel__cats" aria-label="漫画分类" data-aria-label="ui_a22257cba7">
+      {% for cat in _type_items %}
+      <a class="manga-channel__cat" href="{{ url_type({en: cat.en}) }}" data-channel-type-exit="1">{{ cat.name }}</a>
+      {% endfor %}
+    </nav>
+    {% elseif _type_href %}
+    <div class="manga-channel__exit">
+      <a href="{{ _type_href }}" data-channel-type-exit="1"><span data-lang="ui_dddd9566b3">进入分类筛选</span>{% if _type.name %} · {{ _type.name }}{% endif %}</a>
+    </div>
+    {% endif %}
+
+    {# spike: manga_home_spotlight — 缩略条轮播 #}
+    {% set pick_list = hero_list|slice(0, 7) %}
+    {% if pick_list|length > 0 %}
+    {% set pick = pick_list|first %}
+    <section class="mc-sec mc-sec--pick" data-component="manga_home_spotlight" data-mc-pick aria-labelledby="mc-pick-h">
+      <header class="mc-sec__head">
+        <div class="mc-sec__intro">
+          <h2 data-lang="ui_35f414b9c2" class="mc-sec__title" id="mc-pick-h">为你推荐</h2>
+          <p data-lang="ui_d6d995f8bb" class="mc-sec__sub">Pick 你的最爱</p>
+        </div>
+      </header>
+      <div class="mc-spot">
+        <div class="mc-spot__box">
+          <a class="mc-spot__bg-wrap" data-spot-art href="{{ url_manga(pick.id) }}" aria-label="{{ pick.name|e }}">
+            <span class="mc-spot__bg" data-spot-bg data-current="{{ pick.pic|default('')|img_url }}" style="background-image:url('{{ pick.pic|default('')|img_url }}')"></span>
+          </a>
+          <div class="mc-spot__shade" aria-hidden="true"></div>
+
+          {# 顶区：左标题/tag + 右封面（草图） #}
+          <div class="mc-spot__top">
+            <div class="mc-spot__meta">
+              <h3 class="mc-spot__name" data-spot-name>{{ pick.name }}</h3>
+              <div class="mc-spot__tags" data-spot-tags>
+                {% if pick.remarks|default('') %}<span>{{ pick.remarks }}</span>{% endif %}
+                {% if pick.author|default('') %}<span>{{ pick.author }}</span>{% endif %}
+              </div>
+            </div>
+            <a class="mc-spot__hero" data-spot-art href="{{ url_manga(pick.id) }}" aria-hidden="true" tabindex="-1">
+              <span class="mc-spot__hero-img" data-spot-img style="background-image:url('{{ pick.pic|default('')|img_url }}')"></span>
+            </a>
+          </div>
+
+          {# 下区：副标题 → 轮播封面 → CTA #}
+          <div class="mc-spot__body">
+            {% set _blurb = pick.sub|default('')|striptags|trim %}
+            <p class="mc-spot__desc" data-spot-desc>{% if _blurb %}{{ _blurb|slice(0, 72) }}{% if _blurb|length > 72 %}…{% endif %}{% else %}<span data-lang="no_string_vod_jj">暂无简介</span>{% endif %}</p>
+            {% if pick_list|length > 1 %}
+            <div class="mc-spot__thumbs" role="tablist" aria-label="切换推荐" data-aria-label="ui_ee68fbf0fd">
+              {% for vo in pick_list %}
+              <button type="button"
+                class="mc-spot__thumb{% if loop.first %} is-on{% endif %}"
+                data-i="{{ loop.index0 }}"
+                data-name="{{ vo.name|e('html_attr') }}"
+                data-desc="{{ vo.sub|default('')|striptags|trim|e('html_attr') }}"
+                data-href="{{ url_manga(vo.id) }}"
+                data-img="{{ vo.pic|default('')|img_url }}"
+                data-tags="{{ [vo.remarks|default(''), vo.author|default('')]|join(',') }}"
+                style="background-image:url('{{ vo.pic|default('')|img_url }}')"
+                aria-label="{{ vo.name|e }}"
+                aria-selected="{{ loop.first ? 'true' : 'false' }}"></button>
+              {% endfor %}
+            </div>
+            {% endif %}
+            <a data-lang="manga_read_now" class="mc-spot__cta" data-spot-link href="{{ url_manga(pick.id) }}">立即阅读</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    {# spike: manga_home_row #}
+    {% if hot_items|default([])|length > 0 %}
+    <section class="mc-sec" aria-labelledby="mc-buzz-h">
+      <header class="mc-sec__head">
+        <div class="mc-sec__intro">
+          <h2 data-lang="ui_951d26ff3a" class="mc-sec__title" id="mc-buzz-h">全网热议</h2>
+          <p data-lang="ui_84a221954e" class="mc-sec__sub">恭喜你发现宝藏</p>
+        </div>
+        {% if _type_href %}
+        <a data-lang="string_more" class="mc-sec__more" href="{{ _type_href }}" data-channel-type-exit="1">更多</a>
+        {% endif %}
+      </header>
+      <div class="mc-row" role="list">
+        {% for item in hot_items %}
+        <a class="mc-row__item" role="listitem" href="{{ url_manga(item.id) }}" title="{{ item.name|e }}">
+          <span class="mc-row__cover" style="background-image:url('{{ item.pic|default('')|img_url }}')">
+            {% if item.remarks|default('') %}<i>{{ item.remarks }}</i>{% endif %}
+          </span>
+          <strong>{{ item.name }}</strong>
+          <em{% if not item.author|default('') %} data-lang="ui_f339d471a3"{% endif %}>{{ item.author|default('更新中') }}</em>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if latest_items|default([])|length > 0 %}
+    <section class="mc-sec" aria-labelledby="mc-latest-h">
+      <header class="mc-sec__head">
+        <div class="mc-sec__intro">
+          <h2 data-lang="string_home_today_new" class="mc-sec__title" id="mc-latest-h">最近更新</h2>
+          <p data-lang="ui_87946773bd" class="mc-sec__sub">追更不间断</p>
+        </div>
+        {% if _type_href %}
+        <a data-lang="string_more" class="mc-sec__more" href="{{ _type_href }}" data-channel-type-exit="1">更多</a>
+        {% endif %}
+      </header>
+      <div class="mc-row" role="list">
+        {% for item in latest_items %}
+        <a class="mc-row__item" role="listitem" href="{{ url_manga(item.id) }}" title="{{ item.name|e }}">
+          <span class="mc-row__cover" style="background-image:url('{{ item.pic|default('')|img_url }}')">
+            {% if item.remarks|default('') %}<i>{{ item.remarks }}</i>{% endif %}
+          </span>
+          <strong>{{ item.name }}</strong>
+          <em{% if not item.author|default('') %} data-lang="ui_f339d471a3"{% endif %}>{{ item.author|default('更新中') }}</em>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {# spike: manga_home_rank_tags 大数字封面格 #}
+    {% if hot_items|default([])|length > 0 %}
+    <section class="mc-sec mc-sec--rank" id="manga-channel-hot" aria-labelledby="mc-rank-h">
+      <header class="mc-sec__head">
+        <div class="mc-sec__intro">
+          <h2 data-lang="ui_8c46cd5b4c" class="mc-sec__title" id="mc-rank-h">热门排行</h2>
+          <p data-lang="ui_597872ec9b" class="mc-sec__sub">本周人气精选</p>
+        </div>
+        {% if _type_href %}
+        <a data-lang="string_more" class="mc-sec__more" href="{{ _type_href }}" data-channel-type-exit="1">更多</a>
+        {% endif %}
+      </header>
+      <ol class="mc-rank">
+        {% for item in hot_items|slice(0, 6) %}
+        <li>
+          <a class="mc-rank__card" href="{{ url_manga(item.id) }}" data-rank="{{ loop.index }}">
+            <span class="mc-rank__n" aria-hidden="true">{{ loop.index }}</span>
+            <span class="mc-rank__cover" style="background-image:url('{{ item.pic|default('')|img_url }}')"></span>
+            <strong class="mc-rank__name">{{ item.name }}</strong>
+            <em class="mc-rank__meta"{% if not item.remarks|default('') and not item.author|default('') %} data-lang="ui_fe14807693"{% endif %}>{{ item.remarks|default(item.author|default('漫画')) }}</em>
+          </a>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% elseif hero_list|length == 0 and latest_items|default([])|length == 0 %}
+    <div class="manga-channel__empty"><span data-lang="ui_63c47ed3dc">暂无漫画，请稍后再来</span></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/theme/default/js/manga-mosaic.js" defer></script>
+<script src="/theme/default/js/manga-spotlight.js" defer></script>
+{% endblock %}

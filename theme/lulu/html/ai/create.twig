@@ -1,0 +1,143 @@
+{% extends htmx_request ? 'lulu/html/layout/fragment.twig' : 'lulu/html/layout/base.twig' %}
+{% import 'lulu/html/ai/_icons.twig' as I %}
+
+{% set tab_active = '' %}
+{% set show_topnav = false %}
+{% set hide_tabbar = true %}
+{% set hide_site_ads = true %}
+{% set hide_bottom_ads = true %}
+{% set hide_site_footer = true %}
+{% set _tool = tool|default({name: 'AI 生图', id: '43'}) %}
+{% set _tool_id = tool_id|default(_tool.id|default('')) %}
+{% set _online = tool_online|default(true) %}
+{% set _name = _tool.name|default('AI 生图') %}
+{% set _price = price|default(1) %}
+{% set _back = '/ai?tool=' ~ _tool_id ~ '&view=tools' %}
+
+{% block title %}AI任务 - {{ _doc_site }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/lulu-ai.css') }}?v=1795202100">
+{% endblock %}
+
+{% block fragment %}
+
+<div class="vv-page-layout ai-create-page" data-lulu-ai="create" data-tool-id="{{ _tool_id|e('html_attr') }}" data-online="{{ _online ? '1' : '0' }}">
+
+  <header class="ai-compact-bar" data-lulu-ai-compact>
+    <a class="ai-compact-bar__back" href="{{ _back }}" aria-label="返回上一层" data-k-safe-back>{{ I.back() }}</a>
+    <strong class="ai-compact-bar__title">创建AI任务</strong>
+    <div class="ai-compact-bar__actions">
+      <button class="ai-compact-bar__action" type="button" aria-label="系统分享" data-lulu-ai-share>{{ I.share() }}</button>
+    </div>
+  </header>
+
+  {% if not _online %}
+  <div class="ai-create-page__state" role="status">
+    {{ I.offline() }}
+    <h1>这个 AI 工具不存在或已下线</h1>
+    <button type="button" onclick="location.href='/ai'">返回 AI 中心</button>
+  </div>
+  {% else %}
+
+  <section class="ai-create-page__tool" aria-label="当前创建工具">
+    <h1>{{ _name }}</h1>
+    <p>{{ _tool.description|default('填写提示词，创作图片。') }}</p>
+  </section>
+
+  <p class="ai-create-page__hint">支持自定义创作；提示词可随时修改后再提交。</p>
+
+  <form class="ai-create-page__form" data-lulu-ai-create-form novalidate>
+    <header>
+      <div>
+        <h2>创作参数</h2>
+        <p>文生图只需提示词。提交前需登录；成功计 1 次，失败退回。</p>
+      </div>
+    </header>
+
+    <label class="ai-create-page__field ai-create-page__field--wide">
+      <span>提示词 <em>必填</em></span>
+      <textarea name="prompt" required placeholder="描述想要生成的内容" data-lulu-ai-prompt rows="6"></textarea>
+    </label>
+
+    <section class="ai-create-page__precautions">
+      <h2>注意事项</h2>
+      <ol>
+        <li>请先登录后再生成，未登录不会扣除次数。</li>
+        <li>提示词请具体、合规；未成年人、侵权或违规内容禁止提交。</li>
+        <li>仅按成功结果计费，失败请求会退回额度。</li>
+      </ol>
+    </section>
+  </form>
+
+  <p class="ai-create-page__submit-msg" hidden data-lulu-ai-submit-msg role="status"></p>
+
+  <footer class="ai-create-page__action-bar" aria-label="提交生成">
+    <div class="ai-create-page__price">
+      <span>本次合计</span>
+      <p class="ai-create-page__price-amount">
+        <strong data-lulu-ai-price>{{ _price is null ? '--' : _price }}</strong><small>次</small>
+      </p>
+      <span class="ai-create-page__quota" data-lulu-ai-quota>登录后可看今天还剩几次</span>
+    </div>
+    <button class="ai-create-page__submit" type="button" disabled data-lulu-ai-submit>提交生成</button>
+  </footer>
+
+  <section class="ai-page__current" hidden data-lulu-ai-current>
+    <header class="ai-page__section-heading">
+      <div>
+        <span>RESULT</span>
+        <h2>刚刚生成</h2>
+      </div>
+      <p data-lulu-ai-current-status></p>
+    </header>
+    <div class="ai-page__current-media" data-lulu-ai-current-media></div>
+  </section>
+
+  <section class="ai-page__recent" hidden data-lulu-ai-recent>
+    <header class="ai-page__section-heading">
+      <div>
+        <span>RECENT</span>
+        <h2>最近出的图</h2>
+      </div>
+    </header>
+    <p class="ai-page__recent-empty" hidden data-lulu-ai-recent-empty>暂无生成记录。</p>
+    <div class="ai-page__output-grid" hidden data-lulu-ai-recent-list></div>
+  </section>
+  {% endif %}
+
+  <dialog class="ai-create-page__confirmation" data-lulu-ai-confirm>
+    <form method="dialog" data-lulu-ai-confirm-form>
+      <span class="ai-create-page__confirm-eyebrow">提交前确认</span>
+      <h2>确认生图任务</h2>
+      <p class="ai-create-page__confirm-prompt" data-lulu-ai-confirm-prompt></p>
+      <p data-lulu-ai-confirm-mode>本次消耗 1 次额度，失败退还。</p>
+      <div class="ai-create-page__confirm-price">
+        <span>本次合计</span>
+        <strong data-lulu-ai-confirm-price>{{ _price is null ? '--' : _price }}</strong>
+        <small>次</small>
+      </div>
+      <div class="ai-create-page__confirm-actions">
+        <button type="button" data-lulu-ai-confirm-cancel>返回修改</button>
+        <button type="submit" value="confirm" data-lulu-ai-confirm-go>确认生成</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="case-preview" aria-label="图片预览" data-lulu-ai-case-preview>
+    <button class="case-preview__close" type="button" aria-label="关闭预览" data-lulu-ai-preview-close>&times;</button>
+    <div class="case-preview__content">
+      <div class="case-preview__media">
+        <div class="case-preview__image">
+          <img src="" alt="" data-lulu-ai-preview-img>
+        </div>
+      </div>
+      <p class="case-preview__title" data-lulu-ai-preview-title></p>
+    </div>
+  </dialog>
+
+  <section class="vv-ad-slot" aria-label="弹窗广告" data-aspect-ratio="0.75" data-size-preset="popup" data-slot-code="弹窗广告"></section>
+</div>
+
+<script src="{{ asset('js/lulu-ai.js') }}?v=1795202300" defer></script>
+{% endblock %}

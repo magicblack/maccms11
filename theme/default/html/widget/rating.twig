@@ -1,0 +1,39 @@
+{% set _mid = mid|default(1) %}
+
+{% set _score = score|default(0) + 0 %}
+{% if _score < 0 %}{% set _score = 0 %}{% endif %}
+{% set _people = people|default(0) + 0 %}
+{% if _people < 0 %}{% set _people = 0 %}{% endif %}
+
+{% set _word = _score > 8 ? '力荐' : (_score > 6 ? '推荐' : (_score > 4 ? '还行' : (_score > 2 ? '较差' : (_score > 0 ? '很差' : '')))) %}{% set _word_lang = {'力荐': 'string_vod_recommend_strongly', '推荐': 'string_vod_recommend', '还行': 'string_vod_not_bad', '较差': 'string_vod_very_poor', '很差': 'string_vod_very_bad'}[_word] ?? '' %}
+<div id="rating" class="fn-left rating-svg-root" data-mid="{{ _mid }}" data-id="{{ item_id|default(0) }}" data-score="{{ (_score / 2)|round(0, 'ceil') }}" data-avg="{{ _score }}" data-people="{{ _people }}">
+  <div class="rating-svg__meta">
+    {% if show_label|default(false) %}<span data-lang="string_vod_rating_label" class="rating-svg__label">评分</span>{% endif %}
+    {% if _score > 0 %}<span class="star_tips rating-svg__score">{{ _score|number_format(1, '.', '') }}</span>{% endif %}
+    {% if show_people|default(false) %}<span class="star_num rating-svg__people"><span>{{ _people }}</span><span data-lang="string_vod_score_people">人评分</span></span>{% endif %}
+  </div>
+  
+  <ul class="rating-s rating-s--svg" role="group" aria-label="评分" data-aria-label="string_vod_rating_label">
+    {% for _star in [
+      {cls: 'one',   aria: '很差，1 星', aria_lang: 'ui_293fee9a52', a: 0, b: 1},
+      {cls: 'two',   aria: '较差，2 星', aria_lang: 'ui_10ec74d3d5', a: 2, b: 3},
+      {cls: 'three', aria: '还行，3 星', aria_lang: 'ui_5a17533120', a: 4, b: 5},
+      {cls: 'four',  aria: '推荐，4 星', aria_lang: 'ui_a5dbc06d3b', a: 6, b: 7},
+      {cls: 'five',  aria: '力荐，5 星', aria_lang: 'ui_7b88028e69', a: 8, b: 9}
+    ] %}
+    {% set _cls = _star.cls %}
+    {% if _score > _star.b %}{% set _cls = _cls ~ ' current active-b' %}{% endif %}
+    {% if _score > _star.a %}{% set _cls = _cls ~ ' active' %}{% endif %}
+    <li class="{{ _cls }}" val="{{ loop.index }}" role="presentation">
+      <button type="button" class="play-star-btn" data-val="{{ loop.index }}" aria-label="{{ _star.aria }}" data-aria-label="{{ _star.aria_lang }}">
+        <span class="play-star-stack" aria-hidden="true">
+          <span class="play-star-ghost"></span>
+          <span class="play-star-fill-clip"><span class="play-star-fill"></span></span>
+        </span>
+      </button>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if _score == 0 %}<span data-lang="string_vod_zwpf" class="list_tips rating-svg__hint">暂无评分</span>{% endif %}
+  {% if show_word_hint|default(false) and _score > 0 %}<span class="list_tips rating-svg__word-hint"{% if _word_lang %} data-lang="{{ _word_lang }}"{% endif %}>{{ _word }}</span>{% endif %}
+</div>

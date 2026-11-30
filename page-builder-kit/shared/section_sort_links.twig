@@ -1,0 +1,67 @@
+{# 列表分区头排序链（vod_index / vod_show / content_show），section 模板与 PB 编译产物共用 #}
+{% set sort_links = [] %}
+{% if head_sort|default('') in ['vod_show', 'vod_index', 'content_show'] %}
+  {% set cur_by_raw = param.by|default('') %}
+  {% set cur_by = (cur_by_raw is iterable) ? '' : cur_by_raw|trim %}
+  {% set cur_order_raw = param.order|default('') %}
+  {% set cur_order = (cur_order_raw is iterable) ? '' : cur_order_raw|trim|lower %}
+  {% if cur_order != 'asc' and cur_order != 'desc' %}{% set cur_order = 'desc' %}{% endif %}
+  {% set sort_carry = {
+    state: param.state|default(''),
+    area: param.area|default(''),
+    year: param.year|default(''),
+    lang: param.lang|default(''),
+    letter: param.letter|default(''),
+    class: param.class|default(''),
+    version: param.version|default(''),
+    wd: param.wd|default(''),
+    type: param.type|default(''),
+    cate: param.cate|default(''),
+    page: 1
+  } %}
+  {% set _type_for_url = {
+    type_id: obj.type_id|default(0),
+    type_mid: obj.type_mid|default(maccms.mid|default(1))
+  } %}
+  {% set _sort_route = sort_route|default('show') %}
+  {% set _len_by = type_vod_length_sort(_sort_route == 'index' ? 0 : obj.type_id|default(0)) %}
+  {% set _len_def = _len_by == 'episodes'
+    ? { value: 'episodes', label: '集数排序', lang: 'string_sort_episodes', icon: 'sort-episodes' }
+    : { value: 'duration', label: '时长排序', lang: 'string_sort_duration', icon: 'sort-duration' } %}
+  {% if head_sort == 'vod_index' %}
+  {% set sort_defs = [
+    { value: 'hits_week', label: '周热度', lang: 'string_sort_hits_week', icon: 'sort-hits-week' },
+    { value: 'hits_month', label: '月热度', lang: 'string_sort_hits_month', icon: 'sort-hits-month' },
+    _len_def
+  ] %}
+  {% elseif head_sort == 'vod_show' %}
+  {% set sort_defs = [
+    { value: 'hits_week', label: '周热度', lang: 'string_sort_hits_week', icon: 'sort-hits-week' },
+    { value: 'hits_month', label: '月热度', lang: 'string_sort_hits_month', icon: 'sort-hits-month' },
+    { value: 'hits', label: '总热度', lang: 'string_sort_hits', icon: 'sort-hits' },
+    _len_def
+  ] %}
+  {% else %}
+  {% set sort_defs = [
+    { value: 'hits_week', label: '周热度', lang: 'string_sort_hits_week', icon: 'sort-hits-week' },
+    { value: 'hits_month', label: '月热度', lang: 'string_sort_hits_month', icon: 'sort-hits-month' },
+    { value: 'hits', label: '总热度', lang: 'string_sort_hits', icon: 'sort-hits' }
+  ] %}
+  {% endif %}
+  {% for opt in sort_defs %}
+    {% set is_active = cur_by == opt.value %}
+    {% set next_order = (is_active and cur_order == 'desc') ? 'asc' : 'desc' %}
+    {% set sort_href = _sort_route == 'index'
+      ? mac_url('vod/index', sort_carry|merge({by: opt.value, order: next_order}))
+      : mac_url_type(_type_for_url, sort_carry|merge({by: opt.value, order: next_order}), _sort_route) %}
+    {% set sort_links = sort_links|merge([{
+      href: sort_href,
+      label: opt.label,
+      lang: opt.lang,
+      icon: opt.icon,
+      icon_component: 'section',
+      active: is_active,
+      order: is_active ? cur_order : ''
+    }]) %}
+  {% endfor %}
+{% endif %}

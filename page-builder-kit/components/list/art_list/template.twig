@@ -1,0 +1,100 @@
+{% import "page-builder-components/_shared/macros.twig" as pb %}
+{% set render = props.render|default('grid') %}
+{% set use_paging = props.paging|default(false) %}
+{% set num = props.num|default(8) %}
+{% if use_paging and render != 'list' %}
+  {% set num = (pb.pb_grid_paging_num(num) ~ '') + 0 %}
+{% elseif render == 'grid' %}
+  {% set num = (num ~ '') + 0 %}
+{% endif %}
+{% set by_raw = param.by|default('') %}
+{% set by = (by_raw is iterable) ? '' : by_raw|trim %}
+{% if by == '' %}{% set by = props.by|default('time') %}{% endif %}
+{% set order_raw = param.order|default('') %}
+{% set order = (order_raw is iterable) ? '' : order_raw|trim|lower %}
+{% if order != 'asc' and order != 'desc' %}{% set order = props.order|default('desc') %}{% endif %}
+{% set type_raw = props.type|default(0) %}
+{% set _cur_tid = type.id|default(obj.type_id|default(0)) %}
+{% set type_id = (pb.pb_list_type_id(type_raw, _cur_tid) ~ '') + 0 %}
+{% set _type_cover = type_id > 0 ? mac_type_cover(type_id) : [] %}
+{% set _base_cover_props = {card: 'poster-v', ratio: '3-4'}|merge(props) %}
+{% set _cover_props = _type_cover ? _base_cover_props|merge({card: _type_cover.orient == 'h' ? 'poster-h' : 'poster-v', ratio: _type_cover.ratio, ratio_w: 0, ratio_h: 0}) : _base_cover_props %}
+{% set _cover_cls = pb.pb_cover_classes(_cover_props) %}
+{% set _cover_style = pb.pb_cover_style(_cover_props) %}
+{% set art_args = {num: num, order: order, by: by, type: type_id} %}
+{% if use_paging %}
+  {% set art_args = art_args|merge({
+    paging: true,
+    pageurl: props.pageurl|default('art/show'),
+    class: param.class|default(''),
+    letter: param.letter|default(''),
+    wd: param.wd|default('')
+  }) %}
+{% endif %}
+{% set res = mac_art(art_args) %}
+{% set list = res.list|default([]) %}
+{% if use_paging %}
+  {% set pg = mac_paging(res) %}
+{% endif %}
+{% if list is not empty %}
+  {% set _text_only = props.text_only is defined ? props.text_only : (render == 'list') %}
+  {% set _layout_mode = '' %}
+  {% if props.text_only is not defined and render != 'list' and type_id > 0 %}
+    {% set _layout_mode = mac_layout_mode(mac_type_layout(type_id), list) %}
+    {% if _layout_mode == 'text' %}{% set _text_only = true %}{% endif %}
+  {% endif %}
+  {% set _use_list = render == 'list' or _text_only %}
+  {% if _use_list %}
+    {% set _novel_home = props.list_variant|default('') == 'novel-home' or (_layout_mode == 'text' and type_id > 0) %}
+    <div class="rows rows--art-text{% if _novel_home %} rows--art-novel-home{% endif %}{% if _layout_mode == 'text' %} rows--art-layout-text{% endif %}"{% if _layout_mode == 'text' %} data-layout="text"{% endif %}>
+      {% for a in list %}{% include "page-builder-components/_shared/art_row.twig" with {text_only: _text_only, novel_home: _novel_home} %}{% endfor %}
+    </div>
+  {% elseif type_id == 0 and props.text_only is not defined %}
+    {# 跨分类（type=0）：按所属分类 layout 分组，有封面放上面网格，无封面放下面多列纯文字序号列表 #}
+    {% set _cover_items = [] %}
+    {% set _text_items = [] %}
+    {% for a in list %}
+      {% if mac_type_layout(a.type_id|default(0)) == 'text' %}
+        {% set _text_items = _text_items|merge([a]) %}
+      {% else %}
+        {% set _cover_items = _cover_items|merge([a]) %}
+      {% endif %}
+    {% endfor %}
+    {% if _text_items is not empty %}
+    <div class="pb-art-split">
+      {% if _cover_items is not empty %}
+      <div class="bili-grid pb-art-list {{ _cover_cls }}" data-layout="cover"{% if _cover_style %} style="{{ _cover_style }}"{% endif %}>
+        {% for a in _cover_items %}{% include "page-builder-components/_shared/art_book_card.twig" %}{% endfor %}
+      </div>
+      {% endif %}
+      <div class="pb-art-split__text" data-layout="text">
+        {% include "page-builder-components/_shared/novel_home_zone_text_cols.twig" with {
+          list: _text_items,
+          col_num: props.col_num|default(4)
+        } %}
+      </div>
+    </div>
+    {% else %}
+    <div class="bili-grid pb-art-list {{ _cover_cls }}"{% if _cover_style %} style="{{ _cover_style }}"{% endif %}>
+      {% for a in list %}{% include "page-builder-components/_shared/art_book_card.twig" %}{% endfor %}
+    </div>
+    {% endif %}
+  {% else %}
+    <div class="bili-grid pb-art-list {{ _cover_cls }}"{% if _cover_style %} style="{{ _cover_style }}"{% endif %}>
+      {% for a in list %}{% include "page-builder-components/_shared/art_book_card.twig" %}{% endfor %}
+    </div>
+  {% endif %}
+{% endif %}
+{% set _empty_title = props.empty_title|default('') %}
+{% set _empty_lang_default = 'string_no_have' %}
+{% if _empty_title == '' %}
+  {% set _empty_title = use_paging ? '暂无符合条件的文章' : '暂无内容' %}{% set _empty_lang_default = use_paging ? 'pb_art_empty_filter' : 'string_empty_default' %}
+{% endif %}
+{% set _empty_title_lang = props.empty_title_lang|default(_empty_lang_default) %}
+{% include "page-builder-components/_shared/list_footer.twig" with {
+  use_paging: use_paging,
+  pg: pg|default(null),
+  empty_preset: use_paging ? 'filter' : '',
+  empty_title: _empty_title,
+  empty_title_lang: _empty_title_lang
+} %}

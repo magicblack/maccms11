@@ -1,0 +1,46 @@
+{
+  "title": "Préchargement du cache",
+  "types": "Types de page",
+  "types_": {
+    "home": "Accueil",
+    "type": "Catégorie",
+    "vod": "Détail vidéo",
+    "art": "Détail article",
+    "manga": "Détail manga",
+    "actor": "Détail acteur",
+    "role": "Détail rôle",
+    "topic": "Détail thème",
+    "website": "Détail site",
+    "live": "Détail direct"
+  },
+  "forceRefresh": "Forcer l’actualisation",
+  "forceRefreshTip": "Écrase ou non le cache existant ; sans valeur, la valeur par défaut configurée s’applique (actuellement {def}).",
+  "start": "Précharger maintenant",
+  "started": "Préchargement lancé",
+  "startFailed": "Échec du lancement du préchargement",
+  "staticDisabled": "La génération statique est désactivée — activez « Activer la génération statique » sur cette page.",
+  "status": "État",
+  "statuses": {
+    "queued": "En file",
+    "running": "Préchargement",
+    "done": "Terminé",
+    "failed": "Échec"
+  },
+  "planned": "Prévues",
+  "success": "Réussies",
+  "failed": "Échecs",
+  "createdAt": "Demandé",
+  "startedAt": "Début",
+  "finishedAt": "Fin",
+  "siteScope": "Sites",
+  "siteScopePlaceholder": "Vide = tous les sites",
+  "siteScopeTip": "Préchauffe chaque site séparément : le site par défaut et chaque site avec un domaine lié. Vide = tous.",
+  "siteScopeAll": "Tous les sites",
+  "siteScopeDefault": "Site par défaut",
+  "wapSkipReason": "Motif (mobile ignoré)",
+  "wapSkip_": {
+    "no_mobile_presentation": "Le site n’a aucune présentation mobile (ni domaine WAP ni gabarit mobile)"
+  },
+  "typesRun": "Types de page de ce passage",
+  "typesRunTip": "Valable pour ce préchauffage uniquement ; la valeur par défaut se change dans « Types de page » ci-dessus."
+}

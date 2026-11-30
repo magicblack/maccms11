@@ -1,0 +1,50 @@
+{#
+  登录/注册等认证页 —— 整页布局，无站点头尾
+#}
+{% import "@shared/components.twig" as c %}
+<!DOCTYPE html>
+<html lang="{{ lang|default(site.default_lang|default('zh-Hans')) }}"{% if lang is defined and lang %} data-lang-routed="1"{% endif %} data-lang-enabled="{{ front_langs()|map(l => l.code)|join(',') }}">
+<head>
+<meta charset="utf-8">
+{# IE/360 兼容模式自动拦截（纯前端，须在 PB CSS 之前） #}
+<script src="{{ maccms.path_tpl }}page-builder-components/_shared/js/browser-ie-detect.js"></script>
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta name="renderer" content="webkit">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ maccms.site_name }}{% endblock %}</title>
+{% block meta %}
+<meta name="keywords" content="{{ maccms.site_keywords }}">
+<meta name="description" content="{{ maccms.site_description }}">
+{% endblock %}
+{# 站点图标：后台「主题呈现 → Logo」配了 icon / webapp 就用站长的（与默认主题 webapp_head.twig 同源），
+   没配才回落到 kit 品牌图（kit shared/img → 主题包 page-builder-components/_shared/img） #}
+{% set _pb_logo = theme('logo') %}
+{% set _pb_img = maccms.path_tpl ~ 'page-builder-components/_shared/img/' %}
+{% if _pb_logo.icon|default('') != '' %}
+<link rel="icon" href="{{ _pb_logo.icon|img_url }}">
+{% else %}
+<link rel="icon" type="image/png" sizes="32x32" href="{{ _pb_img }}favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="{{ _pb_img }}icon-192.png">
+{% endif %}
+<link rel="apple-touch-icon" sizes="180x180" href="{{ _pb_logo.webapp|default('') != '' ? _pb_logo.webapp|img_url : _pb_img ~ 'icon-180.png' }}">
+{% block theme_styles %}
+<link rel="stylesheet" href="{{ maccms.path_tpl }}asset/css/tokens.css">
+{% set _pb_td_override = mac_theme_override_css_href() %}
+{% if _pb_td_override %}<link rel="stylesheet" href="{{ _pb_td_override }}">
+{% endif %}
+<link rel="stylesheet" href="{{ maccms.path_tpl }}asset/css/pb-shell.css">
+{% endblock %}
+<link rel="stylesheet" href="{{ maccms.path_tpl }}asset/css/pb-responsive.css">
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/auth_page/style.css">
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/auth_form/style.css">
+<script src="{{ maccms.path_tpl }}page-builder-components/auth_page/script.js" defer></script>
+<script src="{{ maccms.path_tpl }}page-builder-components/auth_form/script.js" defer></script>
+{{ c.jsvar(maccms, csrf_token|default(''), user.user_id|default(0)) }}
+{% block head %}{% endblock %}
+</head>
+<body class="pbs-body pbs-body--auth{% block page_class %}{% endblock %}" data-mid="{{ maccms.mid|default(0) }}" data-aid="{{ maccms.aid|default(0) }}">
+<main id="main" class="pbs-main pbs-main--auth">{% block content %}{% endblock %}</main>
+{{ c.runtime(maccms.path, '', '', maccms.path_tpl|default('')) }}
+{% block foot %}{% endblock %}
+</body>
+</html>

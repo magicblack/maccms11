@@ -1,0 +1,394 @@
+{
+  "actor": {
+    "female": "Female",
+    "male": "Male"
+  },
+  "admin": {
+    "passwordRule": "8–72 characters, including both letters and digits"
+  },
+  "annex": {
+    "refNo": "Not referenced",
+    "refYes": "Referenced"
+  },
+  "art": {
+    "author": "Author",
+    "from": "Source"
+  },
+  "card": {
+    "csv": "CSV (direct download)",
+    "json": "JSON (shown in a dialog)",
+    "latest": "Latest",
+    "letter": "Letters only",
+    "mixed": "Letters + digits",
+    "month": "This month",
+    "number": "Digits only",
+    "today": "Today",
+    "week": "This week"
+  },
+  "cash": {
+    "paid": "Paid"
+  },
+  "cj": {
+    "fetchQueued": "Queued {n} content fetch jobs. Refresh the publish page after the queue worker runs to see progress.",
+    "missingNode": "Missing node ID",
+    "noPending": "There are no staged rows awaiting content fetch.",
+    "nothingToPublish": "Nothing to publish",
+    "publishQueued": "Queued {n} publish jobs",
+    "urlList": "Awaiting content fetch"
+  },
+  "collect": {
+    "addOnly": "New only",
+    "both": "New + updated",
+    "followGlobal": "Follow global setting",
+    "noFilter": "No filter",
+    "updateOnly": "Update only"
+  },
+  "common": {
+    "audit": {
+      "done": "Reviewed",
+      "pending": "Unreviewed",
+      "rejected": "Rejected",
+      "waiting": "Pending review"
+    },
+    "batch": {
+      "matchedUpdated": "Matched {matched}, updated {updated}",
+      "skipped": ", skipped {skipped}"
+    },
+    "err": {
+      "deleteFailed": "Delete failed",
+      "deleteFailedN": "{n} items failed to delete: {reason}",
+      "fieldUnsupported": "v11 does not support editing this field yet",
+      "notInt": "{label} must be an integer",
+      "requestFailed": "Request failed, please try again later",
+      "setFailed": "Update failed"
+    },
+    "field": {
+      "actor": "Cast",
+      "blurb": "Summary",
+      "content": "Content",
+      "en": "English name",
+      "name": "Name",
+      "remarks": "Remarks",
+      "sub": "Subtitle"
+    },
+    "job": {
+      "done": "Completed",
+      "failed": "Failed",
+      "queued": "Queued",
+      "running": "Running"
+    },
+    "level": {
+      "n": "Featured {n}",
+      "select": "Choose featured level",
+      "slide": "Featured 9 - Slideshow"
+    },
+    "lock": {
+      "locked": "Locked",
+      "unlocked": "Unlocked"
+    },
+    "mod": {
+      "actor": "Actors",
+      "all": "All modules",
+      "art": "Articles",
+      "manga": "Comics",
+      "n": "Module {mid}",
+      "role": "Characters",
+      "topic": "Topics",
+      "vod": "Videos",
+      "website": "Websites"
+    },
+    "pic": {
+      "noCover": "No cover",
+      "none": "No image",
+      "remote": "Remote image",
+      "remoteCover": "Remote cover",
+      "syncFailed": "Sync failed"
+    },
+    "report": {
+      "no": "Not reported",
+      "yes": "Reported"
+    },
+    "secretTip": "Shown as asterisks once set; saving it unchanged keeps the current value",
+    "sentOk": "Sent successfully",
+    "sort": {
+      "hits": "Total popularity",
+      "hitsDay": "Daily popularity",
+      "hitsMonth": "Monthly popularity",
+      "hitsWeek": "Weekly popularity",
+      "time": "Update time"
+    },
+    "status": {
+      "disabled": "Disabled",
+      "enabled": "Enabled",
+      "none": "None",
+      "normal": "Active",
+      "off": "Off",
+      "on": "On",
+      "stopped": "Suspended"
+    }
+  },
+  "config": {
+    "adminAssistant": "Admin assistant settings",
+    "aiCover": "AI cover settings",
+    "aiSearch": "AI search settings",
+    "aiSeo": "AI SEO settings",
+    "meili": "Meilisearch settings",
+    "system": "Site parameter settings",
+    "themeAi": "Theme AI settings",
+    "userAccess": "Access risk control settings"
+  },
+  "coupon": {
+    "active": "Not expired",
+    "amount": "Amount off",
+    "discount": "Percentage off",
+    "expired": "Expired",
+    "scopeAll": "All purchases",
+    "scopeRecharge": "Top-ups",
+    "scopeVip": "VIP upgrade",
+    "yuan": "¥{amount}",
+    "zhe": "{off}% off"
+  },
+  "danmaku": {
+    "bottom": "Bottom",
+    "scroll": "Scrolling",
+    "top": "Top"
+  },
+  "dataReplace": {
+    "contains": "Contains",
+    "exact": "Exact match",
+    "image": "Image",
+    "jumpUrl": "Redirect URL",
+    "link": "Friend links",
+    "pic": "Cover",
+    "picOriginal": "Original image",
+    "picSlide": "Slideshow image",
+    "picThumb": "Thumbnail",
+    "replaced": "Replaced",
+    "skipped": "Skipped",
+    "url": "Link URL",
+    "vodDown": "Video download URLs",
+    "vodPlay": "Video play URLs",
+    "website": "URL directory"
+  },
+  "database": {
+    "analyze": "Analyze",
+    "backup": "Backup",
+    "optimize": "Optimize",
+    "restore": "Restore"
+  },
+  "feed": {
+    "chat": "Chat",
+    "comment": "Comment",
+    "danmaku": "Bullet comment",
+    "fav": "Favorite",
+    "follow": "Follow",
+    "reply": "Reply",
+    "share": "Share"
+  },
+  "gbook": {
+    "message": "Message",
+    "replied": "Replied",
+    "report": "Report",
+    "unreplied": "Not replied"
+  },
+  "link": {
+    "text": "Text link",
+    "image": "Image link"
+  },
+  "mail": {
+    "clientError": "Client error (account, sender address, etc.)",
+    "connectionFailed": "Could not connect",
+    "findPass": "Password recovery",
+    "hostBlocked": "Host blocked by the SSRF check (private or loopback address)",
+    "notConfigured": "Email is disabled (driver set to “None”)",
+    "pendingOrFailed": "Pending / failed",
+    "register": "Registration",
+    "secureAuto": "Auto (use STARTTLS when the server supports it)",
+    "securePlain": "Plain text (no encryption)",
+    "secureSsl": "SSL (implicit TLS)",
+    "sent": "Sent",
+    "serverError": "Server error",
+    "testEnvBlocked": "Real sending is disabled in the test environment",
+    "timeout": "Connection timed out",
+    "typeMail": "Email",
+    "typeSms": "SMS"
+  },
+  "mall": {
+    "assign": "Specify card numbers",
+    "canceled": "Canceled",
+    "generate": "Generate new cards",
+    "offline": "Unlisted",
+    "online": "Listed",
+    "pending": "Awaiting delivery",
+    "typeCard": "Top-up card",
+    "typeEntity": "Physical / other",
+    "typeQuota": "Download quota",
+    "typeVip": "Virtual goods (member group)"
+  },
+  "openapp": {
+    "ingest": "Write content",
+    "read": "Read content"
+  },
+  "options": {
+    "actorArea": "Actor regions",
+    "artClass": "Article extended categories",
+    "vodArea": "Video regions",
+    "vodClass": "Video extended categories",
+    "vodLang": "Video languages",
+    "vodState": "Video resource types",
+    "vodVersion": "Video versions",
+    "vodWeekday": "Video release days",
+    "vodYear": "Video years"
+  },
+  "pageCache": {
+    "ttlCategory": "Category page TTL",
+    "ttlDetail": "Detail page TTL",
+    "ttlHome": "Homepage TTL"
+  },
+  "schedules": {
+    "dailyAt": "Daily at {time}",
+    "everyTick": "Every tick",
+    "everyTickSec": "Every tick (about every {sec} seconds)",
+    "hourly": "Hourly",
+    "hourlyAt": "Hourly at minute {m}",
+    "success": "Succeeded"
+  },
+  "seckill": {
+    "day": "Day",
+    "month": "Month",
+    "week": "Week",
+    "year": "Year"
+  },
+  "seoPush": {
+    "all": "All",
+    "badUrl": "Invalid content URL, enter a full http(s) address",
+    "createFailed": "Could not create the push task",
+    "done": "Pushed",
+    "failed": "Push failed",
+    "forbidden": "This account is not allowed to push",
+    "quotaExceeded": "Today's push quota is used up, please try again tomorrow",
+    "reason": {
+      "blocked": "Access to the target address is not allowed",
+      "clientError": "The target endpoint refused this push, check the credentials",
+      "connectionFailed": "Could not connect to the target endpoint",
+      "invalidResponse": "The target endpoint's response could not be understood",
+      "notAccepted": "The target endpoint did not accept this push",
+      "rejected": "Rejected by the target endpoint: {detail}",
+      "serverError": "The target endpoint is temporarily unavailable",
+      "timeout": "The target endpoint timed out"
+    }
+  },
+  "signMilestone": {
+    "notFound": "No milestone found to update"
+  },
+  "sitemap": {
+    "chunkByteLimit": "Byte limit per sitemap chunk",
+    "chunkUrlLimit": "URL limit per sitemap chunk"
+  },
+  "smsConfig": {
+    "aliyun": "Alibaba Cloud",
+    "appId": "App ID",
+    "clientError": "The provider refused this send, check the credentials, template code and phone number",
+    "connectionFailed": "Could not connect to the provider",
+    "driver": "Provider",
+    "driverInvalid": "The current provider setting is no longer valid, select one again and save",
+    "forbidden": "This account is not allowed to do this",
+    "hostBlocked": "Access to the provider address is not allowed",
+    "hourlyLimit": "Site-wide hourly send limit",
+    "maxAttempts": "Max attempts",
+    "notConfigured": "SMS is disabled (provider set to “None”)",
+    "rateMax": "Code send limit (times)",
+    "rateWindow": "Code rate-limit window (seconds)",
+    "serverError": "The provider is temporarily unavailable",
+    "signName": "SMS signature",
+    "tencent": "Tencent Cloud",
+    "testFailed": "Test failed",
+    "timeout": "The provider timed out",
+    "tooFrequent": "Too many tests, please try again later",
+    "tplBind": "Binding template code",
+    "tplFindPass": "Password recovery template code",
+    "tplRegister": "Registration template code",
+    "ttl": "Code validity (seconds)"
+  },
+  "task": {
+    "claimed": "Claimed",
+    "daily": "Daily task",
+    "doing": "In progress",
+    "notFound": "No task found to update",
+    "novice": "Beginner task"
+  },
+  "urlRule": {
+    "actor": "Actor details",
+    "art": "Article details",
+    "down": "Download page",
+    "live": "Live stream details",
+    "manga": "Comic details",
+    "mangaChapter": "Comic chapter",
+    "play": "Play page",
+    "role": "Character details",
+    "topic": "Topic details",
+    "type": "Category page",
+    "vod": "Video details",
+    "website": "Website details"
+  },
+  "user": {
+    "banned": "Banned",
+    "pending": "Pending activation"
+  },
+  "vod": {
+    "batchPlayerFlag": "Player code",
+    "batchPlayerServer": "Playback server group",
+    "copyrightOff": "Copyright handling off",
+    "copyrightOn": "Copyright handling on",
+    "director": "Director",
+    "draft": "Draft",
+    "finished": "Completed",
+    "hasRole": "With characters",
+    "nameRequired": "Please enter a name",
+    "popularityInvalid": "Popularity must be a decimal integer from 0 to {max} (no leading zeros, sign, decimal point, hex, or exponent notation).",
+    "noRole": "Without characters",
+    "ongoing": "Ongoing",
+    "purged": "Matched {matched}, permanently deleted {updated}",
+    "scheduled": "Scheduled",
+    "trashed": "Matched {matched}, moved {updated} to the recycle bin",
+    "unknown": "Unknown"
+  },
+  "vodAuditRule": {
+    "autoPass": "Auto approve",
+    "autoReject": "Auto reject",
+    "picEmpty": "Empty cover",
+    "picInvalid": "Invalid cover",
+    "titleKeyword": "Title keyword",
+    "toReview": "Send to review"
+  },
+  "vodConfig": {
+    "importEmpty": "Nothing to import",
+    "importOk": "Imported successfully"
+  },
+  "vodplayfail": {
+    "handled": "Handled",
+    "unhandled": "Unhandled"
+  },
+  "webpush": {
+    "batchSize": "Subscriptions per batch",
+    "enabled": "Push master switch",
+    "enabledTip": "When off, the site accepts no subscriptions and sends no pushes (same as v10 push.enable); when on, a public key is also required",
+    "privateKey": "VAPID private key",
+    "privateKeyTip": "The PEM private key base64-encoded into one line; shown as asterisks once set, saving it unchanged keeps the current value",
+    "publicKey": "VAPID public key",
+    "publicKeyTip": "base64url encoding of the raw EC point (65 bytes)",
+    "queued": "Waiting to push",
+    "rateLimit": "Subscription rate limit (seconds)",
+    "rateLimitTip": "Each IP may subscribe only once within this many seconds; 0 = no limit",
+    "running": "Pushing",
+    "stuckTimeout": "Stuck job reset threshold (seconds)",
+    "subject": "Contact email / site",
+    "subjectTip": "The VAPID sub claim, e.g. mailto:admin{'@'}example.com"
+  },
+  "website": {
+    "dedupUnsupported": "v11 does not support batch URL de-duplication yet, use the v10 admin or a later version",
+    "deleted": "Deleted {n}",
+    "noField": "Select at least one field to batch edit",
+    "updated": "Updated {n}"
+  }
+}

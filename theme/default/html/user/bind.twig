@@ -1,0 +1,85 @@
+{% extends "default/html/user/_user_layout.twig" %}
+
+{% block user_title %}{{ (ac|default('email')) == 'phone' ? theme_lang('title_user_bind_phone', '绑定手机') : theme_lang('title_user_bind_email', '绑定邮箱') }} - {{ theme_lang('title_user_center', '会员中心') }}{% endblock %}
+{% block user_nav_title %}<span data-lang="user_binding">绑定</span><span data-lang="{{ (ac|default('email')) == 'phone' ? 'user_phone' : 'user_place_email1' }}">{{ (ac|default('email')) == 'phone' ? '手机' : '邮箱' }}</span>{% endblock %}
+
+{% block body_attrs %} class="user-info-page-wrap user-bind-page-wrap"{% endblock %}
+
+{% block user_css %}
+<link rel="stylesheet" href="{{ asset('css/user-info.css') }}">
+<link rel="stylesheet" href="{{ asset('css/user-bind.css') }}">
+{% endblock %}
+
+{% block user_content %}
+{% set _is_phone = (ac|default('email')) == 'phone' %}
+<div class="m-nav">
+  <a href="/user/index" class="btn-left"><i class="iconfont ico-right">&#xe625;</i></a>
+  <span class="mb-title">
+    <span data-lang="user_binding">绑定</span>
+    <span data-lang="{{ _is_phone ? 'user_phone' : 'user_place_email1' }}">{{ _is_phone ? '手机' : '邮箱' }}</span>
+  </span>
+</div>
+<div class="co-right co-right-bg">
+  <h2 class="bind-page-title-pc">
+    <span data-lang="user_binding">绑定</span>
+    <span data-lang="{{ _is_phone ? 'user_phone' : 'user_place_email1' }}">{{ _is_phone ? '手机' : '邮箱' }}</span>
+  </h2>
+  <div id="tab">
+    <div id="listCon">
+      <div class="cur bind-page-card" id="userBindRoot"
+        data-url-bindmsg="/api/user/bind/send-code"
+        data-url-bind="/api/user/bind"
+        data-url-info="/user/info"
+        data-readonly="{{ bind_readonly|default(false) ? '1' : '0' }}">
+        {% if bind_readonly|default(false) %}
+        <p class="bind-tip"><span data-lang="{{ _is_phone ? 'user_bind_already_phone' : 'user_bind_already_email' }}">{{ _is_phone ? '当前账号已绑定手机。如需更换，请先在「我的资料」中解绑后再绑定新手机号。' : '当前账号已绑定邮箱。如需更换，请先在「我的资料」中解绑后再绑定新邮箱。' }}</span></p>
+        <div class="bind-row">
+          <span class="xiang"><span data-lang="{{ _is_phone ? 'user_phone' : 'user_place_email1' }}">{{ _is_phone ? '手机' : '邮箱' }}</span></span>
+          <div class="bind-row-main">
+            <input type="text" class="member-input wt-input" readonly="readonly" aria-readonly="true" value="{{ _is_phone ? (phone|default('')) : (email|default('')) }}">
+          </div>
+        </div>
+        <div class="bind-submit-wrap">
+          <a href="/user/info" class="bind-back-btn" data-lang="user_bind_go_info">返回我的资料</a>
+        </div>
+        {% else %}
+        <p class="bind-page-desc"><span data-lang="user_bind_intro">请填写需要绑定的账号并完成验证</span></p>
+        <form id="fm" name="fm" method="post" action="">
+          <input type="hidden" name="ac" value="{{ _is_phone ? 'phone' : 'email' }}">
+          <div class="bind-row bind-row--to">
+            <span class="xiang"><span data-lang="{{ _is_phone ? 'user_phone' : 'user_place_email1' }}">{{ _is_phone ? '手机' : '邮箱' }}</span></span>
+            <div class="bind-row-main">
+              {% if _is_phone %}
+              <input type="text" name="to" class="member-input wt-input" autocomplete="off" data-placeholder="user_place_shouji" placeholder="请输入手机号码" value="">
+              {% else %}
+              <input type="text" name="to" class="member-input wt-input" autocomplete="off" data-placeholder="user_place_email" placeholder="请输入邮箱" value="">
+              {% endif %}
+              <input type="button" class="bind-send" id="btn_bind_send" data-value="string_login_yzm" value="获取验证码">
+            </div>
+          </div>
+          <div class="bind-row">
+            <span class="xiang" data-lang="user_yanzhengma">验证码</span>
+            <div class="bind-row-main">
+              <input type="text" name="code" class="member-input" data-placeholder="user_place_yanzm" autocomplete="one-time-code" placeholder="请输入您的验证码" value="">
+            </div>
+          </div>
+          <div class="bind-row">
+            <span class="xiang" data-lang="user_current_pwd">当前密码</span>
+            <div class="bind-row-main">
+              <input type="password" name="user_pwd" class="member-input" autocomplete="current-password" data-placeholder="user_place_current_pwd" placeholder="请输入当前密码" value="">
+            </div>
+          </div>
+          <div class="bind-submit-wrap">
+            <input type="button" id="btn_submit" class="search-button" data-value="confirm_binding" value="确认绑定">
+          </div>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block user_scripts %}
+<script src="/theme/default/js/user-bind-api.js"></script>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% set _title = case.title|default('案例') %}
+{% set _prompt = case.prompt|default('') %}
+{% set _tool = case.tool_name|default('AI 生图') %}
+{% set _href = case.create_href|default('#') %}
+{% set _src_raw = case.thumb|default(case.result|default(case.original|default(''))) %}
+{% set _src = _src_raw != '' ? (_src_raw|img_url) : '' %}
+<article class="ai-cases-page__card" data-case-id="{{ case.id|default('')|e('html_attr') }}">
+  <div class="ai-cases-page__media">
+    {% if _src %}
+    <span class="vv-image" data-lulu-ai-img>
+      <img class="vv-image__element" src="{{ _src }}" alt="{{ _title }}" loading="lazy" decoding="async" data-lulu-ai-img-el>
+      <span class="vv-image__loading" aria-hidden="true"></span>
+      <span class="vv-image__assistive">图片加载中</span>
+    </span>
+    <button class="ai-cases-page__preview-trigger" type="button" aria-label="放大查看{{ _title }}" data-lulu-ai-preview data-preview-src="{{ _src }}" data-preview-title="{{ _title|e('html_attr') }}">
+      {% import 'lulu/html/ai/_icons.twig' as I %}{{ I.zoom() }}
+    </button>
+    {% endif %}
+    <small class="ai-cases-page__badge">{{ _tool }}</small>
+  </div>
+  <div class="ai-cases-page__copy">
+    <h2>{{ _title }}</h2>
+    <p>{{ _prompt }}</p>
+    <a href="{{ _href }}" hx-boost="false" data-lulu-ai-same{% if _prompt %} data-lulu-ai-prompt="{{ _prompt|e('html_attr') }}"{% endif %}>{{ '同款创作' }}</a>
+  </div>
+</article>

@@ -1,0 +1,237 @@
+{
+  "title": "セキュリティ点検",
+  "tabCheckup": "セキュリティ診断",
+  "tabFile": "ファイル完全性",
+  "tabData": "マルウェア検査",
+  "refresh": "再診断",
+  "summary": "全 {total} 項目 · 高リスク {risk} · 注意 {warn} · 正常 {ok}",
+  "columnLevel": "レベル",
+  "columnItem": "項目",
+  "columnValue": "現在の値",
+  "columnAction": "操作",
+  "level": {
+    "ok": "正常",
+    "warn": "注意",
+    "risk": "高リスク"
+  },
+  "secret": {
+    "empty": "未設定",
+    "placeholder": "プレースホルダのまま",
+    "set": "設定済み"
+  },
+  "yes": "はい",
+  "no": "いいえ",
+  "unset": "未設定",
+  "fix": "自動修正",
+  "fixed": "修正しました",
+  "fixFailed": "修正に失敗しました",
+  "fixAllRecommended": "推奨項目をすべて修正",
+  "enableAllSecurity": "すべてのセキュリティ項目を有効化",
+  "fixAllRecommendedConfirm": "未合格で自動修正できる項目をすべて修正します。続行しますか？",
+  "enableAllSecurityConfirm": "管理操作の監査、API とページのスクレイピング制限、基本セキュリティヘッダーを有効にし、監査暗号鍵が空なら生成します。続行しますか？",
+  "batchFixed": "{n} 件の設定を修正しました",
+  "batchNothing": "修正が必要な項目はありません",
+  "scan": "今すぐ検査",
+  "scanning": "検査中…",
+  "scanStarted": "検査を開始しました",
+  "scanFailed": "検査に失敗しました",
+  "baseline": "ベースライン一覧",
+  "baselineReady": "生成済み",
+  "baselineMissing": "未生成",
+  "baselineMissingHint": "基準マニフェストがまだありません。リリーススクリプトで配置したサイトには同梱されています。手動配置の場合はコードディレクトリで php think integrity:manifest --bundle を実行してください。",
+  "manifestFiles": "一覧のファイル数",
+  "scannedFiles": "検査済み",
+  "modifiedCount": "改変",
+  "missingCount": "欠落",
+  "extraCount": "余分",
+  "finishedAt": "完了時刻",
+  "neverScannedHint": "まだ検査していません。「今すぐ検査」を押してください。",
+  "failedHint": "前回の検査は失敗しました。再実行できます。",
+  "diffKind": "種類",
+  "diffPath": "ファイル",
+  "diff": {
+    "modified": "改変",
+    "missing": "欠落",
+    "extra": "余分"
+  },
+  "noDiff": "差分はありません",
+  "status": {
+    "never_scanned": "未検査",
+    "queued": "待機中",
+    "running": "検査中",
+    "done": "完了",
+    "failed": "失敗"
+  },
+  "alreadyOn": "有効",
+  "malware": {
+    "scan": "スキャン開始",
+    "scanning": "スキャン中…",
+    "scanStarted": "スキャンを開始しました",
+    "scanFailed": "スキャンの開始に失敗しました",
+    "scanRunning": "スキャンが実行中です。しばらくしてからお試しください",
+    "scanResultTitle": "直近のスキャン",
+    "hitCount": "検出行数",
+    "computing": "集計中",
+    "truncated": "一部のテーブルが行数の上限に達したため、結果が不完全な可能性があります",
+    "startedAt": "開始時刻",
+    "finishedAt": "完了時刻",
+    "noScan": "まだスキャンしていません。「スキャン開始」を押してください。",
+    "noHit": "不審な内容は見つかりませんでした",
+    "hitTable": "検出レコード",
+    "hitTableId": "ID",
+    "hitTableName": "テーブル",
+    "hitColumn": "項目",
+    "hitRow": "行",
+    "hitPattern": "パターン",
+    "hitPreview": "内容プレビュー",
+    "pattern": {
+      "script_tag": "スクリプトタグ",
+      "iframe_tag": "インラインフレーム",
+      "tp_php_block": "テンプレートコード",
+      "tp_expr": "テンプレート式"
+    },
+    "clean": "検出内容を除去",
+    "cleaning": "除去中…",
+    "cleanConfirm": "今回の検出内容を既知のパターンで除去します。除去前の値は復元用に保存されます。続行しますか？",
+    "cleanStarted": "除去を開始しました",
+    "cleanFailed": "除去の開始に失敗しました",
+    "cleanStale": "スキャン結果が変わっています。再スキャンしてから除去してください",
+    "cleanResultTitle": "直近の除去",
+    "cleanedCount": "除去済み",
+    "skippedCount": "スキップ",
+    "unresolvedCount": "未除去",
+    "skippedHint": "スキャン後に内容が変更され、該当しなくなったため未処理です。",
+    "unresolvedHint": "既知のパターンでは完全に除去できませんでした。手動での対応が必要です。",
+    "cleanRowTable": "処理明細",
+    "cleanRowOutcome": "結果",
+    "cleanRowBefore": "処理前",
+    "outcome": {
+      "cleaned": "除去済み",
+      "unresolved": "手動対応が必要"
+    },
+    "failed": "失敗",
+    "errorDetail": "失敗理由",
+    "historyTitle": "スキャン履歴",
+    "historyTime": "開始時刻",
+    "historyStatus": "状態",
+    "historyHits": "検出行数"
+  },
+  "checkup": {
+    "app_debug": {
+      "ok": "APP_DEBUG はオフです",
+      "risk": "本番では APP_DEBUG をオフに（.env、再起動必要、自動修復不可）"
+    },
+    "secret_db_password": {
+      "empty": "データベースパスワードが空です。不正アクセスのリスクがあるため .env で設定し再起動してください（自動修復不可）",
+      "placeholder": "データベースパスワードがサンプル値のままの可能性があります。実キーに変更してください（自動修復不可）",
+      "set": "データベースパスワードは設定済みです"
+    },
+    "secret_cache_password": {
+      "empty": "Valkey パスワードが空です。不正アクセスのリスクがあるため .env で設定し再起動してください（自動修復不可）",
+      "placeholder": "Valkey パスワードがサンプル値のままの可能性があります。実キーに変更してください（自動修復不可）",
+      "set": "Valkey パスワードは設定済みです"
+    },
+    "secret_s3_key": {
+      "empty": "オブジェクトストレージ Access Keyが空です。不正アクセスのリスクがあるため .env で設定し再起動してください（自動修復不可）",
+      "placeholder": "オブジェクトストレージ Access Keyがサンプル値のままの可能性があります。実キーに変更してください（自動修復不可）",
+      "set": "オブジェクトストレージ Access Keyは設定済みです"
+    },
+    "secret_s3_secret": {
+      "empty": "オブジェクトストレージ Secret Keyが空です。不正アクセスのリスクがあるため .env で設定し再起動してください（自動修復不可）",
+      "placeholder": "オブジェクトストレージ Secret Keyがサンプル値のままの可能性があります。実キーに変更してください（自動修復不可）",
+      "set": "オブジェクトストレージ Secret Keyは設定済みです"
+    },
+    "secret_meili_master_key": {
+      "empty": "Meilisearch 認証キーが空です。不正アクセスのリスクがあるため .env で設定し再起動してください（自動修復不可）",
+      "placeholder": "Meilisearch 認証キーがサンプル値のままの可能性があります。実キーに変更してください（自動修復不可）",
+      "set": "Meilisearch 認証キーは設定済みです"
+    },
+    "security_anomaly_auto_block_enabled": {
+      "on": "異常アクセス自動バンはオンです",
+      "off": "異常アクセス自動バンはオフです。オンを推奨"
+    },
+    "security_headers_baseline_enabled": {
+      "on": "ベースラインセキュリティ応答ヘッダはオンです",
+      "off": "ベースラインセキュリティ応答ヘッダはオフです。オンを推奨"
+    },
+    "security_xss_input_filter_enabled": {
+      "on": "入力 XSS フィルタはオンです",
+      "off": "入力 XSS フィルタはオフです。オンを推奨"
+    },
+    "security_admin_audit_enabled": {
+      "on": "管理操作監査はオンです",
+      "off": "管理操作監査はオフです。オンを推奨"
+    },
+    "security_anti_scrape_api_enabled": {
+      "on": "APIスクレイプ防止レート制限はオンです",
+      "off": "APIスクレイプ防止レート制限はオフです。オンを推奨"
+    },
+    "security_anti_scrape_index_enabled": {
+      "on": "ページスクレイプ防止レート制限はオンです",
+      "off": "ページスクレイプ防止レート制限はオフです。オンを推奨"
+    },
+    "security_csp_mode": {
+      "enforce": "コンテンツセキュリティポリシー（CSP）はオン（強制）です",
+      "report_only": "CSP はレポートのみで未ブロックです。強制モードへ変更を推奨",
+      "off": "CSP はオフです。オン推奨。ポリシー未設定時は組み込み既定を適用"
+    },
+    "secret_admin_audit_crypto_secret": {
+      "set": "管理操作監査の暗号鍵は設定済みです",
+      "empty": "監査暗号鍵が空です。乱数鍵の生成を推奨（後から変更すると既存監査が読めなくなります）"
+    },
+    "security_trusted_proxies": "「信頼できるプロキシ」リバースプロキシ配下で実クライアント IP を識別する代理アドレス（IP/CIDR、カンマ区切り）。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_csp_policy": "「CSP ポリシー」Content-Security-Policy 文字列。空なら組み込み既定を使用。運用裁量。セキュリティ設定で調整。",
+    "security_csp_report_uri": "「CSP 報告 URI」ブラウザの CSP 違反報告を受け取る URL（任意）。運用裁量。",
+    "security_xss_filter_admin": "「管理画面 XSS フィルタ」管理画面の入力も XSS 除去するか。運用裁量。",
+    "security_xss_skip_json": "「JSON XSS スキップ」JSON ボディの XSS 除去を省略するか。運用裁量。",
+    "security_anti_scrape_api_window_sec": "APIスクレイプ防止ウィンドウ（秒）: API 全体レート制限の集計窓。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_anti_scrape_api_max": "APIスクレイプ防止しきい値: API レート制限窓内の最大リクエスト数。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_anti_scrape_api_search_window_sec": "API検索スクレイプ防止ウィンドウ（秒）: 検索付き API のレート制限窓。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_anti_scrape_api_search_max": "API検索スクレイプ防止しきい値: 検索 API の窓内最大リクエスト数。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_anti_scrape_api_exempt": "APIスクレイプ防止除外ルート: カンマ区切りの controller/action（ヒット時は制限外）。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_anti_scrape_index_window_sec": "ページスクレイプ防止ウィンドウ（秒）: フロント検索 XHR のレート制限窓。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_anti_scrape_index_max": "ページスクレイプ防止しきい値: フロント検索 XHR の窓内最大数。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_admin_login_verify": "管理ログイン検証コード: 管理ログインで画像認証を必須にするか。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_admin_audit_get": "監査に GET を記録: 管理画面の GET も操作監査に書くか。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_admin_audit_encrypt": "監査ペイロード暗号化: 操作監査ペイロードを AES 暗号化するか。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_admin_audit_extra_redact": "監査の追加マスク: 追加でマスクするパラメータ名断片（空白/カンマ/縦線区切り）。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_password_attempt_limit": "アクセスパスワード試行上限: コンテンツ暗証番号に短時間の試行上限を重ねるか。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_anomaly_block_duration_seconds": "異常バン期間: 自動バン後に IP がバンされる秒数。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_anomaly_throttle_duration_seconds": "異常スロットル期間: しきい値超過後に IP を減速する秒数。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_anomaly_ip_whitelist": "異常検出 IP ホワイトリスト: 異常検出・自動バン対象外の IP/CIDR。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_anomaly_high_freq_threshold_count": "高頻度アクセスしきい値: 高頻度異常とみなすリクエスト回数。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_anomaly_high_freq_window_minutes": "高頻度アクセス窓（分）: 高頻度異常の集計時間窓。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_anomaly_sensitive_path_threshold_count": "機密パス探査しきい値: 機密パス探査異常の回数しきい値。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_anomaly_sensitive_path_window_minutes": "機密パス窓（分）: 機密パス探査の集計時間窓。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_anomaly_sensitive_path_patterns": "機密パスパターン: 機密パス探査とみなす URL 断片一覧。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_anomaly_login_bruteforce_threshold_count": "ログイン総当たりしきい値: ブルートフォースとみなす失敗回数。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_anomaly_ua_threshold_count": "異常 UA しきい値: 異常 User-Agent とみなす回数。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_anomaly_ua_window_minutes": "異常 UA 窓（分）: 異常 UA の集計時間窓。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_anomaly_track_enabled": "異常アクセス追跡: アクセス異常追跡タスクを有効にするか。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_anomaly_err4_threshold_count": "4xx 異常しきい値: 1 IP・1 分あたりの 4xx 回数しきい値。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_anomaly_track_max_ip": "追跡ラウンド最大 IP 数: 異常追跡の種類ごと・ラウンドあたり最大 IP 数。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "security_anomaly_retain_days": "異常記録保持日数: access_anomaly 清理時の既定保持日数。運用裁量のパラメータで統一推奨値はありません。セキュリティ設定で調整できます。",
+    "host_local": "{service} の host はループバックです",
+    "host_remote": "{service} の host は {host}（非ループバック）。公開範囲を確認してください（.env、自動修復不可）",
+    "s3_no_endpoint": "オブジェクトストレージにカスタム endpoint がなく、ループバック判定不可",
+    "runtime_writable": {
+      "ok": "runtime/ は書き込み可",
+      "risk": "runtime/ は書き込み不可。アプリが動作しない可能性（権限、自動修復不可）"
+    },
+    "public_upload_residue": {
+      "no_dir": "public/storage なし（オブジェクトストレージ利用、ローカル残留リスクなし）",
+      "clean": "public/storage に実行可能アップロード残留なし",
+      "found": "public/storage に実行可能拡張子ファイルが {count} 件。手動確認・削除（DB 設定外、自動修復不可）"
+    },
+    "site_url_local": {
+      "empty": "サイト URL 未設定。リンクやコールバックが不正になる可能性。サイト設定で公開 URL を記入",
+      "local": "サイト URL がローカル/内網。外部とコールバックが届きません。公開 URL に変更",
+      "ok": "サイト URL は公開アドレスです"
+    },
+    "site_url_scheme": {
+      "unparseable": "サイト URL 未設定またはスキーム解析不可",
+      "match": "設定スキームと今回のアクセスが一致（{scheme}）",
+      "mismatch": "サイト URL のスキームは {site} で、今回のアクセスと一致しません。リバプロ/証明書を確認してください"
+    }
+  }
+}

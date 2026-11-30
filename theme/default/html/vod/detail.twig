@@ -1,0 +1,556 @@
+{% extends htmx_request ? 'default/html/layout/fragment.twig' : 'default/html/layout/base.twig' %}
+
+{% set _seos = theme('seos') %}
+{% set _dn = _seos.detail_name|default('') %}
+{% set _dk = _seos.detail_key|default('') %}
+{% set _dd = _seos.detail_des|default('') %}
+{% block title %}{{ (seo_ai.title|default('')) ?: (vod.name ~ (_dn != '' ? '_' ~ _dn : '') ~ ' - ' ~ site.name) }}{% endblock %}
+
+{% block meta %}
+{% set _meta_desc = (seo_ai.description|default('')) ?: ((_dd != '' ? _dd : '') ~ (vod.blurb|default(vod.content|striptags|substring(150)))) %}
+<meta name="description" content="{{ _meta_desc }}">
+{# ：Open Graph / Twitter Card / JSON-LD（v10 widget/seos.html） #}
+{{ social_meta('vod', vod.name, _meta_desc, vod.pic|default('')) }}
+{% set _vod_kw = vod.tag|default('') %}
+{% if _vod_kw is iterable %}{% set _vod_kw = _vod_kw|join(',') %}{% endif %}
+<meta name="keywords" content="{{ (seo_ai.keywords|default('')) ?: ((_dk != '' ? _dk ~ ',' : '') ~ (_vod_kw ?: vod.tags|default([])|join(','))) }}">
+{% endblock %}
+
+{% block body_attrs %} class="detail-wrap"{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/vod-detail.css') }}">
+<link rel="stylesheet" href="{{ asset('css/vod-type.css') }}">
+<link rel="stylesheet" href="{{ asset('css/rating-svg.css') }}">
+<link rel="stylesheet" href="{{ asset('css/vod-play-tagwall.css') }}">
+{% endblock %}
+
+{% block content %}
+{% import 'default/html/widget/poster_type_slot.twig' as poster_slot %}
+{% set _tid = vod.type_id|default(0) %}
+{% set _poster = poster_slot.poster_class(_tid)|trim %}
+{% set _poster_style = poster_slot.poster_style(_tid)|trim %}
+
+{% include 'default/html/widget/ads.twig' with {slot: 'banner1'} %}
+
+<div class="hot_banner">
+  <div class="detail_list_box">
+    <div class="detail_list">
+      <div class="content_box vod-detail-hero-box">
+
+        
+        
+        <div class="content_thumb vod-detail-hero__thumb {{ _poster }}"{% if _poster_style %} style="{{ _poster_style }}"{% endif %}>
+          
+          {% set _hero_pic = vod.pic|img_url %}
+          {% set _lazy = (theme('lazy') is defined and theme('lazy') ? theme('lazy') : '/theme/default/images/load.gif')|install_path %}
+          {#- ：v10 vod-detail-ajax-render.js 把封面链到第 1 条线路第 1 集（`B(vod_id,1,1)`）；没有播放线路时不可点 -#}
+          {% set _hero_href = vod.play_sources|default([])|length > 0 ? url_play(vod.id, 1, 1) : 'javascript:;' %}
+          <a class="vodlist_thumb lazyload" href="{{ _hero_href }}" title="{{ vod.name }}" data-original="{{ _hero_pic }}"{% if _lazy %} style="background-image:url('{{ _lazy }}')"{% endif %}>
+            <span class="mac_badge_top_right"></span>
+            <span class="mac_badge_bottom_right"></span>
+            <span class="play hidden_xs"></span>
+          </a>
+        </div>
+
+        
+        <div class="vod-detail-hero__main-col">
+
+          
+          <div class="content_detail content_top vod-detail-hero__top">
+            <div class="pannel_head clearfix detail-mobile-head">
+              
+              <h1 class="title js-vod-name">{{ vod.name }}{% if vod.sub %} <small>{{ vod.sub }}</small>{% endif %}</h1>
+            </div>
+            <div id="detail_rating" class="fn-clear show-mobile detail-rating-mobile-inline">
+              
+              {% include 'default/html/widget/rating.twig' with {mid: 1, item_id: vod.id, score: vod.score|default(0), people: vod.score_num|default(0), show_label: true} %}
+            </div>
+          </div>
+
+          
+          
+          <div class="content_detail content_min vod-detail-hero__main">
+            <ul>
+              
+              {% set _meta = [] %}
+              {% if vod.year %}{% set _meta = _meta|merge([{label: '年份：', lang: 'string_vod_age', value: vod.year}]) %}{% endif %}
+              {% if vod.area %}{% set _meta = _meta|merge([{label: '地区：', lang: 'string_vod_region', value: vod.area}]) %}{% endif %}
+              {% set _classes = vod.classes|default([])|join(' ') %}
+              {% if _classes %}{% set _meta = _meta|merge([{label: '类型：', lang: 'string_vod_type', value: _classes}]) %}{% endif %}
+              {% if _meta|length > 0 %}
+              <li class="data js-vod-meta-line">
+                {% for _m in _meta %}<span class="text_muted hidden_xs" data-lang="{{ _m.lang }}">{{ _m.label }}</span>{{ _m.value }}{% if not loop.last %}<span class="split_line"></span>{% endif %}{% endfor %}
+              </li>
+              {% endif %}
+
+              
+              <li class="data js-vod-status-line"><span data-lang="string_vod_status">状态：</span><span class="data_style"{% if not vod.remarks %} data-lang="string_vod_close"{% endif %}>{{ vod.remarks ?: '已完结' }}</span></li>
+
+              
+              {% set _actors = vod.persons.actor|default([])|join('、') %}
+              {% if _actors %}
+              <li class="data js-vod-actor-line"><span data-lang="string_vod_zy">主演：</span>{{ _actors }}</li>
+              {% endif %}
+
+              
+              {% set _directors = vod.persons.director|default([])|join('、') %}
+              {% if _directors %}
+              <li class="data js-vod-director-line"><span data-lang="string_vod_director">导演：</span>{{ _directors }}</li>
+              {% endif %}
+
+              
+              {% if vod.persons.writer|default([])|length > 0 %}
+              <li class="data">
+                <span data-lang="ui_bc10a370c0" class="left text_muted">编剧：</span>{{ vod.persons.writer|join('、') }}
+              </li>
+              {% endif %}
+
+              
+              {% if vod.blurb %}
+              <li class="desc hidden_xs">
+                <span data-lang="string_vod_jj" class="left text_muted">简介：</span>
+                <span class="js-vod-blurb">{{ vod.blurb|filter_html }}</span>
+              </li>
+              {% endif %}
+            </ul>
+
+            
+            
+            <div class="content_min content_btn">
+              {#- ：线路可能 0 集（v10 地址末尾多一个 `$$$` 迁移来的空线路）。按钮指向第一条有集数的线路；全空时照 v10
+                  `mac_url_vod_play(…, ['sid' => 1, 'nid' => 1])` 落到第一条线路第 1 集（播放页对越界 nid 照常 200，#1089）。 -#}
+              {% set _first_play = vod.play_sources|default([])|filter(s => s.urls|default([])|length > 0)|first ?: vod.play_sources|default([])|first %}
+              {% set _first_down = vod.down_sources|default([])|filter(s => s.urls|default([])|length > 0)|first ?: vod.down_sources|default([])|first %}
+              {% if vod.play_sources|default([])|length > 0 %}
+              <div class="playbtn o_play">
+                <a class="btn btn_primary" href="{{ url_play(vod.id, _first_play.sid, _first_play.urls[0].nid|default(1)) }}">
+                  <i class="iconfont">&#xe659;</i>&nbsp; <span data-lang="string_play_ljbf">立即播放</span>
+                </a>
+              </div>
+              {% endif %}
+              {% if vod.down_sources|default([])|length > 0 %}
+              
+              <div class="playbtn o_down">
+                <a class="btn btn_primary" href="{{ url_down(vod.id, _first_down.sid, _first_down.urls[0].nid|default(1)) }}">
+                  <i class="iconfont">&#xe63c;</i>&nbsp; <span data-lang="string_play_xzgk">下载观看</span>
+                </a>
+              </div>
+              {% endif %}
+              {% if vod.play_sources|default([])|length == 0 or vod.down_sources|default([])|length == 0 %}
+              
+              <div class="playbtn o_like">
+                <a class="btn btn_like digg_link" data-id="{{ vod.id }}" data-mid="1" data-type="up" href="javascript:;">
+                  <i class="iconfont">&#xe655;</i>&nbsp; <span data-lang="string_play_xh" class="is_digg">喜欢 </span> &nbsp;<em class="digg_num">{{ vod.up|default(0) }}</em>
+                </a>
+              </div>
+              {% endif %}
+              <div class="playbtn o_fav">
+                <div class="btn btn_fav mac_ulog js-vod-fav play_collec" data-type="2" data-mid="1" data-id="{{ vod.id }}" data-uid="" role="button" tabindex="0">
+                  <i class="iconfont">&#xe629;</i>&nbsp; <span data-lang="string_fav" class="js-vod-fav-label">收藏</span>
+                </div>
+              </div>
+              <div class="playbtn o_share">
+                <a class="btn btn_share open-share" href="javascript:;" data-share-mid="1" data-share-rid="{{ vod.id }}">
+                  <i class="iconfont">&#xe615;</i>&nbsp; <span data-lang="string_vod_share">分享</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="content_progress show-pc vod-detail-hero__progress">
+          <div class="js-vod-rating-pc">
+            
+            {% include 'default/html/widget/rating.twig' with {mid: 1, item_id: vod.id, score: vod.score|default(0), people: vod.score_num|default(0), show_people: true, show_word_hint: true} %}
+          </div>
+
+          <div class="progress_item">
+            <p data-lang="string_vod_greate" class="p_title">超棒</p>
+            <div class="layui-progress">
+              <div class="layui-progress-bar" lay-percent="0%"></div>
+            </div>
+          </div>
+          <div class="progress_item">
+            <p data-lang="string_vod_preferably" class="p_title">较好</p>
+            <div class="layui-progress">
+              <div class="layui-progress-bar" lay-percent="0%"></div>
+            </div>
+          </div>
+          <div class="progress_item">
+            <p data-lang="string_vod_commonly" class="p_title">一般</p>
+            <div class="layui-progress">
+              <div class="layui-progress-bar" lay-percent="0%"></div>
+            </div>
+          </div>
+          <div class="progress_item">
+            <p data-lang="string_vod_very_poor" class="p_title">较差</p>
+            <div class="layui-progress">
+              <div class="layui-progress-bar" lay-percent="0%"></div>
+            </div>
+          </div>
+          <div class="progress_item">
+            <p data-lang="string_vod_very_bad" class="p_title">很差</p>
+            <div class="layui-progress">
+              <div class="layui-progress-bar" lay-percent="0%"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="member-wrap">
+  <div class="container">
+  {% include 'default/html/widget/ads.twig' with {slot: 'all'} %}
+
+    
+    {% if vod.access_restricted %}
+    <div class="pannel clearfix">
+      <div class="pannel_head clearfix"><h3 data-lang="ui_02d9819dda" class="title">提示</h3></div>
+      <div class="content_box" style="padding:20px;">
+        <p data-lang="ui_bb033c79bd">本片当前受限（会员组权限不足 / 需要密码 / 需要积分解锁），播放与下载地址不可见。</p>
+        {% if vod.points is defined and vod.points %}<p><span data-lang="ui_156f14fefb">需要积分：</span>{{ vod.points }}</p>{% endif %}
+        {% if vod.points_play is defined and vod.points_play %}<p><span data-lang="ui_9a0afc50d6">播放积分：</span>{{ vod.points_play }}</p>{% endif %}
+      </div>
+    </div>
+    {% elseif vod.trysee_minutes is defined and vod.trysee_minutes > 0 %}
+    <div class="pannel clearfix">
+      <div class="pannel_head clearfix"><h3 data-lang="ui_02d9819dda" class="title">提示</h3></div>
+      <div class="content_box" style="padding:20px;">
+        <p><span data-lang="ui_86ffd704b1">当前身份仅可试看前</span> {{ vod.trysee_minutes }} <span data-lang="ui_ecb7ccab7a">分钟，完整观看请升级会员组。</span></p>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="left_row">
+
+      
+      <div class="pannel clearfix">
+        <div class="tabs">
+          <input type="radio" id="tab1" name="tab-control" checked>
+          <input type="radio" id="tab2" name="tab-control">
+          <ul class="title_nav">
+            <li class="tab-det" id="desc"><label for="tab1" role="button"><span data-lang="string_vod_introduction">剧情介绍</span></label></li>
+          </ul>
+          <div class="content">
+            <section>
+              <h2 data-lang="string_vod_introduction">剧情介绍</h2>
+              <div class="content_desc context clearfix">
+                <span class="js-vod-content-short">
+                  {% if vod.content %}{{ vod.content|content_img_url|substring(150)|raw }}{% else %}<span data-lang="string_type_no_data">暂无</span>{% endif %}
+                </span>
+                <a href="javascript:void(0);" class="show_btn" onclick="showdiv(this);">
+                  <i class="line_bg"></i><i class="iconfont">&#xe63a;</i><em class="hidden_xs">&nbsp; <span data-lang="string_vod_expand">展开全部</span></em>
+                </a>
+              </div>
+              <div class="content_desc full_text clearfix" style="display:none;">
+                <span class="js-vod-content-full">
+                  {% if vod.content %}{{ vod.content|content_img_url|raw }}{% else %}<span data-lang="string_type_no_data">暂无</span>{% endif %}
+                </span>
+                <a href="javascript:void(0);" class="hidden_btn" onclick="hidediv(this);">
+                  <i class="iconfont">&#xe628;</i><em class="hidden_xs">&nbsp; <span data-lang="string_vod_pull">收起全部</span></em>
+                </a>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      
+      {% if vod.play_sources|default([])|length > 0 %}
+      <div class="pannel" id="bofy">
+        <div class="pannel_head pannel_head--vod-playlist">
+          <h3 data-lang="string_vod_playlist" class="title">播放列表</h3>
+          
+          <div class="vod-playlist-head-center">
+            <div class="player_infotip player_infotip--marquee js-vod-playlist-marquee" data-marquee-ready="1">
+              <div class="player_infotip__viewport">
+                <div class="player_infotip__track js-vod-playlist-marquee-track">
+                  {% set _src_name = vod.play_sources[0].show_name|default(vod.play_sources[0].from) %}
+                  {% for _i in 1..2 %}
+                  <span class="player_infotip__chunk">
+                    <i class="iconfont player_infotip__ico">&#xe62d;</i>
+                    <span data-lang="string_play_dqzy">当前资源由</span>
+                    <span class="player_infotip__name">{{ _src_name }}</span>
+                    <span data-lang="string_play_tg">提供</span>
+                    <span class="player_infotip__dot"> | </span>
+                    <span data-lang="line_play">在线播放,无需安装播放器。</span>
+                  </span>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="text_muted vod-playlist-head-sort">
+            <a href="javascript:;" class="sort_btn"><i class="iconfont">&#xe658;</i>&nbsp; <span data-lang="string_vod_sort">排序</span></a>
+          </div>
+        </div>
+        <div class="play_source">
+          
+          <div class="play_source_tab list_scroll clearfix" id="NumTab">
+            {% for source in vod.play_sources %}
+            <a href="javascript:void(0);" class="{% if loop.first %}active{% endif %}"
+               data-sid="{{ source.sid }}"
+               data-player-show="{{ source.show_name|default(source.from) }}">{{ source.show_name|default(source.from) }}</a>
+            {% endfor %}
+          </div>
+          
+          <div class="js-vod-play-source-body">
+            {% for source in vod.play_sources %}
+            <div class="play_list_box {% if loop.first %}show{% else %}hide{% endif %}" data-sid="{{ source.sid }}">
+              {% set _collapsible = source.urls|length > 6 %}
+              <div class="playlist_notfull{% if _collapsible %} playlist_notfull--collapsible is-collapsed{% endif %}">
+                <ul class="content_playlist list_scroll">
+                  {% for u in source.urls %}
+                  <li><a href="{{ url_play(vod.id, source.sid, u.nid) }}">{{ u.name }}</a></li>
+                  {% endfor %}
+                </ul>
+                {% if _collapsible %}
+                <button type="button" class="vod-playlist-expand js-vod-playlist-expand" aria-expanded="false">
+                  <i class="iconfont vod-playlist-expand-ico">&#xe63a;</i>
+                  <span data-lang="string_vod_expand" class="vod-playlist-expand-label">展开全部</span>
+                </button>
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      
+      {% include 'default/html/widget/ads.twig' with {slot: 'vod_w'} %}
+
+      
+      {% include 'default/html/widget/ads.twig' with {slot: 'icon1'} %}
+
+      
+      {% if vod.down_sources|default([])|length > 0 %}
+      <div class="pannel clearfix">
+        <div class="pannel_head clearfix">
+          <h3 data-lang="string_down_xzlb" class="title">下载列表</h3>
+        </div>
+        <div class="play_source">
+          <div class="play_source_tab list_scroll clearfix" id="DownTab">
+            {% for source in vod.down_sources %}
+            <a href="javascript:;" class="{% if loop.first %}active{% endif %}" data-sid="{{ source.sid }}">{{ source.show_name }}</a>
+            {% endfor %}
+          </div>
+          {% for source in vod.down_sources %}
+          <div class="play_source_body" data-sid="{{ source.sid }}" {% if not loop.first %}style="display:none;"{% endif %}>
+            <div class="episode-grid">
+              {% for u in source.urls %}
+              <a href="{{ url_down(vod.id, source.sid, u.nid) }}" class="episode-link">{{ u.name }}</a>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      
+      
+      <div class="pannel clearfix js-vod-plot-panel"{% if vod.plots|default([])|length == 0 %} style="display:none;"{% endif %}>
+        <div class="pannel_head clearfix">
+          {#- ：v10 vod-detail-ajax-render.js 运行时把此链接改写为该片剧情页；v11 直接输出（剧情页 `/plot/:id` 无 URL 规则，与 plot 模板同形；安装目录前缀由 InstallDirPrefix 统一加） -#}
+          <a class="text_muted pull_right js-vod-plot-more" href="/plot/{{ vod.id }}"> <span data-lang="vod_view_detail">查看详情</span> <i class="iconfont more_i">&#xe623;</i></a>
+          <h3 class="title" data-lang="vod_plot">分集剧情</h3>
+        </div>
+        <div class="plot_list_box js-vod-plot-box">
+          {% for plot in vod.plots|default([])|slice(0, 4) %}
+          <div class="plot_list">
+            <div class="plot_title"><span class="page_link">{% if plot.name|default('') %}{{ plot.name }}{% else %}<span data-lang="string_episode_n" data-lang-vars="{{ {n: loop.index}|json_encode }}">第{{ loop.index }}集</span>{% endif %}</span> - {{ plot.detail|default('')|rich_text }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      
+      {# ：照 v10 `widget/vod_tagwall.html` 带全站热词与扩展分类 #}
+      {% include 'default/html/widget/tagwall.twig' with {hot: hot_words|default(''), tags: vod.tags|default([]), classes: vod.classes|default([]), type_name: type.name|default('')} %}
+
+      
+      {% if actors is defined and actors|length > 0 %}
+      <div class="pannel clearfix pannel--vod-related">
+        <div class="pannel_head clearfix">
+          <h3 data-lang="string_role_yby" class="title">演员表</h3>
+        </div>
+        <div class="cast_grid">
+          {% for actor in actors %}
+          <a href="{{ url_actor(actor.id) }}" class="cast_card">
+            <div class="cast_thumb">
+              <img src="{{ actor.pic|img_url }}" alt="{{ actor.name }}" loading="lazy">
+            </div>
+            <div class="cast_name">{{ actor.name }}</div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      
+      {% set _cover_parts = [] %}
+      {% for _c in categories|default([]) %}
+        {% set _tc_c = mac_type_cover(_c.id|default(0)) %}
+        {% if _tc_c.orient|default('') != '' %}
+          {% set _cover_parts = _cover_parts|merge([(_c.id ~ ':' ~ _tc_c.orient)]) %}
+        {% endif %}
+        {% for _ch in _c.children|default([]) %}
+          {% set _tc_ch = mac_type_cover(_ch.id|default(0)) %}
+          {% if _tc_ch.orient|default('') != '' %}
+            {% set _cover_parts = _cover_parts|merge([(_ch.id ~ ':' ~ _tc_ch.orient)]) %}
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
+      {% set _cover_declared = _cover_parts|join(',') %}
+      <div class="pannel clearfix pannel--vod-related">
+        <div class="pannel_head clearfix">
+          <h3 class="title" data-lang="vod_guess">猜你喜欢</h3>
+        </div>
+        <div id="js-vod-guess-groups" class="mac-vod-grouped-sections"
+             data-vod-id="{{ vod.id }}" data-type-id="{{ vod.type_id|default(0) }}"
+             data-order="hits_month" data-num="6"
+             data-cover-declared="{{ _cover_declared }}" data-api-lang="{{ lang|default('') }}"
+             data-vod-url-tpl="{{ theme('playlink').btn|default(false) ? url_play(999999999, 1, 1) : url_vod(999999999) }}">
+          <div class="mac-vod-grouped-skeleton home-skeleton-card"><div class="thumb"></div><div class="line w90"></div><div class="line w70"></div></div>
+        </div>
+      </div>
+
+      <div class="pannel clearfix pannel--vod-related">
+        <div class="pannel_head clearfix">
+          <h3 class="title pannel_head__related-title" data-lang="string_related_recommend">相关推荐</h3>
+        </div>
+        <div id="js-vod-like-groups" class="mac-vod-grouped-sections"
+             data-vod-id="{{ vod.id }}" data-type-id="{{ vod.type_id|default(0) }}"
+             data-order="time" data-num="6"
+             data-cover-declared="{{ _cover_declared }}" data-api-lang="{{ lang|default('') }}"
+             data-vod-url-tpl="{{ theme('playlink').btn|default(false) ? url_play(999999999, 1, 1) : url_vod(999999999) }}">
+          <div class="mac-vod-grouped-skeleton home-skeleton-card"><div class="thumb"></div><div class="line w90"></div><div class="line w70"></div></div>
+        </div>
+      </div>
+
+      
+      {% include 'default/html/widget/vod_art.twig' ignore missing with {vod: vod} %}
+
+      
+      {% include 'default/html/widget/comments_section.twig' with {mid: 1, item_id: vod.id, item_id_key: 'vod_id'} %}
+
+    </div>
+
+    
+
+    
+    {% include 'default/html/widget/friend_link.twig' %}
+
+  </div>
+</div>
+
+<span style="display:none" class="mac_ulog_set" data-type="1" data-mid="1" data-id="{{ vod.id }}"
+    data-sid="" data-nid=""></span>
+
+{# ：点击计数标记，mac-counter.js 读取（照 v10 home.js 的 .mac_hits） #}
+<span style="display:none" class="mac_hits hits" data-mid="1" data-id="{{ vod.id }}" data-type="hits"></span>
+<span style="display:none" class="mac_hits hits_day" data-mid="1" data-id="{{ vod.id }}" data-type="hits_day"></span>
+<span style="display:none" class="mac_hits hits_week" data-mid="1" data-id="{{ vod.id }}" data-type="hits_week"></span>
+<span style="display:none" class="mac_hits hits_month" data-mid="1" data-id="{{ vod.id }}" data-type="hits_month"></span>
+{% endblock %}
+
+{% block friend_link %}{% endblock %}
+
+{% block fragment %}{% endblock %}
+
+{% block scripts %}
+<script defer src="/theme/default/js/vod-play-tagwall.js"></script>
+<script defer src="/theme/default/js/vod-playlist.js"></script>
+
+<script defer src="/theme/default/js/mac-home-card-render.js"></script>
+<script defer src="/theme/default/js/mac-vod-related-scroller.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var SEL = '.mac-vod-grouped-sections[data-order]';
+  /* 与模板里 `url_vod(999999999)` 渲染出的哨兵一致，改 URL 规则时模板跟着变即可。 */
+  var URL_SENTINEL = '999999999';
+
+  function coverMapOf(root) {
+    var map = {};
+    String(root.getAttribute('data-cover-declared') || '').split(',').forEach(function (row) {
+      var parts = row.split(':');
+      if (!parts[0]) return;
+      map[String(parts[0])] = parts[1] === 'h' ? 'h' : 'v';
+    });
+    return map;
+  }
+
+    function vodUrlOf(root, id) {
+    var tpl = root.getAttribute('data-vod-url-tpl') || '';
+    return tpl ? tpl.split(URL_SENTINEL).join(String(id)) : '/vod/' + id;
+  }
+
+    function refreshLazy(tries) {
+    if (typeof window.macVanillaLazyUpdate === 'function') {
+      window.macVanillaLazyUpdate();
+      return;
+    }
+    if (tries > 0) setTimeout(function () { refreshLazy(tries - 1); }, 100);
+  }
+
+  function fill(root) {
+    var api = window.MacVodRelatedScroller;
+    if (!api || root.getAttribute('data-related-done')) return;
+    root.setAttribute('data-related-done', '1');
+
+    var num = parseInt(root.getAttribute('data-num') || '', 10) || 6;
+    var currentId = String(root.getAttribute('data-vod-id') || '');
+    var url = '/api/vods?order=' + encodeURIComponent(root.getAttribute('data-order') || 'time')
+      + '&page=1&per_page=36';
+    var typeId = root.getAttribute('data-type-id') || '';
+    if (typeId && typeId !== '0') url += '&type_id=' + encodeURIComponent(typeId);
+    var lang = root.getAttribute('data-api-lang') || '';
+    if (lang) url += '&lang=' + encodeURIComponent(lang);
+
+    fetch(url, { credentials: 'same-origin' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (json) {
+        var items = (json && json.data && json.data.items) || [];
+        var rows = items.map(function (it) {
+          return {
+            vod_id: it.id,
+            vod_name: it.name,
+            vod_link: vodUrlOf(root, it.id),
+            vod_pic: it.pic || it.pic_thumb || '',
+            vod_remarks: it.remarks || '',
+            vod_isend: it.is_end,
+            type_id: it.type_id,
+            type_id_1: it.type_id_1
+          };
+        }).filter(function (row) { return String(row.vod_id) !== currentId; });
+        if (!rows.length) return;
+        api.renderGroupedVodSectionsByCover(root, rows, { coverMap: coverMapOf(root), typeParentMap: {} }, num);
+        refreshLazy(20);
+      })
+      .catch(function () { /* 保留服务端容器 */ });
+  }
+
+  function boot() {
+    var roots = document.querySelectorAll(SEL);
+    for (var i = 0; i < roots.length; i++) fill(roots[i]);
+    /* 服务端渲染的缩略图（含首屏大图）也要补一次懒加载状态 */
+    refreshLazy(20);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+{% endblock %}

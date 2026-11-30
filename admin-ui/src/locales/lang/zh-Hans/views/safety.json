@@ -1,0 +1,237 @@
+{
+  "title": "安全巡检",
+  "tabCheckup": "安全体检",
+  "tabFile": "文件安全检测",
+  "tabData": "数据挂马检测",
+  "refresh": "重新检测",
+  "summary": "共 {total} 项 · 高风险 {risk} · 提醒 {warn} · 正常 {ok}",
+  "columnLevel": "级别",
+  "columnItem": "检查项",
+  "columnValue": "当前值",
+  "columnAction": "操作",
+  "level": {
+    "ok": "正常",
+    "warn": "提醒",
+    "risk": "高风险"
+  },
+  "secret": {
+    "empty": "未设置",
+    "placeholder": "仍是占位值",
+    "set": "已设置"
+  },
+  "yes": "是",
+  "no": "否",
+  "unset": "未配置",
+  "fix": "一键修复",
+  "fixed": "已修复",
+  "fixFailed": "修复失败",
+  "fixAllRecommended": "修复全部推荐项",
+  "enableAllSecurity": "一键开启全部安全项",
+  "fixAllRecommendedConfirm": "对当前检测中未通过、可自动修复的项全部执行修复，确定继续？",
+  "enableAllSecurityConfirm": "开启后台操作审计、接口与页面防爬虫限频、基线安全响应头；审计加密密钥为空时一并生成。确定继续？",
+  "batchFixed": "已修复 {n} 项配置",
+  "batchNothing": "没有需要修复的项",
+  "scan": "立即检测",
+  "scanning": "检测中…",
+  "scanStarted": "已开始检测",
+  "scanFailed": "检测失败",
+  "baseline": "基线清单",
+  "baselineReady": "已生成",
+  "baselineMissing": "尚未生成",
+  "baselineMissingHint": "尚未生成基线清单。用发布脚本部署的站点自带清单；手工部署的，在代码目录执行 php think integrity:manifest --bundle 生成。",
+  "manifestFiles": "清单文件数",
+  "scannedFiles": "已检测",
+  "modifiedCount": "被修改",
+  "missingCount": "缺失",
+  "extraCount": "多余",
+  "finishedAt": "完成时间",
+  "neverScannedHint": "还没有检测过，点「立即检测」开始。",
+  "failedHint": "上次检测失败，可重新检测。",
+  "diffKind": "类型",
+  "diffPath": "文件",
+  "diff": {
+    "modified": "被修改",
+    "missing": "缺失",
+    "extra": "多余"
+  },
+  "noDiff": "没有发现差异",
+  "status": {
+    "never_scanned": "尚未检测",
+    "queued": "排队中",
+    "running": "检测中",
+    "done": "已完成",
+    "failed": "检测失败"
+  },
+  "alreadyOn": "已开启",
+  "malware": {
+    "scan": "开始扫描",
+    "scanning": "扫描中…",
+    "scanStarted": "已开始扫描",
+    "scanFailed": "扫描发起失败",
+    "scanRunning": "已有扫描正在进行，请稍后再试",
+    "scanResultTitle": "最近一次扫描",
+    "hitCount": "命中行数",
+    "computing": "统计中",
+    "truncated": "部分表的候选行数达到上限，结果可能不全",
+    "startedAt": "开始时间",
+    "finishedAt": "完成时间",
+    "noScan": "还没有扫描过，点「开始扫描」开始。",
+    "noHit": "没有发现可疑内容",
+    "hitTable": "命中记录",
+    "hitTableId": "ID",
+    "hitTableName": "数据表",
+    "hitColumn": "字段",
+    "hitRow": "行标识",
+    "hitPattern": "匹配模式",
+    "hitPreview": "内容预览",
+    "pattern": {
+      "script_tag": "脚本标签",
+      "iframe_tag": "内嵌框架",
+      "tp_php_block": "模板代码块",
+      "tp_expr": "模板表达式"
+    },
+    "clean": "清洗命中内容",
+    "cleaning": "清洗中…",
+    "cleanConfirm": "将把本次扫描命中的内容按已知模式剥离，清洗前会留存原值以便回溯。确定继续？",
+    "cleanStarted": "已开始清洗",
+    "cleanFailed": "清洗发起失败",
+    "cleanStale": "扫描结果已变化，请重新扫描后再清洗",
+    "cleanResultTitle": "最近一次清洗",
+    "cleanedCount": "已清理",
+    "skippedCount": "已跳过",
+    "unresolvedCount": "仍命中",
+    "skippedHint": "内容在扫描后已被改动，不再命中，未做处理。",
+    "unresolvedHint": "按已知模式未能完全剥离，仍需人工处理。",
+    "cleanRowTable": "处理明细",
+    "cleanRowOutcome": "结果",
+    "cleanRowBefore": "处理前预览",
+    "outcome": {
+      "cleaned": "已清理",
+      "unresolved": "仍需人工处理"
+    },
+    "failed": "失败",
+    "errorDetail": "失败原因",
+    "historyTitle": "扫描记录",
+    "historyTime": "发起时间",
+    "historyStatus": "状态",
+    "historyHits": "命中行数"
+  },
+  "checkup": {
+    "app_debug": {
+      "ok": "APP_DEBUG 已关闭",
+      "risk": "生产环境应关闭 APP_DEBUG（.env 内配置，需人工修改后重启服务，无法自动修复）"
+    },
+    "secret_db_password": {
+      "empty": "数据库密码为空，存在未授权访问风险，请在 .env 设置后重启服务（无法自动修复）",
+      "placeholder": "数据库密码疑似仍为示例占位值，请人工修改为真实凭据（无法自动修复）",
+      "set": "数据库密码已配置"
+    },
+    "secret_cache_password": {
+      "empty": "Valkey 密码为空，存在未授权访问风险，请在 .env 设置后重启服务（无法自动修复）",
+      "placeholder": "Valkey 密码疑似仍为示例占位值，请人工修改为真实凭据（无法自动修复）",
+      "set": "Valkey 密码已配置"
+    },
+    "secret_s3_key": {
+      "empty": "对象存储 Access Key为空，存在未授权访问风险，请在 .env 设置后重启服务（无法自动修复）",
+      "placeholder": "对象存储 Access Key疑似仍为示例占位值，请人工修改为真实凭据（无法自动修复）",
+      "set": "对象存储 Access Key已配置"
+    },
+    "secret_s3_secret": {
+      "empty": "对象存储 Secret Key为空，存在未授权访问风险，请在 .env 设置后重启服务（无法自动修复）",
+      "placeholder": "对象存储 Secret Key疑似仍为示例占位值，请人工修改为真实凭据（无法自动修复）",
+      "set": "对象存储 Secret Key已配置"
+    },
+    "secret_meili_master_key": {
+      "empty": "Meilisearch 鉴权密钥为空，存在未授权访问风险，请在 .env 设置后重启服务（无法自动修复）",
+      "placeholder": "Meilisearch 鉴权密钥疑似仍为示例占位值，请人工修改为真实凭据（无法自动修复）",
+      "set": "Meilisearch 鉴权密钥已配置"
+    },
+    "security_anomaly_auto_block_enabled": {
+      "on": "异常访问自动封禁已开启",
+      "off": "异常访问自动封禁当前关闭，建议开启"
+    },
+    "security_headers_baseline_enabled": {
+      "on": "基线安全响应头已开启",
+      "off": "基线安全响应头当前关闭，建议开启"
+    },
+    "security_xss_input_filter_enabled": {
+      "on": "入参 XSS 过滤已开启",
+      "off": "入参 XSS 过滤当前关闭，建议开启"
+    },
+    "security_admin_audit_enabled": {
+      "on": "后台操作审计已开启",
+      "off": "后台操作审计当前关闭，建议开启"
+    },
+    "security_anti_scrape_api_enabled": {
+      "on": "接口防爬虫限频已开启",
+      "off": "接口防爬虫限频当前关闭，建议开启"
+    },
+    "security_anti_scrape_index_enabled": {
+      "on": "页面防爬虫限频已开启",
+      "off": "页面防爬虫限频当前关闭，建议开启"
+    },
+    "security_csp_mode": {
+      "enforce": "内容安全策略（CSP）已开启（强制模式）",
+      "report_only": "内容安全策略（CSP）当前为仅报告模式，尚未真正阻止违规内容，建议改为强制模式",
+      "off": "内容安全策略（CSP）当前关闭，建议开启；若未额外填写策略内容，开启后将自动套用系统内置的默认安全策略"
+    },
+    "secret_admin_audit_crypto_secret": {
+      "set": "后台操作审计加密密钥已配置",
+      "empty": "后台操作审计加密密钥为空，建议生成随机密钥（生成后不可更换，否则已加密的审计记录无法解密）"
+    },
+    "security_trusted_proxies": "「可信代理」反代场景下用于识别真实客户端 IP 的代理地址（IP/CIDR，逗号分隔）。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_csp_policy": "「CSP 策略内容」内容安全策略的策略字符串；留空则使用系统内置默认策略。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_csp_report_uri": "「CSP 报告地址」浏览器上报 CSP 违规时的接收 URL，可空。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_xss_filter_admin": "「后台 XSS 过滤」是否对后台请求入参也做 XSS 清洗。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_xss_skip_json": "「跳过 JSON 体 XSS 过滤」JSON 请求体是否跳过 XSS 清洗。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_anti_scrape_api_window_sec": "「接口防爬窗口（秒）」API 全局限频的统计时间窗。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_anti_scrape_api_max": "「接口防爬阈值」API 全局限频窗口内允许的最大请求次数。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_anti_scrape_api_search_window_sec": "「接口搜索防爬窗口（秒）」带搜索参数的 API 请求限频时间窗。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_anti_scrape_api_search_max": "「接口搜索防爬阈值」搜索类 API 在窗口内允许的最大请求次数。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_anti_scrape_api_exempt": "「接口防爬豁免路由」逗号分隔的 controller/action，命中则不计入 API 限频。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_anti_scrape_index_window_sec": "「页面防爬窗口（秒）」前台搜索类 XHR 限频的统计时间窗。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_anti_scrape_index_max": "「页面防爬阈值」前台搜索类 XHR 在窗口内允许的最大请求次数。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_admin_login_verify": "「后台登录验证码」后台登录是否强制校验图形验证码。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_admin_audit_get": "「审计记录 GET」是否把后台 GET 请求也写入操作审计。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_admin_audit_encrypt": "「审计载荷加密」操作审计载荷是否 AES 加密存储。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_admin_audit_extra_redact": "「审计追加脱敏」额外脱敏的参数名片段（空白/逗号/竖线分隔）。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_password_attempt_limit": "「访问密码尝试上限」内容访问密码校验是否叠加短时次数上限。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_anomaly_block_duration_seconds": "「异常封禁时长」自动封禁后 IP 保持封禁的秒数。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_anomaly_throttle_duration_seconds": "「异常降速时长」超阈值后对该 IP 降速的秒数。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_anomaly_ip_whitelist": "「异常检测 IP 白名单」不参与异常检测与自动封禁的 IP/CIDR 列表。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_anomaly_high_freq_threshold_count": "「高频访问阈值」判定高频异常的请求次数阈值。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_anomaly_high_freq_window_minutes": "「高频访问窗口（分钟）」高频异常统计的时间窗。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_anomaly_sensitive_path_threshold_count": "「敏感路径探测阈值」敏感路径探测异常的次数阈值。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_anomaly_sensitive_path_window_minutes": "「敏感路径窗口（分钟）」敏感路径探测统计的时间窗。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_anomaly_sensitive_path_patterns": "「敏感路径模式」视为敏感路径探测的 URL 片段列表。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_anomaly_login_bruteforce_threshold_count": "「登录爆破阈值」判定登录爆破的失败次数阈值。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_anomaly_ua_threshold_count": "「异常 UA 阈值」判定异常 User-Agent 行为的次数阈值。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_anomaly_ua_window_minutes": "「异常 UA 窗口（分钟）」异常 UA 统计的时间窗。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_anomaly_track_enabled": "「异常访问跟踪」是否启用访问异常跟踪任务。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_anomaly_err4_threshold_count": "「4xx 异常阈值」单 IP 一分钟内 4xx 次数阈值。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_anomaly_track_max_ip": "「跟踪每轮最大 IP 数」异常跟踪每类每轮最多处理的 IP 数。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "security_anomaly_retain_days": "「异常记录保留天数」access_anomaly 清理时的默认保留天数。运维裁量参数，无统一推荐值，可在安全配置中调整",
+    "host_local": "{service} host 配置为本机地址",
+    "host_remote": "{service} host 配置为 {host}，非本机地址，请确认该服务的网络暴露面符合预期（.env 内配置，无法自动修复）",
+    "s3_no_endpoint": "对象存储未配置自定义 endpoint，无法判断是否为本机地址",
+    "runtime_writable": {
+      "ok": "runtime/ 可写",
+      "risk": "runtime/ 不可写，应用可能无法正常运行（文件系统权限问题，无法自动修复）"
+    },
+    "public_upload_residue": {
+      "no_dir": "public/storage 不存在（当前使用对象存储，无本地上传残留风险）",
+      "clean": "public/storage 下未发现可执行的上传残留",
+      "found": "public/storage 下发现 {count} 个可执行扩展名文件，需人工核查并删除（不属于落库 config 项，无法自动修复）"
+    },
+    "site_url_local": {
+      "empty": "站点 URL 未配置，生成的链接与回调地址可能不正确，请在网站参数里填写对外访问地址",
+      "local": "站点 URL 指向本机或内网地址，外部访问者与第三方回调将无法到达，请改为对外访问地址",
+      "ok": "站点 URL 为对外访问地址"
+    },
+    "site_url_scheme": {
+      "unparseable": "站点 URL 未配置或协议无法解析，无法比对",
+      "match": "配置协议与本次访问协议一致（{scheme}）",
+      "mismatch": "已配置的站点 URL 协议为 {site}，与本次访问协议不一致，请确认反向代理/证书配置是否符合预期"
+    }
+  }
+}

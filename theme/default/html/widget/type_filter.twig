@@ -1,0 +1,106 @@
+{% set _mid = type.mid|default(1) %}
+{% set _is_art = _mid == 2 %}
+
+{# 链接基址：分类页不传 `channel_base`，走 `url_type({en: type.en})`；频道页
+   （`/vod`）没有真实分类，传入业务基址（如 `/vod`），筛选维度以查询串叠加。 #}
+{% set _base = (channel_base|default('')) != '' ? channel_base : url_type({en: type.en}) %}
+
+{% set _subtype_parent = parent ? parent.id : type.id %}
+
+{#- v10 `module/filter.html:38,55,72`：`theme.show.filter` 含 c 才有地区/类型行、含 d 才有年份行、含 e 才有字母行 -#}
+{% set _sf = theme('show').filter|default('a|b|c|d|e') %}
+
+{% include 'default/html/widget/ads.twig' with {slot: 'icon1'} %}
+
+<div class="pannel vod_all clearfix">
+  
+  <div class="mac-catalog-filter-h-scroll">
+    <div class="mac-catalog-filter-h-scroll__label mac-filter-field-label">
+      <span data-lang="string_show_zfl" class="text_muted">分类</span>
+    </div>
+    <div class="wrapper_fl mac-catalog-filter-h-scroll__track" id="hl_subtypes">
+      <div class="scroller">
+        <ul class="screen_list clearfix mac-filter-subtype-list">
+          <li></li>
+          <li{% if not parent %} class="hl"{% endif %}>
+            <button data-lang="string_all" type="button" class="mac-cat-filter-item" data-mac-f="subtype" data-type-id="{{ _subtype_parent }}" data-href="{{ _base }}">全部</button>
+          </li>
+          {% for child in children|default([]) %}
+          <li{% if child.id == type.id %} class="hl"{% endif %}>
+            <button type="button" class="mac-cat-filter-item" data-mac-f="subtype" data-type-id="{{ child.id }}" data-href="{{ url_type({en: child.en}) }}">{{ child.name }}</button>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  {% if 'c' in _sf %}
+  <div class="mac-catalog-filter-h-scroll">
+    <div class="mac-catalog-filter-h-scroll__label mac-filter-field-label">
+      <span class="text_muted js-mac-filter-hl03-label" data-lang="{{ _is_art ? 'mall_goods_type' : 'string_show_dq' }}">{{ _is_art ? '类型' : '地区' }}</span>
+    </div>
+    <div class="wrapper_fl mac-catalog-filter-h-scroll__track" id="hl03">
+      <div class="scroller">
+        <ul class="screen_list clearfix js-mac-catalog-filter-hl03-ul">
+          <li></li>
+          
+          <li class="hl js-mac-filter-primary-all-li">
+            <button data-lang="string_all" type="button" class="mac-cat-filter-item js-mac-filter-primary-all-btn" data-mac-f="{{ _is_art ? 'class' : 'area' }}" data-v="" data-href="{{ _base }}">全部</button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  
+  {% if not _is_art and 'd' in _sf %}
+  <div class="mac-catalog-filter-h-scroll">
+    <div class="mac-catalog-filter-h-scroll__label mac-filter-field-label">
+      <span data-lang="string_show_nf" class="text_muted">年份</span>
+    </div>
+    <div class="wrapper_fl mac-catalog-filter-h-scroll__track" id="hl04">
+      <div class="scroller">
+        <ul class="screen_list clearfix js-mac-catalog-filter-hl04-ul">
+          <li></li>
+          <li class="hl js-mac-filter-year-all-li">
+            <button data-lang="string_all" type="button" class="mac-cat-filter-item js-mac-filter-year-all-btn" data-mac-f="year" data-v="" data-href="{{ _base }}">全部</button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if 'e' in _sf %}
+  <div class="mac-catalog-filter-h-scroll">
+    <div class="mac-catalog-filter-h-scroll__label mac-filter-field-label">
+      <span data-lang="string_show_zm" class="text_muted">字母</span>
+    </div>
+    <div class="wrapper_fl mac-catalog-filter-h-scroll__track" id="hl06">
+      <div class="scroller">
+        <ul class="screen_list clearfix">
+          <li></li>
+          
+          <li class="hl">
+            <button data-lang="string_all" type="button" class="mac-cat-filter-item" data-mac-f="letter" data-v="" data-href="{{ _base }}">全部</button>
+          </li>
+          {% for _letter in 'A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,0-9'|split(',') %}
+          <li>
+            <button type="button" class="mac-cat-filter-item" data-mac-f="letter" data-v="{{ _letter }}" data-href="{{ _base }}?letter={{ _letter }}">{{ _letter }}</button>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script type="application/json" class="js-mac-catalog-filter-config">{{ {
+  mid: _mid,
+  scopeParentId: _subtype_parent,
+  listTypeId: type.id,
+  isParentTypePage: parent ? false : true
+}|json_encode|raw }}</script>

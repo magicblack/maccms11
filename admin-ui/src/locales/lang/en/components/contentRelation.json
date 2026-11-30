@@ -1,0 +1,17 @@
+{
+  "pick": "Find items",
+  "title_vod": "Select videos",
+  "title_art": "Select articles",
+  "title_manga": "Select comics",
+  "confirm": "Add selected",
+  "keyword": "Name keyword",
+  "type": "Category",
+  "status": "Status",
+  "statusOn": "Approved",
+  "statusOff": "Pending",
+  "name": "Name",
+  "loadFailed": "Failed to load the list",
+  "noneSelected": "Select at least one item first",
+  "added": "Added {n} item(s)",
+  "allExist": "All selected items are already in the list"
+}

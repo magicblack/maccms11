@@ -1,0 +1,14 @@
+{% import 'kanju/html/widget/i18n.twig' as T %}
+<header class="k-hist__top" aria-label="{{ lib_title }}">
+    <a class="k-hist__top-back" href="/" aria-label="{{ T.t('ais_home', lang) }}">
+        {% include 'kanju/html/widget/icon.twig' with {name: 'chevronL', size: 18} only %}
+    </a>
+    <p class="k-hist__top-title">{{ lib_title }}</p>
+    <button type="button" class="k-hist__top-menu k-burger" data-k-rail-toggle
+            aria-label="{{ T.t('rail_open', lang) }}" aria-expanded="false" aria-controls="k-sidebar">
+        {% include 'kanju/html/widget/icon.twig' with {name: 'menu', size: 18} only %}
+    </button>
+</header>
+<div class="k-hist__desk">
+    {% include 'kanju/html/widget/library_bar.twig' with {lib_title: lib_title} %}
+</div>

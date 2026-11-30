@@ -1,0 +1,199 @@
+{% set compact = props.compact|default(false) %}
+{# ：没有单独配置时跟随首页 channel_strip 的数量，固定页与首页保持一致。 #}
+{% set _design = mac_theme_design() %}
+{% set chip_limit = props.chip_limit|default(_design.channel_chip_limit|default(11)) %}
+{% set show_icons = props.show_icons is defined ? props.show_icons : true %}
+{% set show_more = props.show_more is defined ? props.show_more : true %}
+{% set show_live = props.show_live is defined ? props.show_live : false %}
+{% set show_gbook = props.show_gbook is defined ? props.show_gbook : true %}
+{% set show_map = props.show_map is defined ? props.show_map : true %}
+{# 组件自己勾了 type_ids 时照用；没勾才读主题设计 navbar，只取其中的二级（一级在顶栏，避免占 chip 名额）。 #}
+{% set _ids = props.type_ids|default([]) %}
+{% set _from_navbar = false %}
+{% if _ids is empty %}
+  {% set _ids = _design.navbar.type_ids|default([]) %}
+  {% set _from_navbar = true %}
+{% endif %}
+{% set cur_mid = maccms.mid|default(0) %}
+{% set cur_aid = maccms.aid|default(0) %}
+{% set cur_type = obj.type_id|default(param.id|default(0)) %}
+{% if _ids is not empty %}
+  {% set _type_rows = mac_type({ids: _ids|join(','), mid: 1, num: 0}).list|default([]) %}
+  {# chip_limit 只限制频道条二级 chip；勿对含一级的 navbar 列表直接 slice #}
+  {% set _channel_ids = [] %}
+  {% for id in _ids %}
+    {% for t in _type_rows %}
+      {% if t.type_id == id and (not _from_navbar or t.type_pid|default(0) > 0) %}
+        {% set _channel_ids = _channel_ids|merge([id]) %}
+      {% endif %}
+    {% endfor %}
+  {% endfor %}
+  {% set _chip_ids = _channel_ids|slice(0, chip_limit) %}
+  {% if _chip_ids is empty and _from_navbar %}
+    {# navbar 只勾了一级：回退到一级分类，不出空频道条 #}
+    {% set _ids = [] %}
+  {% endif %}
+{% endif %}
+{% if _ids is empty %}
+  {% set _chip_types = mac_top_types(1, chip_limit) %}
+{% endif %}
+<nav class="bili-channel{% if compact %} bili-channel--compact{% endif %}" aria-label="频道" data-lang-aria-label="string_type_channel" data-channel-nav>
+  <div class="bili-channel__desk">
+    {% if show_icons %}
+    <div class="bili-channel__icons">
+      <a class="bili-channel__ico{% if cur_aid == 10 %} on{% endif %}" href="{{ mac_url('vod/last') }}">
+        <span class="bili-channel__ico-bg bili-channel__ico-bg--hot" aria-hidden="true">
+          {% include "page-builder-components/_shared/component_icon.twig" with { component: 'channel_strip', name: 'channel-hot', class: 'bili-channel__ico-svg', mode: 'img' } %}
+        </span>
+        <span data-lang="string_home_today_new">最近更新</span>
+      </a>
+      <a class="bili-channel__ico{% if cur_aid == 7 %} on{% endif %}" href="{{ mac_url('label/rank') }}">
+        <span class="bili-channel__ico-bg bili-channel__ico-bg--rank" aria-hidden="true">
+          {% include "page-builder-components/_shared/component_icon.twig" with { component: 'channel_strip', name: 'channel-rank', class: 'bili-channel__ico-svg', mode: 'img' } %}
+        </span>
+        <span data-lang="string_rank">排行榜</span>
+      </a>
+      <a class="bili-channel__ico{% if cur_mid == 12 or (cur_aid >= 120 and cur_aid < 130) %} on{% endif %}" href="{{ mac_url('manga/index') }}">
+        <span class="bili-channel__ico-bg bili-channel__ico-bg--manga" aria-hidden="true">
+          {% include "page-builder-components/_shared/component_icon.twig" with { component: 'channel_strip', name: 'channel-manga', class: 'bili-channel__ico-svg', mode: 'img' } %}
+        </span>
+        <span{% set _ml = mac_module_label(12) %}{% if _ml.lang %} data-lang="{{ _ml.lang }}"{% endif %}>{{ _ml.name }}</span>
+      </a>
+      <a class="bili-channel__ico{% if cur_mid == 2 or (cur_aid >= 20 and cur_aid < 30) %} on{% endif %}" href="{{ mac_url('art/index') }}">
+        <span class="bili-channel__ico-bg bili-channel__ico-bg--art" aria-hidden="true">
+          {% include "page-builder-components/_shared/component_icon.twig" with { component: 'channel_strip', name: 'channel-art', class: 'bili-channel__ico-svg', mode: 'img' } %}
+        </span>
+        <span{% set _ml = mac_module_label(2) %}{% if _ml.lang %} data-lang="{{ _ml.lang }}"{% endif %}>{{ _ml.name }}</span>
+      </a>
+      <a class="bili-channel__ico{% if cur_aid >= 30 and cur_aid < 40 %} on{% endif %}" href="{{ mac_url('topic/index') }}">
+        <span class="bili-channel__ico-bg bili-channel__ico-bg--topic" aria-hidden="true">
+          {% include "page-builder-components/_shared/component_icon.twig" with { component: 'channel_strip', name: 'channel-topic', class: 'bili-channel__ico-svg', mode: 'img' } %}
+        </span>
+        <span data-lang="string_topic">专题</span>
+      </a>
+    </div>
+    {% endif %}
+    <div class="bili-channel__chips">
+      {% if _ids is not empty %}
+      {% for id in _chip_ids %}
+        {% for t in _type_rows %}
+          {% if t.type_id == id %}
+      <a class="bili-channel__chip{% if cur_type == t.type_id %} on{% endif %}" href="{{ mac_url_type(t) }}">{{ t.type_name }}</a>
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
+      {% else %}
+      {% for t in _chip_types %}
+      <a class="bili-channel__chip{% if cur_type == t.type_id %} on{% endif %}" href="{{ mac_url_type(t) }}">{{ t.type_name }}</a>
+      {% endfor %}
+      {% endif %}
+    </div>
+    {% if show_more and (show_live or show_gbook or show_map) %}
+    <div class="bili-channel__more">
+      {% if show_live %}
+      <a href="{{ mac_url('live/show') }}"{% if cur_aid >= 130 and cur_aid < 140 %} class="on"{% endif %}>
+        {% include "page-builder-components/_shared/component_icon.twig" with { component: 'channel_strip', name: 'channel-live', class: 'bili-channel__more-ico', mode: 'inline' } %}
+        <span data-lang="string_live">直播</span>
+      </a>
+      {% endif %}
+      {% if show_gbook %}
+      <a href="{{ mac_url('gbook/index') }}"{% if cur_aid == 4 %} class="on"{% endif %}>
+        {% include "page-builder-components/_shared/component_icon.twig" with { component: 'channel_strip', name: 'channel-gbook', class: 'bili-channel__more-ico', mode: 'inline' } %}
+        <span data-lang="string_gbook">留言</span>
+      </a>
+      {% endif %}
+      {% if show_map %}
+      <a href="{{ mac_url('map/index') }}">
+        {% include "page-builder-components/_shared/component_icon.twig" with { component: 'channel_strip', name: 'channel-map', class: 'bili-channel__more-ico', mode: 'inline' } %}
+        <span data-lang="string_map">地图</span>
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="bili-channel__mob" data-channel-mob>
+    <div class="bili-channel__tabbar">
+      <div class="bili-channel__tab-scroll" data-channel-tab-scroll role="tablist" aria-label="频道分类" data-lang-aria-label="nav_channel_categories_aria">
+        <a class="bili-channel__tab{% if cur_aid == 1 and cur_type == 0 %} on{% endif %}" href="{{ maccms.path }}" role="tab"{% if cur_aid == 1 and cur_type == 0 %} aria-current="page"{% endif %}>
+          <span data-lang="string_home">首页</span>
+        </a>
+        <a class="bili-channel__tab{% if cur_aid == 7 %} on{% endif %}" href="{{ mac_url('label/rank') }}" role="tab"{% if cur_aid == 7 %} aria-current="page"{% endif %}>
+          <span data-lang="string_rank">排行榜</span>
+        </a>
+        {% if show_icons %}
+        <a class="bili-channel__tab{% if cur_aid == 10 %} on{% endif %}" href="{{ mac_url('vod/last') }}" role="tab"{% if cur_aid == 10 %} aria-current="page"{% endif %}>
+          <span data-lang="string_home_today_new">最近更新</span>
+        </a>
+        <a class="bili-channel__tab{% if cur_mid == 12 or (cur_aid >= 120 and cur_aid < 130) %} on{% endif %}" href="{{ mac_url('manga/index') }}" role="tab"{% if cur_mid == 12 or (cur_aid >= 120 and cur_aid < 130) %} aria-current="page"{% endif %}>
+          <span{% set _ml = mac_module_label(12) %}{% if _ml.lang %} data-lang="{{ _ml.lang }}"{% endif %}>{{ _ml.name }}</span>
+        </a>
+        <a class="bili-channel__tab{% if cur_mid == 2 or (cur_aid >= 20 and cur_aid < 30) %} on{% endif %}" href="{{ mac_url('art/index') }}" role="tab"{% if cur_mid == 2 or (cur_aid >= 20 and cur_aid < 30) %} aria-current="page"{% endif %}>
+          <span{% set _ml = mac_module_label(2) %}{% if _ml.lang %} data-lang="{{ _ml.lang }}"{% endif %}>{{ _ml.name }}</span>
+        </a>
+        <a class="bili-channel__tab{% if cur_aid >= 30 and cur_aid < 40 %} on{% endif %}" href="{{ mac_url('topic/index') }}" role="tab"{% if cur_aid >= 30 and cur_aid < 40 %} aria-current="page"{% endif %}>
+          <span data-lang="string_topic">专题</span>
+        </a>
+        {% endif %}
+        {% if _ids is not empty %}
+        {% for id in _chip_ids %}
+          {% for t in _type_rows %}
+            {% if t.type_id == id %}
+        <a class="bili-channel__tab{% if cur_type == t.type_id %} on{% endif %}" href="{{ mac_url_type(t) }}" role="tab"{% if cur_type == t.type_id %} aria-current="page"{% endif %}>{{ t.type_name }}</a>
+            {% endif %}
+          {% endfor %}
+        {% endfor %}
+        {% else %}
+        {% for t in _chip_types %}
+        <a class="bili-channel__tab{% if cur_type == t.type_id %} on{% endif %}" href="{{ mac_url_type(t) }}" role="tab"{% if cur_type == t.type_id %} aria-current="page"{% endif %}>{{ t.type_name }}</a>
+        {% endfor %}
+        {% endif %}
+      </div>
+      <button type="button" class="bili-channel__tab-toggle" data-channel-panel-toggle aria-expanded="false" aria-controls="channel-panel-{{ compact ? 'compact' : 'home' }}" aria-label="展开全部分类" data-lang-aria-label="nav_channel_expand_aria">
+        {% include "page-builder-components/_shared/component_icon.twig" with { component: 'channel_strip', name: 'chevron-down', class: 'bili-channel__tab-toggle-ico', mode: 'inline' } %}
+      </button>
+    </div>
+    <div class="bili-channel__overlay" data-channel-overlay hidden>
+      <button type="button" class="bili-channel__overlay-backdrop" data-channel-panel-backdrop aria-label="关闭分类菜单" data-lang-aria-label="nav_channel_close_aria" tabindex="-1"></button>
+      <div class="bili-channel__tab-panel" id="channel-panel-{{ compact ? 'compact' : 'home' }}" data-channel-panel role="dialog" aria-modal="true" aria-label="全部分类" data-lang-aria-label="all_types">
+        <div class="bili-channel__panel-grid">
+          {% if _ids is not empty %}
+          {% for id in _chip_ids %}
+            {% for t in _type_rows %}
+              {% if t.type_id == id %}
+          <a class="bili-channel__panel-chip{% if cur_type == t.type_id %} on{% endif %}" href="{{ mac_url_type(t) }}">{{ t.type_name }}</a>
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+          {% else %}
+          {% for t in _chip_types %}
+          <a class="bili-channel__panel-chip{% if cur_type == t.type_id %} on{% endif %}" href="{{ mac_url_type(t) }}">{{ t.type_name }}</a>
+          {% endfor %}
+          {% endif %}
+        </div>
+        {% if show_more and (show_live or show_gbook or show_map) %}
+        <div class="bili-channel__panel-more">
+          {% if show_live %}
+          <a href="{{ mac_url('live/show') }}"{% if cur_aid >= 130 and cur_aid < 140 %} class="on"{% endif %}>
+            {% include "page-builder-components/_shared/component_icon.twig" with { component: 'channel_strip', name: 'channel-live', class: 'bili-channel__panel-ico', mode: 'inline' } %}
+            <span data-lang="string_live">直播</span>
+          </a>
+          {% endif %}
+          {% if show_gbook %}
+          <a href="{{ mac_url('gbook/index') }}"{% if cur_aid == 4 %} class="on"{% endif %}>
+            {% include "page-builder-components/_shared/component_icon.twig" with { component: 'channel_strip', name: 'channel-gbook', class: 'bili-channel__panel-ico', mode: 'inline' } %}
+            <span data-lang="string_gbook">留言</span>
+          </a>
+          {% endif %}
+          {% if show_map %}
+          <a href="{{ mac_url('map/index') }}">
+            {% include "page-builder-components/_shared/component_icon.twig" with { component: 'channel_strip', name: 'channel-map', class: 'bili-channel__panel-ico', mode: 'inline' } %}
+            <span data-lang="string_map">地图</span>
+          </a>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>

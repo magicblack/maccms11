@@ -1,0 +1,161 @@
+{% extends 'default/html/layout/base.twig' %}
+
+{% block title %}{{ manga.name }} - {{ chapter.name }} - {{ site.name }}{% endblock %}
+
+{% block meta %}
+<meta name="description" content="{{ manga.name }} {{ chapter.name }} 在线阅读">
+{% endblock %}
+
+{% block body_attrs %} class="page-manga-play"{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ asset('css/manga-play.css') }}">
+{% endblock %}
+
+{# 阅读壳自带顶/底栏，勿渲染全站 header/footer（否则移动端顶栏会盖住漫画） #}
+{% block header %}{% endblock %}
+{% block friend_link %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+{% set _cur_src = manga.chapter_sources|default([])|filter(s => s.sid == chapter.sid)|first %}
+{% set _ep_total = _cur_src ? (_cur_src.chapters|default([])|length) : 0 %}
+
+<div id="manga_play_page">
+  <header class="manga-reader-top">
+    <a class="back" href="{{ url_manga(manga.id) }}" title="返回详情" data-title="art_read_back_detail" id="mangaBackBtn">
+      <i class="iconfont">&#xe625;</i>
+    </a>
+    <div class="title-wrap">
+      <div class="title">{{ chapter.name }}</div>
+      <div class="ep">{{ manga.name }} <span data-lang="ui_6326051add">· 共</span>{{ _ep_total }}<span data-lang="ui_65abb08852">话</span></div>
+    </div>
+    <a class="share-btn open-share" href="javascript:;" title="分享" data-title="string_vod_share" data-share-mid="12" data-share-rid="{{ manga.id }}">
+      <i class="iconfont">&#xe615;</i>
+    </a>
+  </header>
+  {% include 'default/html/widget/share.twig' ignore missing %}
+
+  <aside class="manga-catalog" id="mangaCatalog" aria-hidden="true">
+    <div class="manga-catalog-mask" data-close="1"></div>
+    <div class="manga-catalog-panel" role="dialog" aria-modal="true" aria-label="目录" data-aria-label="art_read_toc">
+      <div class="manga-catalog-header">
+        <div class="manga-catalog-title">
+          <div class="t1"><span data-lang="art_read_toc">目录</span></div>
+          <div class="t2">{{ manga.name }} <span data-lang="ui_6326051add">· 共</span>{{ _ep_total }}<span data-lang="ui_65abb08852">话</span></div>
+        </div>
+        <button type="button" class="manga-catalog-close" data-close="1" aria-label="关闭" data-aria-label="string_close">×</button>
+      </div>
+      <div class="manga-catalog-list">
+        {% for src in manga.chapter_sources|default([]) %}
+          {% if src.sid == chapter.sid %}
+            {% for ch in src.chapters|default([]) %}
+            <a class="manga-catalog-item{% if ch.nid == chapter.nid %} active{% endif %}" href="{{ url_manga_chapter(manga.id, {sid: src.sid, nid: ch.nid}) }}">
+              <span class="c-no">{{ ch.nid }}</span>
+              <span class="c-title">{{ ch.name }}</span>
+              {% if ch.nid == chapter.nid %}<span data-lang="string_now" class="c-now">当前</span>{% endif %}
+            </a>
+            {% endfor %}
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </aside>
+
+  <div class="manga-reader-body">
+    <div class="manga-reader-inner">
+      {% if chapter.restricted %}
+      <div class="manga-popedom-gate">
+        {% include 'default/html/widget/popedom_gate.twig' with {kind: 'view', points: manga.purchase.points|default(0), unlock_mid: 'manga', unlock_id: manga.id, unlock_sid: chapter.sid, unlock_nid: chapter.nid} %}
+      </div>
+      {% elseif chapter.pages|default([])|length > 0 %}
+        {% for p in chapter.pages %}
+        <div class="manga-page">
+          <img class="lazyload" src="{{ (theme('lazy') is defined and theme('lazy') ? theme('lazy') : '/theme/default/images/load.gif')|img_url|install_path }}" data-original="{{ p|img_url }}" alt="{{ chapter.name }} 第 {{ loop.index }} 页" data-alt="manga_page_alt" data-lang-vars="{{ {name: chapter.name, n: loop.index}|json_encode }}">
+        </div>
+        {% endfor %}
+      {% else %}
+      <div class="manga-empty-tip"><span data-lang="manga_empty_tip">本话暂无图片</span></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <nav class="manga-reader-bar">
+    <a class="bar-item" href="{{ url_manga(manga.id) }}">
+      <i class="iconfont icon">&#xe62f;</i>
+      <span data-lang="art_read_detail">详情</span>
+    </a>
+    {% if chapter.prev %}
+    <a class="bar-item primary" href="{{ url_manga_chapter(manga.id, {sid: chapter.sid, nid: chapter.prev.nid}) }}">
+      <span class="circle"><i class="iconfont">&#xe626;</i></span>
+      <span data-lang="art_read_prev_chapter">上一章</span>
+    </a>
+    {% else %}
+    <span class="bar-item primary disabled">
+      <span class="circle"><i class="iconfont">&#xe626;</i></span>
+      <span data-lang="art_read_prev_chapter">上一章</span>
+    </span>
+    {% endif %}
+    {% if chapter.next %}
+    <a class="bar-item primary" href="{{ url_manga_chapter(manga.id, {sid: chapter.sid, nid: chapter.next.nid}) }}">
+      <span class="circle"><i class="iconfont">&#xe62c;</i></span>
+      <span data-lang="art_read_next_chapter">下一章</span>
+    </a>
+    {% else %}
+    <span class="bar-item primary disabled">
+      <span class="circle"><i class="iconfont">&#xe62c;</i></span>
+      <span data-lang="art_read_next_chapter">下一章</span>
+    </span>
+    {% endif %}
+    <a class="bar-item" href="javascript:void(0)" data-id="{{ manga.id }}" data-type="manga">
+      <i class="iconfont icon">&#xe629;</i>
+      <span data-lang="string_fav">收藏</span>
+    </a>
+    <span class="bar-item" id="catalogToggleBar" role="button" tabindex="0" title="目录" data-title="art_read_toc">
+      <i class="icon manga-toc-ico" aria-hidden="true"></i>
+      <span data-lang="art_read_toc">目录</span>
+    </span>
+  </nav>
+</div>
+
+{% include 'default/html/widget/recharge_modal.twig' ignore missing %}
+{# 照 v10 manga/play.html:171：章节阅读记录（type=4），sid/nid 为当前来源/章节；由 mac-ulog-set.js 写入 #}
+<span style="display:none" class="mac_ulog_set" data-type="4" data-mid="12" data-id="{{ manga.id }}"
+    data-sid="{{ chapter.sid }}" data-nid="{{ chapter.nid }}"></span>
+{#- ：本机观看记录（v10 manga/play.html saveGuestPlayHistory），guest-play-history.js 读取 -#}
+<span hidden class="mac_guest_history" data-mid="12" data-name="{{ manga.name }}" data-pic="{{ manga.pic|img_url }}" data-part="{{ chapter.name }}"></span>
+{# ：点击计数标记，mac-counter.js 读取（照 v10 home.js 的 .mac_hits） #}
+<span style="display:none" class="mac_hits hits" data-mid="12" data-id="{{ manga.id }}" data-type="hits"></span>
+<span style="display:none" class="mac_hits hits_day" data-mid="12" data-id="{{ manga.id }}" data-type="hits_day"></span>
+<span style="display:none" class="mac_hits hits_week" data-mid="12" data-id="{{ manga.id }}" data-type="hits_week"></span>
+<span style="display:none" class="mac_hits hits_month" data-mid="12" data-id="{{ manga.id }}" data-type="hits_month"></span>
+{% endblock %}
+
+{% block scripts %}
+<script defer src="/theme/default/js/guest-play-history.js"></script>
+<script>
+jQuery(function(){
+  var $catalog = jQuery('#mangaCatalog');
+  function openCatalog(){
+    $catalog.addClass('open').attr('aria-hidden', 'false');
+    var $active = $catalog.find('.manga-catalog-item.active');
+    if ($active.length) {
+      var $list = $catalog.find('.manga-catalog-list');
+      if ($list.length) {
+        $list.scrollTop($active[0].offsetTop - $list[0].offsetTop - 60);
+      }
+    }
+  }
+  function closeCatalog(){
+    $catalog.removeClass('open').attr('aria-hidden', 'true');
+  }
+  jQuery('#catalogToggleBar').on('click keydown', function(e){
+    if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+    if (e.type === 'keydown') e.preventDefault();
+    openCatalog();
+  });
+  $catalog.on('click', '[data-close="1"]', closeCatalog);
+  jQuery(document).on('keydown', function(e){ if (e && e.key === 'Escape') closeCatalog(); });
+});
+</script>
+{% endblock %}

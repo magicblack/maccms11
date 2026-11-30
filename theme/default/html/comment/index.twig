@@ -1,0 +1,32 @@
+{% extends 'default/html/layout/base.twig' %}
+
+{# ：独立评论页（v10 template/default/html/comment/index.html）。首屏列表服务端渲染（已审核评论与回复，每页 10 条），
+   发表表单与顶踩/回复交互复用 widget/comments.twig + comments.js（打既有 /api/comments）。 #}
+
+{% block title %}{{ texts.title }} - {{ site.name }}{% endblock %}
+
+{% block header %}{% include 'default/html/widget/header.twig' %}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="pannel clearfix" id="pinglun">
+    <div class="pannel_head clearfix">
+      <span class="pull_right"><a href="{{ content_url }}" class="comment_page_back">{{ texts.back }}</a></span>
+      <h3 class="title">{{ texts.title }} <em class="mycol">{{ pagination.total }}</em></h3>
+    </div>
+    {% include 'default/html/widget/comments.twig' with {mid: mid, item_id: rid, ssr_items: items} %}
+
+    {% if pagination.total_pages > 1 %}
+    {% set paging = {
+      page_total: pagination.total_pages,
+      page_current: pagination.page,
+      page_prev: pagination.page > 1 ? pagination.page - 1 : 1,
+      page_next: pagination.page < pagination.total_pages ? pagination.page + 1 : pagination.total_pages,
+      page_url: base_url ~ '&page=__PAGE__',
+      pages: []
+    } %}
+    {% include 'default/html/widget/pagination.twig' %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

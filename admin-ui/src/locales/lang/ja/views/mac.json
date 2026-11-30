@@ -1,0 +1,10 @@
+{
+  "pending": {
+    "k9fd1a0": "この機能は現在提供していません。",
+    "param": "パラメータ",
+    "pageTitleFallback": "機能開発中"
+  },
+  "legacy": {
+    "pageTitleFallback": "機能ページ"
+  }
+}

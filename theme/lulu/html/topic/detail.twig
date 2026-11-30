@@ -1,0 +1,30 @@
+{% extends 'lulu/html/_generic/detail.twig' %}
+{% import 'lulu/html/widget/i18n.twig' as T %}
+{% set seo_seos = 'topicd' %}
+{% set page_title = T.t('topic_detail', lang) %}
+
+{% block detail_extra %}
+{% set _items = items|default([]) %}
+{% if _items|length %}
+<section class="k-sec">
+    <div class="k-sec__head"><div><h2 class="k-sec__title">{{ T.t('topic_items', lang) }}</h2></div></div>
+    <div class="k-grid">
+        {% for it in _items %}
+        {% set _mid = it.mid|default(1) %}
+        {% set _series_ids = lulu_series_type_ids|default([]) %}
+        {% set _item_tid = it.type_id|default(0) %}
+        {% if _mid == 2 %}
+          {% set _card = it|merge({url: url_art(it.id)}) %}
+        {% elseif _mid == 12 %}
+          {% set _card = it|merge({url: url_manga(it.id)}) %}
+        {% elseif _item_tid and _item_tid in _series_ids %}
+          {% set _card = it|merge({url: '/series/' ~ it.id}) %}
+        {% else %}
+          {% set _card = it %}
+        {% endif %}
+        {% include 'lulu/html/widget/content_card.twig' with {it: _card} %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

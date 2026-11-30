@@ -1,0 +1,222 @@
+{# player_data / player_js 必须原样输出，由控制器注入 #}
+{% set _show_eps = props.show_episodes is not defined ? true : props.show_episodes %}
+{% set _show_nav = props.show_nav is not defined ? true : props.show_nav %}
+{% set _pdata = player_data|default('') %}
+{% set _pjs = player_js|default('') %}
+{% set _popedom = popedom|default({}) %}
+{% set _sid_cur = param.sid|default(1) %}
+{% set _nid_cur = param.nid|default(1) %}
+{% set _play_group = obj.vod_play_list[_sid_cur]|default({}) %}
+{% set _ep_name = _play_group.urls[_nid_cur].name|default(_nid_cur) %}
+{% set _play_from = _play_group.player_info.from|default('') %}
+{% set _report_msg = 'ID:' ~ obj.vod_id|default('') ~ ' -【名称：' ~ obj.vod_name|default('') ~ ' - ' ~ _ep_name ~ '】无法观看请检查修复' %}{# i18n-ignore：报错内容发给后台站长，同 v10 原文 #}
+{% set _gbook_login = gbook.login|default(0) %}
+
+<section class="pbs-vod-player" data-component="vod_player" data-mid="1" data-id="{{ obj.vod_id|default('') }}">
+  {% if _pdata or _pjs %}
+  <div class="mac-player pbs-vod-player__host player_video" id="pbs-mac-player-host">
+    {# _pjs must render inside #pbs-mac-player-mount, not as a sibling: the host box is overflow:hidden with
+       a fixed aspect-ratio, so plain-HTML output (e.g. the pwd-gate iframe) placed after this empty div gets
+       pushed below it in flow and clipped out of view, leaving only the empty mount's black background visible #}
+    <div id="pbs-mac-player-mount" class="pbs-mac-player-mount">{{ _pdata|raw }}{{ _pjs|raw }}</div>
+    <script>
+    (function (w) {
+      w.__macPlayerScriptFail = null;
+      w.addEventListener('error', function (ev) {
+        var t = ev && ev.target;
+        if (!t || !t.tagName || String(t.tagName).toUpperCase() !== 'SCRIPT') return;
+        var src = String(t.src || '');
+        if (src.indexOf('/static/player/') === -1) return;
+        w.__macPlayerScriptFail = { src: src, at: Date.now() };
+      }, true);
+    })(window);
+    </script>
+    <script>
+    (function () {
+      var mount = document.getElementById('pbs-mac-player-mount');
+      if (!mount || mount.getAttribute('data-write-bridged') === '1') return;
+      mount.setAttribute('data-write-bridged', '1');
+      var nativeWrite = document.write.bind(document);
+      document.write = function (html) {
+        if (!mount || typeof html !== 'string') {
+          return nativeWrite(html);
+        }
+        var box = document.createElement('div');
+        box.innerHTML = html;
+        var nodes = [];
+        while (box.firstChild) nodes.push(box.removeChild(box.firstChild));
+        for (var i = 0; i < nodes.length; i++) {
+          var node = nodes[i];
+          if (node.nodeName === 'SCRIPT') {
+            var s = document.createElement('script');
+            if (node.src) s.src = node.src;
+            else s.text = node.text || node.textContent || '';
+            if (node.type) s.type = node.type;
+            if (node.charset) s.charset = node.charset;
+            mount.appendChild(s);
+          } else {
+            mount.appendChild(node);
+          }
+        }
+      };
+    })();
+    </script>
+    <script type="application/json" id="vod-play-failover-config">{"enabled":true,"apiBase":"{{ maccms.path|trim('/') }}/api.php","vodId":{{ obj.vod_id|default(0) }},"vodName":"{{ obj.vod_name|default('')|e('js') }}","sid":{{ _sid_cur }},"nid":{{ _nid_cur }},"canplayTimeoutMs":15000,"playFrom":"{{ _play_from|e('js') }}","sources":[{% for sid, group in obj.vod_play_list|default([]) %}{% if not loop.first %},{% endif %}{"sid":{{ sid }},"show":"{{ group.from_name|default(group.from)|default('线路' ~ sid)|e('js') }}","href":"{{ mac_url_vod_play(obj, {sid: sid, nid: _nid_cur})|e('js') }}"}{% endfor %}]}</script>
+    {% if _play_from in ['dplayer', 'videojs'] %}
+    <link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/_shared/css/vod-play-progress.css">
+    <script type="application/json" id="vod-play-progress-config">{{ {
+      enabled: true,
+      vodId: obj.vod_id|default(0),
+      sid: _sid_cur,
+      nid: _nid_cur
+    }|json_encode|raw }}</script>
+    <script defer src="{{ maccms.path_tpl }}page-builder-components/_shared/js/vod-play-progress.js"></script>
+    {% endif %}
+  </div>
+  {% elseif _popedom.code|default(1) <= 1 %}
+  <div class="mac-player pbs-vod-player__empty" data-lang="string_play_wfgk">因特殊原因，该视频暂时无法观看</div>
+  {% endif %}
+
+  {% if _popedom.code|default(1) > 1 %}
+  {% set _vod_id = obj.vod_id|default(vod.id|default(param.id|default(0))) %}
+  {% if _popedom.code|default(0) == 3003 and _vod_id > 0 %}
+  <div class="mac-player pbs-vod-player__host pbs-vod-player__host--locked" id="pbs-mac-player-host">
+  <div class="pb-player-gate member-popedom-gate pbs-vod-player__gate" data-component="player_popedom_gate" data-popedom-code="{{ _popedom.code|default(1) }}" role="region" aria-labelledby="pbs-vod-player-gate-title">
+    <div class="pb-player-gate__scrim" aria-hidden="true"></div>
+    <div class="pb-player-gate__panel">
+      <div class="pb-player-gate__icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      </div>
+      <p class="pb-player-gate__kicker" data-lang="vod_points_gate_kicker">积分购买后即可观看</p>
+      <h2 id="pbs-vod-player-gate-title" class="pb-player-gate__title">
+        {% if _popedom.points|default(0) > 0 %}
+        <span class="pb-player-gate__price-val">{{ _popedom.points }}</span><span class="pb-player-gate__price-unit" data-lang="string_points">金币</span>
+        {% else %}
+        {{ _popedom.msg|default('') }}
+        {% endif %}
+      </h2>
+      {% if _popedom.points|default(0) > 0 and _popedom.msg|default('') %}
+      <p class="pb-player-gate__msg">{{ _popedom.msg }}</p>
+      {% endif %}
+      <p class="pb-player-gate__hint" data-lang="user_upgrade_tip">开通会员即可畅享全部精彩内容，感谢您的支持</p>
+      <div class="pb-player-gate__actions">
+        {% if user.user_id|default(0) == 0 %}
+        <a class="pb-player-gate__btn" href="{{ mac_url('user/login') }}" data-lang="recharge_login_link">去登录</a>
+        {% endif %}
+        <button type="button" class="pb-player-gate__btn pb-player-gate__btn--primary js-popedom-buy-btn"
+                data-id="{{ _vod_id }}" data-mid="1" data-sid="{{ _sid_cur }}" data-nid="{{ _nid_cur }}" data-type="4">
+          <span data-lang="play_qrgm">确认购买</span>
+          {% if _popedom.points|default(0) > 0 %}<span class="pb-player-gate__btn-meta">（{{ _popedom.points }} <span data-lang="string_points">金币</span>）</span>{% endif %}
+        </button>
+        <a class="pb-player-gate__btn pb-player-gate__btn--ghost" href="{{ mac_url('user/upgrade') }}" data-lang="user_upgrade">升级会员</a>
+      </div>
+    </div>
+  </div>
+  </div>
+  {% else %}
+  <div class="pbs-vod-player__gate" data-popedom-code="{{ _popedom.code|default(1) }}">
+    <p{% if not _popedom.msg|default('') %} data-lang="vod_no_permission"{% endif %}>{{ _popedom.msg|default('暂无播放权限') }}</p>
+  </div>
+  {% endif %}
+  {% endif %}
+
+  {% if (_pdata or _pjs) and _popedom.code|default(1) <= 1 %}
+  <div class="pbs-vod-player__actions" role="toolbar" data-lang-aria-label="vod_play_actions_aria" aria-label="播放操作">
+    <button type="button" class="pbs-vod-player__action" data-vod-player-report>
+      <span class="pbs-vod-player__action-ico" aria-hidden="true">!</span>
+      <span data-lang="string_play_bc">报错</span>
+    </button>
+    <button type="button" class="pbs-vod-player__action" data-vod-player-refresh>
+      <span class="pbs-vod-player__action-ico" aria-hidden="true">↻</span>
+      <span data-lang="string_play_sx">刷新</span>
+    </button>
+    {% include "page-builder-components/theme_ads/template.twig" with {props: {slot: 'icon1', variant: 'inline'}} %}
+  </div>
+
+  <div class="pbs-vod-player__report" id="pbs-vod-player-report" hidden aria-hidden="true">
+    <div class="pbs-vod-player__report-backdrop" data-vod-player-report-close tabindex="-1" aria-hidden="true"></div>
+    <div class="pbs-vod-player__report-dialog" role="dialog" aria-modal="true" aria-labelledby="pbs-vod-player-report-title">
+      <header class="pbs-vod-player__report-head">
+        <h2 class="pbs-vod-player__report-title" id="pbs-vod-player-report-title" data-lang="string_play_bc">报错</h2>
+        <button type="button" class="pbs-vod-player__report-close" data-vod-player-report-close data-lang-aria-label="string_close" aria-label="关闭">×</button>
+      </header>
+      <form data-mac-gbook-form
+            class="pbs-vod-player__report-form"
+            method="post"
+            action="{{ mac_url('gbook/index') }}"
+            {% if _gbook_login %}data-gbook-login="1"{% endif %}>
+        <input type="hidden" name="__token__" value="{{ csrf_token|default('') }}">
+        {# gbook_rid = vod_id：后台据此把这条记为「报错」（而非普通留言），并计入报错未读提醒 #}
+        <input type="hidden" name="gbook_rid" value="{{ obj.vod_id|default(0) }}">
+        <label class="pbs-vod-player__report-label" for="pbs-vod-player-report-content" data-lang="vod_report_desc_label">问题描述</label>
+        <textarea id="pbs-vod-player-report-content"
+                  name="gbook_content"
+                  class="pbs-vod-player__report-textarea"
+                  rows="4"
+                  required>{{ _report_msg }}</textarea>
+        {% if mac_verify_on('gbook') %}
+        <div class="pbs-vod-player__report-captcha">
+          <label class="pbs-vod-player__report-label" for="pbs-vod-player-report-verify" data-lang="user_yanzhengma">验证码</label>
+          <div class="pbs-vod-player__report-captcha-row">
+            <input id="pbs-vod-player-report-verify"
+                   type="text"
+                   name="captcha_code"
+                   class="pbs-vod-player__report-input"
+                   autocomplete="off"
+                   data-lang-placeholder="user_yanzhengma"
+                   placeholder="验证码">
+            <input type="hidden" name="captcha_id" value="">
+            <img class="gbook-form__captcha-img"
+                 alt="验证码"
+                 data-alt="string_yzm"
+                 data-lang-title="string_pinglun_kan"
+                 title="看不清楚? 换一张！"
+                 data-mac-captcha-img
+                 width="120"
+                 height="44"
+                 decoding="async"
+                 data-vod-player-report-captcha>
+          </div>
+        </div>
+        {% endif %}
+        <div class="pbs-vod-player__report-actions">
+          <button type="button" class="pbs-vod-player__report-btn pbs-vod-player__report-btn--ghost" data-vod-player-report-close data-lang="string_cancel">取消</button>
+          <button type="submit" class="pbs-vod-player__report-btn" data-lang="string_gbook_tjly">提交留言</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if _show_eps and obj.vod_play_list is defined and obj.vod_play_list %}
+  <div class="pbs-vod-player__eps">
+
+    <h2 class="pbs-vod-player__eps-title" data-lang="string_vod_bfdz">选集</h2>
+    {% for sid, group in obj.vod_play_list|default([]) %}
+      <div class="pbs-vod-player__eps-group" data-sid="{{ sid }}">
+        {% if group.from_name|default(group.from) %}
+        <div class="pbs-vod-player__eps-from">{{ group.from_name|default(group.from) }}</div>
+        {% endif %}
+        <ul class="pbs-vod-player__eps-list">
+        {% for nid, ep in group.urls|default([]) %}
+          <li class="pbs-vod-player__eps-item{% if param.sid|default(0) == sid and param.nid|default(0) == nid %} is-cur{% endif %}">
+            <a href="{{ mac_url_vod_play(obj, {sid: sid, nid: nid}) }}">{{ ep.name|default(nid) }}</a>
+          </li>
+        {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% include "page-builder-components/theme_ads/template.twig" with {props: {slot: 'banner1'}} %}
+  {% include "page-builder-components/theme_ads/template.twig" with {props: {slot: 'play'}} %}
+  {% if (_pdata or _pjs) and _popedom.code|default(1) <= 1 %}
+  <span class="mac_ulog_set hide"
+        data-type="4"
+        data-mid="{{ maccms.mid|default(1) }}"
+        data-id="{{ obj.vod_id|default(0) }}"
+        data-sid="{{ param.sid|default(1) }}"
+        data-nid="{{ param.nid|default(1) }}"
+        aria-hidden="true"></span>
+  {% endif %}
+</section>
